@@ -120,6 +120,7 @@ function buildOpts() {
   // ბარათზე დაჭერა → ცენტრში გადადის და აირჩევა
   document.querySelectorAll('.reel .opt').forEach(el => el.addEventListener('click', () => {
     centerItem(el, true);
+    Sfx.tap();
   }));
   buildGrids();
   requestAnimationFrame(sizeReels);
@@ -139,6 +140,7 @@ function buildGrids() {
         <div class="check-mark">✓</div>
       </button>`).join('');
     gridOf(type).querySelectorAll('.gcard').forEach(el => el.addEventListener('click', () => {
+      Sfx.tap();
       select(type, Number(el.dataset.id));
       centerSelected(type); markCenter(reelOf(type));
     }));
@@ -202,6 +204,14 @@ function normalize(reel) {
   if (k !== 0) reel.scrollTop -= k * S;
 }
 
+// ყოველი ბარათის ცენტრზე გავლისას — მექანიზმის ერთი „კბილი"
+function tickIfMoved(reel, voice, soft) {
+  const a = reel.children[0], b = reel.children[1];
+  if (!a || !b) return;
+  const pos = Math.round(reel.scrollTop / (b.offsetTop - a.offsetTop));
+  if (reel._pos !== undefined && pos !== reel._pos) Sfx.tick(voice, soft);
+  reel._pos = pos;
+}
 function nearestCenter(reel) {
   const mid = reel.scrollTop + reel.clientHeight / 2;
   let best = null, dist = Infinity;
@@ -222,7 +232,7 @@ TYPES.forEach(type => {
   const reel = reelOf(type);
   let t, raf;
   reel.addEventListener('scroll', () => {
-    if (!raf) raf = requestAnimationFrame(() => { raf = 0; markCenter(reel); });
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; markCenter(reel); tickIfMoved(reel, TYPES.indexOf(type), !reel.dataset.spinning); });
     if (reel.dataset.spinning) return;
     clearTimeout(t);
     t = setTimeout(() => {
@@ -253,9 +263,11 @@ function spinReel(type, delay) {
     (function step(now) {
       const k = Math.min(1, (now - t0) / dur);
       reel.scrollTop = start + (end - start) * easeOut(k);
+      tickIfMoved(reel, TYPES.indexOf(type), false);
       if (k > .82) reel.classList.remove('spinning');
       if (k < 1) return requestAnimationFrame(step);
       reel.style.scrollSnapType = '';
+      Sfx.stop(TYPES.indexOf(type));
       normalize(reel);
       markCenter(reel);
       state[type] = id;
@@ -268,6 +280,7 @@ $('spinBtn').addEventListener('click', async () => {
   const btn = $('spinBtn');
   if (btn.disabled) return;
   btn.disabled = true; btn.classList.add('busy');
+  Sfx.wind();
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     TYPES.forEach(t => { const a = DATA[t]; if (a.length) state[t] = a[Math.floor(Math.random() * a.length)].id; centerSelected(t); });
     syncSel();
@@ -320,6 +333,7 @@ function addToCart() {
     svg: c.plant.image ? imgTag(c.plant) : FesviSVG.compose(c.plant, c.pot, c.pkg)
   });
   save(); renderCart(); bumpCnt();
+  Sfx.chime();
   toast(T[lang].added + GEL(curPrice()));
 }
 function bumpCnt() { $('cartCount').textContent = cart.reduce((a, c) => a + c.qty, 0); }
@@ -453,6 +467,14 @@ $('openCart').addEventListener('click', openDrawer);
 $('closeCart').addEventListener('click', closeDrawer);
 $('scrim').addEventListener('click', closeDrawer);
 $('langBtn').addEventListener('click', () => applyLang(lang === 'ka' ? 'en' : 'ka'));
+function syncSoundBtn() {
+  const b = $('soundBtn');
+  b.classList.toggle('off', !Sfx.on);
+  b.setAttribute('aria-pressed', String(Sfx.on));
+  b.setAttribute('aria-label', Sfx.on ? (lang === 'en' ? 'Mute sound' : 'ხმის გამორთვა') : (lang === 'en' ? 'Turn sound on' : 'ხმის ჩართვა'));
+}
+$('soundBtn').addEventListener('click', () => { Sfx.set(!Sfx.on); syncSoundBtn(); if (Sfx.on) Sfx.tap(); });
+syncSoundBtn();
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
 
 let savedLang = 'ka';
