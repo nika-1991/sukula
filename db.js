@@ -62,4 +62,33 @@ if (count === 0) {
   console.log('✓ საწყისი პროდუქტები ჩაიტვირთა ბაზაში');
 }
 
+// ---- migrations ----
+const cols = db.prepare('PRAGMA table_info(products)').all().map(c => c.name);
+if (!cols.includes('image'))      db.exec('ALTER TABLE products ADD COLUMN image BLOB');
+if (!cols.includes('image_type')) db.exec('ALTER TABLE products ADD COLUMN image_type TEXT');
+if (!cols.includes('image_v'))    db.exec('ALTER TABLE products ADD COLUMN image_v INTEGER NOT NULL DEFAULT 0');
+db.exec('CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)');
+
+function migrateOnce(key, fn) {
+  if (db.prepare('SELECT 1 FROM meta WHERE key = ?').get(key)) return;
+  db.transaction(() => { fn(); db.prepare('INSERT INTO meta (key,value) VALUES (?,?)').run(key, new Date().toISOString()); })();
+}
+
+// ყვავილები და ვაზები (ერთხელ ემატება; ადმინში წაშლის შემდეგ აღარ ბრუნდება)
+migrateOnce('add_flowers_vases', () => {
+  const has = db.prepare('SELECT 1 FROM products WHERE type = ? AND name = ?');
+  const ins = db.prepare(
+    `INSERT INTO products (type,name,price,shape,color,attrs,active,sort)
+     VALUES (@type,@name,@price,@shape,@color,@attrs,1,@sort)`
+  );
+  const flower = { light: 'ნათელი', water: 'ყოველდღე' };
+  [
+    { type:'plant', name:'პიონები',        price:45, shape:'peony',     color:null, attrs:JSON.stringify({h:'40 სმ',...flower}), sort:10 },
+    { type:'plant', name:'რანუნკულუსი',    price:38, shape:'ranunculus',color:null, attrs:JSON.stringify({h:'35 სმ',...flower}), sort:11 },
+    { type:'plant', name:'მინდვრის მიქსი', price:32, shape:'wildmix',   color:null, attrs:JSON.stringify({h:'45 სმ',...flower}), sort:12 },
+    { type:'pot',   name:'კერამიკული ვაზა', price:18, shape:'vase',     color:'#ECEAE4', attrs:'{}', sort:10 },
+    { type:'pot',   name:'ქრაფტ ვაზა',      price:6,  shape:'vase',     color:'#C9A87C', attrs:'{}', sort:11 },
+  ].forEach(r => { if (!has.get(r.type, r.name)) ins.run(r); });
+});
+
 module.exports = db;

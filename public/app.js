@@ -16,7 +16,7 @@ const save = () => { try { localStorage.setItem('sukula_cart', JSON.stringify(ca
 /* ---------- ტექსტები ---------- */
 const T = {
   ka: {
-    plant: 'მცენარე', pot: 'ქოთანი', pkg: 'შეფუთვა', free: 'უფასო',
+    plant: 'მცენარე და ყვავილი', pot: 'ქოთანი და ვაზა', pkg: 'შეფუთვა', free: 'უფასო',
     addCart: 'კალათაში დამატება', added: 'დაემატა კალათაში · ',
     cartTitle: 'კალათა', orderTitle: 'შეკვეთა',
     checkout: 'შეკვეთის გაფორმება', confirm: 'დადასტურება', backCart: '← კალათა',
@@ -32,7 +32,7 @@ const T = {
     sumLabel: 'სულ', mH_lbl: 'სიმაღლე', mL_lbl: 'განათება', mW_lbl: 'მორწყვა', livePrev: 'ცოცხალი პრევიუ'
   },
   en: {
-    plant: 'Plant', pot: 'Pot', pkg: 'Packaging', free: 'Free',
+    plant: 'Plants & Flowers', pot: 'Pots & Vases', pkg: 'Packaging', free: 'Free',
     addCart: 'Add to Cart', added: 'Added to cart · ',
     cartTitle: 'Cart', orderTitle: 'Order',
     checkout: 'Place Order', confirm: 'Confirm', backCart: '← Cart',
@@ -55,11 +55,13 @@ const EN_NAMES = {
   'ექევერია': 'Echeveria', 'კაქტუსი': 'Cactus', 'ალოე': 'Aloe', 'ზებრა': 'Zebra',
   'მარგალიტის ძაფი': 'String of Pearls',
   'ტერაკოტა': 'Terracotta', 'თეთრი კერამიკა': 'White Ceramic', 'შავი მატი': 'Matte Black', 'ბეტონი': 'Concrete',
-  'უბრალო': 'Plain', 'ქრაფტ შეფუთვა': 'Kraft Wrap', 'სასაჩუქრე ყუთი': 'Gift Box'
+  'უბრალო': 'Plain', 'ქრაფტ შეფუთვა': 'Kraft Wrap', 'სასაჩუქრე ყუთი': 'Gift Box',
+  'პიონები': 'Peonies', 'რანუნკულუსი': 'Ranunculus', 'მინდვრის მიქსი': 'Wildflower Mix',
+  'კერამიკული ვაზა': 'Ceramic Vase', 'ქრაფტ ვაზა': 'Kraft Vase'
 };
 const EN_ATTRS = {
   'მკვეთრი': 'Direct', 'ნათელი': 'Bright', 'ნაწ. ჩრდილი': 'Part shade',
-  'იშვიათი': 'Rare', 'ძ. იშვიათი': 'Very rare', 'ზომიერი': 'Moderate'
+  'იშვიათი': 'Rare', 'ძ. იშვიათი': 'Very rare', 'ზომიერი': 'Moderate', 'ყოველდღე': 'Daily'
 };
 const pName = p => !p ? '' : (lang === 'en' ? (p.attrs?.nameEn || EN_NAMES[p.name] || p.name) : p.name);
 const attrTxt = v => {
@@ -87,17 +89,20 @@ async function init() {
   bumpCnt();
 }
 
-function scrollCar(id, dir) { $(id).scrollBy({ left: dir * 144, behavior: 'smooth' }); }
+// ფოტო თუ აქვს — ფოტო, თუ არა — ნახატი
+const imgTag = p => `<img src="${esc(p.image)}" alt="${esc(pName(p))}" loading="lazy">`;
+const thumb = (type, p) => p.image ? imgTag(p)
+  : type === 'plant' ? FesviSVG.plantThumb(p) : type === 'pot' ? FesviSVG.potThumb(p) : FesviSVG.pkgThumb(p);
 
 function buildOpts() {
-  [['plantCar', 'plant', p => FesviSVG.plantThumb(p)],
-   ['potCar', 'pot', p => FesviSVG.potThumb(p)],
-   ['pkgCar', 'pkg', p => FesviSVG.pkgThumb(p)]].forEach(([cid, type, fn]) => {
+  [['plantCar', 'plant', false], ['potCar', 'pot', true], ['pkgCar', 'pkg', true]].forEach(([cid, type, row]) => {
     $(cid).innerHTML = DATA[type].map(p => `
-      <button class="opt" data-type="${type}" data-id="${p.id}">
-        <div class="opt-thumb">${fn(p)}</div>
-        <div class="opt-name">${esc(pName(p))}</div>
-        <div class="opt-price">${p.price ? GEL(p.price) : T[lang].free}</div>
+      <button class="opt${row ? ' row' : ''}" data-type="${type}" data-id="${p.id}">
+        <div class="opt-thumb">${thumb(type, p)}</div>
+        <div class="opt-txt">
+          <div class="opt-name">${esc(pName(p))}</div>
+          <div class="opt-price">${p.price ? GEL(p.price) : T[lang].free}</div>
+        </div>
         <div class="check-mark">✓</div>
       </button>`).join('');
   });
@@ -124,8 +129,11 @@ function renderPreview(anim) {
     return;
   }
   $('addBtn').disabled = false;
-  $('previewWrap').innerHTML = FesviSVG.compose(c.plant, c.pot, c.pkg);
-  if (anim) { const s = $('previewWrap').querySelector('svg'); s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); }
+  const photo = !!c.plant.image;
+  $('viewer').classList.toggle('photo', photo);
+  $('previewWrap').innerHTML = photo ? imgTag(c.plant) : FesviSVG.compose(c.plant, c.pot, c.pkg);
+  if (anim) { const s = $('previewWrap').firstElementChild; s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); }
+  $('chips').innerHTML = [c.plant, c.pot, c.pkg].map(p => `<span class="chip">${esc(pName(p))}</span>`).join('');
   const a = c.plant.attrs || {};
   $('mH').textContent = attrTxt(a.h);
   $('mL').textContent = attrTxt(a.light);
@@ -145,7 +153,7 @@ function addToCart() {
     key, plantId: c.plant.id, potId: c.pot.id, pkgId: c.pkg.id,
     plant: c.plant.name, pot: c.pot.name, pkg: c.pkg.name,
     price: curPrice(), qty: 1,
-    svg: FesviSVG.compose(c.plant, c.pot, c.pkg)
+    svg: c.plant.image ? imgTag(c.plant) : FesviSVG.compose(c.plant, c.pot, c.pkg)
   });
   save(); renderCart(); bumpCnt();
   toast(T[lang].added + GEL(curPrice()));

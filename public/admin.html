@@ -69,8 +69,8 @@
       <div class="field">
         <label>ტიპი</label>
         <select id="fType">
-          <option value="plant">მცენარე</option>
-          <option value="pot">ქოთანი</option>
+          <option value="plant">მცენარე / ყვავილი</option>
+          <option value="pot">ქოთანი / ვაზა</option>
           <option value="pkg">შეფუთვა</option>
         </select>
       </div>
@@ -82,7 +82,7 @@
       <!-- plant fields -->
       <div id="grpPlant">
         <div class="field">
-          <label>ვიზუალი (ფორმა)</label>
+          <label>ნახატი (თუ ფოტო არ არის)</label>
           <select id="fShapePlant"></select>
         </div>
         <div class="two">
@@ -94,7 +94,10 @@
 
       <!-- pot fields -->
       <div id="grpPot">
-        <div class="field"><label>ფერი</label><input id="fColor" type="color" value="#C77B53" style="height:46px;padding:4px"></div>
+        <div class="two">
+          <div class="field"><label>ფორმა</label><select id="fPotShape"><option value="pot">ქოთანი</option><option value="vase">ვაზა</option></select></div>
+          <div class="field"><label>ფერი</label><input id="fColor" type="color" value="#C77B53" style="height:46px;padding:4px"></div>
+        </div>
       </div>
 
       <!-- pkg fields -->
@@ -116,7 +119,17 @@
         </div>
       </div>
 
-      <div style="margin-top:8px"><div id="modalPreview" style="width:120px;height:144px;margin:0 auto"></div></div>
+      <div class="field">
+        <label>ფოტო</label>
+        <div class="photo-row">
+          <div id="modalPreview" class="photo-prev"></div>
+          <div class="photo-acts">
+            <label class="btn-sm photo-pick">ფოტოს არჩევა<input id="fImage" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
+            <button type="button" class="btn-sm" id="fImageRemove">ფოტოს წაშლა</button>
+            <span class="muted-note">JPG, PNG ან WEBP. ავტომატურად დაპატარავდება.</span>
+          </div>
+        </div>
+      </div>
       <button class="btn-primary" id="saveProduct" style="margin-top:14px">შენახვა</button>
       <p class="muted-note" id="modalErr" style="color:var(--danger);display:none"></p>
     </div>

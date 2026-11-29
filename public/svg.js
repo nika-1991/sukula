@@ -5,6 +5,7 @@
 
   /* ── POT ── */
   function potSVG(pot,ns){
+    if(pot&&pot.shape==='vase')return vaseSVG(pot,ns);
     const raw=(pot&&pot.color)||'#A86030';
     function hexMix(h,f){
       const s=h.replace('#','');
@@ -252,7 +253,45 @@
     return d;
   }
 
-  const PLANTS={echeveria,cactus,aloe,zebra,pearls};
+  /* ── VASE (ყვავილებისთვის) ── */
+  function vaseSVG(pot,ns){
+    const c=(pot&&pot.color)||'#ECEAE4';
+    const g=`vg${ns}`;
+    return `<defs><linearGradient id="${g}" x1="0" x2="1"><stop offset="0" stop-color="${c}" stop-opacity=".78"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".62"/></linearGradient></defs>`
+      +`<ellipse cx="100" cy="228" rx="46" ry="6" fill="#00000022"/>`
+      +`<path d="M66,126 Q60,150 62,178 Q64,214 76,224 Q100,230 124,224 Q136,214 138,178 Q140,150 134,126 Z" fill="url(#${g})"/>`
+      +`<path d="M66,126 Q60,150 62,178 Q64,214 76,224 Q100,230 124,224 Q136,214 138,178 Q140,150 134,126 Z" fill="#000" opacity=".06"/>`
+      +`<ellipse cx="100" cy="126" rx="34" ry="7" fill="${c}"/><ellipse cx="100" cy="126" rx="28" ry="5" fill="#00000030"/>`
+      +`<path d="M74,140 Q70,170 74,206" stroke="#fff" stroke-width="3" opacity=".25" fill="none" stroke-linecap="round"/>`;
+  }
+
+  /* ── BOUQUETS ── */
+  function bouquet(ns,heads){
+    let d='';
+    const stems=[[-26,58],[-14,40],[0,30],[14,40],[26,58],[-6,48],[8,52]];
+    for(const[dx,top] of stems) d+=`<path d="M100,130 Q${100+dx*.4},${(130+top)/2} ${100+dx},${top+6}" stroke="#4E7A3E" stroke-width="2.4" fill="none"/>`;
+    for(const[x,y,a] of [[72,96,-40],[128,96,40],[84,74,-20],[118,72,24]]) d+=`<path d="M0,0 C-6,-8 -6,-20 0,-28 C6,-20 6,-8 0,0Z" fill="#6E9A54" transform="translate(${x},${y}) rotate(${a})"/>`;
+    heads.forEach((h,i)=>{d+=h(ns,i)});
+    return d;
+  }
+  function peonyHead(x,y,r,c1,c2){
+    let d=`<circle cx="${x}" cy="${y}" r="${r}" fill="${c2}"/>`;
+    for(let i=0;i<8;i++){const a=i*45;d+=`<ellipse cx="${x}" cy="${y-r*.45}" rx="${r*.42}" ry="${r*.55}" fill="${c1}" opacity=".9" transform="rotate(${a} ${x} ${y})"/>`;}
+    return d+`<circle cx="${x}" cy="${y}" r="${r*.42}" fill="${c2}"/><circle cx="${x}" cy="${y}" r="${r*.2}" fill="${c1}"/>`;
+  }
+  function ranHead(x,y,r,c){
+    let d='';
+    for(let k=3;k>=1;k--) d+=`<circle cx="${x}" cy="${y}" r="${r*k/3}" fill="${c}" opacity="${.55+.15*(3-k)}" stroke="#ffffff55" stroke-width="1"/>`;
+    return d+`<circle cx="${x}" cy="${y}" r="${r*.18}" fill="#7A9A4A"/>`;
+  }
+  function peony(ns){return bouquet(ns,[()=>peonyHead(74,62,17,'#F4B8C8','#E890A8'),()=>peonyHead(126,62,17,'#F8D0DA','#EBA4B8'),()=>peonyHead(100,40,19,'#F6C2D0','#E58FA6'),()=>peonyHead(88,76,13,'#FBE3E8','#F0B6C4'),()=>peonyHead(114,78,13,'#F4B8C8','#E890A8')]);}
+  function ranunculus(ns){return bouquet(ns,[()=>ranHead(76,62,15,'#F6C9A6'),()=>ranHead(124,60,15,'#FBE7D6'),()=>ranHead(100,40,17,'#F2B48A'),()=>ranHead(88,78,12,'#FFF3E8'),()=>ranHead(114,80,12,'#F6C9A6')]);}
+  function wildmix(ns){
+    const dots=[[70,64,'#9C8CD8'],[82,48,'#F2D06B'],[100,36,'#8FB8E8'],[118,46,'#F4F1EA'],[130,62,'#B79AE0'],[92,70,'#F4F1EA'],[110,70,'#F2D06B'],[100,56,'#9C8CD8'],[78,82,'#8FB8E8'],[122,82,'#F4F1EA']];
+    return bouquet(ns,dots.map(([x,y,c])=>()=>{let d='';for(let i=0;i<6;i++)d+=`<circle cx="${x+Math.cos(i)*5}" cy="${y+Math.sin(i)*5}" r="4.2" fill="${c}"/>`;return d+`<circle cx="${x}" cy="${y}" r="2.6" fill="#E8B83A"/>`;}));
+  }
+
+  const PLANTS={echeveria,cactus,aloe,zebra,pearls,peony,ranunculus,wildmix};
 
   /* ── PACKAGING ── */
   function pkgBack(shape){

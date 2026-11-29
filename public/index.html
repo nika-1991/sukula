@@ -43,35 +43,17 @@
   <div class="stage">
     <div class="specimen">
       <div class="spec-head">
-        
         <span class="live-badge"><span class="dot"></span><span data-i18n="livePrev">ცოცხალი პრევიუ</span></span>
-      </div>
-      <div class="viewer">
-        <div id="previewWrap"></div>
         <span class="dim-tag" id="dimTag">—</span>
       </div>
+      <div class="viewer" id="viewer">
+        <div id="previewWrap"></div>
+      </div>
+      <div class="chips" id="chips"></div>
       <div class="readout">
-        <div class="metric">
-          <div class="k">
-            <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><line x1="5" y1="1" x2="5" y2="3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="5" y1="7" x2="5" y2="9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="1" y1="5" x2="3" y2="5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="7" y1="5" x2="9" y2="5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="5" cy="5" r="2" stroke="currentColor" stroke-width="1.1"/></svg>
-            <span data-i18n="mH_lbl">სიმაღლე</span>
-          </div>
-          <div class="v" id="mH">—</div>
-        </div>
-        <div class="metric">
-          <div class="k">
-            <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="2.5" fill="#F9C846" opacity=".9"/><path d="M5 0.5v1M5 8.5v1M0.5 5h1M8.5 5h1M1.8 1.8l.7.7M7.5 7.5l.7.7M8.2 1.8l-.7.7M2.5 7.5l-.7.7" stroke="#F9A825" stroke-width="1" stroke-linecap="round"/></svg>
-            <span data-i18n="mL_lbl">განათება</span>
-          </div>
-          <div class="v" id="mL">—</div>
-        </div>
-        <div class="metric">
-          <div class="k">
-            <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 1.5Q8 5 8 7a3 3 0 0 1-6 0Q2 5 5 1.5Z" stroke="#5B9BD5" stroke-width="1.1" fill="#5B9BD5" fill-opacity=".2"/></svg>
-            <span data-i18n="mW_lbl">მორწყვა</span>
-          </div>
-          <div class="v" id="mW">—</div>
-        </div>
+        <div class="metric"><div class="k" data-i18n="mH_lbl">სიმაღლე</div><div class="v" id="mH">—</div></div>
+        <div class="metric"><div class="k" data-i18n="mL_lbl">განათება</div><div class="v" id="mL">—</div></div>
+        <div class="metric"><div class="k" data-i18n="mW_lbl">მორწყვა</div><div class="v" id="mW">—</div></div>
       </div>
       <div class="buy">
         <div class="price-wrap">
@@ -87,37 +69,23 @@
     <div class="step">
       <div class="step-head">
         <span class="step-num">01</span>
-        <h2 class="step-title" data-i18n="plant">მცენარე</h2>
-        
+        <h2 class="step-title" data-i18n="plant">მცენარე და ყვავილი</h2>
       </div>
-      <div class="car-wrap">
-        <button class="arrow" onclick="scrollCar('plantCar',-1)">&#8249;</button>
-        <div class="car-scroll" id="plantCar"></div>
-        <button class="arrow" onclick="scrollCar('plantCar',1)">&#8250;</button>
-      </div>
+      <div class="card-grid" id="plantCar"></div>
     </div>
     <div class="step">
       <div class="step-head">
         <span class="step-num">02</span>
-        <h2 class="step-title" data-i18n="pot">ქოთანი</h2>
-        
+        <h2 class="step-title" data-i18n="pot">ქოთანი და ვაზა</h2>
       </div>
-      <div class="car-wrap">
-        <button class="arrow" onclick="scrollCar('potCar',-1)">&#8249;</button>
-        <div class="car-scroll" id="potCar"></div>
-        <button class="arrow" onclick="scrollCar('potCar',1)">&#8250;</button>
-      </div>
+      <div class="row-grid" id="potCar"></div>
     </div>
     <div class="step">
       <div class="step-head">
         <span class="step-num">03</span>
         <h2 class="step-title" data-i18n="pkg">შეფუთვა</h2>
       </div>
-      <div class="car-wrap">
-        <button class="arrow" onclick="scrollCar('pkgCar',-1)">&#8249;</button>
-        <div class="car-scroll" id="pkgCar"></div>
-        <button class="arrow" onclick="scrollCar('pkgCar',1)">&#8250;</button>
-      </div>
+      <div class="row-grid" id="pkgCar"></div>
     </div>
   </div>
 </section>

@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
 const GEL = n => '₾' + n;
-const TYPE_LABEL = { plant: 'მცენარეები', pot: 'ქოთნები', pkg: 'შეფუთვა' };
+const TYPE_LABEL = { plant: 'მცენარეები და ყვავილები', pot: 'ქოთნები და ვაზები', pkg: 'შეფუთვა' };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 let toastT;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
@@ -42,6 +43,7 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
 
 /* ---------- products ---------- */
 function thumbFor(p) {
+  if (p.image) return `<img src="${esc(p.image)}" alt="">`;
   if (p.type === 'plant') return FesviSVG.plantThumb(p);
   if (p.type === 'pot') return FesviSVG.potThumb(p);
   return FesviSVG.pkgThumb(p);
@@ -58,7 +60,7 @@ async function loadProducts() {
           <div class="pcard ${p.active ? '' : 'off'}">
             <div class="pt">${thumbFor(p)}</div>
             <div style="flex:1">
-              <div class="pn">${p.name}</div>
+              <div class="pn">${esc(p.name)}</div>
               <div class="pp">${p.price ? GEL(p.price) : 'უფასო'}${p.active ? '' : ' · დამალული'}</div>
               <div class="pacts">
                 <button data-edit="${p.id}">რედაქტირება</button>
@@ -94,10 +96,40 @@ function updateModalPreview() {
   const t = $('fType').value;
   let svg = '';
   if (t === 'plant') svg = FesviSVG.plantThumb({ shape: $('fShapePlant').value });
-  else if (t === 'pot') svg = FesviSVG.potThumb({ color: $('fColor').value });
+  else if (t === 'pot') svg = FesviSVG.potThumb({ shape: $('fPotShape').value, color: $('fColor').value });
   else svg = FesviSVG.pkgThumb({ shape: $('fShapePkg').value });
-  $('modalPreview').innerHTML = svg;
+  if (imgState.remove) imgState.url = null;
+  const src = imgState.data || imgState.url;
+  $('modalPreview').innerHTML = src ? `<img src="${esc(src)}" alt="">` : svg;
+  $('fImageRemove').style.display = src ? 'inline-block' : 'none';
 }
+
+/* ფოტო: ბრაუზერშივე ვაპატარავებთ (მაქს. 1000px, JPEG) */
+let imgState = { url: null, data: null, remove: false };
+function resizeImage(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 1000, k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      resolve(c.toDataURL('image/jpeg', 0.86));
+    };
+    img.onerror = () => reject(new Error('ფოტო ვერ წავიკითხე'));
+    img.src = URL.createObjectURL(file);
+  });
+}
+$('fImage').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { imgState.data = await resizeImage(f); imgState.remove = false; updateModalPreview(); }
+  catch (err) { toast(err.message); }
+  e.target.value = '';
+});
+$('fImageRemove').addEventListener('click', () => { imgState = { url: null, data: null, remove: true }; updateModalPreview(); });
 ['fType', 'fShapePlant', 'fShapePkg', 'fColor'].forEach(id =>
   document.addEventListener('DOMContentLoaded', () => {}));
 
@@ -105,6 +137,7 @@ $('fType').addEventListener('change', syncGroups);
 $('fShapePlant').addEventListener('change', updateModalPreview);
 $('fShapePkg').addEventListener('change', updateModalPreview);
 $('fColor').addEventListener('input', updateModalPreview);
+$('fPotShape').addEventListener('change', updateModalPreview);
 
 function openCreate() {
   $('modalTitle').textContent = 'ახალი პროდუქტი';
@@ -112,6 +145,8 @@ function openCreate() {
   $('fName').value = ''; $('fPrice').value = '0'; $('fSort').value = '0'; $('fActive').value = '1';
   $('fShapePlant').value = FesviSVG.PLANT_SHAPES[0]; $('fShapePkg').value = 'plain';
   $('fColor').value = '#C77B53'; $('fH').value = ''; $('fLight').value = ''; $('fWater').value = '';
+  $('fPotShape').value = 'pot';
+  imgState = { url: null, data: null, remove: false };
   $('modalErr').style.display = 'none';
   syncGroups(); openModal();
 }
@@ -124,9 +159,11 @@ function openEdit(p) {
     $('fH').value = p.attrs.h || ''; $('fLight').value = p.attrs.light || ''; $('fWater').value = p.attrs.water || '';
   } else if (p.type === 'pot') {
     $('fColor').value = p.color || '#C77B53';
+    $('fPotShape').value = p.shape === 'vase' ? 'vase' : 'pot';
   } else {
     $('fShapePkg').value = p.shape || 'plain';
   }
+  imgState = { url: p.image, data: null, remove: false };
   $('modalErr').style.display = 'none';
   syncGroups(); openModal();
 }
@@ -145,13 +182,17 @@ $('saveProduct').addEventListener('click', async () => {
   };
   if (!body.name) { $('modalErr').textContent = 'სახელი სავალდებულოა'; $('modalErr').style.display = 'block'; return; }
   if (type === 'plant') { body.shape = $('fShapePlant').value; body.attrs = { h: $('fH').value.trim(), light: $('fLight').value.trim(), water: $('fWater').value.trim() }; }
-  else if (type === 'pot') { body.shape = 'pot'; body.color = $('fColor').value; }
+  else if (type === 'pot') { body.shape = $('fPotShape').value; body.color = $('fColor').value; }
   else { body.shape = $('fShapePkg').value; }
+  if (imgState.data) body.image = imgState.data;
+  else if (imgState.remove) body.removeImage = true;
+  const btn = $('saveProduct'); btn.disabled = true;
   try {
     if (id) await api('/api/admin/products/' + id, { method: 'PUT', body: JSON.stringify(body) });
     else await api('/api/admin/products', { method: 'POST', body: JSON.stringify(body) });
     closeModal(); toast('შენახულია'); loadProducts();
   } catch (e) { $('modalErr').textContent = e.message; $('modalErr').style.display = 'block'; }
+  finally { btn.disabled = false; }
 });
 
 /* ---------- orders ---------- */

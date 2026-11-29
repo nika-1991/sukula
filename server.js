@@ -10,7 +10,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
 
-app.use(express.json());
+app.use(express.json({ limit: '8mb' }));
 app.use(session({
   secret: process.env.SESSION_SECRET || 'change-me-please',
   resave: false,
@@ -71,15 +71,50 @@ ${itemsTxt}
   return { sent: true };
 }
 
+// ---------- products helpers ----------
+const PRODUCT_COLS = 'id,type,name,price,shape,color,attrs,active,sort,image_v,(image IS NOT NULL) AS has_image';
+function shapeProduct(r) {
+  r.attrs = JSON.parse(r.attrs || '{}');
+  r.image = r.has_image ? `/img/${r.id}?v=${r.image_v}` : null;
+  delete r.has_image; delete r.image_v;
+  return r;
+}
+// data:image/...;base64,... → { buf, type } ან null
+function parseImage(dataUrl) {
+  const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl || '');
+  if (!m) return null;
+  const buf = Buffer.from(m[2], 'base64');
+  if (buf.length > 5 * 1024 * 1024) return null;
+  return { buf, type: m[1] };
+}
+function saveImage(id, b) {
+  if (b.removeImage) {
+    db.prepare('UPDATE products SET image=NULL,image_type=NULL,image_v=image_v+1 WHERE id=?').run(id);
+  } else if (b.image) {
+    const img = parseImage(b.image);
+    if (!img) return 'ფოტო ვერ წავიკითხე (JPG/PNG/WEBP, მაქს. 5MB)';
+    db.prepare('UPDATE products SET image=?,image_type=?,image_v=image_v+1 WHERE id=?').run(img.buf, img.type, id);
+  }
+  return null;
+}
+
+app.get('/img/:id', (req, res) => {
+  const r = db.prepare('SELECT image,image_type FROM products WHERE id = ?').get(req.params.id);
+  if (!r || !r.image) return res.status(404).end();
+  res.setHeader('Content-Type', r.image_type);
+  res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  res.send(r.image);
+});
+
 // ---------- public API ----------
 app.get('/api/products', (req, res) => {
   const rows = db.prepare(
-    `SELECT id,type,name,price,shape,color,attrs FROM products
+    `SELECT ${PRODUCT_COLS} FROM products
      WHERE active = 1 ORDER BY type, sort, id`
   ).all();
   const out = { plant: [], pot: [], pkg: [] };
   for (const r of rows) {
-    r.attrs = JSON.parse(r.attrs || '{}');
+    shapeProduct(r);
     if (out[r.type]) out[r.type].push(r);
   }
   res.json(out);
@@ -153,8 +188,8 @@ app.get('/api/admin/me', (req, res) => res.json({ admin: !!(req.session && req.s
 
 // ---------- admin: products ----------
 app.get('/api/admin/products', requireAdmin, (req, res) => {
-  const rows = db.prepare('SELECT * FROM products ORDER BY type, sort, id').all();
-  rows.forEach(r => r.attrs = JSON.parse(r.attrs || '{}'));
+  const rows = db.prepare(`SELECT ${PRODUCT_COLS} FROM products ORDER BY type, sort, id`).all();
+  rows.forEach(shapeProduct);
   res.json(rows);
 });
 
@@ -171,7 +206,8 @@ app.post('/api/admin/products', requireAdmin, (req, res) => {
         b.shape || null, b.color || null,
         JSON.stringify(b.attrs || {}),
         b.active === false ? 0 : 1, Number(b.sort) || 0);
-  res.json({ ok: true, id: info.lastInsertRowid });
+  const err = saveImage(info.lastInsertRowid, b);
+  res.json({ ok: true, id: info.lastInsertRowid, warning: err || undefined });
 });
 
 app.put('/api/admin/products/:id', requireAdmin, (req, res) => {
@@ -183,6 +219,8 @@ app.put('/api/admin/products/:id', requireAdmin, (req, res) => {
   ).run(String(b.name).trim(), Number(b.price) || 0, b.shape || null, b.color || null,
         JSON.stringify(b.attrs || {}), b.active === false ? 0 : 1,
         Number(b.sort) || 0, req.params.id);
+  const err = saveImage(req.params.id, b);
+  if (err) return res.status(400).json({ error: err });
   res.json({ ok: true });
 });
 
