@@ -350,6 +350,7 @@ $('spinBtn').addEventListener('click', async () => {
     const cd = countdown(3000);
     await Promise.all(TYPES.map((t, i) => spinReel(t, i * 350)));
     await cd;
+    Sfx.reveal();
     const c = cur(); if (c.plant && c.pot) cheer(pName(c.plant) + ' · ' + pName(c.pot));
   }
   renderPreview(true);

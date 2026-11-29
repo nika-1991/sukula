@@ -116,14 +116,29 @@
       if (gearBuf) go(gearBuf); else loadGears().then(b => b && go(b));
     },
 
-    // სვეტის გაჩერება: მძიმე, ბოლომდე ჩაკეტილი „კლანკ" ბუმით
+    // სვეტის გაჩერება: მსუბუქი, მაღალი „ტინკ" (ყოველ სვეტზე ოდნავ მაღლა — C, E, G)
     stop(voice = 0) {
       if (!ready()) return;
-      const t = ctx.currentTime + 0.002, base = 140 - voice * 12;
-      thump(t, 95, 34, 0.5, 0.75, big);
-      [1, 2.32, 3.89, 5.41].forEach((r, i) => mode(t, base * r, 0.14 / (i + 1), 0.7 - i * 0.12, big));
-      burst(t, 0.08, 'bandpass', 1100, 0.8, 0.3, big);
-      burst(t + 0.02, 0.03, 'highpass', 3000, 0.7, 0.1, big);
+      const t = ctx.currentTime + 0.002, f = [1046.5, 1318.5, 1568][voice] || 1046.5;
+      mode(t, f, 0.09, 0.35); mode(t, f * 2, 0.025, 0.18); mode(t, f * 3.01, 0.01, 0.1);
+      burst(t, 0.004, 'highpass', 4000, 0.7, 0.05);
+    },
+
+    // შედეგის გამოჩენა: „საჩუქარი" — აღმავალი არპეჯიო, ზარების აკორდი და ნაპერწკლები
+    reveal() {
+      if (!ready()) return;
+      const t = ctx.currentTime + 0.02;
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {            // C E G C
+        mode(t + i * 0.075, f, 0.11, 0.5); mode(t + i * 0.075, f * 2, 0.025, 0.25);
+      });
+      const c = t + 0.32;
+      [1046.5, 1318.5, 1568, 2093].forEach((f, i) => {                  // ზარების აკორდი
+        mode(c, f, 0.075 / (1 + i * 0.3), 1.4); mode(c, f * 2.76, 0.012, 0.5);
+      });
+      for (let i = 0; i < 9; i++) {                                     // ნაპერწკლები
+        const st = c + 0.05 + i * 0.06 + Math.random() * 0.03, f = 2600 + Math.random() * 2400;
+        mode(st, f, 0.025 * (1 - i / 10), 0.2);
+      }
     },
 
     // უკუთვლის ნაბიჯი: რბილი, ხის „ტუკ"
