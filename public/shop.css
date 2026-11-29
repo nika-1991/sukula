@@ -517,3 +517,22 @@ header{background:#FFFFFF;border-bottom:1px solid var(--line)}
   .spin-face svg{width:30px;height:30px}
   .spin-btn .spin-lbl{font-size:9.5px}
 }
+
+/* ── პრევიუ: ოთხკუთხა, მუქი მწვანე პანელი, ღია „ვიტრინა" და ლაიმისფერი ღილაკი ── */
+.specimen{border-radius:0;background:linear-gradient(155deg,#2A6A46 0%,#1E5134 55%,#163E28 100%);color:#fff;
+  box-shadow:0 2px 6px rgba(22,62,40,.18),0 24px 44px -18px rgba(22,62,40,.55)}
+.viewer{border-radius:0;background:radial-gradient(circle at 50% 42%,#FFFFFF 0%,#EEF5EA 55%,#D7E8D0 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.spec-head .live-badge,.spec-head .dim-tag{color:rgba(255,255,255,.75)}
+.metric .k{color:rgba(255,255,255,.68)}
+.metric .v{color:#FFFFFF}
+.ico{border-radius:0;background:rgba(255,255,255,.12)}
+.ico-h{color:#B8E986}
+.ico-l{color:#FFD45C}
+.ico-w{color:#7CC4FF}
+.buy{border-top:1px solid rgba(255,255,255,.16)}
+.price-wrap .lab{color:rgba(255,255,255,.68)}
+.price-wrap .num{color:#FFFFFF}
+.add-btn{border-radius:0;background:#B8E986;color:#10301E;font-weight:800;box-shadow:0 6px 16px -6px rgba(0,0,0,.45)}
+.add-btn:hover{background:#C9F29B;box-shadow:0 8px 20px -6px rgba(0,0,0,.5)}
+.add-btn:active{transform:translateY(1px)}
