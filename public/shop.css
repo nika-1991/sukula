@@ -712,3 +712,22 @@ footer .strip-it b{color:var(--text)}
 /* მუქი ჩარჩო ჩანართებს გარშემო არ წყდება: გახსნილი ჩანართის ზემოთ და გვერდებზეც ჩანს */
 .tabs{padding:8px 8px 0;gap:4px}
 @media (max-width:760px){.tabs{padding:6px 6px 0;gap:3px}}
+
+/* ── ჩანართების ბარათები იმავე ზომისაა, რაც თამაშის სვეტებში ── */
+.picker{--item-h:150px;--thumb-h:104px;--card-w:141px}
+.pick-grid{grid-template-columns:repeat(auto-fill,var(--card-w));justify-content:start;gap:14px}
+.gcard{height:var(--item-h);padding:8px;border-radius:14px}
+.gcard .opt-thumb{width:100%;height:var(--thumb-h);aspect-ratio:auto;flex:none;margin:0 0 6px;border-radius:10px}
+.gcard .opt-name{font-size:13px}
+.gcard .opt-price{font-size:12px}
+@media (max-width:760px){
+  .picker{--item-h:80px;--thumb-h:46px}
+  .pick-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .gcard{padding:4px;border-radius:11px}
+  .gcard .opt-thumb{margin-bottom:3px;border-radius:7px}
+  .gcard .opt-name{font-size:10px}
+  .gcard .opt-price{font-size:9px}
+  .gcard .check-mark{width:13px;height:13px;font-size:7px;top:3px;right:3px}
+}
+@media (max-width:760px){.pick-grid{grid-template-columns:repeat(4,76px);justify-content:space-between;row-gap:10px}}
+@media (max-width:760px){.picker,.stage{align-self:stretch;width:100%}}
