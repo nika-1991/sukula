@@ -51,16 +51,25 @@
       </div>
       <div class="chips" id="chips"></div>
       <div class="readout">
-        <div class="metric"><div class="k" data-i18n="mH_lbl">სიმაღლე</div><div class="v" id="mH">—</div></div>
-        <div class="metric"><div class="k" data-i18n="mL_lbl">განათება</div><div class="v" id="mL">—</div></div>
-        <div class="metric"><div class="k" data-i18n="mW_lbl">მორწყვა</div><div class="v" id="mW">—</div></div>
+        <div class="metric">
+          <span class="ico ico-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg></span>
+          <div><div class="k" data-i18n="mH_lbl">სიმაღლე</div><div class="v" id="mH">—</div></div>
+        </div>
+        <div class="metric">
+          <span class="ico ico-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity=".25"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg></span>
+          <div><div class="k" data-i18n="mL_lbl">განათება</div><div class="v" id="mL">—</div></div>
+        </div>
+        <div class="metric">
+          <span class="ico ico-w"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3c3.5 4.5 6 7.6 6 10.8A6 6 0 0 1 6 13.8C6 10.6 8.5 7.5 12 3Z" fill="currentColor" fill-opacity=".2"/></svg></span>
+          <div><div class="k" data-i18n="mW_lbl">მორწყვა</div><div class="v" id="mW">—</div></div>
+        </div>
       </div>
       <div class="buy">
         <div class="price-wrap">
           <span class="lab" data-i18n="sumLabel">სულ</span>
           <span class="num" id="total">₾0</span>
         </div>
-        <button class="add-btn" id="addBtn" data-i18n="addCart">კალათაში დამატება</button>
+        <button class="add-btn" id="addBtn"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 1h2l2.4 7.4a1 1 0 0 0 .96.6H12a1 1 0 0 0 .96-.72L14 4H4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="13.5" r="1" fill="currentColor"/><circle cx="11.5" cy="13.5" r="1" fill="currentColor"/></svg><span data-i18n="addCart">კალათაში</span></button>
       </div>
     </div>
   </div>

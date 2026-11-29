@@ -391,3 +391,53 @@ footer .strip-it b{color:var(--on-green)}
   .spin-btn{border-radius:12px;gap:8px;font-size:11px}
   .spin-btn svg{width:20px;height:20px}
 }
+
+/* ── პრევიუ: ქოთანი მარცხნივ, მახასიათებლები მარჯვნივ ── */
+.specimen{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"h h" "v s" "b b";column-gap:14px;row-gap:12px;align-items:center}
+.spec-head{grid-area:h;display:flex;padding:0}
+.viewer{grid-area:v;width:100%;height:auto;aspect-ratio:1/1;margin:0}
+#previewWrap{width:90%;height:90%}
+.chips{display:none}
+.readout{grid-area:s;display:flex;flex-direction:column;justify-content:center;gap:12px;margin:0;padding:0;border:0}
+.metric{display:flex;align-items:center;gap:10px;padding:0;min-width:0}
+.metric > div{min-width:0}
+.metric .k{font-family:var(--ui);font-size:11px;letter-spacing:0;text-transform:none;color:var(--muted);margin:0}
+.metric .v{font-size:14px;font-weight:700;line-height:1.2;white-space:normal}
+.ico{flex:none;width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.ico svg{width:18px;height:18px}
+.ico-h{background:#E6EFE8;color:#1E5134}
+.ico-l{background:#FFF4D6;color:#C98A0B}
+.ico-w{background:#E3EFFA;color:#2F78C4}
+.buy{grid-area:b;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 0;border-top:1px solid var(--line)}
+.price-wrap .lab{display:block}
+.price-wrap .num{font-size:26px}
+.add-btn{flex:none;width:auto;max-width:none;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;font-size:13px;border-radius:999px}
+.add-btn svg{flex:none}
+
+@media (max-width:760px){
+  .specimen{display:grid;padding:10px;column-gap:12px;row-gap:8px;grid-template-areas:"v s" "b b"}
+  .spec-head{display:none}
+  .viewer{aspect-ratio:1/1;border-radius:12px}
+  #previewWrap{width:92%;height:92%}
+  .readout{gap:10px}
+  .ico{width:30px;height:30px;border-radius:9px}
+  .ico svg{width:16px;height:16px}
+  .metric .k{font-size:10.5px}
+  .metric .v{font-size:13px}
+  .buy{padding-top:8px}
+  .price-wrap .lab{display:none}
+  .price-wrap .num{font-size:22px}
+  .add-btn{flex:none;padding:9px 16px;font-size:13px}
+}
+
+/* ── სლოტები: შუა (არჩეული) უფრო დიდი და მკვეთრი ── */
+.reel .opt{width:88%;align-self:center;transform:scale(.88);opacity:.5;filter:saturate(.7)}
+.reel .opt:hover{transform:scale(.9)}
+.reel .opt.sel{transform:scale(1.07);opacity:1;filter:none;z-index:2;box-shadow:0 0 0 3px #A9DA8C,0 0 0 6px rgba(169,218,140,.25),0 14px 30px -8px rgba(0,0,0,.55)}
+.reel .opt.sel .opt-name{font-weight:800}
+.reel.spinning .opt{filter:blur(1.5px) saturate(.7)}
+.reel-col{position:relative}
+@media (min-width:761px){
+  .builder{grid-template-columns:400px minmax(0,1fr)}
+  .specimen{padding:18px}
+}

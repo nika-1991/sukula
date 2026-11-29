@@ -17,7 +17,7 @@ const save = () => { try { localStorage.setItem('sukula_cart', JSON.stringify(ca
 const T = {
   ka: {
     plant: 'მცენარე და ყვავილი', pot: 'ქოთანი და ვაზა', pkg: 'შეფუთვა', free: 'უფასო',
-    addCart: 'კალათაში დამატება', added: 'დაემატა კალათაში · ',
+    addCart: 'კალათაში', added: 'დაემატა კალათაში · ',
     cartTitle: 'კალათა', orderTitle: 'შეკვეთა',
     checkout: 'შეკვეთის გაფორმება', confirm: 'დადასტურება', backCart: '← კალათა',
     total: 'ჯამი', payable: 'გადასახდელი',
@@ -34,7 +34,7 @@ const T = {
   },
   en: {
     plant: 'Plants & Flowers', pot: 'Pots & Vases', pkg: 'Packaging', free: 'Free',
-    addCart: 'Add to Cart', added: 'Added to cart · ',
+    addCart: 'Add to cart', added: 'Added to cart · ',
     cartTitle: 'Cart', orderTitle: 'Order',
     checkout: 'Place Order', confirm: 'Confirm', backCart: '← Cart',
     total: 'Total', payable: 'Total',
@@ -99,9 +99,13 @@ const thumb = (type, p) => p.image ? imgTag(p)
 const TYPES = ['plant', 'pot', 'pkg'];
 const reelOf = type => $(type + 'Car');
 
+/* უწყვეტი სლოტი: სია რამდენჯერმე მეორდება, ჩვენ ყოველთვის შუა ასლთან ვრჩებით
+   და კიდესთან მიახლოებისას უხილავად ვხტებით ერთი სრული ასლით. */
+const COPIES = 7, MID = 3;
+
 function buildOpts() {
   TYPES.forEach(type => {
-    reelOf(type).innerHTML = DATA[type].map(p => `
+    const one = DATA[type].map(p => `
       <button class="opt" data-type="${type}" data-id="${p.id}">
         <div class="opt-thumb">${thumb(type, p)}</div>
         <div class="opt-txt">
@@ -110,80 +114,101 @@ function buildOpts() {
         </div>
         <div class="check-mark">✓</div>
       </button>`).join('');
+    const reel = reelOf(type);
+    reel.innerHTML = Array.from({ length: COPIES }, (_, c) => one.replace(/class="opt"/g, `class="opt" data-copy="${c}"`)).join('');
   });
   // ბარათზე დაჭერა → ცენტრში გადადის და აირჩევა
   document.querySelectorAll('.reel .opt').forEach(el => el.addEventListener('click', () => {
     centerItem(el, true);
-    select(el.dataset.type, Number(el.dataset.id));
   }));
-  requestAnimationFrame(() => TYPES.forEach(t => centerSelected(t, false)));
+  requestAnimationFrame(() => TYPES.forEach(t => { centerSelected(t); markCenter(reelOf(t)); }));
 }
 
 function select(type, id) {
   if (state[type] === id) return;
   state[type] = id;
-  syncSel(); renderPreview(true);
+  renderPreview(true);
 }
 
+// ერთი ასლის სიმაღლე (პიქსელებში)
+function setSize(reel) {
+  const n = DATA[reel.dataset.type].length, items = reel.children;
+  return n && items.length > n ? items[n].offsetTop - items[0].offsetTop : 0;
+}
+function topFor(reel, el) { return el.offsetTop - (reel.clientHeight - el.offsetHeight) / 2; }
 function centerItem(el, smooth) {
   const reel = el.parentElement;
-  const top = el.offsetTop - (reel.clientHeight - el.offsetHeight) / 2;
-  reel.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+  reel.scrollTo({ top: topFor(reel, el), behavior: smooth ? 'smooth' : 'auto' });
 }
-function centerSelected(type, smooth) {
-  const el = reelOf(type).querySelector(`.opt[data-id="${state[type]}"]`);
-  if (el) centerItem(el, smooth);
+function centerSelected(type) {
+  const el = reelOf(type).querySelector(`.opt[data-copy="${MID}"][data-id="${state[type]}"]`);
+  if (el) centerItem(el, false);
+}
+// შუა ასლის ფარგლებში დაბრუნება (ვიზუალურად იგივე ადგილი)
+function normalize(reel) {
+  const S = setSize(reel); if (!S) return;
+  const base = topFor(reel, reel.children[0]) + S * MID;
+  let k = Math.round((reel.scrollTop - base) / S);
+  if (k !== 0) reel.scrollTop -= k * S;
 }
 
-// სქროლვის დასრულებისას ცენტრში მყოფი ვარიანტი აირჩევა (როგორც სლოტში)
 function nearestCenter(reel) {
   const mid = reel.scrollTop + reel.clientHeight / 2;
   let best = null, dist = Infinity;
-  reel.querySelectorAll('.opt').forEach(el => {
+  for (const el of reel.children) {
     const d = Math.abs(el.offsetTop + el.offsetHeight / 2 - mid);
     if (d < dist) { dist = d; best = el; }
-  });
+  }
   return best;
 }
+// შუაში მყოფი ბარათი ცოცხლად გამოიყოფა
+function markCenter(reel) {
+  const c = nearestCenter(reel);
+  for (const el of reel.children) el.classList.toggle('sel', el === c);
+}
+function syncSel() { TYPES.forEach(t => markCenter(reelOf(t))); }
+
 TYPES.forEach(type => {
   const reel = reelOf(type);
-  let t;
+  let t, raf;
   reel.addEventListener('scroll', () => {
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; markCenter(reel); });
     if (reel.dataset.spinning) return;
     clearTimeout(t);
     t = setTimeout(() => {
+      normalize(reel);
       const el = nearestCenter(reel);
       if (el) select(type, Number(el.dataset.id));
     }, 140);
   }, { passive: true });
 });
 
-/* ---------- შემთხვევითი არჩევა ---------- */
+/* ---------- შემთხვევითი არჩევა: სლოტივით ტრიალი ქვემოთ ---------- */
 const easeOut = x => 1 - Math.pow(1 - x, 3);
 function spinReel(type, delay) {
   return new Promise(resolve => {
-    const reel = reelOf(type), items = [...reel.querySelectorAll('.opt')];
-    if (items.length < 2) return resolve();
-    let idx;
-    do { idx = Math.floor(Math.random() * items.length); } while (Number(items[idx].dataset.id) === state[type]);
-    const target = items[idx];
-    const end = target.offsetTop - (reel.clientHeight - target.offsetHeight) / 2;
-    const max = reel.scrollHeight - reel.clientHeight;
-    // ჯერ ერთ ბოლომდე „ტრიალებს", მერე ჩერდება არჩეულზე
-    const start = reel.scrollTop, far = start < max / 2 ? max : 0;
-    const dur = 900 + delay;
+    const reel = reelOf(type), list = DATA[type];
+    if (list.length < 2) return resolve();
+    normalize(reel);
+    let id;
+    do { id = list[Math.floor(Math.random() * list.length)].id; } while (id === state[type]);
+    // ორი სრული ასლით ქვემოთ + არჩეულამდე
+    const target = reel.querySelector(`.opt[data-copy="${MID + 2}"][data-id="${id}"]`);
+    const start = reel.scrollTop, end = topFor(reel, target);
+    const dur = 1300 + delay;
     reel.dataset.spinning = '1';
     reel.style.scrollSnapType = 'none';
     reel.classList.add('spinning');
     const t0 = performance.now();
     (function step(now) {
       const k = Math.min(1, (now - t0) / dur);
-      reel.scrollTop = k < .4 ? start + (far - start) * (k / .4) : far + (end - far) * easeOut((k - .4) / .6);
+      reel.scrollTop = start + (end - start) * easeOut(k);
+      if (k > .82) reel.classList.remove('spinning');
       if (k < 1) return requestAnimationFrame(step);
-      reel.classList.remove('spinning');
       reel.style.scrollSnapType = '';
-      state[type] = Number(target.dataset.id);
-      syncSel();
+      normalize(reel);
+      markCenter(reel);
+      state[type] = id;
       setTimeout(() => { delete reel.dataset.spinning; }, 200);
       resolve();
     })(t0);
@@ -194,19 +219,15 @@ $('spinBtn').addEventListener('click', async () => {
   if (btn.disabled) return;
   btn.disabled = true; btn.classList.add('busy');
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    TYPES.forEach(t => { const a = DATA[t]; if (a.length) state[t] = a[Math.floor(Math.random() * a.length)].id; centerSelected(t, false); });
+    TYPES.forEach(t => { const a = DATA[t]; if (a.length) state[t] = a[Math.floor(Math.random() * a.length)].id; centerSelected(t); });
     syncSel();
   } else {
-    await Promise.all(TYPES.map((t, i) => spinReel(t, i * 280)));
+    await Promise.all(TYPES.map((t, i) => spinReel(t, i * 300)));
   }
   renderPreview(true);
   btn.disabled = false; btn.classList.remove('busy');
 });
 
-function syncSel() {
-  document.querySelectorAll('.opt').forEach(el =>
-    el.classList.toggle('sel', state[el.dataset.type] === Number(el.dataset.id)));
-}
 
 function cur() { return { plant: byId('plant', state.plant), pot: byId('pot', state.pot), pkg: byId('pkg', state.pkg) }; }
 function curPrice() { const c = cur(); return (c.plant?.price || 0) + (c.pot?.price || 0) + (c.pkg?.price || 0); }
