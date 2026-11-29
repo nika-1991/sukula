@@ -942,3 +942,5 @@ body{background:linear-gradient(170deg,#521B4B 0%,#42153D 55%,#330F2F 100%) fixe
 .add-btn:hover,.add-btn:focus{background:#F1EDF9;color:#4A2B85}
 /* ფონი: მუქი მწვანე */
 body{background:linear-gradient(170deg,#1F4D36 0%,#173D2A 55%,#0F2C1E 100%) fixed;background-color:#173D2A}
+/* მუქი მწვანე, სადა (გრადიენტის გარეშე) */
+body{background:#173D2A}
