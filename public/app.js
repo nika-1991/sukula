@@ -181,6 +181,7 @@ function select(type, id) {
   if (state[type] === id) return;
   state[type] = id;
   renderPreview(true);
+  syncSel();
   cheer(pName(byId(type, id)));
 }
 
@@ -258,7 +259,12 @@ function nearestCenter(reel) {
 }
 // შუაში მყოფი ბარათი ცოცხლად გამოიყოფა
 function markCenter(reel) {
-  const c = nearestCenter(reel);
+  // ჯერ არაფერია არჩეული → სვეტი „იდუმალია": არცერთი ბარათი არ გამოიყოფა
+  const t = reel.dataset.type;
+  const idle = !reel.dataset.spinning && (state[t] == null || (t === 'pkg' && state.plant == null));
+  reel.parentElement.classList.toggle('idle', idle);
+  $('slots').classList.toggle('all-idle', TYPES.every(t => state[t] == null || (t === 'pkg' && state.plant == null)));
+  const c = idle ? null : nearestCenter(reel);
   for (const el of reel.children) el.classList.toggle('sel', el === c);
 }
 function syncSel() { TYPES.forEach(t => markCenter(reelOf(t))); }
