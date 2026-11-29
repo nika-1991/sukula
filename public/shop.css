@@ -839,3 +839,16 @@ footer .strip-it b{color:#fff}
 .panel-game .reel{background:#F1EEF7}
 .spin-btn .spin-lbl{color:#5E3B9E}
 body{background:linear-gradient(170deg,#4E2F8F 0%,#3F2378 55%,#321A63 100%) fixed;background-color:#3F2378}
+
+/* ── პრევიუ: ქვედა კუთხეები ოთხკუთხა ── */
+.specimen{border-radius:24px 24px 0 0}
+@media (max-width:760px){.specimen{border-radius:20px 20px 0 0}}
+
+/* ── ლოგოს უკან თეთრი, მხატვრული ფორმა: მარცხენა და ზედა კიდიდან ── */
+header{position:sticky;isolation:isolate}
+header .hbar{position:relative;z-index:1}
+.logo-blob{position:absolute;left:0;top:0;z-index:0;pointer-events:none;
+  width:max(260px,calc((100vw - 1100px) / 2 + 32px + 121px + 70px));height:112px;
+  filter:drop-shadow(0 6px 14px rgba(20,5,50,.25))}
+@media (max-width:760px){.logo-blob{width:150px;height:66px}}
+@media (max-width:760px){.logo-blob{width:150px;height:52px}}
