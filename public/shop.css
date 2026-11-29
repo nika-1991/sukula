@@ -799,3 +799,11 @@ footer .strip-it b{color:var(--text)}
 .tab.on,.tab-game.on{background:var(--panel);color:#4A2B85;box-shadow:inset 0 3px 0 #5E3B9E}
 .tab-panels{background:var(--panel);box-shadow:0 0 0 1px rgba(60,50,80,.10),0 14px 28px -16px rgba(40,30,70,.28)}
 .panel-game .reel{background:#EFEDF2}
+
+/* ── პრევიუ: თავზე იასამნისფერი სათაურის ზოლი, გარშემო წვრილი ჩარჩო ── */
+.specimen{overflow:hidden}
+.spec-head{background:linear-gradient(135deg,#5E3B9E,#4A2B85);color:#fff;padding:11px 16px}
+.spec-ico{background:rgba(255,255,255,.18);color:#fff}
+.spec-head .dim-tag{color:rgba(255,255,255,.82)}
+.spec-body{padding-top:14px}
+@media (max-width:760px){.spec-head{padding:9px 12px}.spec-body{padding-top:10px}}
