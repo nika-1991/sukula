@@ -884,3 +884,5 @@ body{background:linear-gradient(170deg,#6A2462 0%,#561C50 55%,#431540 100%) fixe
 /* ფონი ლოგოს „კ"-ს ფერით (ჟოლოსფერი) */
 body{background:linear-gradient(170deg,#D8395A 0%,#C42E4F 55%,#A82543 100%) fixed;background-color:#C42E4F}
 body{background:linear-gradient(170deg,#A82A48 0%,#8E213C 55%,#721A31 100%) fixed;background-color:#8E213C}
+/* ფონი ლოგოს „ლ"-ს ფერით (მარჯნისფერ-ვარდისფერი) */
+body{background:linear-gradient(170deg,#EA5A66 0%,#DC4A5A 55%,#C63A4C 100%) fixed;background-color:#DC4A5A}
