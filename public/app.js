@@ -83,7 +83,8 @@ async function init() {
   } catch (e) {
     toast(T[lang].loadFail);
   }
-  for (const t of ['plant', 'pot', 'pkg']) state[t] = DATA[t][0]?.id ?? null;
+  state.plant = null; state.pot = null;
+  state.pkg = DATA.pkg[0]?.id ?? null;   // უბრალო შეფუთვა (უფასო)
   buildOpts();
   syncSel();
   renderPreview(false);
@@ -311,6 +312,28 @@ function spinReel(type, delay) {
   });
 }
 /* ---------- უკუთვლა პრევიუზე ტრიალის დროს ---------- */
+const WELCOME = {
+  ka: [
+    ['აბა, დავიწყოთ! 🌱', 'აირჩიე მცენარე, მერე ქოთანი — დანარჩენს ჩვენ მივხედავთ 😉'],
+    ['მცენარე მარტოობას ვერ იტანს 🥺', 'აარჩიე ყვავილი და მოუძებნე საყვარელი ქოთანი 🪴'],
+    ['აქ ჯერ ცარიელია… 👀', 'ქოთანი ელოდება თავის მცენარეს, ნუ ალოდინებ 💜'],
+    ['მწვანე თითების დრო დადგა 🌿', 'აირჩიე ყვავილი, ქოთანი და გააჩინე სილამაზე ✨'],
+    ['ვერ წყვეტ? 🤔', 'სცადე ♥ თამაში — ბედი აგირჩევს 🎲']
+  ],
+  en: [
+    ["Let's begin! 🌱", 'Pick a plant, then a pot — we handle the rest 😉'],
+    ['Plants hate being alone 🥺', 'Choose a flower and find it a lovely pot 🪴'],
+    ['Nothing here yet… 👀', 'A pot is waiting for its plant — don\'t keep it waiting 💜'],
+    ['Green-finger time 🌿', 'Pick a flower and a pot and make some beauty ✨'],
+    ["Can't decide? 🤔", 'Try ♥ Game — let fate choose 🎲']
+  ]
+};
+const NEED = {
+  ka: { plant: 'ჯერ მცენარე აირჩიე 🌱', pot: 'ახლა ქოთანი აირჩიე 🪴', pickPlant: 'აირჩიე მცენარე 🌱', pickPot: 'აირჩიე ქოთანი 🪴', title: 'შენი კომპოზიცია ✨' },
+  en: { plant: 'Pick a plant first 🌱', pot: 'Now choose a pot 🪴', pickPlant: 'Pick a plant 🌱', pickPot: 'Pick a pot 🪴', title: 'Your arrangement ✨' }
+};
+let welcomeIdx = Math.floor(Math.random() * 5);
+
 const TEASE = {
   ka: ['აბა, ვნახოთ რა ხელი გაქვს…', 'ბედი წყვეტს…', 'ვარჩევთ საუკეთესოს…', 'მცენარე ქოთანს ეძებს…',
        'სიყვარული ჰაერშია 💜', 'ვარსკვლავები ლაგდება ✨', 'გული მიგრძნობს, კარგი იქნება…', 'ხელი არ აგიკანკალდეს 😉',
@@ -365,18 +388,30 @@ const complete = c => c.plant && c.pot && c.pkg;
 function renderPreview(anim) {
   syncGrids();
   const c = cur();
-  if (!complete(c)) {
+  const N = NEED[lang] || NEED.ka;
+  if (!DATA.plant.length || !DATA.pot.length) {
     $('previewWrap').innerHTML = `<p style="opacity:.6;padding:40px;text-align:center">${T[lang].noProducts}</p>`;
     $('addBtn').disabled = true;
     return;
   }
   $('addBtn').disabled = false;
+  $('viewer').classList.toggle('empty', !c.plant);
+  if (!c.plant) {
+    const [h, sub] = (WELCOME[lang] || WELCOME.ka)[welcomeIdx % 5];
+    $('viewer').classList.remove('photo');
+    $('previewWrap').innerHTML = `<div class="welcome"><div class="w-emoji">🪴</div><div class="w-h">${h}</div><div class="w-sub">${sub}</div></div>`;
+    $('specTitle').textContent = N.title;
+    $('mH').textContent = N.pickPlant; $('mL').textContent = '—'; $('mW').textContent = '—';
+    $('dimTag').textContent = '';
+    $('total').textContent = GEL(curPrice());
+    return;
+  }
   const photo = !!c.plant.image;
   $('viewer').classList.toggle('photo', photo);
   $('previewWrap').innerHTML = photo ? imgTag(c.plant) : FesviSVG.compose(c.plant, c.pot, c.pkg);
   if (anim) { const s = $('previewWrap').firstElementChild; s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); }
   $('chips').innerHTML = [c.plant, c.pot, c.pkg].map(p => `<span class="chip">${esc(pName(p))}</span>`).join('');
-  $('specTitle').textContent = [c.plant, c.pot].map(pName).join(' · ');
+  $('specTitle').textContent = c.pot ? [c.plant, c.pot].map(pName).join(' · ') : pName(c.plant) + ' · ' + N.pickPot;
   const a = c.plant.attrs || {};
   $('mH').textContent = attrTxt(a.h);
   $('mL').textContent = attrTxt(a.light);
@@ -388,7 +423,13 @@ function renderPreview(anim) {
 /* ---------- კალათა ---------- */
 function addToCart() {
   const c = cur();
-  if (!complete(c)) return;
+  if (!complete(c)) {
+    const N = NEED[lang] || NEED.ka;
+    const miss = !c.plant ? 'plant' : 'pot';
+    toast(N[miss]); Sfx.tap();
+    showTab(miss);
+    return;
+  }
   const key = `${c.plant.id}|${c.pot.id}|${c.pkg.id}`;
   const ex = cart.find(i => i.key === key);
   if (ex) ex.qty++;
