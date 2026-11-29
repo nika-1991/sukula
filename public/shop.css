@@ -372,7 +372,6 @@ footer .strip-it b{color:var(--on-green)}
 .reel.spinning .opt{filter:blur(1.5px)}
 .spin-btn{height:var(--reel-h);border:none;border-radius:18px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
   background:linear-gradient(180deg,#F4FAEE,#D8ECCB);color:var(--green-deep);font-weight:800;font-size:13px;box-shadow:0 6px 14px rgba(0,0,0,.18),0 24px 40px -16px rgba(0,0,0,.55);transition:transform .15s}
-.spin-btn span{writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.04em}
 .spin-btn:hover{transform:translateY(-2px)}
 .spin-btn:active{transform:translateY(1px)}
 .spin-btn.busy svg{animation:roll .5s linear infinite}
@@ -440,4 +439,47 @@ footer .strip-it b{color:var(--on-green)}
 @media (min-width:761px){
   .builder{grid-template-columns:400px minmax(0,1fr)}
   .specimen{padding:18px}
+}
+
+/* ── დასატრიალებელი ღილაკი: სლოტის ბერკეტი ── */
+.spin-btn{position:relative;overflow:hidden;gap:0;justify-content:space-between;padding:16px 8px 18px;
+  background:linear-gradient(165deg,#C9F28A 0%,#7FD36A 45%,#2FA25E 100%);color:#0E2A19;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -6px 14px rgba(0,60,25,.35),0 10px 24px -6px rgba(0,0,0,.55)}
+.spin-btn::before{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);transform:translateX(-60%);animation:shine 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,55%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+.lever{position:relative;width:22px;flex:1;min-height:60px;display:flex;justify-content:center}
+.lever-track{width:6px;height:100%;border-radius:6px;background:rgba(14,42,25,.25);box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+.lever-ball{position:absolute;top:0;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff 0 12%,#FF6B6B 28%,#C21E3A 100%);box-shadow:0 3px 6px rgba(0,0,0,.4);transition:top .25s cubic-bezier(.3,1.4,.5,1)}
+.spin-btn:hover .lever-ball{top:6px}
+.spin-btn.busy .lever-ball{top:calc(100% - 22px);transition:top .18s ease-in}
+.spin-face{width:40px;height:40px;margin:10px 0 8px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.55);box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(0,0,0,.15)}
+.spin-face svg{width:26px;height:26px}
+.spin-btn.busy .spin-face svg{animation:roll .45s linear infinite}
+.spin-btn .spin-lbl{font-size:11px;font-weight:800;letter-spacing:.02em;line-height:1.1;text-align:center}
+.spin-btn svg{animation:none}
+@media (prefers-reduced-motion:reduce){.spin-btn::before{animation:none}.spin-btn.busy .spin-face svg{animation:none}}
+.slots{grid-template-columns:repeat(3,minmax(0,1fr)) 96px}
+
+/* ── ტელეფონი: მთელ სიმაღლეზე, ფუტერი ბოლოში, უფრო მჭიდრო სვეტები ── */
+@media (max-width:760px){
+  body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+  main{flex:1;display:flex;flex-direction:column;min-height:0}
+  .builder{flex:1;display:flex;flex-direction:column;min-height:0}
+  .stage{flex:none}
+  .slots{flex:1;min-height:230px;--item-h:80px;--thumb-h:46px;grid-template-columns:repeat(3,minmax(0,1fr)) 72px;grid-template-rows:minmax(0,1fr);gap:5px;align-items:stretch}
+  .reel-col{min-height:0;gap:4px}
+  .reel{flex:1 1 0;height:auto;min-height:0;gap:5px;border-radius:12px}
+  .reel .opt{padding:4px;border-radius:9px}
+  .reel .opt-name{font-size:10px}
+  .reel .opt-price{font-size:9px}
+  .reel .check-mark{width:13px;height:13px;font-size:7px;top:3px;right:3px}
+  .reel .opt.sel{box-shadow:0 0 0 2px #A9DA8C,0 0 0 4px rgba(169,218,140,.25),0 10px 22px -6px rgba(0,0,0,.55)}
+  .reel-title{font-size:12px}
+  .spin-btn{height:auto;align-self:stretch;margin-top:20px;border-radius:16px;padding:12px 6px 14px}
+  .spin-face{width:36px;height:36px;border-radius:11px}
+  .spin-face svg{width:22px;height:22px}
+  .spin-lbl{font-size:10px}
+  footer{flex:none}
+  .fgrid{margin:10px 0 calc(12px + env(safe-area-inset-bottom,0px))}
 }

@@ -121,8 +121,21 @@ function buildOpts() {
   document.querySelectorAll('.reel .opt').forEach(el => el.addEventListener('click', () => {
     centerItem(el, true);
   }));
-  requestAnimationFrame(() => TYPES.forEach(t => { centerSelected(t); markCenter(reelOf(t)); }));
+  requestAnimationFrame(sizeReels);
 }
+
+// სვეტის სიმაღლე ტელეფონზე ეკრანს ერგება: შუა ბარათი ზუსტად ცენტრში რომ მოხვდეს
+function sizeReels() {
+  TYPES.forEach(t => {
+    const reel = reelOf(t), it = reel.querySelector('.opt');
+    if (!it) return;
+    const pad = Math.max(0, (reel.clientHeight - it.offsetHeight) / 2);
+    reel.style.paddingTop = reel.style.paddingBottom = pad + 'px';
+    centerSelected(t); markCenter(reel);
+  });
+}
+let resizeT;
+window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(sizeReels, 150); });
 
 function select(type, id) {
   if (state[type] === id) return;

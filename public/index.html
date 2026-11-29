@@ -87,9 +87,12 @@
       <div class="reel-title"><span class="step-num">03</span><span data-i18n="pkgS">შეფუთვა</span></div>
       <div class="reel" id="pkgCar" data-type="pkg"></div>
     </div>
-    <button class="spin-btn" id="spinBtn" type="button">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="8" r="1.5" fill="currentColor"/><circle cx="16" cy="8" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="8" cy="16" r="1.5" fill="currentColor"/><circle cx="16" cy="16" r="1.5" fill="currentColor"/></svg>
-      <span data-i18n="spin">შემთხვევით</span>
+    <button class="spin-btn" id="spinBtn" type="button" aria-label="შემთხვევითი არჩევა">
+      <span class="lever" aria-hidden="true"><span class="lever-track"></span><span class="lever-ball"></span></span>
+      <span class="spin-face" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="16" cy="8" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="8" cy="16" r="1.6" fill="currentColor"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/></svg>
+      </span>
+      <span class="spin-lbl" data-i18n="spin">შემთხვევით</span>
     </button>
   </div>
 </section>
