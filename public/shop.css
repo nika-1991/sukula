@@ -922,3 +922,5 @@ body{background:linear-gradient(170deg,#521B4B 0%,#42153D 55%,#330F2F 100%) fixe
 .slots.all-idle .spin-face .heart{animation:beat 1.1s ease-in-out infinite}
 @media (max-width:760px){.reel-q{width:42px;height:42px;font-size:24px;border-radius:12px}}
 @media (prefers-reduced-motion:reduce){.reel-col.idle .reel-q,.slots.all-idle .spin-face .heart{animation:none}}
+/* იდუმალი სვეტები: ბარათები ბუნდოვნად, მაგრამ ლამაზად ჩანს */
+.reel-col.idle .reel .opt{filter:blur(1.6px) saturate(.75);opacity:.55}

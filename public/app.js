@@ -230,7 +230,10 @@ function centerItem(el, smooth) {
   reel.scrollTo({ top: topFor(reel, el), behavior: smooth ? 'smooth' : 'auto' });
 }
 function centerSelected(type) {
-  const el = reelOf(type).querySelector(`.opt[data-copy="${MID}"][data-id="${state[type]}"]`);
+  const reel = reelOf(type);
+  // არჩეული თუ არ არის, შუა ასლზე ვდგავართ, რომ კითხვის ნიშნის ზემოთ და ქვემოთაც ბარათები ჩანდეს
+  const el = reel.querySelector(`.opt[data-copy="${MID}"][data-id="${state[type]}"]`)
+          || reel.querySelector(`.opt[data-copy="${MID}"]`);
   if (el) centerItem(el, false);
 }
 // შუა ასლის ფარგლებში დაბრუნება (ვიზუალურად იგივე ადგილი)
