@@ -27,7 +27,7 @@ header{background:var(--green);border-bottom:1px solid rgba(238,245,236,.10);pos
 .brand-text .sub{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
 .cart-btn{display:flex;align-items:center;gap:8px;background:var(--raised);color:var(--ink);font-weight:600;font-size:13px;padding:10px 18px;border-radius:999px;cursor:pointer;transition:.2s;border:1px solid var(--line);box-shadow:none}
 .cart-btn:hover{box-shadow:inset 3px 3px 10px rgba(0,0,0,.08),inset -3px -3px 10px rgba(0,0,0,.04)}
-.cart-cnt{font-family:var(--mono);font-size:10px;font-weight:700;min-width:22px;height:22px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:#1E5134;color:#fff}
+.cart-cnt{font-family:var(--mono);font-size:10px;font-weight:700;min-width:22px;height:22px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:#5E3B9E;color:#fff}
 
 .intro{padding:10px 0 6px}
 .intro-sub{font-size:13px;color:var(--muted);margin-bottom:16px}
@@ -57,9 +57,9 @@ header{background:var(--green);border-bottom:1px solid rgba(238,245,236,.10);pos
 .buy{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 18px}
 .price-wrap .lab{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:1px}
 .price-wrap .num{font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.add-btn{flex:1;max-width:190px;border:none;background:linear-gradient(180deg,#276843 0%,#173F28 100%);color:#fff;font-weight:700;font-size:13px;padding:13px 18px;border-radius:12px;cursor:pointer;transition:.22s;box-shadow:0 4px 0 #10301E,0 6px 16px rgba(30,81,52,.45);letter-spacing:.01em;border-top:1px solid rgba(255,255,255,.18)}
-.add-btn:hover{transform:translateY(-2px);box-shadow:4px 8px 22px rgba(30,81,52,.55)}
-.add-btn:active{transform:translateY(4px);box-shadow:0 0 0 #10301E,0 4px 12px rgba(30,81,52,.35)}
+.add-btn{flex:1;max-width:190px;border:none;background:linear-gradient(180deg,#6E4BB0 0%,#4A2C80 100%);color:#fff;font-weight:700;font-size:13px;padding:13px 18px;border-radius:12px;cursor:pointer;transition:.22s;box-shadow:0 4px 0 #3A2266,0 6px 16px rgba(94,59,158,.45);letter-spacing:.01em;border-top:1px solid rgba(255,255,255,.18)}
+.add-btn:hover{transform:translateY(-2px);box-shadow:4px 8px 22px rgba(94,59,158,.55)}
+.add-btn:active{transform:translateY(4px);box-shadow:0 0 0 #3A2266,0 4px 12px rgba(94,59,158,.35)}
 
 .steps{display:flex;flex-direction:column;gap:20px}
 .step-head{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
@@ -76,12 +76,12 @@ header{background:var(--green);border-bottom:1px solid rgba(238,245,236,.10);pos
 
 .opt{flex:none;width:130px;scroll-snap-align:start;background:#fff;border-radius:20px;padding:12px 12px 14px;cursor:pointer;text-align:left;transition:.26s;position:relative;box-shadow:0 3px 12px rgba(24,44,32,.10),0 0 0 1px var(--line);border:none;color:var(--ink)}
 .opt:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(24,44,32,.16),0 0 0 1px var(--line)}
-.opt.sel{box-shadow:0 0 0 2px #1E5134,0 3px 12px rgba(24,44,32,.10);transform:translateY(0);background:#fff}
+.opt.sel{box-shadow:0 0 0 2px #5E3B9E,0 3px 12px rgba(24,44,32,.10);transform:translateY(0);background:#fff}
 .opt-thumb{width:100%;aspect-ratio:1;border-radius:14px;background:transparent;display:flex;align-items:center;justify-content:center;margin-bottom:10px;overflow:hidden;box-shadow:none}
 .opt-thumb svg{width:100%;height:100%}
 .opt-name{font-size:12px;font-weight:600;line-height:1.3}
 .opt-price{font-family:var(--mono);font-size:11px;color:#8e8e93;margin-top:2px;font-variant-numeric:tabular-nums}
-.check-mark{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:#1E5134;color:#fff;font-size:10px;font-weight:800;display:none;align-items:center;justify-content:center;box-shadow:2px 3px 8px rgba(30,81,52,.5)}
+.check-mark{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:#5E3B9E;color:#fff;font-size:10px;font-weight:800;display:none;align-items:center;justify-content:center;box-shadow:2px 3px 8px rgba(94,59,158,.5)}
 .opt.sel .check-mark{display:flex}
 
 .strip{background:var(--bg);margin-top:8px}
@@ -111,18 +111,18 @@ footer{padding:0}
 .d-sub{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:2px}
 .d-price{font-family:var(--mono);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
 .d-rm{border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:18px;line-height:1;padding:4px;transition:.14s}
-.d-rm:hover{color:#1E5134}
+.d-rm:hover{color:#5E3B9E}
 .d-foot{padding:20px 24px 28px}
 .d-total{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
 .d-total-label{font-family:var(--ui);font-size:11px;color:var(--muted);font-weight:600}
 .d-total-num{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .order-form{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
 .order-form input{border:none;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:13px;padding:11px 14px;border-radius:12px;box-shadow:var(--neu-in);outline:none;transition:.18s}
-.order-form input:focus{box-shadow:inset 0 0 0 2px #1E5134}
+.order-form input:focus{box-shadow:inset 0 0 0 2px #5E3B9E}
 .order-form input::placeholder{color:var(--muted)}
-.checkout-btn{width:100%;border:none;background:#1E5134;color:#fff;font-weight:700;font-size:14px;padding:15px;border-radius:14px;cursor:pointer;transition:.22s;box-shadow:4px 6px 16px rgba(30,81,52,.45)}
-.checkout-btn:hover{transform:translateY(-2px);box-shadow:4px 8px 22px rgba(30,81,52,.55)}
-.checkout-btn:active{transform:translateY(0);box-shadow:2px 3px 10px rgba(30,81,52,.35)}
+.checkout-btn{width:100%;border:none;background:#5E3B9E;color:#fff;font-weight:700;font-size:14px;padding:15px;border-radius:14px;cursor:pointer;transition:.22s;box-shadow:4px 6px 16px rgba(94,59,158,.45)}
+.checkout-btn:hover{transform:translateY(-2px);box-shadow:4px 8px 22px rgba(94,59,158,.55)}
+.checkout-btn:active{transform:translateY(0);box-shadow:2px 3px 10px rgba(94,59,158,.35)}
 .d-divider{border:none;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:4px 0}
 
 /* ── cart drawer content ── */
@@ -147,14 +147,14 @@ footer{padding:0}
 .qty span{font-family:var(--mono);font-size:13px;font-weight:700;min-width:28px;text-align:center;line-height:32px}
 
 .rm-btn{position:absolute;top:10px;right:0;border:none;background:none;color:var(--muted);font-size:17px;line-height:1;cursor:pointer;padding:4px 6px;transition:.15s;border-radius:6px}
-.rm-btn:hover{color:#1E5134;background:var(--hover)}
+.rm-btn:hover{color:#5E3B9E;background:var(--hover)}
 
 .total-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .total-label{font-family:var(--ui);font-size:11px;color:var(--muted);font-weight:600}
 .total-amount{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 
-.btn-primary{width:100%;border:none;background:#1E5134;color:#fff;font-weight:700;font-size:14px;padding:14px;border-radius:14px;cursor:pointer;transition:.22s;box-shadow:4px 6px 16px rgba(30,81,52,.45)}
-.btn-primary:hover{transform:translateY(-2px);box-shadow:4px 8px 22px rgba(30,81,52,.55)}
+.btn-primary{width:100%;border:none;background:#5E3B9E;color:#fff;font-weight:700;font-size:14px;padding:14px;border-radius:14px;cursor:pointer;transition:.22s;box-shadow:4px 6px 16px rgba(94,59,158,.45)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:4px 8px 22px rgba(94,59,158,.55)}
 .btn-primary:active{transform:translateY(0)}
 .btn-primary:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
 
@@ -163,12 +163,12 @@ footer{padding:0}
 .field input,.field textarea{border:1px solid rgba(0,0,0,.1);background:#ffffff;color:#1a1916;font-family:var(--ui);font-size:13px;padding:11px 14px;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08);outline:none;transition:.18s;resize:none}
 .field textarea{min-height:72px}
 .field input::placeholder,.field textarea::placeholder{color:#aaa}
-.field input:focus,.field textarea:focus{border-color:#1E5134;box-shadow:0 0 0 3px rgba(30,81,52,.15)}
+.field input:focus,.field textarea:focus{border-color:#5E3B9E;box-shadow:0 0 0 3px rgba(94,59,158,.15)}
 
 .back-link{border:none;background:none;color:var(--muted);font-size:13px;cursor:pointer;padding:0 0 14px;display:block;transition:.14s}
 .back-link:hover{color:var(--ink)}
 
-.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:#1E5134;color:#fff;font-size:13px;font-weight:600;padding:10px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:.3s;z-index:99;white-space:nowrap;box-shadow:0 4px 20px rgba(30,81,52,.5)}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:#5E3B9E;color:#fff;font-size:13px;font-weight:600;padding:10px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:.3s;z-index:99;white-space:nowrap;box-shadow:0 4px 20px rgba(94,59,158,.5)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.lang-btn{border:1px solid var(--line);background:var(--raised);color:var(--ink);font-size:12px;font-weight:700;padding:6px 14px;border-radius:999px;cursor:pointer;transition:.2s;font-family:var(--ui);letter-spacing:.03em}
 .lang-btn:hover{background:var(--surface)}
 /* ── drawer text colors ── */
@@ -180,7 +180,7 @@ footer{padding:0}
 .total-label,.d-total-label{color:var(--muted);font-size:12px;font-weight:500}
 .empty-big{color:var(--ink);opacity:.75}
 .empty-sub{color:var(--muted)}
-:focus-visible{outline:2px solid #1E5134;outline-offset:2px}
+:focus-visible{outline:2px solid #5E3B9E;outline-offset:2px}
 
 /* ── v3 განლაგება: ფოტოიანი ბარათები ── */
 .builder{grid-template-columns:300px 1fr;gap:32px;padding-top:18px}
@@ -197,8 +197,8 @@ footer{padding:0}
 .metric .k{font-family:var(--ui);font-size:11px;letter-spacing:0;text-transform:none}
 .metric .v{font-size:14px;font-weight:700}
 .buy{padding:14px 2px 2px}
-.add-btn{max-width:none;border-radius:999px;background:#1E5134;box-shadow:none;border-top:none}
-.add-btn:hover{background:#173F28;box-shadow:0 6px 16px rgba(30,81,52,.3)}
+.add-btn{max-width:none;border-radius:999px;background:#5E3B9E;box-shadow:none;border-top:none}
+.add-btn:hover{background:#4A2C80;box-shadow:0 6px 16px rgba(94,59,158,.3)}
 .add-btn:active{transform:translateY(1px);box-shadow:none}
 .add-btn:disabled{opacity:.45;cursor:default;transform:none}
 
@@ -211,12 +211,12 @@ footer{padding:0}
 
 .opt{width:auto;flex:initial;border-radius:14px;padding:10px 10px 12px;box-shadow:0 0 0 1px var(--line),0 2px 4px rgba(24,44,32,.06),0 10px 24px -8px rgba(24,44,32,.18);background:#fff}
 .opt:hover{transform:translateY(-3px);box-shadow:0 0 0 1px var(--line),0 4px 8px rgba(24,44,32,.08),0 18px 32px -10px rgba(24,44,32,.28)}
-.opt.sel{box-shadow:0 0 0 2px #1E5134,0 10px 24px -8px rgba(30,81,52,.35);background:#fff}
+.opt.sel{box-shadow:0 0 0 2px #5E3B9E,0 10px 24px -8px rgba(94,59,158,.35);background:#fff}
 .opt-thumb{aspect-ratio:1/1;border-radius:10px;background:#F6F5F1;margin-bottom:10px}
 .opt-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .opt-name{font-size:13px;font-weight:700}
 .opt-price{font-size:12px;color:var(--muted)}
-.check-mark{background:#1E5134;box-shadow:none}
+.check-mark{background:#5E3B9E;box-shadow:none}
 
 .opt.row{display:flex;align-items:center;gap:12px;padding:12px}
 .opt.row .opt-thumb{width:52px;height:52px;flex:none;margin:0;border-radius:10px}
@@ -250,7 +250,7 @@ footer{padding:0}
 .steps .step-num{color:var(--on-green-muted)}
 footer .strip-it,footer .f-links{color:var(--on-green-muted)}
 footer .strip-it b{color:var(--on-green)}
-.opt.sel{box-shadow:0 0 0 3px #A9DA8C,0 12px 28px -8px rgba(0,0,0,.45)}
+.opt.sel{box-shadow:0 0 0 3px #9C7FD6,0 12px 28px -8px rgba(0,0,0,.45)}
 .opt{box-shadow:0 2px 4px rgba(0,0,0,.10),0 14px 30px -10px rgba(0,0,0,.45)}
 .opt:hover{box-shadow:0 4px 8px rgba(0,0,0,.12),0 22px 38px -12px rgba(0,0,0,.55)}
 .specimen{box-shadow:0 6px 14px rgba(0,0,0,.14),0 36px 60px -20px rgba(0,0,0,.55)}
@@ -302,7 +302,7 @@ footer .strip-it b{color:var(--on-green)}
 
   .check-mark{width:15px;height:15px;font-size:8px;top:4px;right:4px}
   .opt.row .check-mark{top:3px;right:3px}
-  .opt.sel{box-shadow:0 0 0 2px #A9DA8C,0 8px 18px -6px rgba(0,0,0,.45)}
+  .opt.sel{box-shadow:0 0 0 2px #9C7FD6,0 8px 18px -6px rgba(0,0,0,.45)}
   .fgrid{margin:14px 0 20px}
 }
 
@@ -404,7 +404,7 @@ footer .strip-it b{color:var(--on-green)}
 .metric .v{font-size:14px;font-weight:700;line-height:1.2;white-space:normal}
 .ico{flex:none;width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center}
 .ico svg{width:18px;height:18px}
-.ico-h{background:#E6EFE8;color:#1E5134}
+.ico-h{background:#E6EFE8;color:#5E3B9E}
 .ico-l{background:#FFF4D6;color:#C98A0B}
 .ico-w{background:#E3EFFA;color:#2F78C4}
 .buy{grid-area:b;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 0;border-top:1px solid var(--line)}
@@ -432,7 +432,7 @@ footer .strip-it b{color:var(--on-green)}
 /* ── სლოტები: შუა (არჩეული) უფრო დიდი და მკვეთრი ── */
 .reel .opt{width:88%;align-self:center;transform:scale(.88);opacity:.5;filter:saturate(.7)}
 .reel .opt:hover{transform:scale(.9)}
-.reel .opt.sel{transform:scale(1.07);opacity:1;filter:none;z-index:2;box-shadow:0 0 0 3px #A9DA8C,0 0 0 6px rgba(169,218,140,.25),0 14px 30px -8px rgba(0,0,0,.55)}
+.reel .opt.sel{transform:scale(1.07);opacity:1;filter:none;z-index:2;box-shadow:0 0 0 3px #9C7FD6,0 0 0 6px rgba(156,127,214,.25),0 14px 30px -8px rgba(0,0,0,.55)}
 .reel .opt.sel .opt-name{font-weight:800}
 .reel.spinning .opt{filter:blur(1.5px) saturate(.7)}
 .reel-col{position:relative}
@@ -474,7 +474,7 @@ footer .strip-it b{color:var(--on-green)}
   .reel .opt-name{font-size:10px}
   .reel .opt-price{font-size:9px}
   .reel .check-mark{width:13px;height:13px;font-size:7px;top:3px;right:3px}
-  .reel .opt.sel{box-shadow:0 0 0 2px #A9DA8C,0 0 0 4px rgba(169,218,140,.25),0 10px 22px -6px rgba(0,0,0,.55)}
+  .reel .opt.sel{box-shadow:0 0 0 2px #9C7FD6,0 0 0 4px rgba(156,127,214,.25),0 10px 22px -6px rgba(0,0,0,.55)}
   .reel-title{font-size:12px}
   .spin-btn{height:auto;align-self:stretch;margin-top:20px;border-radius:16px;padding:12px 6px 14px}
   .spin-face{width:36px;height:36px;border-radius:11px}
@@ -491,7 +491,7 @@ header{background:#FFFFFF;border-bottom:1px solid var(--line)}
 .steps .step-title,.reel-title{text-shadow:none}
 .reel{background:#F1F4F0;box-shadow:inset 0 8px 16px rgba(24,44,32,.08),inset 0 -8px 16px rgba(24,44,32,.08)}
 .reel .opt{box-shadow:0 0 0 1px var(--line),0 4px 10px -4px rgba(24,44,32,.18)}
-.reel .opt.sel{box-shadow:0 0 0 2px #1E5134,0 0 0 5px rgba(30,81,52,.12),0 12px 24px -8px rgba(24,44,32,.35)}
+.reel .opt.sel{box-shadow:0 0 0 2px #5E3B9E,0 0 0 5px rgba(94,59,158,.12),0 12px 24px -8px rgba(24,44,32,.35)}
 .specimen{box-shadow:0 0 0 1px var(--line),0 4px 10px rgba(24,44,32,.06),0 24px 44px -20px rgba(24,44,32,.28)}
 .cart-btn,.lang-btn{border:1px solid var(--line)}
 
@@ -501,15 +501,15 @@ header{background:#FFFFFF;border-bottom:1px solid var(--line)}
 
 /* ── შემთხვევითი: მხოლოდ კამათელი + წარწერა ქვემოთ ── */
 .spin-btn,.spin-btn::before{animation:none}
-.spin-btn{height:auto;align-self:center;margin-top:28px;padding:0;gap:6px;background:none;box-shadow:none;border-radius:0;overflow:visible;justify-content:center;color:#1E5134}
+.spin-btn{height:auto;align-self:center;margin-top:28px;padding:0;gap:6px;background:none;box-shadow:none;border-radius:0;overflow:visible;justify-content:center;color:#5E3B9E}
 .spin-btn::before{display:none}
 .spin-btn:hover{transform:none}
-.spin-face{width:64px;height:64px;margin:0;border-radius:18px;background:linear-gradient(160deg,#2C7A4E,#1E5134);color:#fff;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 18px -6px rgba(30,81,52,.55);transition:transform .15s}
+.spin-face{width:64px;height:64px;margin:0;border-radius:18px;background:linear-gradient(160deg,#2C7A4E,#5E3B9E);color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 18px -6px rgba(94,59,158,.55);transition:transform .15s}
 .spin-face svg{width:36px;height:36px}
 .spin-btn:hover .spin-face{transform:translateY(-2px) rotate(-6deg)}
 .spin-btn:active .spin-face{transform:scale(.94)}
-.spin-btn .spin-lbl{font-size:11px;font-weight:800;color:#1E5134}
+.spin-btn .spin-lbl{font-size:11px;font-weight:800;color:#5E3B9E}
 @media (max-width:760px){
   .slots{grid-template-columns:repeat(3,minmax(0,1fr)) 62px}
   .spin-btn{align-self:center;margin-top:18px}
@@ -519,7 +519,7 @@ header{background:#FFFFFF;border-bottom:1px solid var(--line)}
 }
 
 /* ── პრევიუ: ოთხკუთხა, მუქი მწვანე პანელი, ღია „ვიტრინა" და ლაიმისფერი ღილაკი ── */
-.specimen{border-radius:0;background:linear-gradient(155deg,#2A6A46 0%,#1E5134 55%,#163E28 100%);color:#fff;
+.specimen{border-radius:0;background:linear-gradient(155deg,#2A6A46 0%,#5E3B9E 55%,#163E28 100%);color:#fff;
   box-shadow:0 2px 6px rgba(22,62,40,.18),0 24px 44px -18px rgba(22,62,40,.55)}
 .viewer{border-radius:0;background:radial-gradient(circle at 50% 42%,#FFFFFF 0%,#EEF5EA 55%,#D7E8D0 100%);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
@@ -533,12 +533,12 @@ header{background:#FFFFFF;border-bottom:1px solid var(--line)}
 .buy{border-top:1px solid rgba(255,255,255,.16)}
 .price-wrap .lab{color:rgba(255,255,255,.68)}
 .price-wrap .num{color:#FFFFFF}
-.add-btn{border-radius:0;background:#B8E986;color:#10301E;font-weight:800;box-shadow:0 6px 16px -6px rgba(0,0,0,.45)}
+.add-btn{border-radius:0;background:#B8E986;color:#3A2266;font-weight:800;box-shadow:0 6px 16px -6px rgba(0,0,0,.45)}
 .add-btn:hover{background:#C9F29B;box-shadow:0 8px 20px -6px rgba(0,0,0,.5)}
 .add-btn:active{transform:translateY(1px)}
 
 /* ── სადა, მსუბუქი სტილი (ინსპირაცია: ღია ფონი, თეთრი ბარათები, ფირუზისფერი აქცენტი) ── */
-:root{--teal:#0E6E6B;--teal-dark:#0A5552;--soft:#EEF3F4;--page:#F4F8F9;--text:#1B2528;--sub:#6B7780;--line:#E6ECEE}
+:root{--teal:#5E3B9E;--teal-dark:#4A2C80;--soft:#F1EDF9;--page:#F8F6FC;--text:#251F33;--sub:#776F88;--line:#ECE7F4}
 body,header{background:var(--page)}
 header{border-bottom:0}
 .cart-btn,.lang-btn{background:var(--soft);border:0;color:var(--text);box-shadow:none}
@@ -550,7 +550,7 @@ footer .strip-it b{color:var(--text)}
 
 /* პრევიუ */
 .specimen{background:#fff;color:var(--text);border-radius:24px;padding:18px;
-  box-shadow:0 1px 2px rgba(16,40,48,.05),0 10px 30px rgba(16,40,48,.06)}
+  box-shadow:0 1px 2px rgba(52,32,90,.05),0 10px 30px rgba(52,32,90,.06)}
 .spec-head .live-badge,.spec-head .dim-tag{color:var(--sub)}
 .viewer{border-radius:18px;background:var(--soft);box-shadow:none}
 .readout{gap:14px}
@@ -567,9 +567,9 @@ footer .strip-it b{color:var(--text)}
 
 /* სლოტები */
 .reel{background:var(--soft);box-shadow:none;border-radius:18px}
-.reel .opt{border-radius:14px;box-shadow:0 1px 2px rgba(16,40,48,.06)}
-.reel .opt.sel{box-shadow:0 0 0 2px var(--teal),0 8px 20px -8px rgba(16,40,48,.25)}
-.reel .opt-thumb{background:#F6F9FA;border-radius:10px}
+.reel .opt{border-radius:14px;box-shadow:0 1px 2px rgba(52,32,90,.06)}
+.reel .opt.sel{box-shadow:0 0 0 2px var(--teal),0 8px 20px -8px rgba(52,32,90,.25)}
+.reel .opt-thumb{background:#FAF8FD;border-radius:10px}
 .check-mark,.reel .check-mark{background:var(--teal)}
 .spin-face{border-radius:16px;background:var(--teal);box-shadow:none}
 .spin-btn .spin-lbl{color:var(--teal)}
@@ -584,13 +584,13 @@ footer .strip-it b{color:var(--text)}
   .add-btn{border-radius:12px}
   .reel{border-radius:14px}
   .reel .opt{border-radius:11px}
-  .reel .opt.sel{box-shadow:0 0 0 2px var(--teal),0 6px 14px -6px rgba(16,40,48,.25)}
+  .reel .opt.sel{box-shadow:0 0 0 2px var(--teal),0 6px 14px -6px rgba(52,32,90,.25)}
   .spin-face{border-radius:14px}
 }
 
 /* ── პრევიუს ჩარჩო: ფირუზისფერი ჩარჩო სათაურის ზოლით, შიგნით თეთრი ბარათი ── */
 .specimen{display:block;background:var(--teal);color:#fff;padding:0 8px 8px;border-radius:30px;
-  box-shadow:0 10px 28px -12px rgba(14,110,107,.45)}
+  box-shadow:0 10px 28px -12px rgba(94,59,158,.45)}
 .spec-head{display:flex;align-items:center;gap:10px;padding:12px 14px 11px;color:#fff}
 .spec-ico{flex:none;width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center}
 .spec-ico svg{width:16px;height:16px}
@@ -605,4 +605,31 @@ footer .strip-it b{color:var(--text)}
   .spec-ico svg{width:14px;height:14px}
   .spec-title{font-size:13.5px}
   .spec-body{border-radius:19px;padding:10px;column-gap:12px;row-gap:8px}
+}
+/* კალათის პანელი იმავე სადა სტილში */
+.drawer{background:var(--page);background-image:none;color:var(--text)}
+.drawer .d-head h3,.drawer .citem-name,.drawer .citem-price,.drawer .total-amount{color:var(--text)}
+.citem-thumb{background:#fff;box-shadow:0 0 0 1px var(--line)}
+.qty{box-shadow:0 0 0 1px var(--line);background:#fff}
+.field input,.field textarea{border-color:var(--line)}
+.field input:focus,.field textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(94,59,158,.18)}
+.btn-primary{background:var(--teal);box-shadow:none}
+.btn-primary:hover{background:var(--teal-dark);box-shadow:none}
+.toast{background:var(--teal-dark);box-shadow:0 6px 18px -6px rgba(52,32,90,.4)}
+:focus-visible{outline-color:var(--teal)}
+
+/* ── შემთხვევითი: გულის ფორმის ღილაკი ── */
+.spin-face{position:relative;width:72px;height:66px;background:none;box-shadow:none;border-radius:0;color:var(--teal)}
+.spin-face .heart{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 6px 10px rgba(94,59,158,.35));transition:transform .2s}
+.spin-face .dice{position:relative;width:28px;height:28px;margin-top:-6px;color:#fff}
+.spin-btn:hover .spin-face{transform:none}
+.spin-btn:hover .spin-face .heart{transform:scale(1.07)}
+.spin-btn:active .spin-face .heart{transform:scale(.94)}
+.spin-btn.busy .spin-face .heart{animation:beat .5s ease-in-out infinite}
+.spin-btn.busy .spin-face .dice{animation:roll .5s linear infinite}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.spin-btn.busy .spin-face .heart,.spin-btn.busy .spin-face .dice{animation:none}}
+@media (max-width:760px){
+  .spin-face{width:58px;height:54px;border-radius:0}
+  .spin-face .dice{width:22px;height:22px;margin-top:-5px}
 }
