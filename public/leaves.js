@@ -9,15 +9,15 @@
 
   // ერთი ტოტი ფოთლებით, ფუძე (0,0)-ზე, იზრდება ზემოთ
   function branch(len, leaves, size) {
-    let d = `<path d="M0,0 Q${len * .12},${-len * .5} ${len * .05},${-len}" stroke="#16301F" stroke-width="5" fill="none"/>`;
+    let d = `<path d="M0,0 Q${len * .12},${-len * .5} ${len * .05},${-len}" stroke="#06140B" stroke-width="5" fill="none"/>`;
     for (let i = 1; i <= leaves; i++) {
       const t = i / (leaves + 1), y = -len * t, x = len * .1 * Math.sin(t * 3);
       for (const side of [-1, 1]) {
         const L = size * rnd(.75, 1.15), W = L * .38, a = side * rnd(35, 65) - 10;
-        d += `<path d="M0,0 C${-W},${-L * .35} ${-W * .6},${-L * .85} 0,${-L} C${W * .6},${-L * .85} ${W},${-L * .35} 0,0Z" fill="#16301F" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${a.toFixed(1)})"/>`;
+        d += `<path d="M0,0 C${-W},${-L * .35} ${-W * .6},${-L * .85} 0,${-L} C${W * .6},${-L * .85} ${W},${-L * .35} 0,0Z" fill="#06140B" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${a.toFixed(1)})"/>`;
       }
     }
-    d += `<path d="M0,0 C-${size * .4},-${size * .4} -${size * .25},-${size * .9} 0,-${size} C${size * .25},-${size * .9} ${size * .4},-${size * .4} 0,0Z" fill="#16301F" transform="translate(${len * .05},${-len})"/>`;
+    d += `<path d="M0,0 C-${size * .4},-${size * .4} -${size * .25},-${size * .9} 0,-${size} C${size * .25},-${size * .9} ${size * .4},-${size * .4} 0,0Z" fill="#06140B" transform="translate(${len * .05},${-len})"/>`;
     return d;
   }
 
@@ -48,5 +48,19 @@
     el.style.setProperty('--delay', (-rnd(0, 6)).toFixed(1) + 's');
     host.appendChild(el);
   });
+  // მზის ლაქები ფოთლებს შორის
+  for (let i = 0; i < 16; i++) {
+    const sp = document.createElement('span');
+    sp.className = 'sun';
+    const r = rnd(60, 190);
+    sp.style.width = sp.style.height = r + 'px';
+    sp.style.left = rnd(-5, 95).toFixed(1) + '%';
+    sp.style.top = rnd(-5, 92).toFixed(1) + '%';
+    sp.style.setProperty('--tx', rnd(-26, 26).toFixed(0) + 'px');
+    sp.style.setProperty('--ty', rnd(-18, 18).toFixed(0) + 'px');
+    sp.style.setProperty('--d', rnd(4, 8).toFixed(1) + 's');
+    sp.style.setProperty('--delay', (-rnd(0, 6)).toFixed(1) + 's');
+    host.appendChild(sp);
+  }
   document.body.prepend(host);
 })();

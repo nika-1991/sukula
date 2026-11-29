@@ -1,5 +1,6 @@
 :root{
-  /* ქაღალდის ღია ფონი, ფოთლების მოძრავი ჩრდილები, ღრმა მწვანე აქცენტი */
+  /* ღრმა მწვანე ფონი შუქჩრდილებით; ბარათები თეთრი; ქაღალდისფერი კალათა */
+  --green:#1F4A33;--green-deep:#12301F;--on-green:#EEF5EC;--on-green-muted:rgba(238,245,236,.62);
   --bg:#EEEEEE;--surface:#FAFAFA;--raised:#FFFFFF;--ink:#1A2B21;
   --muted:#5F6E64;--line:rgba(24,44,32,.12);--hover:rgba(24,44,32,.06);
   --paper:url("paper.jpg");
@@ -14,11 +15,11 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{background-color:var(--bg);background-image:var(--paper);background-size:512px 512px;color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased;line-height:1.5;min-height:100vh}
+body{background-color:var(--green);background-image:var(--paper),radial-gradient(120% 90% at 50% 0%,#2A5E41 0%,var(--green) 45%,var(--green-deep) 100%);background-size:512px 512px,100% 100%;background-blend-mode:multiply,normal;background-attachment:scroll,fixed;color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased;line-height:1.5;min-height:100vh}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1100px;margin:0 auto;padding:0 32px}
 
-header{background-color:var(--bg);background-image:var(--paper);background-size:512px 512px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
+header{background:rgba(18,48,31,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid rgba(238,245,236,.10);position:sticky;top:0;z-index:40}
 .hbar{display:flex;align-items:center;justify-content:space-between;height:68px}
 .brand{display:flex;align-items:center;gap:12px}
 .brand-ico{width:36px;height:36px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:var(--neu-xs)}
@@ -253,3 +254,20 @@ main,footer{position:relative;z-index:1}
   100%{transform:rotate(var(--r)) translate3d(var(--tx),var(--ty),0)}
 }
 @media (prefers-reduced-motion:reduce){.leaf-shade svg{animation:none}}
+
+/* ── მწვანე ფონზე: ტექსტი ბარათების გარეთ ── */
+.steps .step-title{color:var(--on-green);text-shadow:0 2px 10px rgba(0,0,0,.25)}
+.steps .step-num{color:var(--on-green-muted)}
+footer .strip-it,footer .f-links{color:var(--on-green-muted)}
+footer .strip-it b{color:var(--on-green)}
+.opt.sel{box-shadow:0 0 0 3px #A9DA8C,0 12px 28px -8px rgba(0,0,0,.45)}
+.opt{box-shadow:0 2px 4px rgba(0,0,0,.10),0 14px 30px -10px rgba(0,0,0,.45)}
+.opt:hover{box-shadow:0 4px 8px rgba(0,0,0,.12),0 22px 38px -12px rgba(0,0,0,.55)}
+.specimen{box-shadow:0 6px 14px rgba(0,0,0,.14),0 36px 60px -20px rgba(0,0,0,.55)}
+.cart-btn,.lang-btn{border-color:transparent}
+
+/* ── შუქჩრდილი: ფოთლების ჩრდილები + მზის ლაქები ── */
+.leaf-shade svg{opacity:.55;filter:blur(9px)}
+.leaf-shade .sun{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(232,248,190,.55),rgba(232,248,190,.18) 55%,rgba(232,248,190,0));mix-blend-mode:soft-light;filter:blur(6px);will-change:transform,opacity;animation:dapple var(--d) ease-in-out var(--delay) infinite alternate}
+@keyframes dapple{0%{transform:translate3d(0,0,0) scale(1);opacity:.55}100%{transform:translate3d(var(--tx),var(--ty),0) scale(1.12);opacity:1}}
+@media (prefers-reduced-motion:reduce){.leaf-shade .sun{animation:none}}
