@@ -180,6 +180,40 @@ function select(type, id) {
   if (state[type] === id) return;
   state[type] = id;
   renderPreview(true);
+  cheer(pName(byId(type, id)));
+}
+
+/* ---------- არჩევის შეტყობინება: დასახელება + შემთხვევითი ფრაზა ---------- */
+const CHEERS = {
+  ka: [
+    'ცუდი არაა!', 'მშვენიერი არჩევანია!', 'გემოვნება გაქვს 👌', 'აი, ეს მომწონს!', 'ზუსტად შენი სტილია',
+    'ბრავო, თვალი გჭრის!', 'ძალიან ლამაზი იქნება', 'ჩინებულია!', 'ეს უკვე ხელოვნებაა 🎨', 'სწორი გადაწყვეტილება',
+    'იდეალური კომბინაციისკენ მიდიხარ', 'ოჰო, კარგი ნაბიჯია!', 'ესეც ფავორიტია', 'დახვეწილი არჩევანია ✨',
+    'მწვანე თითები გაქვს 🌱', 'კარგად დაფიქრდი, ჩანს', 'ვიღაცას ნამდვილად გაახარებ 😉', 'ვიღაც დღეს გაიღიმებს 😊',
+    'ასეთი საჩუქრის მერე პაემანი გარანტირებულია 😉', 'ეს გული მოიგებს 💜', 'რომანტიკოსი ჩანხარ 😏',
+    'ვინც მიიღებს, შენზე იფიქრებს 😉', 'ეს ნამდვილად შთაბეჭდილებას მოახდენს 😎', 'ფლირტის დონე: ექსპერტი 😉',
+    'თვალს ვერ მოაშორებენ 😍', 'ესეც შენსავით მომხიბვლელია 😉'
+  ],
+  en: [
+    'Not bad!', 'Lovely choice!', 'You have taste 👌', 'Now that I like!', 'So your style',
+    'Great eye!', 'This will look beautiful', 'Excellent!', 'Pure art 🎨', 'Good call',
+    'Heading for the perfect combo', 'Ooh, nice move!', 'A favourite of ours', 'Refined choice ✨',
+    'Green fingers 🌱', 'Someone is going to be very happy 😉', 'Someone will smile today 😊',
+    'A second date is guaranteed 😉', 'This one wins hearts 💜', 'You romantic, you 😏',
+    'They will think of you every time 😉', 'This will impress 😎', 'Flirting level: expert 😉',
+    'They won\'t take their eyes off it 😍', 'Charming, just like you 😉'
+  ]
+};
+let lastCheer = -1, cheerT;
+function cheer(name) {
+  const list = CHEERS[lang] || CHEERS.ka;
+  let i;
+  do { i = Math.floor(Math.random() * list.length); } while (i === lastCheer && list.length > 1);
+  lastCheer = i;
+  const el = $('cheer');
+  el.innerHTML = `<b>${esc(name)}</b><span>${esc(list[i])}</span>`;
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  clearTimeout(cheerT); cheerT = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
 // ერთი ასლის სიმაღლე (პიქსელებში)
@@ -256,6 +290,7 @@ function spinReel(type, delay) {
     const target = reel.querySelector(`.opt[data-copy="${MID + 2}"][data-id="${id}"]`);
     const start = reel.scrollTop, end = topFor(reel, target);
     const dur = 1300 + delay;
+    Sfx.whirr(dur);
     reel.dataset.spinning = '1';
     reel.style.scrollSnapType = 'none';
     reel.classList.add('spinning');
@@ -286,6 +321,7 @@ $('spinBtn').addEventListener('click', async () => {
     syncSel();
   } else {
     await Promise.all(TYPES.map((t, i) => spinReel(t, i * 300)));
+    const c = cur(); if (c.plant && c.pot) cheer(pName(c.plant) + ' · ' + pName(c.pot));
   }
   renderPreview(true);
   btn.disabled = false; btn.classList.remove('busy');

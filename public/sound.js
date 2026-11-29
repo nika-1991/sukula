@@ -1,94 +1,139 @@
 /* სუკულა — ხმები (Web Audio, ფაილების გარეშე)
-   ტრიალი: ზუსტი მექანიზმის რბილი „ტიკი" (როგორც ძვირფასი საათის თავაკის ან კარგი ბორბლის ხრახნის ხმა),
-   გაჩერება: მკვრივი, ხავერდოვანი „თოკ", არჩევა: მსუბუქი შეხება, კალათა: ნაზი ორნოტიანი ზარი. */
+   ტრიალი: ზუსტი ლითონის მექანიზმი — თითო „კბილი" აწყობილია რამდენიმე რეზონანსული
+   ტონით (როგორც ნამდვილ ფოლადის დეტალს აქვს), ქვეშ საკისრის რბილი გუგუნი და მცირე სივრცის რევერბი. */
 (function () {
-  let ctx = null, master = null, noiseBuf = null;
+  let ctx = null, master = null, dry = null, wet = null, noiseBuf = null;
   let on = true;
   try { on = localStorage.getItem('sukula_sound') !== 'off'; } catch (e) {}
+
+  function makeIR(sec) {
+    const len = Math.floor(ctx.sampleRate * sec), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = ir.getChannelData(ch);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
+    }
+    return ir;
+  }
 
   function init() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return true; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
     ctx = new AC();
-    master = ctx.createGain();
-    master.gain.value = 0.55;
-    // რბილი კომპრესია, რომ სამი სვეტის ერთდროული ტიკი არ „დაიმტვრეს"
     const comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -18; comp.ratio.value = 4; comp.attack.value = 0.002; comp.release.value = 0.08;
-    master.connect(comp).connect(ctx.destination);
-    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.25, ctx.sampleRate);
+    comp.threshold.value = -16; comp.knee.value = 8; comp.ratio.value = 3.5; comp.attack.value = 0.003; comp.release.value = 0.12;
+    const out = ctx.createGain(); out.gain.value = 0.9;
+    comp.connect(out).connect(ctx.destination);
+    master = ctx.createGain(); master.gain.value = 0.7;
+    dry = ctx.createGain(); dry.gain.value = 1;
+    wet = ctx.createGain(); wet.gain.value = 0.22;
+    const verb = ctx.createConvolver(); verb.buffer = makeIR(0.45);
+    const tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 6500;
+    master.connect(dry).connect(comp);
+    master.connect(tone).connect(verb).connect(wet).connect(comp);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     return true;
   }
   const ready = () => on && init();
 
-  function noise(t, dur, type, freq, q, gain) {
-    const src = ctx.createBufferSource(); src.buffer = noiseBuf;
+  function env(g, t, peak, attack, decay) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
+  }
+  // ერთი რეზონანსული „მოდა": სინუსი ექსპონენციალური ჩაქრობით
+  function mode(t, f, peak, decay) {
+    const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+    const g = ctx.createGain(); env(g, t, peak, 0.0008, decay);
+    o.connect(g).connect(master); o.start(t); o.stop(t + decay + 0.03);
+  }
+  function burst(t, dur, type, freq, q, peak) {
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf;
     const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(gain, t + 0.0015);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(f).connect(g).connect(master);
-    src.start(t, Math.random() * 0.2); src.stop(t + dur + 0.02);
+    const g = ctx.createGain(); env(g, t, peak, 0.0006, dur);
+    s.connect(f).connect(g).connect(master);
+    s.start(t, Math.random() * 1.5); s.stop(t + dur + 0.03);
   }
-  function tone(t, f0, f1, dur, gain, type) {
-    const o = ctx.createOscillator(); o.type = type || 'sine';
-    o.frequency.setValueAtTime(f0, t);
-    if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(gain, t + 0.003);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(master);
-    o.start(t); o.stop(t + dur + 0.02);
+  function thump(t, f0, f1, dur, peak) {
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = ctx.createGain(); env(g, t, peak, 0.002, dur);
+    o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.03);
   }
+
+  // ფოლადის პატარა დეტალის არაჰარმონიული რეზონანსები
+  const STEEL = [1, 1.58, 2.31, 3.07, 4.12];
 
   const Sfx = {
     get on() { return on; },
     set(v) { on = !!v; try { localStorage.setItem('sukula_sound', on ? 'on' : 'off'); } catch (e) {} if (on) init(); },
-    // ტრიალის ერთი „კბილი"; voice = სვეტის ნომერი (ოდნავ განსხვავებული ტემბრი)
+
+    // ტრიალის ერთი „კბილი"; voice = სვეტი (ოდნავ სხვა ტონი), soft = ხელით სქროლვა
     tick(voice = 0, soft = false) {
       if (!ready()) return;
-      const t = ctx.currentTime + 0.001, k = soft ? 0.5 : 1;
-      const f = 3400 + voice * 380 + Math.random() * 120;
-      noise(t, 0.018, 'bandpass', f, 9, 0.5 * k);        // ლითონის ზუსტი „ტიკ"
-      tone(t, 1900 + voice * 140, 1500, 0.025, 0.05 * k); // პატარა რეზონანსი
-      tone(t, 210, 150, 0.03, 0.12 * k);                  // მექანიზმის სხეული
+      const t = ctx.currentTime + 0.002, k = soft ? 0.55 : 1;
+      const base = (2150 + voice * 170) * (1 + (Math.random() - 0.5) * 0.012);
+      burst(t, 0.004, 'highpass', 2500, 0.7, 0.22 * k);                 // დარტყმის მომენტი
+      STEEL.forEach((r, i) => mode(t, base * r, (0.075 / (i + 1)) * k, 0.045 - i * 0.007));
+      thump(t, 340, 190, 0.028, 0.09 * k);                            // სხეულის მცირე „ჩაჯდომა"
+      burst(t + 0.011, 0.006, 'bandpass', 5200, 3, 0.05 * k);         // ბიძგის დაბრუნება
     },
-    // სვეტის გაჩერება
+
+    // ტრიალის ფონი: საკისრის რბილი, დაბალი გუგუნი, ნელდება ტრიალთან ერთად
+    whirr(dur) {
+      if (!ready()) return;
+      const t = ctx.currentTime + 0.002, d = dur / 1000;
+      const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+      const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.4;
+      f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(260, t + d);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.05, t + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + d + 0.05);
+    },
+
+    // სვეტის გაჩერება: მძიმე, ზუსტი „ჩაკეტვა"
     stop(voice = 0) {
       if (!ready()) return;
-      const t = ctx.currentTime + 0.001;
-      tone(t, 150 - voice * 10, 70, 0.16, 0.42);
-      noise(t, 0.05, 'lowpass', 1200, 0.7, 0.35);
-      noise(t, 0.012, 'bandpass', 4200, 6, 0.25);
+      const t = ctx.currentTime + 0.002, b = 640 - voice * 40;
+      burst(t, 0.006, 'highpass', 1800, 0.7, 0.28);
+      [1, 1.47, 2.09, 2.86].forEach((r, i) => mode(t, b * r, 0.12 / (i + 1), 0.14 - i * 0.025));
+      thump(t, 150, 72, 0.16, 0.38);
+      burst(t + 0.018, 0.03, 'lowpass', 900, 0.8, 0.12);
     },
-    // ბერკეტის/ღილაკის დაჭერა: მექანიზმის „დაძვრა"
+
+    // გულზე დაჭერა: მექანიზმის მოზიდვა (სამი სწრაფი კბილი + ზამბარა)
     wind() {
       if (!ready()) return;
-      const t = ctx.currentTime + 0.001;
-      for (let i = 0; i < 4; i++) noise(t + i * 0.035, 0.014, 'bandpass', 2800 + i * 260, 8, 0.32);
-      tone(t, 95, 140, 0.18, 0.18, 'triangle');
+      const t = ctx.currentTime + 0.002;
+      [0, 0.045, 0.085].forEach((d, i) => {
+        const base = 1700 + i * 260;
+        STEEL.slice(0, 3).forEach((r, j) => mode(t + d, base * r, 0.06 / (j + 1), 0.035));
+        burst(t + d, 0.004, 'highpass', 2500, 0.7, 0.16);
+      });
+      thump(t, 90, 150, 0.2, 0.14);
     },
+
     tap() {
       if (!ready()) return;
-      const t = ctx.currentTime + 0.001;
-      tone(t, 900, 620, 0.06, 0.12);
-      noise(t, 0.01, 'bandpass', 3000, 5, 0.18);
+      const t = ctx.currentTime + 0.002;
+      [1, 2.4].forEach((r, i) => mode(t, 1250 * r, 0.07 / (i + 1), 0.05));
+      thump(t, 520, 300, 0.04, 0.08);
     },
+
     chime() {
       if (!ready()) return;
-      const t = ctx.currentTime + 0.001;
-      [[880, 0], [1318.5, 0.09]].forEach(([f, d]) => {
-        tone(t + d, f, f, 0.55, 0.16);
-        tone(t + d, f * 2, f * 2, 0.25, 0.035);
+      const t = ctx.currentTime + 0.002;
+      [[880, 0], [1318.5, 0.1]].forEach(([f, d]) => {
+        mode(t + d, f, 0.13, 0.8);
+        mode(t + d, f * 2.01, 0.03, 0.35);
+        mode(t + d, f * 3.0, 0.012, 0.2);
       });
     }
   };
   window.Sfx = Sfx;
-  // iOS/Safari: ხმის ჩართვა პირველი შეხებისას
   ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { if (on) init(); }, { once: true, passive: true }));
 })();
