@@ -731,3 +731,4 @@ footer .strip-it b{color:var(--text)}
 }
 @media (max-width:760px){.pick-grid{grid-template-columns:repeat(4,76px);justify-content:space-between;row-gap:10px}}
 @media (max-width:760px){.picker,.stage{align-self:stretch;width:100%}}
+.specimen{background:linear-gradient(160deg,#4A2B85 0%,#3B2170 100%);box-shadow:0 12px 30px -12px rgba(59,33,112,.55)}
