@@ -77,26 +77,41 @@
     </div>
   </div>
 
-  <div class="slots" id="slots">
-    <div class="reel-col">
-      <div class="reel-title"><span class="step-num">01</span><span data-i18n="plantS">მცენარე</span></div>
-      <div class="reel" id="plantCar" data-type="plant"></div>
+  <div class="picker">
+    <div class="tabs" role="tablist">
+      <button class="tab on" role="tab" data-tab="plant" aria-selected="true"><span data-i18n="plantS">მცენარე</span></button>
+      <button class="tab" role="tab" data-tab="pot" aria-selected="false"><span data-i18n="potS">ქოთანი</span></button>
+      <button class="tab" role="tab" data-tab="pkg" aria-selected="false"><span data-i18n="pkgS">შეფუთვა</span></button>
+      <button class="tab tab-game" role="tab" data-tab="game" aria-selected="false"><svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21.2S1.5 14.6 1.5 7.6A5.6 5.6 0 0 1 12 4.7a5.6 5.6 0 0 1 10.5 2.9c0 7-10.5 13.6-10.5 13.6Z" fill="currentColor"/></svg><span data-i18n="game">თამაში</span></button>
     </div>
-    <div class="reel-col">
-      <div class="reel-title"><span class="step-num">02</span><span data-i18n="potS">ქოთანი</span></div>
-      <div class="reel" id="potCar" data-type="pot"></div>
+    <div class="tab-panels">
+      <div class="panel on" data-panel="plant"><div class="pick-grid" id="plantGrid" data-type="plant"></div></div>
+      <div class="panel" data-panel="pot"><div class="pick-grid" id="potGrid" data-type="pot"></div></div>
+      <div class="panel" data-panel="pkg"><div class="pick-grid" id="pkgGrid" data-type="pkg"></div></div>
+      <div class="panel panel-game" data-panel="game">
+        <div class="slots" id="slots">
+          <div class="reel-col">
+            <div class="reel-title"><span class="step-num">01</span><span data-i18n="plantS">მცენარე</span></div>
+            <div class="reel" id="plantCar" data-type="plant"></div>
+          </div>
+          <div class="reel-col">
+            <div class="reel-title"><span class="step-num">02</span><span data-i18n="potS">ქოთანი</span></div>
+            <div class="reel" id="potCar" data-type="pot"></div>
+          </div>
+          <div class="reel-col">
+            <div class="reel-title"><span class="step-num">03</span><span data-i18n="pkgS">შეფუთვა</span></div>
+            <div class="reel" id="pkgCar" data-type="pkg"></div>
+          </div>
+          <button class="spin-btn" id="spinBtn" type="button" aria-label="შემთხვევითი არჩევა">
+            <span class="spin-face" aria-hidden="true">
+              <svg class="heart" viewBox="0 0 24 22"><path d="M12 21.2S1.5 14.6 1.5 7.6A5.6 5.6 0 0 1 12 4.7a5.6 5.6 0 0 1 10.5 2.9c0 7-10.5 13.6-10.5 13.6Z" fill="currentColor"/></svg>
+              <svg class="dice" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9" r="1.5" fill="currentColor"/><circle cx="15" cy="9" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="9" cy="15" r="1.5" fill="currentColor"/><circle cx="15" cy="15" r="1.5" fill="currentColor"/></svg>
+            </span>
+            <span class="spin-lbl" data-i18n="spin">შემთხვევით</span>
+          </button>
+        </div>
+      </div>
     </div>
-    <div class="reel-col">
-      <div class="reel-title"><span class="step-num">03</span><span data-i18n="pkgS">შეფუთვა</span></div>
-      <div class="reel" id="pkgCar" data-type="pkg"></div>
-    </div>
-    <button class="spin-btn" id="spinBtn" type="button" aria-label="შემთხვევითი არჩევა">
-      <span class="spin-face" aria-hidden="true">
-        <svg class="heart" viewBox="0 0 24 22"><path d="M12 21.2S1.5 14.6 1.5 7.6A5.6 5.6 0 0 1 12 4.7a5.6 5.6 0 0 1 10.5 2.9c0 7-10.5 13.6-10.5 13.6Z" fill="currentColor"/></svg>
-        <svg class="dice" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9" r="1.5" fill="currentColor"/><circle cx="15" cy="9" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="9" cy="15" r="1.5" fill="currentColor"/><circle cx="15" cy="15" r="1.5" fill="currentColor"/></svg>
-      </span>
-      <span class="spin-lbl" data-i18n="spin">შემთხვევით</span>
-    </button>
   </div>
 </section>
 

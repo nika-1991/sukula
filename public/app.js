@@ -29,7 +29,7 @@ const T = {
     keepOn: 'გააგრძელე', noProducts: 'პროდუქტები არ არის. დაამატე ადმინ-პანელში.',
     loadFail: 'პროდუქტები ვერ ჩაიტვირთა',
     delivery: '↳ <b>უფასო მიწოდება</b>&nbsp;₾80-დან', contact: 'კონტაქტი',
-    plantS: 'მცენარე', potS: 'ქოთანი', pkgS: 'შეფუთვა', spin: 'შემთხვევით',
+    plantS: 'მცენარე', potS: 'ქოთანი', pkgS: 'შეფუთვა', spin: 'შემთხვევით', game: 'თამაში',
     sumLabel: 'სულ', mH_lbl: 'სიმაღლე', mL_lbl: 'განათება', mW_lbl: 'მორწყვა', livePrev: 'ცოცხალი პრევიუ'
   },
   en: {
@@ -46,7 +46,7 @@ const T = {
     keepOn: 'Continue', noProducts: 'No products yet. Add them in the admin panel.',
     loadFail: 'Could not load products',
     delivery: '↳ <b>Free delivery</b>&nbsp;from ₾80', contact: 'Contact',
-    plantS: 'Plant', potS: 'Pot', pkgS: 'Wrap', spin: 'Random',
+    plantS: 'Plant', potS: 'Pot', pkgS: 'Wrap', spin: 'Random', game: 'Game',
     sumLabel: 'Total', mH_lbl: 'Height', mL_lbl: 'Light', mW_lbl: 'Water', livePrev: 'Live Preview'
   }
 };
@@ -121,14 +121,51 @@ function buildOpts() {
   document.querySelectorAll('.reel .opt').forEach(el => el.addEventListener('click', () => {
     centerItem(el, true);
   }));
+  buildGrids();
   requestAnimationFrame(sizeReels);
 }
+
+/* ---------- ჩანართები: მცენარე / ქოთანი / შეფუთვა / თამაში ---------- */
+const gridOf = type => $(type + 'Grid');
+function buildGrids() {
+  TYPES.forEach(type => {
+    gridOf(type).innerHTML = DATA[type].map(p => `
+      <button class="opt gcard" data-type="${type}" data-id="${p.id}">
+        <div class="opt-thumb">${thumb(type, p)}</div>
+        <div class="opt-txt">
+          <div class="opt-name">${esc(pName(p))}</div>
+          <div class="opt-price">${p.price ? GEL(p.price) : T[lang].free}</div>
+        </div>
+        <div class="check-mark">✓</div>
+      </button>`).join('');
+    gridOf(type).querySelectorAll('.gcard').forEach(el => el.addEventListener('click', () => {
+      select(type, Number(el.dataset.id));
+      centerSelected(type); markCenter(reelOf(type));
+    }));
+  });
+  syncGrids();
+}
+function syncGrids() {
+  document.querySelectorAll('.gcard').forEach(el =>
+    el.classList.toggle('sel', state[el.dataset.type] === Number(el.dataset.id)));
+}
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(t => {
+    const on = t.dataset.tab === name;
+    t.classList.toggle('on', on); t.setAttribute('aria-selected', on);
+  });
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.dataset.panel === name));
+  if (name === 'game') requestAnimationFrame(sizeReels);
+  try { localStorage.setItem('sukula_tab', name); } catch (e) {}
+}
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));
+try { const t = localStorage.getItem('sukula_tab'); if (t) showTab(t); } catch (e) {}
 
 // სვეტის სიმაღლე ტელეფონზე ეკრანს ერგება: შუა ბარათი ზუსტად ცენტრში რომ მოხვდეს
 function sizeReels() {
   TYPES.forEach(t => {
     const reel = reelOf(t), it = reel.querySelector('.opt');
-    if (!it) return;
+    if (!it || !reel.clientHeight) return;
     const pad = Math.max(0, (reel.clientHeight - it.offsetHeight) / 2);
     reel.style.paddingTop = reel.style.paddingBottom = pad + 'px';
     centerSelected(t); markCenter(reel);
@@ -247,6 +284,7 @@ function curPrice() { const c = cur(); return (c.plant?.price || 0) + (c.pot?.pr
 const complete = c => c.plant && c.pot && c.pkg;
 
 function renderPreview(anim) {
+  syncGrids();
   const c = cur();
   if (!complete(c)) {
     $('previewWrap').innerHTML = `<p style="opacity:.6;padding:40px;text-align:center">${T[lang].noProducts}</p>`;
