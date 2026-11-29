@@ -766,3 +766,24 @@ footer .strip-it b{color:var(--text)}
 .cd-msg{font-size:14px;font-weight:700;color:#3B2170;max-width:95%;line-height:1.3}
 @media (max-width:760px){.cd-num{font-size:60px}.cd-msg{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.cd-num.pop{animation:none}}
+
+/* ── ქვედა პანელი: მდიდრული ნაცრისფერი (გრაფიტი + შამპანურისფერი ხაზი) ── */
+:root{--panel:#F3F2EF}
+.tabs{background:linear-gradient(180deg,#3A3C41 0%,#2A2C30 100%)}
+.tab,.tab-game{color:rgba(255,255,255,.72)}
+.tab:hover{color:#fff;background:rgba(255,255,255,.06)}
+.tab.on,.tab-game.on{background:var(--panel);color:#2A2C30;box-shadow:inset 0 3px 0 #C8A96A}
+.tab-panels{background:var(--panel);box-shadow:0 0 0 1px rgba(42,44,48,.10),0 14px 28px -16px rgba(30,30,35,.35)}
+.panel-game .reel{background:#E7E5E0}
+
+/* ── პრევიუ: სქელი ჩარჩოს გარეშე, თეთრი ბარათი ჩრდილებით „ამოწეული" ── */
+.specimen{background:#fff;color:var(--text);padding:0;border-radius:24px;
+  box-shadow:0 1px 2px rgba(40,30,70,.06),0 6px 14px -4px rgba(40,30,70,.10),0 26px 48px -18px rgba(40,30,70,.28)}
+.spec-head{color:var(--text);padding:14px 16px 0}
+.spec-ico{background:var(--soft);color:#5E3B9E}
+.spec-head .dim-tag{color:var(--sub)}
+.spec-body{background:transparent;border-radius:0;box-shadow:none}
+@media (max-width:760px){
+  .specimen{padding:0;border-radius:20px}
+  .spec-head{padding:10px 12px 0}
+}

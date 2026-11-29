@@ -290,7 +290,6 @@ function spinReel(type, delay) {
     const target = reel.querySelector(`.opt[data-copy="${MID + 2}"][data-id="${id}"]`);
     const start = reel.scrollTop, end = topFor(reel, target);
     const dur = 2300 + delay;
-    Sfx.gears(dur, TYPES.indexOf(type));
     reel.dataset.spinning = '1';
     reel.style.scrollSnapType = 'none';
     reel.classList.add('spinning');
@@ -342,10 +341,12 @@ $('spinBtn').addEventListener('click', async () => {
   if (btn.disabled) return;
   btn.disabled = true; btn.classList.add('busy');
   Sfx.wind();
+  clearTimeout(cheerT); $('cheer').classList.remove('show');
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     TYPES.forEach(t => { const a = DATA[t]; if (a.length) state[t] = a[Math.floor(Math.random() * a.length)].id; centerSelected(t); });
     syncSel();
   } else {
+    Sfx.gears(3000);
     const cd = countdown(3000);
     await Promise.all(TYPES.map((t, i) => spinReel(t, i * 350)));
     await cd;
