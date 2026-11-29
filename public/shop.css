@@ -321,3 +321,50 @@ footer .strip-it b{color:var(--on-green)}
   .opt.sel{box-shadow:0 0 0 2px #A9DA8C,0 8px 18px -6px rgba(0,0,0,.45)}
   .fgrid{margin:14px 0 20px}
 }
+
+/* ── ტელეფონი: პრევიუ + სამი ჰორიზონტალურად სასქროლი ზოლი ── */
+@media (max-width:760px){
+  .specimen{display:block;padding:10px}
+  .viewer{width:100%;height:auto;aspect-ratio:16/10;border-radius:12px}
+  #previewWrap{width:62%;height:92%}
+  .chips{padding:8px 0 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .readout{grid-template-columns:repeat(3,1fr);padding:6px 0 0}
+  .metric .k{font-size:10px}
+  .metric .v{font-size:12px}
+  .buy{padding-top:8px}
+  .price-wrap .num{font-size:22px}
+  .add-btn{padding:10px 16px;font-size:13px;flex:1;max-width:none}
+
+  .steps{gap:10px}
+  .card-grid,.row-grid{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
+    margin:0 calc(-1 * max(10px,env(safe-area-inset-left,0px)));padding:3px max(10px,env(safe-area-inset-left,0px)) 6px;
+    scroll-padding-left:max(10px,env(safe-area-inset-left,0px))}
+  .card-grid::-webkit-scrollbar,.row-grid::-webkit-scrollbar{display:none}
+  .card-grid .opt,.row-grid .opt{flex:0 0 92px;width:92px;scroll-snap-align:start}
+  .opt.row{display:block;padding:4px 4px 5px}
+  .opt.row .opt-thumb,.card-grid .opt-thumb{width:100%;height:auto;aspect-ratio:1/1;margin:0 0 3px;border-radius:7px}
+  .opt.row .check-mark{top:4px;right:4px}
+}
+@media (max-width:760px){
+  .viewer{aspect-ratio:2.3/1}
+  #previewWrap{width:46%;height:94%}
+  .chips{display:none}
+  .readout{display:flex;justify-content:space-between;gap:8px;padding:6px 2px 0}
+  .metric{display:flex;align-items:baseline;gap:4px;min-width:0}
+  .metric .k{font-size:10px}
+  .metric .v{font-size:11px}
+  .buy{padding-top:6px}
+  .price-wrap .num{font-size:20px}
+  .add-btn{padding:9px 14px}
+  .steps{gap:6px}
+  .step-head{margin-bottom:3px}
+  .card-grid .opt,.row-grid .opt{flex-basis:74px;width:74px;padding:3px 3px 4px}
+  .card-grid .opt-name,.opt.row .opt-name{font-size:9.5px}
+  .card-grid .opt-price,.opt.row .opt-price{font-size:9px}
+  .check-mark{width:14px;height:14px;font-size:7px}
+}
+@media (max-width:760px){
+  .viewer{aspect-ratio:2.6/1}
+  .opt.row .opt-thumb,.card-grid .opt-thumb{aspect-ratio:5/4}
+}
