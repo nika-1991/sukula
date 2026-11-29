@@ -871,3 +871,10 @@ header .hbar{position:relative;z-index:1}
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 110' preserveAspectRatio='none'%3E%3Cpath d='M0,0 H300 C289,17 277,30 253,40 C223,52 214,74 186,84 C154,96 128,80 96,92 C67,102 38,103 0,96 Z' fill='black'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 110' preserveAspectRatio='none'%3E%3Cpath d='M0,0 H300 C289,17 277,30 253,40 C223,52 214,74 186,84 C154,96 128,80 96,92 C67,102 38,103 0,96 Z' fill='black'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
 .logo-blob-paper{background:linear-gradient(rgba(255,255,255,.38),rgba(255,255,255,.38)),url("paper.jpg") 0 0/380px 380px,#fff}
 .logo-blob-paper{background:#fff}
+/* ლოგო ოდნავ პატარა და მაღლა; თეთრი ფორმაც პატარა */
+#logoImg{height:46px!important;transform:translateY(-6px)}
+.logo-blob{width:max(250px,calc((100vw - 1100px) / 2 + 32px + 101px + 100px));height:92px}
+@media (max-width:760px){
+  #logoImg{height:28px!important;transform:translateY(-5px)}
+  .logo-blob{width:150px;height:52px}
+}
