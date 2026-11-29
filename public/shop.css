@@ -536,3 +536,54 @@ header{background:#FFFFFF;border-bottom:1px solid var(--line)}
 .add-btn{border-radius:0;background:#B8E986;color:#10301E;font-weight:800;box-shadow:0 6px 16px -6px rgba(0,0,0,.45)}
 .add-btn:hover{background:#C9F29B;box-shadow:0 8px 20px -6px rgba(0,0,0,.5)}
 .add-btn:active{transform:translateY(1px)}
+
+/* ── სადა, მსუბუქი სტილი (ინსპირაცია: ღია ფონი, თეთრი ბარათები, ფირუზისფერი აქცენტი) ── */
+:root{--teal:#0E6E6B;--teal-dark:#0A5552;--soft:#EEF3F4;--page:#F4F8F9;--text:#1B2528;--sub:#6B7780;--line:#E6ECEE}
+body,header{background:var(--page)}
+header{border-bottom:0}
+.cart-btn,.lang-btn{background:var(--soft);border:0;color:var(--text);box-shadow:none}
+.cart-cnt{background:var(--teal)}
+.reel-title{color:var(--text)}
+.reel-title .step-num{color:var(--sub)}
+footer .strip-it,footer .f-links{color:var(--sub)}
+footer .strip-it b{color:var(--text)}
+
+/* პრევიუ */
+.specimen{background:#fff;color:var(--text);border-radius:24px;padding:18px;
+  box-shadow:0 1px 2px rgba(16,40,48,.05),0 10px 30px rgba(16,40,48,.06)}
+.spec-head .live-badge,.spec-head .dim-tag{color:var(--sub)}
+.viewer{border-radius:18px;background:var(--soft);box-shadow:none}
+.readout{gap:14px}
+.ico{width:44px;height:40px;border-radius:12px;background:var(--soft)}
+.ico svg{width:20px;height:20px}
+.ico-h,.ico-l,.ico-w{color:var(--teal)}
+.metric .k{color:var(--sub);font-size:12px}
+.metric .v{color:var(--text);font-size:15px;font-weight:600}
+.buy{border-top:1px solid var(--line)}
+.price-wrap .lab{color:var(--sub)}
+.price-wrap .num{color:var(--text);font-weight:700}
+.add-btn{border-radius:14px;background:var(--teal);color:#fff;font-weight:700;box-shadow:none}
+.add-btn:hover{background:var(--teal-dark);box-shadow:none}
+
+/* სლოტები */
+.reel{background:var(--soft);box-shadow:none;border-radius:18px}
+.reel .opt{border-radius:14px;box-shadow:0 1px 2px rgba(16,40,48,.06)}
+.reel .opt.sel{box-shadow:0 0 0 2px var(--teal),0 8px 20px -8px rgba(16,40,48,.25)}
+.reel .opt-thumb{background:#F6F9FA;border-radius:10px}
+.check-mark,.reel .check-mark{background:var(--teal)}
+.spin-face{border-radius:16px;background:var(--teal);box-shadow:none}
+.spin-btn .spin-lbl{color:var(--teal)}
+
+@media (max-width:760px){
+  .specimen{border-radius:20px;padding:12px}
+  .viewer{border-radius:14px}
+  .ico{width:38px;height:34px;border-radius:10px}
+  .ico svg{width:18px;height:18px}
+  .metric .k{font-size:11px}
+  .metric .v{font-size:13.5px}
+  .add-btn{border-radius:12px}
+  .reel{border-radius:14px}
+  .reel .opt{border-radius:11px}
+  .reel .opt.sel{box-shadow:0 0 0 2px var(--teal),0 6px 14px -6px rgba(16,40,48,.25)}
+  .spin-face{border-radius:14px}
+}
