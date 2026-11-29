@@ -1,6 +1,5 @@
 /* სუკულა — ხმები (Web Audio, ფაილების გარეშე)
-   ტრიალი: ზუსტი ლითონის მექანიზმი — თითო „კბილი" აწყობილია რამდენიმე რეზონანსული
-   ტონით (როგორც ნამდვილ ფოლადის დეტალს აქვს), ქვეშ საკისრის რბილი გუგუნი და მცირე სივრცის რევერბი. */
+   ტრიალი: ზეთიანი კბილანური მექანიზმი (სპილენძის კბილები + კბილანების დაბალი ტონი + მცირე რევერბი). */
 (function () {
   let ctx = null, master = null, dry = null, wet = null, noiseBuf = null;
   let on = true;
@@ -81,28 +80,64 @@
       burst(t + 0.011, 0.006, 'bandpass', 5200, 3, 0.05 * k);         // ბიძგის დაბრუნება
     },
 
-    // ტრიალის ფონი: საკისრის რბილი, დაბალი გუგუნი, ნელდება ტრიალთან ერთად
-    whirr(dur) {
+    // ტრიალი: ზეთიანი, ზუსტი კბილანური მექანიზმი. კბილების სიხშირე მიჰყვება სვეტის სიჩქარეს
+    // (easeOut-ის წარმოებული), ამიტომ მექანიზმი თანაბრად ნელდება და ჩერდება.
+    gears(durMs, voice = 0) {
       if (!ready()) return;
-      const t = ctx.currentTime + 0.002, d = dur / 1000;
-      const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
-      const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.4;
-      f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(260, t + d);
+      const t0 = ctx.currentTime + 0.01, D = durMs / 1000;
+      const speed = k => 3 * (1 - k) * (1 - k);            // easeOut' (0..3)
+      const r0 = 26 + voice * 3;                             // კბილი/წამში საშუალო სიჩქარეზე
+      const toothF = 980 + voice * 70;                       // სპილენძის კბილის რეზონანსი
+      // კბილების მოდება
+      let t = 0;
+      while (t < D) {
+        const k = t / D, v = speed(k);
+        const rate = r0 * v;
+        if (rate < 3) break;
+        const at = t0 + t, a = Math.min(1, 0.45 + v / 3);   // სწრაფად — ოდნავ უფრო ძლიერი
+        const tf = toothF * (1 + (Math.random() - 0.5) * 0.02);
+        mode(at, tf, 0.05 * a, 0.022);
+        mode(at, tf * 1.53, 0.022 * a, 0.016);
+        mode(at, tf * 0.5, 0.03 * a, 0.03);
+        burst(at, 0.003, 'bandpass', 2600, 1.2, 0.06 * a);
+        t += 1 / rate;
+      }
+      // კბილანების „სიმღერა" — მოდების სიხშირის დაბალი ტონი, ფილტრით დარბილებული
+      const o = ctx.createOscillator(); o.type = 'sawtooth';
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520; lp.Q.value = 0.9;
       const g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.05, t + 0.08);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-      s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + d + 0.05);
+      const N = 32, fr = new Float32Array(N), gn = new Float32Array(N);
+      for (let i = 0; i < N; i++) { const v = speed(i / (N - 1)); fr[i] = Math.max(30, r0 * v * 2.2 + 30); gn[i] = 0.0001 + 0.026 * (v / 3); }
+      o.frequency.setValueCurveAtTime(fr, t0, D);
+      g.gain.setValueCurveAtTime(gn, t0, D);
+      o.connect(lp).connect(g).connect(master); o.start(t0); o.stop(t0 + D + 0.05);
+      // საკისრის ძალიან ჩუმი შრიალი
+      const s2 = ctx.createBufferSource(); s2.buffer = noiseBuf; s2.loop = true;
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 420; bp.Q.value = 0.8;
+      const g2 = ctx.createGain(); const gn2 = new Float32Array(N);
+      for (let i = 0; i < N; i++) gn2[i] = 0.0001 + 0.018 * (speed(i / (N - 1)) / 3);
+      g2.gain.setValueCurveAtTime(gn2, t0, D);
+      s2.connect(bp).connect(g2).connect(master); s2.start(t0); s2.stop(t0 + D + 0.05);
     },
 
-    // სვეტის გაჩერება: მძიმე, ზუსტი „ჩაკეტვა"
+    // სვეტის გაჩერება: ფიქსატორის მკვრივი „ჩაკეტვა"
     stop(voice = 0) {
       if (!ready()) return;
-      const t = ctx.currentTime + 0.002, b = 640 - voice * 40;
-      burst(t, 0.006, 'highpass', 1800, 0.7, 0.28);
-      [1, 1.47, 2.09, 2.86].forEach((r, i) => mode(t, b * r, 0.12 / (i + 1), 0.14 - i * 0.025));
-      thump(t, 150, 72, 0.16, 0.38);
-      burst(t + 0.018, 0.03, 'lowpass', 900, 0.8, 0.12);
+      const t = ctx.currentTime + 0.002, f = 760 - voice * 50;
+      [0, 0.028].forEach((d, i) => {
+        mode(t + d, f * (i ? 1.12 : 1), 0.09, 0.05);
+        mode(t + d, f * 1.53, 0.035, 0.03);
+        burst(t + d, 0.004, 'bandpass', 2400, 1.2, 0.12);
+      });
+      thump(t + 0.028, 120, 64, 0.14, 0.3);
+    },
+
+    // უკუთვლის ნაბიჯი: რბილი, ხის „ტუკ"
+    count(n) {
+      if (!ready()) return;
+      const t = ctx.currentTime + 0.002, f = n === 1 ? 660 : 520;
+      mode(t, f, 0.12, 0.12); mode(t, f * 2.76, 0.03, 0.05);
+      thump(t, 220, 150, 0.06, 0.1);
     },
 
     // გულზე დაჭერა: მექანიზმის მოზიდვა (სამი სწრაფი კბილი + ზამბარა)

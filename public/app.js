@@ -289,8 +289,8 @@ function spinReel(type, delay) {
     // ორი სრული ასლით ქვემოთ + არჩეულამდე
     const target = reel.querySelector(`.opt[data-copy="${MID + 2}"][data-id="${id}"]`);
     const start = reel.scrollTop, end = topFor(reel, target);
-    const dur = 1300 + delay;
-    Sfx.whirr(dur);
+    const dur = 2300 + delay;
+    Sfx.gears(dur, TYPES.indexOf(type));
     reel.dataset.spinning = '1';
     reel.style.scrollSnapType = 'none';
     reel.classList.add('spinning');
@@ -298,7 +298,7 @@ function spinReel(type, delay) {
     (function step(now) {
       const k = Math.min(1, (now - t0) / dur);
       reel.scrollTop = start + (end - start) * easeOut(k);
-      tickIfMoved(reel, TYPES.indexOf(type), false);
+      reel._pos = undefined;
       if (k > .82) reel.classList.remove('spinning');
       if (k < 1) return requestAnimationFrame(step);
       reel.style.scrollSnapType = '';
@@ -311,6 +311,32 @@ function spinReel(type, delay) {
     })(t0);
   });
 }
+/* ---------- უკუთვლა პრევიუზე ტრიალის დროს ---------- */
+const TEASE = {
+  ka: ['აბა, ვნახოთ რა ხელი გაქვს…', 'ბედი წყვეტს…', 'ვარჩევთ საუკეთესოს…', 'მცენარე ქოთანს ეძებს…',
+       'სიყვარული ჰაერშია 💜', 'ვარსკვლავები ლაგდება ✨', 'გული მიგრძნობს, კარგი იქნება…', 'ხელი არ აგიკანკალდეს 😉',
+       'ჯადოქრობა მიმდინარეობს 🪄', 'ბედნიერი ხელი გაქვს?', 'ცოტაც და…', 'იღბალი შენს მხარესაა 🍀'],
+  en: ['Let\'s see how lucky you are…', 'Fate is deciding…', 'Picking the best…', 'A plant is looking for its pot…',
+       'Love is in the air 💜', 'The stars are aligning ✨', 'I have a good feeling…', 'Steady hands 😉',
+       'Magic in progress 🪄', 'Feeling lucky?', 'Almost there…', 'Luck is on your side 🍀']
+};
+function countdown(total) {
+  const box = $('countdown'), num = box.querySelector('.cd-num'), msg = box.querySelector('.cd-msg');
+  const list = TEASE[lang] || TEASE.ka;
+  const picks = [...list].sort(() => Math.random() - .5).slice(0, 3);
+  $('viewer').classList.add('counting');
+  box.classList.add('show');
+  const step = total / 3;
+  return new Promise(resolve => {
+    [3, 2, 1].forEach((n, i) => setTimeout(() => {
+      num.textContent = n; msg.textContent = picks[i];
+      num.classList.remove('pop'); void num.offsetWidth; num.classList.add('pop');
+      Sfx.count(n);
+    }, i * step));
+    setTimeout(() => { box.classList.remove('show'); $('viewer').classList.remove('counting'); resolve(); }, total);
+  });
+}
+
 $('spinBtn').addEventListener('click', async () => {
   const btn = $('spinBtn');
   if (btn.disabled) return;
@@ -320,7 +346,9 @@ $('spinBtn').addEventListener('click', async () => {
     TYPES.forEach(t => { const a = DATA[t]; if (a.length) state[t] = a[Math.floor(Math.random() * a.length)].id; centerSelected(t); });
     syncSel();
   } else {
-    await Promise.all(TYPES.map((t, i) => spinReel(t, i * 300)));
+    const cd = countdown(3000);
+    await Promise.all(TYPES.map((t, i) => spinReel(t, i * 350)));
+    await cd;
     const c = cur(); if (c.plant && c.pot) cheer(pName(c.plant) + ' · ' + pName(c.pot));
   }
   renderPreview(true);
