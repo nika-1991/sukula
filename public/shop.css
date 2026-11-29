@@ -807,3 +807,8 @@ footer .strip-it b{color:var(--text)}
 .spec-head .dim-tag{color:rgba(255,255,255,.82)}
 .spec-body{padding-top:14px}
 @media (max-width:760px){.spec-head{padding:9px 12px}.spec-body{padding-top:10px}}
+/* თეთრ ნაწილს ზედა კუთხეები მომრგვალებული აქვს, იასამნისფერი ზოლი კუთხეებში ჩანს */
+.specimen{background:linear-gradient(135deg,#5E3B9E,#4A2B85)}
+.spec-head{background:transparent}
+.spec-body{background:#fff;border-radius:20px 20px 22px 22px}
+@media (max-width:760px){.spec-body{border-radius:16px 16px 18px 18px}}
