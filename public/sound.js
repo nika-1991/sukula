@@ -1,6 +1,7 @@
 /* სუკულა — ხმები (Web Audio, ფაილების გარეშე)
-   ტრიალი: კინოს სტილის დიდი ფოლადის კბილანები (მძიმე დარტყმები, გუგუნი, დიდი დარბაზის ექო). */
+   ტრიალი: ნამდვილი კბილანების ჩანაწერი (public/gears.mp3, Pixabay-ს თავისუფალი ლიცენზია). */
 (function () {
+  let gearBuf = null, gearLoading = null;
   let ctx = null, master = null, big = null, dry = null, wet = null, noiseBuf = null;
   let on = true;
   try { on = localStorage.getItem('sukula_sound') !== 'off'; } catch (e) {}
@@ -43,6 +44,13 @@
     return true;
   }
   const ready = () => on && init();
+  function loadGears() {
+    if (gearBuf) return Promise.resolve(gearBuf);
+    if (!gearLoading) gearLoading = fetch('gears.mp3').then(r => r.arrayBuffer())
+      .then(a => new Promise((res, rej) => ctx.decodeAudioData(a, res, rej)))
+      .then(b => (gearBuf = b)).catch(() => (gearLoading = null, null));
+    return gearLoading;
+  }
 
   function env(g, t, peak, attack, decay) {
     g.gain.setValueAtTime(0.0001, t);
@@ -87,50 +95,25 @@
       burst(t + 0.011, 0.006, 'bandpass', 5200, 3, 0.05 * k);         // ბიძგის დაბრუნება
     },
 
-    // ტრიალი: ერთმანეთში ჩასმული დიდი, ზუსტი კბილანები (ფიზიკური მოდელი).
-    // კბილების მოდების იმპულსები (სიჩქარეს მიჰყვება) აჟღერებს ლითონის კორპუსის რეზონანსებს;
-    // დიდი (24 კბილი) და პატარა (9 კბილი) კბილანის ბრუნვა ქმნის ბუნებრივ, მეორებად რიტმს.
+    // ტრიალი: ნამდვილი კბილანური მექანიზმის ჩანაწერი (gears.mp3).
+    // სიჩქარე ოდნავ ნელდება სვეტებთან ერთად, ბოლოს რბილად ქრება.
     gears(durMs) {
       if (!ready()) return;
-      const sr = ctx.sampleRate, D = durMs / 1000, len = Math.floor(sr * (D + 0.1));
-      const buf = ctx.createBuffer(1, len, sr), x = buf.getChannelData(0);
-      const fMax = 96;                                   // კბილის მოდება/წამში მაქსიმუმზე
-      const pulseLen = Math.floor(sr * 0.0016);
-      let ph = 0, n = 0;
-      for (let i = 0; i < Math.floor(sr * D); i++) {
-        const k = i / (sr * D), v = (1 - k) * (1 - k);   // სვეტების easeOut-ის სიჩქარე
-        ph += (fMax * v) / sr;
-        if (ph >= 1) {
-          ph -= 1; n++;
-          let a = (0.5 + 0.5 * Math.sqrt(v)) * (0.85 + Math.random() * 0.3);
-          if (n % 24 === 0) a *= 1.45;                   // დიდი კბილანის სრული წრე
-          if (n % 9 === 0) a *= 1.2;                     // პატარა კბილანის წრე
-          for (let j = 0; j < pulseLen && i + j < len; j++) {
-            const w = 0.5 - 0.5 * Math.cos((2 * Math.PI * j) / pulseLen);
-            x[i + j] += a * w * (1 - j / pulseLen) + (Math.random() - 0.5) * 0.15 * a * w;
-          }
-        }
-      }
-      const t0 = ctx.currentTime + 0.02;
-      const src = ctx.createBufferSource(); src.buffer = buf;
-      // ლითონის კორპუსის რეზონანსები
-      [[310, 5, 0.9], [740, 7, 0.75], [1290, 9, 0.5], [2150, 11, 0.32], [3400, 12, 0.18]].forEach(([f, q, g]) => {
-        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
-        const gn = ctx.createGain(); gn.gain.value = g * 0.9;
-        src.connect(bp).connect(gn).connect(big);
-      });
-      // მძიმე სხეული / ლილვი
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 160; lp.Q.value = 0.8;
-      const lg = ctx.createGain(); lg.gain.value = 0.9;
-      src.connect(lp).connect(lg).connect(big);
-      src.start(t0);
-      // ზეთიანი საკისრის ჩუმი შრიალი
-      const N = 32, gn2 = new Float32Array(N);
-      for (let i = 0; i < N; i++) { const k = i / (N - 1); gn2[i] = 0.0001 + 0.02 * (1 - k) * (1 - k); }
-      const s2 = ctx.createBufferSource(); s2.buffer = noiseBuf; s2.loop = true;
-      const bp2 = ctx.createBiquadFilter(); bp2.type = 'bandpass'; bp2.frequency.value = 520; bp2.Q.value = 0.7;
-      const g2 = ctx.createGain(); g2.gain.setValueCurveAtTime(gn2, t0, D);
-      s2.connect(bp2).connect(g2).connect(big); s2.start(t0); s2.stop(t0 + D + 0.05);
+      const go = buf => {
+        const t0 = ctx.currentTime + 0.01, D = durMs / 1000;
+        const src = ctx.createBufferSource(); src.buffer = buf;
+        src.playbackRate.setValueAtTime(1.08, t0);
+        src.playbackRate.linearRampToValueAtTime(0.98, t0 + D * 0.55);
+        src.playbackRate.linearRampToValueAtTime(0.72, t0 + D);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.9, t0 + 0.06);
+        g.gain.setValueAtTime(0.9, t0 + D * 0.7);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + D + 0.12);
+        src.connect(g).connect(dry);
+        src.start(t0); src.stop(t0 + D + 0.2);
+      };
+      if (gearBuf) go(gearBuf); else loadGears().then(b => b && go(b));
     },
 
     // სვეტის გაჩერება: მძიმე, ბოლომდე ჩაკეტილი „კლანკ" ბუმით
@@ -181,5 +164,5 @@
     }
   };
   window.Sfx = Sfx;
-  ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { if (on) init(); }, { once: true, passive: true }));
+  ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { if (on && init()) loadGears(); }, { once: true, passive: true }));
 })();
