@@ -924,3 +924,19 @@ body{background:linear-gradient(170deg,#521B4B 0%,#42153D 55%,#330F2F 100%) fixe
 @media (prefers-reduced-motion:reduce){.reel-col.idle .reel-q,.slots.all-idle .spin-face .heart{animation:none}}
 /* იდუმალი სვეტები: ბარათები ბუნდოვნად, მაგრამ ლამაზად ჩანს */
 .reel-col.idle .reel .opt{filter:blur(1.6px) saturate(.75);opacity:.55}
+
+/* ── პრევიუ (ვარიანტი A): მხოლოდ სურათის ფანჯარა ღიაა, დანარჩენი თეთრად პირდაპირ ფონზე ── */
+.specimen{background:transparent;box-shadow:none;border:0}
+.spec-body{background:transparent}
+.spec-head,.spec-head .spec-title{color:#fff}
+.spec-ico{background:rgba(255,255,255,.16);color:#fff}
+.spec-head .dim-tag{color:rgba(255,255,255,.75)}
+.viewer{background:#F1EDF9;box-shadow:0 18px 40px -16px rgba(0,0,0,.55)}
+.metric .k{color:rgba(255,255,255,.7)}
+.metric .v{color:#fff}
+.ico,.ico-h,.ico-l,.ico-w{background:rgba(255,255,255,.14);color:#fff}
+.buy{border-top:1px solid rgba(255,255,255,.18)}
+.price-wrap .lab{color:rgba(255,255,255,.7)}
+.price-wrap .num{color:#fff}
+.add-btn{background:#fff;color:#4A2B85;box-shadow:0 8px 20px -8px rgba(0,0,0,.5)}
+.add-btn:hover,.add-btn:focus{background:#F1EDF9;color:#4A2B85}
