@@ -259,6 +259,7 @@ function renderPreview(anim) {
   $('previewWrap').innerHTML = photo ? imgTag(c.plant) : FesviSVG.compose(c.plant, c.pot, c.pkg);
   if (anim) { const s = $('previewWrap').firstElementChild; s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); }
   $('chips').innerHTML = [c.plant, c.pot, c.pkg].map(p => `<span class="chip">${esc(pName(p))}</span>`).join('');
+  $('specTitle').textContent = [c.plant, c.pot].map(pName).join(' · ');
   const a = c.plant.attrs || {};
   $('mH').textContent = attrTxt(a.h);
   $('mL').textContent = attrTxt(a.light);
