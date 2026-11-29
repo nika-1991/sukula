@@ -878,3 +878,5 @@ header .hbar{position:relative;z-index:1}
   #logoImg{height:28px!important;transform:translateY(-5px)}
   .logo-blob{width:150px;height:52px}
 }
+/* ფონი ლოგოს „ა"-ს ფერით (ქლიავისფერი) */
+body{background:linear-gradient(170deg,#8A3680 0%,#76296F 55%,#62205D 100%) fixed;background-color:#76296F}
