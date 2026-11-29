@@ -121,6 +121,7 @@ function buildOpts() {
   // ბარათზე დაჭერა → ცენტრში გადადის და აირჩევა
   document.querySelectorAll('.reel .opt').forEach(el => el.addEventListener('click', () => {
     centerItem(el, true);
+    select(el.dataset.type, Number(el.dataset.id));
     Sfx.tap();
   }));
   buildGrids();
@@ -271,12 +272,17 @@ function syncSel() { TYPES.forEach(t => markCenter(reelOf(t))); }
 
 TYPES.forEach(type => {
   const reel = reelOf(type);
-  let t, raf;
+  let t, raf, userT;
+  // არჩევა მხოლოდ სტუმრის მიერ დატრიალებისას (ჩატვირთვისას/ზომის შეცვლისას თავისით არ აირჩევა)
+  const touched = () => { reel._user = true; clearTimeout(userT); userT = setTimeout(() => { reel._user = false; }, 1500); };
+  ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(ev => reel.addEventListener(ev, touched, { passive: true }));
   reel.addEventListener('scroll', () => {
-    if (!raf) raf = requestAnimationFrame(() => { raf = 0; markCenter(reel); tickIfMoved(reel, TYPES.indexOf(type), !reel.dataset.spinning); });
-    if (reel.dataset.spinning) return;
+    if (reel._user) touched();
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; markCenter(reel); if (reel._user || reel.dataset.spinning) tickIfMoved(reel, TYPES.indexOf(type), !reel.dataset.spinning); else reel._pos = undefined; });
+    if (reel.dataset.spinning || !reel._user) return;
     clearTimeout(t);
     t = setTimeout(() => {
+      if (!reel._user) return;
       normalize(reel);
       const el = nearestCenter(reel);
       if (el) select(type, Number(el.dataset.id));
