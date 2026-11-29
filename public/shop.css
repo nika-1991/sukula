@@ -856,3 +856,11 @@ header .hbar{position:relative;z-index:1}
 .logo-blob{height:84px}
 .builder{padding-top:30px}
 @media (max-width:760px){.logo-blob{height:44px;width:142px}.builder{padding-top:16px}}
+/* ლოგოს გარშემო მეტი თავისუფალი სივრცე თეთრ ფორმაში */
+.logo-blob{width:max(320px,calc((100vw - 1100px) / 2 + 32px + 121px + 150px));height:118px}
+.builder{padding-top:58px}
+@media (max-width:760px){
+  .logo-blob{width:196px;height:66px}
+  .hbar{height:56px}
+  .builder{padding-top:22px}
+}
