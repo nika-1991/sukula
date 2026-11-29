@@ -29,6 +29,7 @@ const T = {
     keepOn: 'გააგრძელე', noProducts: 'პროდუქტები არ არის. დაამატე ადმინ-პანელში.',
     loadFail: 'პროდუქტები ვერ ჩაიტვირთა',
     delivery: '↳ <b>უფასო მიწოდება</b>&nbsp;₾80-დან', contact: 'კონტაქტი',
+    plantS: 'მცენარე', potS: 'ქოთანი', pkgS: 'შეფუთვა', spin: 'შემთხვევით',
     sumLabel: 'სულ', mH_lbl: 'სიმაღლე', mL_lbl: 'განათება', mW_lbl: 'მორწყვა', livePrev: 'ცოცხალი პრევიუ'
   },
   en: {
@@ -45,6 +46,7 @@ const T = {
     keepOn: 'Continue', noProducts: 'No products yet. Add them in the admin panel.',
     loadFail: 'Could not load products',
     delivery: '↳ <b>Free delivery</b>&nbsp;from ₾80', contact: 'Contact',
+    plantS: 'Plant', potS: 'Pot', pkgS: 'Wrap', spin: 'Random',
     sumLabel: 'Total', mH_lbl: 'Height', mL_lbl: 'Light', mW_lbl: 'Water', livePrev: 'Live Preview'
   }
 };
@@ -94,10 +96,13 @@ const imgTag = p => `<img src="${esc(p.image)}" alt="${esc(pName(p))}" loading="
 const thumb = (type, p) => p.image ? imgTag(p)
   : type === 'plant' ? FesviSVG.plantThumb(p) : type === 'pot' ? FesviSVG.potThumb(p) : FesviSVG.pkgThumb(p);
 
+const TYPES = ['plant', 'pot', 'pkg'];
+const reelOf = type => $(type + 'Car');
+
 function buildOpts() {
-  [['plantCar', 'plant', false], ['potCar', 'pot', true], ['pkgCar', 'pkg', true]].forEach(([cid, type, row]) => {
-    $(cid).innerHTML = DATA[type].map(p => `
-      <button class="opt${row ? ' row' : ''}" data-type="${type}" data-id="${p.id}">
+  TYPES.forEach(type => {
+    reelOf(type).innerHTML = DATA[type].map(p => `
+      <button class="opt" data-type="${type}" data-id="${p.id}">
         <div class="opt-thumb">${thumb(type, p)}</div>
         <div class="opt-txt">
           <div class="opt-name">${esc(pName(p))}</div>
@@ -106,11 +111,97 @@ function buildOpts() {
         <div class="check-mark">✓</div>
       </button>`).join('');
   });
-  document.querySelectorAll('.opt').forEach(el => el.addEventListener('click', () => {
-    state[el.dataset.type] = Number(el.dataset.id);
-    syncSel(); renderPreview(true);
+  // ბარათზე დაჭერა → ცენტრში გადადის და აირჩევა
+  document.querySelectorAll('.reel .opt').forEach(el => el.addEventListener('click', () => {
+    centerItem(el, true);
+    select(el.dataset.type, Number(el.dataset.id));
   }));
+  requestAnimationFrame(() => TYPES.forEach(t => centerSelected(t, false)));
 }
+
+function select(type, id) {
+  if (state[type] === id) return;
+  state[type] = id;
+  syncSel(); renderPreview(true);
+}
+
+function centerItem(el, smooth) {
+  const reel = el.parentElement;
+  const top = el.offsetTop - (reel.clientHeight - el.offsetHeight) / 2;
+  reel.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+}
+function centerSelected(type, smooth) {
+  const el = reelOf(type).querySelector(`.opt[data-id="${state[type]}"]`);
+  if (el) centerItem(el, smooth);
+}
+
+// სქროლვის დასრულებისას ცენტრში მყოფი ვარიანტი აირჩევა (როგორც სლოტში)
+function nearestCenter(reel) {
+  const mid = reel.scrollTop + reel.clientHeight / 2;
+  let best = null, dist = Infinity;
+  reel.querySelectorAll('.opt').forEach(el => {
+    const d = Math.abs(el.offsetTop + el.offsetHeight / 2 - mid);
+    if (d < dist) { dist = d; best = el; }
+  });
+  return best;
+}
+TYPES.forEach(type => {
+  const reel = reelOf(type);
+  let t;
+  reel.addEventListener('scroll', () => {
+    if (reel.dataset.spinning) return;
+    clearTimeout(t);
+    t = setTimeout(() => {
+      const el = nearestCenter(reel);
+      if (el) select(type, Number(el.dataset.id));
+    }, 140);
+  }, { passive: true });
+});
+
+/* ---------- შემთხვევითი არჩევა ---------- */
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+function spinReel(type, delay) {
+  return new Promise(resolve => {
+    const reel = reelOf(type), items = [...reel.querySelectorAll('.opt')];
+    if (items.length < 2) return resolve();
+    let idx;
+    do { idx = Math.floor(Math.random() * items.length); } while (Number(items[idx].dataset.id) === state[type]);
+    const target = items[idx];
+    const end = target.offsetTop - (reel.clientHeight - target.offsetHeight) / 2;
+    const max = reel.scrollHeight - reel.clientHeight;
+    // ჯერ ერთ ბოლომდე „ტრიალებს", მერე ჩერდება არჩეულზე
+    const start = reel.scrollTop, far = start < max / 2 ? max : 0;
+    const dur = 900 + delay;
+    reel.dataset.spinning = '1';
+    reel.style.scrollSnapType = 'none';
+    reel.classList.add('spinning');
+    const t0 = performance.now();
+    (function step(now) {
+      const k = Math.min(1, (now - t0) / dur);
+      reel.scrollTop = k < .4 ? start + (far - start) * (k / .4) : far + (end - far) * easeOut((k - .4) / .6);
+      if (k < 1) return requestAnimationFrame(step);
+      reel.classList.remove('spinning');
+      reel.style.scrollSnapType = '';
+      state[type] = Number(target.dataset.id);
+      syncSel();
+      setTimeout(() => { delete reel.dataset.spinning; }, 200);
+      resolve();
+    })(t0);
+  });
+}
+$('spinBtn').addEventListener('click', async () => {
+  const btn = $('spinBtn');
+  if (btn.disabled) return;
+  btn.disabled = true; btn.classList.add('busy');
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    TYPES.forEach(t => { const a = DATA[t]; if (a.length) state[t] = a[Math.floor(Math.random() * a.length)].id; centerSelected(t, false); });
+    syncSel();
+  } else {
+    await Promise.all(TYPES.map((t, i) => spinReel(t, i * 280)));
+  }
+  renderPreview(true);
+  btn.disabled = false; btn.classList.remove('busy');
+});
 
 function syncSel() {
   document.querySelectorAll('.opt').forEach(el =>

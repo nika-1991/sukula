@@ -1,5 +1,5 @@
 :root{
-  /* ღრმა მწვანე ფონი შუქჩრდილებით; ბარათები თეთრი; ქაღალდისფერი კალათა */
+  /* სუფთა ღრმა მწვანე ფონი; ბარათები თეთრი; ქაღალდისფერი კალათა */
   --green:#1F4A33;--green-deep:#12301F;--on-green:#EEF5EC;--on-green-muted:rgba(238,245,236,.62);
   --bg:#EEEEEE;--surface:#FAFAFA;--raised:#FFFFFF;--ink:#1A2B21;
   --muted:#5F6E64;--line:rgba(24,44,32,.12);--hover:rgba(24,44,32,.06);
@@ -15,11 +15,11 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{background-color:var(--green);background-image:var(--paper),radial-gradient(120% 90% at 50% 0%,#2A5E41 0%,var(--green) 45%,var(--green-deep) 100%);background-size:512px 512px,100% 100%;background-blend-mode:multiply,normal;background-attachment:scroll,fixed;color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased;line-height:1.5;min-height:100vh}
+body{background:var(--green);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased;line-height:1.5;min-height:100vh}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1100px;margin:0 auto;padding:0 32px}
 
-header{background:rgba(18,48,31,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid rgba(238,245,236,.10);position:sticky;top:0;z-index:40}
+header{background:var(--green);border-bottom:1px solid rgba(238,245,236,.10);position:sticky;top:0;z-index:40}
 .hbar{display:flex;align-items:center;justify-content:space-between;height:68px}
 .brand{display:flex;align-items:center;gap:12px}
 .brand-ico{width:36px;height:36px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:var(--neu-xs)}
@@ -245,16 +245,6 @@ footer{padding:0}
   .opt.row .opt-name{font-size:12px}
 }
 
-/* ── ფოთლების ჩრდილები ფონზე ── */
-main,footer{position:relative;z-index:1}
-.leaf-shade{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.leaf-shade svg{position:absolute;filter:blur(7px);opacity:.16;mix-blend-mode:multiply;will-change:transform;transform-origin:var(--ox) var(--oy);animation:sway var(--d) ease-in-out var(--delay) infinite alternate}
-@keyframes sway{
-  0%{transform:rotate(calc(var(--r) * -1)) translate3d(0,0,0)}
-  100%{transform:rotate(var(--r)) translate3d(var(--tx),var(--ty),0)}
-}
-@media (prefers-reduced-motion:reduce){.leaf-shade svg{animation:none}}
-
 /* ── მწვანე ფონზე: ტექსტი ბარათების გარეთ ── */
 .steps .step-title{color:var(--on-green);text-shadow:0 2px 10px rgba(0,0,0,.25)}
 .steps .step-num{color:var(--on-green-muted)}
@@ -265,12 +255,6 @@ footer .strip-it b{color:var(--on-green)}
 .opt:hover{box-shadow:0 4px 8px rgba(0,0,0,.12),0 22px 38px -12px rgba(0,0,0,.55)}
 .specimen{box-shadow:0 6px 14px rgba(0,0,0,.14),0 36px 60px -20px rgba(0,0,0,.55)}
 .cart-btn,.lang-btn{border-color:transparent}
-
-/* ── შუქჩრდილი: ფოთლების ჩრდილები + მზის ლაქები ── */
-.leaf-shade svg{opacity:.55;filter:blur(9px)}
-.leaf-shade .sun{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(232,248,190,.55),rgba(232,248,190,.18) 55%,rgba(232,248,190,0));mix-blend-mode:soft-light;filter:blur(6px);will-change:transform,opacity;animation:dapple var(--d) ease-in-out var(--delay) infinite alternate}
-@keyframes dapple{0%{transform:translate3d(0,0,0) scale(1);opacity:.55}100%{transform:translate3d(var(--tx),var(--ty),0) scale(1.12);opacity:1}}
-@media (prefers-reduced-motion:reduce){.leaf-shade .sun{animation:none}}
 
 /* ── ტელეფონი: ყველაფერი ერთ ეკრანზე, სქროლვის გარეშე ── */
 @media (max-width:760px){
@@ -367,4 +351,43 @@ footer .strip-it b{color:var(--on-green)}
 @media (max-width:760px){
   .viewer{aspect-ratio:2.6/1}
   .opt.row .opt-thumb,.card-grid .opt-thumb{aspect-ratio:5/4}
+}
+
+/* ── სლოტები: სამი ვერტიკალური სვეტი + შემთხვევითი ღილაკი ── */
+.slots{--item-h:150px;--reel-h:470px;--thumb-h:104px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 76px;gap:14px;align-items:end}
+.reel-col{min-width:0;display:flex;flex-direction:column;gap:8px}
+.reel-title{display:flex;align-items:baseline;gap:8px;color:var(--on-green);font-weight:800;font-size:18px;text-shadow:0 2px 10px rgba(0,0,0,.25)}
+.reel-title .step-num{color:var(--on-green-muted);font-weight:400}
+.reel{position:relative;height:var(--reel-h);overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;
+  display:flex;flex-direction:column;gap:10px;padding:calc((var(--reel-h) - var(--item-h)) / 2) 4px;border-radius:18px;
+  background:rgba(0,0,0,.16);box-shadow:inset 0 10px 24px rgba(0,0,0,.30),inset 0 -10px 24px rgba(0,0,0,.30);
+  -webkit-mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent)}
+.reel::-webkit-scrollbar{display:none}
+.reel .opt{flex:0 0 var(--item-h);height:var(--item-h);width:100%;scroll-snap-align:center;display:flex;flex-direction:column;justify-content:flex-start;padding:8px;transform:scale(.9);opacity:.75;transition:transform .2s,opacity .2s,box-shadow .2s}
+.reel .opt:hover{transform:scale(.93)}
+.reel .opt.sel{transform:scale(1);opacity:1}
+.reel .opt-thumb{width:100%;height:var(--thumb-h);flex:none;aspect-ratio:auto;margin:0 0 6px}
+.reel .opt-thumb svg{width:100%;height:100%}
+.reel .opt-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reel.spinning .opt{filter:blur(1.5px)}
+.spin-btn{height:var(--reel-h);border:none;border-radius:18px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  background:linear-gradient(180deg,#F4FAEE,#D8ECCB);color:var(--green-deep);font-weight:800;font-size:13px;box-shadow:0 6px 14px rgba(0,0,0,.18),0 24px 40px -16px rgba(0,0,0,.55);transition:transform .15s}
+.spin-btn span{writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.04em}
+.spin-btn:hover{transform:translateY(-2px)}
+.spin-btn:active{transform:translateY(1px)}
+.spin-btn.busy svg{animation:roll .5s linear infinite}
+@keyframes roll{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin-btn.busy svg{animation:none}}
+
+@media (max-width:760px){
+  .slots{--item-h:92px;--reel-h:236px;--thumb-h:56px;grid-template-columns:repeat(3,minmax(0,1fr)) 44px;gap:6px}
+  .reel-title{font-size:13px;gap:5px}
+  .reel-title .step-num{font-size:9px}
+  .reel{gap:6px;padding-left:3px;padding-right:3px;border-radius:12px}
+  .reel .opt{padding:5px;border-radius:10px}
+  .reel .opt-thumb{margin-bottom:3px;border-radius:7px}
+  .reel .opt-name{font-size:10.5px}
+  .reel .opt-price{font-size:9.5px}
+  .spin-btn{border-radius:12px;gap:8px;font-size:11px}
+  .spin-btn svg{width:20px;height:20px}
 }
