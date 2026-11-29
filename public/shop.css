@@ -882,3 +882,20 @@ header .hbar{position:relative;z-index:1}
 body{background:linear-gradient(170deg,#8A3680 0%,#76296F 55%,#62205D 100%) fixed;background-color:#76296F}
 body{background:linear-gradient(170deg,#6A2462 0%,#561C50 55%,#431540 100%) fixed;background-color:#561C50}
 body{background:linear-gradient(170deg,#521B4B 0%,#42153D 55%,#330F2F 100%) fixed;background-color:#42153D}
+
+/* ── ზედა ღილაკები: დაჭერის/ფოკუსის შემდეგ აღარ თეთრდება ── */
+.sound-btn,.lang-btn,.cart-btn{-webkit-tap-highlight-color:transparent}
+.sound-btn:hover,.lang-btn:hover,.cart-btn:hover,
+.sound-btn:focus,.lang-btn:focus,.cart-btn:focus,
+.sound-btn:active,.lang-btn:active,.cart-btn:active{background:rgba(255,255,255,.26);color:#fff;box-shadow:none}
+.sound-btn:focus-visible,.lang-btn:focus-visible,.cart-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* ── კალათა: თეთრი ფონი, მკვეთრი დახურვის ღილაკი ── */
+.drawer{background:#fff;background-image:none;color:var(--text)}
+.d-head{border-bottom:1px solid var(--line)}
+.d-close{width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;
+  background:#5E3B9E;color:#fff;font-size:24px;font-weight:700;box-shadow:0 4px 12px -4px rgba(94,59,158,.6)}
+.d-close:hover,.d-close:focus{background:#4A2B85;color:#fff}
+.back-link{color:#5E3B9E;font-weight:700;font-size:14px}
+.back-link:hover{color:#4A2B85}
+.d-items .back-link{padding-top:14px}
