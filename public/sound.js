@@ -87,41 +87,50 @@
       burst(t + 0.011, 0.006, 'bandpass', 5200, 3, 0.05 * k);         // ბიძგის დაბრუნება
     },
 
-    // ტრიალი: კინოს სტილის უზარმაზარი ფოლადის კბილანები — მძიმე „კლანკ"-ები, ღრმა გუგუნი,
-    // ლითონის ხრჭიალი და დიდი დარბაზის ექო. რიტმი ნელდება, როგორც ინერციით მბრუნავი მექანიზმი.
+    // ტრიალი: ერთმანეთში ჩასმული დიდი, ზუსტი კბილანები (ფიზიკური მოდელი).
+    // კბილების მოდების იმპულსები (სიჩქარეს მიჰყვება) აჟღერებს ლითონის კორპუსის რეზონანსებს;
+    // დიდი (24 კბილი) და პატარა (9 კბილი) კბილანის ბრუნვა ქმნის ბუნებრივ, მეორებად რიტმს.
     gears(durMs) {
       if (!ready()) return;
-      const t0 = ctx.currentTime + 0.01, D = durMs / 1000;
-      const speed = k => Math.max(0, 1 - k) ** 1.6;          // 1 → 0
-      // კბილების მძიმე დარტყმები
-      let t = 0, n = 0;
-      while (t < D - 0.05) {
-        const v = speed(t / D), at = t0 + t, a = 0.55 + 0.45 * v;
-        const base = (n % 2 ? 196 : 174) * (1 + (Math.random() - 0.5) * 0.015);
-        thump(at, 78, 38, 0.32, 0.55 * a, big);                                   // სუბ-დარტყმა
-        [1, 2.32, 3.89, 5.41, 7.18].forEach((r, i) =>                              // ფოლადის ჟღერადობა
-          mode(at, base * r, (0.11 / (i + 1)) * a, 0.42 - i * 0.06, big));
-        burst(at, 0.06, 'bandpass', 1400, 0.9, 0.22 * a, big);                    // ლითონის ხრჭიალი
-        burst(at + 0.012, 0.025, 'highpass', 3500, 0.7, 0.07 * a, big);           // კბილის „ჩაჯდომა"
-        t += 0.16 + (1 - v) * 0.34;                                               // 0.16s → 0.5s
-        n++;
+      const sr = ctx.sampleRate, D = durMs / 1000, len = Math.floor(sr * (D + 0.1));
+      const buf = ctx.createBuffer(1, len, sr), x = buf.getChannelData(0);
+      const fMax = 96;                                   // კბილის მოდება/წამში მაქსიმუმზე
+      const pulseLen = Math.floor(sr * 0.0016);
+      let ph = 0, n = 0;
+      for (let i = 0; i < Math.floor(sr * D); i++) {
+        const k = i / (sr * D), v = (1 - k) * (1 - k);   // სვეტების easeOut-ის სიჩქარე
+        ph += (fMax * v) / sr;
+        if (ph >= 1) {
+          ph -= 1; n++;
+          let a = (0.5 + 0.5 * Math.sqrt(v)) * (0.85 + Math.random() * 0.3);
+          if (n % 24 === 0) a *= 1.45;                   // დიდი კბილანის სრული წრე
+          if (n % 9 === 0) a *= 1.2;                     // პატარა კბილანის წრე
+          for (let j = 0; j < pulseLen && i + j < len; j++) {
+            const w = 0.5 - 0.5 * Math.cos((2 * Math.PI * j) / pulseLen);
+            x[i + j] += a * w * (1 - j / pulseLen) + (Math.random() - 0.5) * 0.15 * a * w;
+          }
+        }
       }
-      // ღრმა მექანიკური გუგუნი (ძრავა/ლილვი)
-      const N = 32, gn = new Float32Array(N), fr = new Float32Array(N);
-      for (let i = 0; i < N; i++) { const v = speed(i / (N - 1)); gn[i] = 0.0001 + 0.09 * v; fr[i] = 38 + 22 * v; }
-      [1, 1.5].forEach((m, j) => {
-        const o = ctx.createOscillator(); o.type = 'sawtooth';
-        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 240; lp.Q.value = 1.2;
-        const g = ctx.createGain();
-        o.frequency.setValueCurveAtTime(fr.map(f => f * m), t0, D);
-        g.gain.setValueCurveAtTime(gn.map(x => x * (j ? 0.5 : 1)), t0, D);
-        o.connect(lp).connect(g).connect(big); o.start(t0); o.stop(t0 + D + 0.05);
+      const t0 = ctx.currentTime + 0.02;
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      // ლითონის კორპუსის რეზონანსები
+      [[310, 5, 0.9], [740, 7, 0.75], [1290, 9, 0.5], [2150, 11, 0.32], [3400, 12, 0.18]].forEach(([f, q, g]) => {
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
+        const gn = ctx.createGain(); gn.gain.value = g * 0.9;
+        src.connect(bp).connect(gn).connect(big);
       });
-      // ლითონის ხახუნის შრიალი
+      // მძიმე სხეული / ლილვი
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 160; lp.Q.value = 0.8;
+      const lg = ctx.createGain(); lg.gain.value = 0.9;
+      src.connect(lp).connect(lg).connect(big);
+      src.start(t0);
+      // ზეთიანი საკისრის ჩუმი შრიალი
+      const N = 32, gn2 = new Float32Array(N);
+      for (let i = 0; i < N; i++) { const k = i / (N - 1); gn2[i] = 0.0001 + 0.02 * (1 - k) * (1 - k); }
       const s2 = ctx.createBufferSource(); s2.buffer = noiseBuf; s2.loop = true;
-      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 700; bp.Q.value = 0.7;
-      const g2 = ctx.createGain(); g2.gain.setValueCurveAtTime(gn.map(x => x * 0.35), t0, D);
-      s2.connect(bp).connect(g2).connect(big); s2.start(t0); s2.stop(t0 + D + 0.05);
+      const bp2 = ctx.createBiquadFilter(); bp2.type = 'bandpass'; bp2.frequency.value = 520; bp2.Q.value = 0.7;
+      const g2 = ctx.createGain(); g2.gain.setValueCurveAtTime(gn2, t0, D);
+      s2.connect(bp2).connect(g2).connect(big); s2.start(t0); s2.stop(t0 + D + 0.05);
     },
 
     // სვეტის გაჩერება: მძიმე, ბოლომდე ჩაკეტილი „კლანკ" ბუმით

@@ -812,3 +812,29 @@ footer .strip-it b{color:var(--text)}
 .spec-head{background:transparent}
 .spec-body{background:#fff;border-radius:20px 20px 22px 22px}
 @media (max-width:760px){.spec-body{border-radius:16px 16px 18px 18px}}
+
+/* ── მთელი გვერდი იასამნისფერი; პრევიუ და ქვედა პანელი თეთრი ── */
+:root{--page:#6E4FB8;--panel:#FFFFFF}
+body{background:linear-gradient(170deg,#7A5AC4 0%,#6446AE 55%,#553A9C 100%) fixed;background-color:#6446AE}
+header{background:transparent}
+.sound-btn,.lang-btn,.cart-btn{background:rgba(255,255,255,.16);color:#fff;border:0}
+.sound-btn.off{color:rgba(255,255,255,.6)}
+.cart-cnt{background:#fff;color:#4A2B85}
+footer .strip-it,footer .f-links{color:rgba(255,255,255,.75)}
+footer .strip-it b{color:#fff}
+
+/* პრევიუ — სუფთა თეთრი ბარათი */
+.specimen{background:#fff;border:0;box-shadow:0 2px 6px rgba(30,10,70,.12),0 28px 50px -20px rgba(30,10,70,.5)}
+.spec-head{background:transparent;color:var(--text)}
+.spec-ico{background:var(--soft);color:#5E3B9E}
+.spec-head .dim-tag{color:var(--sub)}
+.spec-body{background:#fff;border-radius:0}
+
+/* ქვედა პანელი — თეთრი */
+.tabs{background:#F1EEF7;box-shadow:none}
+.tab,.tab-game{color:#6B6676}
+.tab:hover{color:#2E2A38;background:rgba(255,255,255,.6)}
+.tab.on,.tab-game.on{background:#fff;color:#4A2B85;box-shadow:inset 0 3px 0 #5E3B9E}
+.tab-panels{background:#fff;box-shadow:0 2px 6px rgba(30,10,70,.12),0 28px 50px -20px rgba(30,10,70,.5)}
+.panel-game .reel{background:#F1EEF7}
+.spin-btn .spin-lbl{color:#5E3B9E}
