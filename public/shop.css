@@ -881,10 +881,4 @@ header .hbar{position:relative;z-index:1}
 /* ფონი ლოგოს „ა"-ს ფერით (ქლიავისფერი) */
 body{background:linear-gradient(170deg,#8A3680 0%,#76296F 55%,#62205D 100%) fixed;background-color:#76296F}
 body{background:linear-gradient(170deg,#6A2462 0%,#561C50 55%,#431540 100%) fixed;background-color:#561C50}
-/* ფონი ლოგოს „კ"-ს ფერით (ჟოლოსფერი) */
-body{background:linear-gradient(170deg,#D8395A 0%,#C42E4F 55%,#A82543 100%) fixed;background-color:#C42E4F}
-body{background:linear-gradient(170deg,#A82A48 0%,#8E213C 55%,#721A31 100%) fixed;background-color:#8E213C}
-/* ფონი ლოგოს „ლ"-ს ფერით (მარჯნისფერ-ვარდისფერი) */
-body{background:linear-gradient(170deg,#EA5A66 0%,#DC4A5A 55%,#C63A4C 100%) fixed;background-color:#DC4A5A}
-/* „ლ"-ს ვარდისფერი, ამობურცული (პრიალა) ეფექტით: ზედა-მარცხენა ნათება, კიდეებთან ჩრდილი */
-body{background:radial-gradient(120% 80% at 28% 8%,rgba(255,255,255,.38) 0%,rgba(255,255,255,0) 45%),radial-gradient(140% 110% at 50% 30%,#EE6F8A 0%,#E2557A 40%,#CF3F64 72%,#B32F52 100%) fixed;background-color:#E2557A}
+body{background:linear-gradient(170deg,#521B4B 0%,#42153D 55%,#330F2F 100%) fixed;background-color:#42153D}
