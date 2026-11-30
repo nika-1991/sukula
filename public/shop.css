@@ -944,3 +944,14 @@ body{background:linear-gradient(170deg,#521B4B 0%,#42153D 55%,#330F2F 100%) fixe
 body{background:linear-gradient(170deg,#1F4D36 0%,#173D2A 55%,#0F2C1E 100%) fixed;background-color:#173D2A}
 /* მუქი მწვანე, სადა (გრადიენტის გარეშე) */
 body{background:#173D2A}
+
+/* ── თამაშისას პრევიუს ფანჯარა იზრდება ── */
+.specimen{position:relative}
+.viewer.grow{transition:left .45s cubic-bezier(.3,.8,.3,1),top .45s cubic-bezier(.3,.8,.3,1),width .45s cubic-bezier(.3,.8,.3,1),height .45s cubic-bezier(.3,.8,.3,1);
+  box-shadow:0 24px 60px -18px rgba(0,0,0,.6)}
+.viewer.grow #previewWrap{width:70%;height:86%}
+.viewer.grow .cd-num{font-size:120px}
+.viewer.grow .cd-msg{font-size:18px}
+.viewer-ph{grid-area:v;border-radius:14px;background:rgba(255,255,255,.06)}
+@media (max-width:760px){.viewer.grow .cd-num{font-size:96px}.viewer.grow .cd-msg{font-size:15px}.viewer.grow #previewWrap{width:62%;height:88%}}
+@media (prefers-reduced-motion:reduce){.viewer.grow{transition:none}}

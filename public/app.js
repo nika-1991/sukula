@@ -374,6 +374,34 @@ function countdown(total) {
   });
 }
 
+/* ---------- თამაშისას პრევიუს ფანჯარა იზრდება მთელ ზედა ბლოკზე, მერე ბრუნდება ---------- */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let viewerPh = null;
+async function expandViewer() {
+  const v = $('viewer'), box = $('specimen') || v.closest('.specimen');
+  const vr = v.getBoundingClientRect(), br = box.getBoundingClientRect();
+  viewerPh = document.createElement('div');
+  viewerPh.className = 'viewer-ph';
+  viewerPh.style.width = vr.width + 'px'; viewerPh.style.height = vr.height + 'px';
+  v.parentNode.insertBefore(viewerPh, v);
+  Object.assign(v.style, { position: 'absolute', zIndex: 20, margin: 0,
+    left: (vr.left - br.left) + 'px', top: (vr.top - br.top) + 'px', width: vr.width + 'px', height: vr.height + 'px' });
+  void v.offsetWidth;
+  v.classList.add('grow');
+  Object.assign(v.style, { left: '0px', top: '0px', width: br.width + 'px', height: br.height + 'px' });
+  await sleep(480);
+}
+async function collapseViewer() {
+  const v = $('viewer'), box = v.closest('.specimen');
+  if (!viewerPh) return;
+  const pr = viewerPh.getBoundingClientRect(), br = box.getBoundingClientRect();
+  Object.assign(v.style, { left: (pr.left - br.left) + 'px', top: (pr.top - br.top) + 'px', width: pr.width + 'px', height: pr.height + 'px' });
+  await sleep(480);
+  v.classList.remove('grow');
+  v.removeAttribute('style');
+  viewerPh.remove(); viewerPh = null;
+}
+
 $('spinBtn').addEventListener('click', async () => {
   const btn = $('spinBtn');
   if (btn.disabled) return;
@@ -384,14 +412,18 @@ $('spinBtn').addEventListener('click', async () => {
     TYPES.forEach(t => { const a = DATA[t]; if (a.length) state[t] = a[Math.floor(Math.random() * a.length)].id; centerSelected(t); });
     syncSel();
   } else {
+    await expandViewer();
     Sfx.gears(3000);
     const cd = countdown(3000);
     await Promise.all(TYPES.map((t, i) => spinReel(t, i * 350)));
     await cd;
+    renderPreview(true);
     Sfx.reveal();
     const c = cur(); if (c.plant && c.pot) cheer(pName(c.plant) + ' · ' + pName(c.pot));
+    await new Promise(r => setTimeout(r, 1800));
+    await collapseViewer();
   }
-  renderPreview(true);
+  renderPreview(false);
   btn.disabled = false; btn.classList.remove('busy');
 });
 
