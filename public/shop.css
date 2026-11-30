@@ -1208,3 +1208,14 @@ html.quiz-lock,html.quiz-lock body{overflow:hidden}
   .gw-item .spin-face .dice{width:26px;height:26px;margin-top:-5px}
   .gw-item .spin-btn .spin-lbl{font-size:10px}
 }
+/* არააქტიური გული არ ძგერს; ტრიალისას აქტიური გული წითლდება */
+.gw-item:not(.active) .spin-face .heart{animation:none!important}
+.gw-item .spin-face{transition:color .35s ease}
+.gw-item.active .spin-btn.busy .spin-face{color:#E0244A}
+.gw-item.active .spin-btn.busy .spin-face .heart{filter:drop-shadow(0 0 10px rgba(224,36,74,.45))}
+/* ტრიალისას გული ფერებს იცვლის */
+.gw-item.active .spin-btn.busy .spin-face{animation:heartHue 1.2s linear infinite}
+@keyframes heartHue{
+  0%{color:#E0244A} 25%{color:#EC4F97} 50%{color:#F28C28} 75%{color:#8A4FD6} 100%{color:#E0244A}
+}
+@media (prefers-reduced-motion:reduce){.gw-item.active .spin-btn.busy .spin-face{animation:none}}
