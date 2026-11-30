@@ -1169,3 +1169,26 @@ html.quiz-lock,html.quiz-lock body{overflow:hidden}
 .panel-game .slots{grid-template-columns:repeat(3,minmax(0,1fr)) var(--gw-w,25%)}
 .panel-game .slots>.game-wheel{margin-right:-6px;margin-left:6px}
 @media (max-width:760px){.panel-game .slots>.game-wheel{margin-right:-2px;margin-left:2px}}
+
+/* ── თამაშის სვეტი: ელემენტები ჩანართის სიგანეზე, აქტიური ფერადი, დანარჩენი შავ-თეთრი ── */
+.gw-item{height:150px;transition:filter .25s}
+.gw-item:not(.active){filter:grayscale(1)}
+.gw-item.active{filter:none}
+.gw-item .spin-face{width:118px;height:108px}
+.gw-item .spin-face .dice{width:46px;height:46px;margin-top:-10px}
+.gw-item .spin-btn .spin-lbl{font-size:14px}
+.gw-item .mg-ico{width:96px;height:96px;font-size:48px}
+.gw-item .mg-lbl{font-size:13px;max-width:140px}
+@media (max-width:760px){
+  .gw-item{height:100px}
+  .gw-item .spin-face{width:80px;height:74px}
+  .gw-item .spin-face .dice{width:30px;height:30px;margin-top:-6px}
+  .gw-item .spin-btn .spin-lbl{font-size:11px}
+  .gw-item .mg-ico{width:62px;height:62px;font-size:32px}
+  .gw-item .mg-lbl{font-size:10px;max-width:84px}
+}
+@media (max-width:760px){
+  .gw-item{height:84px}
+  .gw-item .spin-face{width:76px;height:70px}
+  .gw-item .mg-ico{width:56px;height:56px;font-size:28px}
+}
