@@ -1286,3 +1286,18 @@ html.quiz-lock,html.quiz-lock body{overflow:hidden}
 .mg-ico.mg-sketch{background:#fff;box-shadow:0 0 0 1.5px #E3DAF3,0 6px 14px -6px rgba(94,59,158,.45)}
 .mg-ico.mg-sketch img{width:78%;height:78%;object-fit:contain}
 .gw-item.active .mini-game .mg-ico.mg-sketch{box-shadow:0 0 0 2px #5E3B9E,0 8px 18px -8px rgba(94,59,158,.6)}
+.slots[data-game="memory"] .game-info{display:block}
+.slots[data-game="memory"] .reel-col{visibility:hidden;opacity:0}
+.slots[data-game="memory"] .gi-card[data-for="memory"]{display:flex}
+.gi-card a.gi-btn{text-decoration:none}
+.mg-ico.mg-cards{background:#5E3B9E;box-shadow:0 6px 14px -6px rgba(94,59,158,.55)}
+.mg-ico.mg-cards svg{width:78%;height:78%}
+/* კუპონი კალათაში */
+.cpn-row{display:flex;gap:8px}
+.cpn-row input{flex:1;min-width:0}
+.cpn-btn{border:0;border-radius:12px;padding:0 14px;font:inherit;font-weight:800;font-size:13px;background:#5E3B9E;color:#fff;cursor:pointer}
+.cpn-msg{font-size:12.5px;margin-top:5px;min-height:0}
+.cpn-msg.ok{color:#2F7A50;font-weight:700}.cpn-msg.err{color:#C0392B}
+.cpn-mine{font-size:12px;color:#6E7B72;margin-top:5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cpn-chip{border:1px dashed #9C7FD6;background:#F6F0FF;color:#4A2B85;border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.cpn-line .total-amount{color:#2F7A50}

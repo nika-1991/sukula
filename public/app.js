@@ -29,7 +29,7 @@ const T = {
     keepOn: 'გააგრძელე', noProducts: 'პროდუქტები არ არის. დაამატე ადმინ-პანელში.',
     loadFail: 'პროდუქტები ვერ ჩაიტვირთა',
     delivery: '↳ <b>უფასო მიწოდება</b>&nbsp;₾80-დან', contact: 'კონტაქტი',
-    plantS: 'მცენარე', potS: 'ქოთანი', pkgS: 'შეფუთვა', spin: 'შემთხვევით', game: 'თამაში', gameSlot: '🎰 იღბლის სლოტი', gameQuiz: '🌸 რომელი ყვავილია შესაფერისი?', gameQuizShort: 'რომელი ყვავილია შესაფერისი?', gameSoon: 'მალე',
+    plantS: 'მცენარე', potS: 'ქოთანი', pkgS: 'შეფუთვა', spin: 'შემთხვევით', game: 'თამაში', gameSlot: '🎰 იღბლის სლოტი', gameQuiz: '🌸 რომელი ყვავილია შესაფერისი?', gameQuizShort: 'რომელი ყვავილია შესაფერისი?', gameSoon: 'მალე', gameMemory: 'იპოვე წყვილები',
     sumLabel: 'სულ', mH_lbl: 'სიმაღლე', mL_lbl: 'განათება', mW_lbl: 'მორწყვა', livePrev: 'ცოცხალი პრევიუ'
   },
   en: {
@@ -46,7 +46,7 @@ const T = {
     keepOn: 'Continue', noProducts: 'No products yet. Add them in the admin panel.',
     loadFail: 'Could not load products',
     delivery: '↳ <b>Free delivery</b>&nbsp;from ₾80', contact: 'Contact',
-    plantS: 'Plant', potS: 'Pot', pkgS: 'Wrap', spin: 'Random', game: 'Game', gameSlot: '🎰 Lucky slot', gameQuiz: '🌸 Which flower suits best?', gameQuizShort: 'Which flower suits best?', gameSoon: 'Soon',
+    plantS: 'Plant', potS: 'Pot', pkgS: 'Wrap', spin: 'Random', game: 'Game', gameSlot: '🎰 Lucky slot', gameQuiz: '🌸 Which flower suits best?', gameQuizShort: 'Which flower suits best?', gameSoon: 'Soon', gameMemory: 'Find the pairs',
     sumLabel: 'Total', mH_lbl: 'Height', mL_lbl: 'Light', mW_lbl: 'Water', livePrev: 'Live Preview'
   }
 };
@@ -547,10 +547,45 @@ function renderCheckout() {
     <div class="field"><label>${T[lang].nameLabel}</label><input id="cName" autocomplete="name" placeholder="${T[lang].namePh}"></div>
     <div class="field"><label>${T[lang].phoneLbl}</label><input id="cPhone" autocomplete="tel" inputmode="tel" placeholder="+995 5xx xxx xxx"></div>
     <div class="field"><label>${T[lang].emailLbl}</label><input id="cEmail" type="email" autocomplete="email" placeholder="${T[lang].emailPh}"></div>
-    <div class="field"><label>${T[lang].addrLbl}</label><textarea id="cAddr" autocomplete="street-address" placeholder="${T[lang].addrPh}"></textarea></div>`;
-  $('drawerFoot').innerHTML = `<div class="total-row"><span class="total-label">${T[lang].payable}</span><span class="total-amount">${GEL(total)}</span></div><button class="btn-primary" id="placeOrder">${T[lang].confirm}</button>`;
+    <div class="field"><label>${T[lang].addrLbl}</label><textarea id="cAddr" autocomplete="street-address" placeholder="${T[lang].addrPh}"></textarea></div>
+    <div class="field coupon-field"><label>🎁 ფასდაკლების კუპონი</label>
+      <div class="cpn-row"><input id="cCoupon" autocomplete="off" placeholder="SK-XXXXXXXX" style="text-transform:uppercase"><button type="button" class="cpn-btn" id="cpnApply">გამოყენება</button></div>
+      <div class="cpn-msg" id="cpnMsg"></div><div class="cpn-mine" id="cpnMine"></div></div>`;
+  $('drawerFoot').innerHTML = `<div class="total-row cpn-line" id="cpnLine" hidden><span class="total-label">ფასდაკლება</span><span class="total-amount" id="cpnAmt"></span></div><div class="total-row"><span class="total-label">${T[lang].payable}</span><span class="total-amount" id="payTotal">${GEL(total)}</span></div><button class="btn-primary" id="placeOrder">${T[lang].confirm}</button>`;
   $('backCart').addEventListener('click', renderCart);
   $('placeOrder').addEventListener('click', placeOrder);
+  coupon = null;
+  $('cpnApply').addEventListener('click', applyCoupon);
+  $('cCoupon').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyCoupon(); } });
+  $('cPhone').addEventListener('change', () => { if (coupon) applyCoupon(); });
+  let saved = ''; try { saved = localStorage.getItem('sk_coupon') || ''; } catch (e) {}
+  fetch('/api/memory/my-coupons').then(r => r.json()).then(d => {
+    const list = (d.coupons || []);
+    if (!list.length) return;
+    $('cpnMine').innerHTML = 'შენი კუპონები: ' + list.map(c => `<button type="button" class="cpn-chip" data-code="${esc(c.code)}">${esc(c.code)} · ${c.percent}%</button>`).join(' ');
+    $('cpnMine').querySelectorAll('.cpn-chip').forEach(b => b.addEventListener('click', () => { $('cCoupon').value = b.dataset.code; applyCoupon(); }));
+    if (!$('cCoupon').value && list.some(c => c.code === saved)) $('cCoupon').value = saved;
+  }).catch(() => {});
+}
+
+// სათამაშო კუპონი: ერთ შეკვეთაზე მხოლოდ ერთი, ტელეფონის ნომერზეა მიბმული
+let coupon = null;
+async function applyCoupon() {
+  const code = $('cCoupon').value.trim().toUpperCase();
+  const total = cart.reduce((a, c) => a + c.price * c.qty, 0);
+  const msg = $('cpnMsg');
+  coupon = null; $('cpnLine').hidden = true; $('payTotal').textContent = GEL(total);
+  if (!code) { msg.textContent = ''; return; }
+  if (!$('cPhone').value.trim()) { msg.className = 'cpn-msg err'; msg.textContent = 'ჯერ ჩაწერე ტელეფონის ნომერი — კუპონი მასზეა მიბმული'; $('cPhone').focus(); return; }
+  try {
+    const r = await fetch('/api/coupon/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, phone: $('cPhone').value, subtotal: total }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'კუპონი ვერ გამოიყენება');
+    coupon = d.code;
+    msg.className = 'cpn-msg ok'; msg.textContent = `✓ ${d.percent}% ფასდაკლება გამოყენებულია`;
+    $('cpnLine').hidden = false; $('cpnAmt').textContent = '−' + GEL(d.discount);
+    $('payTotal').textContent = GEL(Math.round((total - d.discount) * 100) / 100);
+  } catch (e) { msg.className = 'cpn-msg err'; msg.textContent = e.message; }
 }
 
 async function placeOrder() {
@@ -559,7 +594,8 @@ async function placeOrder() {
   const btn = $('placeOrder'); btn.disabled = true; btn.textContent = T[lang].sending;
   const payload = {
     customer: { name, phone: $('cPhone').value.trim(), email: $('cEmail').value.trim(), address: $('cAddr').value.trim() },
-    items: cart.map(c => ({ plantId: c.plantId, potId: c.potId, pkgId: c.pkgId, qty: c.qty }))
+    items: cart.map(c => ({ plantId: c.plantId, potId: c.potId, pkgId: c.pkgId, qty: c.qty })),
+    coupon: coupon || undefined
   };
   try {
     const res = await fetch('/api/orders', {
@@ -568,6 +604,7 @@ async function placeOrder() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || T[lang].sendFail);
     cart = []; save(); bumpCnt();
+    if (coupon) { try { localStorage.removeItem('sk_coupon'); } catch (e) {} coupon = null; }
     $('drawerTitle').textContent = T[lang].thanks;
     $('drawerBody').innerHTML = `<div class="empty-state"><div class="empty-big">${T[lang].orderNo}${data.orderId}</div><div class="empty-sub">${T[lang].received}<strong>${GEL(data.total)}</strong></div></div>`;
     $('drawerFoot').innerHTML = `<button class="btn-primary" id="keepOn">${T[lang].keepOn}</button>`;

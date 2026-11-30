@@ -239,7 +239,7 @@ async function loadOrders() {
         <td><b>${o.customer_name}</b><br><span class="muted-note">${o.address || ''}</span></td>
         <td>${o.phone || '—'}<br><span class="muted-note">${o.email || ''}</span></td>
         <td class="it-line">${o.items.map(i => `${i.label} ×${i.qty}`).join('\n')}</td>
-        <td><b>${GEL(o.total)}</b></td>
+        <td><b>${GEL(o.total)}</b>${o.discount ? `<br><span class="muted-note">−${GEL(o.discount)} · ${esc(o.coupon || '')}</span>` : ''}</td>
         <td>
           <select class="status-sel" data-id="${o.id}">
             ${['new', 'მუშავდება', 'გაგზავნილი', 'დასრულდა'].map(s => `<option ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}
@@ -257,3 +257,63 @@ $('exportBtn').addEventListener('click', () => { window.location = '/api/admin/o
 /* ---------- init ---------- */
 fillShapeSelect();
 checkAuth();
+
+/* ---------- თამაში „იპოვე წყვილები“ ---------- */
+let gmCfg = null;
+const LVN = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+async function loadGame() {
+  try {
+    const [cfg, st] = await Promise.all([api('/api/admin/memory/config'), api('/api/admin/memory/stats')]);
+    gmCfg = cfg;
+    $('gmStats').innerHTML = [
+      ['თამაში დღეს', st.runsToday], ['მოთამაშე დღეს', st.playersToday], ['მოთამაშე სულ', st.playersAll],
+      ['საშუალო ქულა დღეს', st.avgScore], ['შემოწმებაზე', st.review], ['გაცემული კუპონი', st.couponsIssued],
+      ['გამოყენებული კუპონი', st.couponsUsed], ['ფასდაკლება სულ', GEL(Math.round(st.discountTotal * 100) / 100)]
+    ].map(([k, v]) => `<div class="gm-stat"><span>${k}</span><b>${v}</b></div>`).join('');
+    const f = $('gmForm');
+    f.enabled.checked = cfg.enabled; f.seconds.value = cfg.seconds;
+    $('gmLevels').innerHTML = '<div class="gm-lv"><b></b><b>სვეტი</b><b>რიგი</b><b>წყვილი</b><b>×ქულა</b></div>' +
+      Object.entries(cfg.levels).map(([k, v]) => `<div class="gm-lv"><b>${LVN[k]}</b>
+        <input type="number" name="l.${k}.cols" value="${v.cols}" min="2" max="8"><input type="number" name="l.${k}.rows" value="${v.rows}" min="2" max="8">
+        <input type="number" name="l.${k}.pairs" value="${v.pairs}" min="2" max="16"><input type="number" name="l.${k}.mult" value="${v.mult}" step="0.05" min="0.1"></div>`).join('');
+    for (const k in cfg.points) f['p.' + k].value = cfg.points[k];
+    for (const k in cfg.discounts) if (f['d.' + k]) f['d.' + k].value = cfg.discounts[k];
+    f.couponHours.value = cfg.couponHours; f.minOrder.value = cfg.minOrder; f.maxDiscount.value = cfg.maxDiscount;
+  } catch (e) { if (e.message !== 'auth') toast(e.message); }
+  loadGameResults(); loadGameCoupons();
+}
+$('gmSave').addEventListener('click', async () => {
+  const f = $('gmForm'), v = n => f[n].value;
+  const body = { enabled: f.enabled.checked, seconds: +v('seconds'), levels: {}, points: {}, discounts: {}, couponHours: +v('couponHours'), minOrder: +v('minOrder'), maxDiscount: +v('maxDiscount') };
+  for (const k of Object.keys(gmCfg.levels)) body.levels[k] = { cols: +v(`l.${k}.cols`), rows: +v(`l.${k}.rows`), pairs: +v(`l.${k}.pairs`), mult: +v(`l.${k}.mult`) };
+  for (const k of Object.keys(gmCfg.points)) body.points[k] = +v('p.' + k);
+  for (const k of Object.keys(gmCfg.discounts)) body.discounts[k] = +v('d.' + k);
+  for (const [k, L] of Object.entries(body.levels)) if (L.pairs * 2 > L.cols * L.rows) { toast(`${LVN[k]}: ${L.pairs} წყვილი ${L.cols}×${L.rows} დაფაზე ვერ დაეტევა`); return; }
+  try { await api('/api/admin/memory/config', { method: 'PUT', body: JSON.stringify(body) }); toast('შენახულია'); loadGame(); }
+  catch (e) { toast(e.message); }
+});
+$('gmFilter').addEventListener('change', loadGameResults);
+$('gmRefresh').addEventListener('click', loadGame);
+async function loadGameResults() {
+  const flt = $('gmFilter').value;
+  const d = await api('/api/admin/memory/results' + (flt === 'review' ? '?filter=review' : ''));
+  $('gmResults').innerHTML = d.rows.length ? `<div class="gm-wrap"><table class="gm-table"><thead><tr><th>მოთამაშე</th><th>ქულა</th><th>დონე</th><th>წყვ./მცდ.</th><th>დრო</th><th>სტატუსი</th><th></th></tr></thead><tbody>${
+    d.rows.map(r => `<tr class="${r.status}"><td>${esc(r.name)}<br><span class="muted-note">${esc(r.created_at.slice(0, 16).replace('T', ' '))}</span></td>
+      <td><b>${r.score}</b></td><td>${LVN[r.level]}</td><td>${r.pairs}/${r.total_pairs} · ${r.attempts}</td><td>${r.duration}წ</td>
+      <td><span class="st">${r.status === 'ok' ? 'დადასტ.' : r.status === 'review' ? 'შემოწმება' : 'უარყოფილი'}</span>${r.reason ? `<br><span class="muted-note">${esc(r.reason)}</span>` : ''}</td>
+      <td>${r.status !== 'ok' ? `<button class="btn-sm" data-gmok="${r.id}">დადასტურება</button>` : ''} ${r.status !== 'rejected' ? `<button class="btn-sm" data-gmno="${r.id}">უარყოფა</button>` : ''}</td></tr>`).join('')
+  }</tbody></table></div>` : '<p class="muted-note">შედეგები არ არის.</p>';
+  const set = (id, status) => api('/api/admin/memory/results/' + id, { method: 'PUT', body: JSON.stringify({ status }) }).then(() => { toast('განახლდა'); loadGame(); });
+  document.querySelectorAll('[data-gmok]').forEach(b => b.addEventListener('click', () => set(b.dataset.gmok, 'ok')));
+  document.querySelectorAll('[data-gmno]').forEach(b => b.addEventListener('click', () => set(b.dataset.gmno, 'rejected')));
+}
+async function loadGameCoupons() {
+  const d = await api('/api/admin/memory/coupons');
+  const KIND = { record: 'პირადი რეკ.', globalRecord: 'საერთო რეკ.', top10: 'TOP 10', first: '1-ლი ადგილი' };
+  $('gmCoupons').innerHTML = d.rows.length ? `<div class="gm-wrap"><table class="gm-table"><thead><tr><th>კოდი</th><th>%</th><th>მიზეზი</th><th>ტელეფონი</th><th>ვადა</th><th>სტატუსი</th></tr></thead><tbody>${
+    d.rows.map(c => `<tr><td><b>${esc(c.code)}</b></td><td>${c.percent}%</td><td>${KIND[c.kind] || c.kind}</td><td>${c.phone ? esc(c.phone) : '—'}</td>
+      <td>${c.expires_at ? esc(c.expires_at.slice(0, 16).replace('T', ' ')) : '—'}</td>
+      <td>${c.used_order_id ? 'გამოყენებულია (#' + c.used_order_id + ')' : !c.claimed ? 'არ აუღია' : c.expires_at < new Date().toISOString() ? 'ვადაგასული' : 'აქტიური'}</td></tr>`).join('')
+  }</tbody></table></div>` : '<p class="muted-note">კუპონები ჯერ არ გაცემულა.</p>';
+}
+document.querySelector('.tab[data-tab="game"]').addEventListener('click', loadGame);

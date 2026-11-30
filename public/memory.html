@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>იპოვე წყვილები — სუკულა</title>
+<meta name="description" content="იპოვე ერთნაირი ყვავილები, დაამარცხე სხვები და მოიგე ფასდაკლება!">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="stylesheet" href="shop.css">
+<link rel="stylesheet" href="memory.css">
+</head>
+<body class="mem-page">
+<header>
+  <div class="logo-blob" aria-hidden="true"><div class="logo-blob-paper"></div></div>
+  <div class="wrap hbar">
+    <a class="brand" href="/"><img id="logoImg" src="logo.png" alt="სუკულა" style="height:56px;width:auto;display:block;object-fit:contain"></a>
+    <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="ხმის გამორთვა">
+      <svg class="s-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor" fill-opacity=".15"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      <svg class="s-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor" fill-opacity=".15"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+    </button>
+    <a class="mem-back" href="/">← მაღაზია</a>
+  </div>
+</header>
+
+<main class="wrap mem-main">
+  <!-- მთავარი -->
+  <section class="mem-screen on" id="scrHome">
+    <div class="mem-hero">
+      <div class="qt-flowers" aria-hidden="true"><span>🌷</span><span>🌸</span><span>🌼</span></div>
+      <h1>რამდენად კარგი მეხსიერება გაქვს? 🌸</h1>
+      <p>იპოვე ერთნაირი ყვავილები, დაამარცხე სხვები და მოიგე ფასდაკლება!</p>
+    </div>
+    <div class="mem-off" id="memOff" hidden>თამაში დროებით გამორთულია. მალე დაბრუნდება 🌿</div>
+
+    <div class="mem-stats">
+      <div class="ms"><span class="ms-k">ჩემი რეკორდი</span><b id="stRecord">—</b></div>
+      <div class="ms"><span class="ms-k">დღის რეკორდი</span><b id="stDay">—</b></div>
+      <div class="ms"><span class="ms-k">ჩემი ადგილი დღეს</span><b id="stRank">—</b></div>
+    </div>
+
+    <div class="mem-levels" role="radiogroup" aria-label="სირთულე" id="levels"></div>
+    <label class="mem-name"><span>მეტსახელი რეიტინგისთვის</span><input id="nameIn" maxlength="20" placeholder="მაგ. ვარდისფერი ნინჯა" autocomplete="nickname"></label>
+    <button class="mem-start" id="startBtn" type="button">დავიწყოთ 🌸</button>
+
+    <div class="mem-podium-box">
+      <div class="mem-h2"><span>🏆 დღის საუკეთესოები</span><button class="mem-link" type="button" id="toBoard">მთლიანი რეიტინგი →</button></div>
+      <ol class="mem-podium" id="podium"></ol>
+    </div>
+    <div class="mem-rules" id="rules"></div>
+  </section>
+
+  <!-- თამაში -->
+  <section class="mem-screen" id="scrGame">
+    <div class="mem-hud">
+      <div class="hud"><span>დრო</span><b id="hTime">60</b></div>
+      <div class="hud"><span>წყვილი</span><b id="hPairs">0/8</b></div>
+      <div class="hud"><span>მცდელობა</span><b id="hTries">0</b></div>
+      <div class="hud"><span>ქულა</span><b id="hScore">0</b></div>
+    </div>
+    <div class="mem-timebar"><i id="hBar"></i></div>
+    <div class="mem-board-wrap">
+      <div class="mem-board" id="board"></div>
+      <div class="mem-count" id="countdown" hidden><span>3</span></div>
+    </div>
+    <button class="mem-link quit" type="button" id="quitBtn">← გასვლა</button>
+  </section>
+
+  <!-- შედეგი -->
+  <section class="mem-screen" id="scrResult">
+    <div class="mem-result" id="result"></div>
+  </section>
+
+  <!-- რეიტინგი -->
+  <section class="mem-screen" id="scrBoard">
+    <div class="mem-h2 big"><span>🏆 რეიტინგი</span><button class="mem-link" type="button" data-home>← უკან</button></div>
+    <div class="mem-btabs" role="tablist">
+      <button class="bt on" type="button" data-bt="today">დღეს</button>
+      <button class="bt" type="button" data-bt="archive">არქივი</button>
+    </div>
+    <div id="boardBody"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+<div class="mem-petals" id="petals" aria-hidden="true"></div>
+
+<script src="sound.js"></script>
+<script src="svg.js"></script>
+<script src="memory-faces.js"></script>
+<script src="memory.js"></script>
+</body>
+</html>

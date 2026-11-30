@@ -229,3 +229,25 @@ td .it-line{white-space:pre-line}
 .tag-chips label{display:inline-flex;align-items:center;gap:5px;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid #dcddd3;background:#fff;cursor:pointer;user-select:none}
 .tag-chips input{accent-color:#5E3B9E}
 .tag-chips label:has(input:checked){background:#EFE9FA;border-color:#5E3B9E;color:#3B2170}
+
+/* თამაშის ადმინი */
+.gm-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.gm-stat{background:#fff;border:1px solid #e3e3dc;border-radius:12px;padding:10px 12px}
+.gm-stat span{display:block;font-size:12px;opacity:.7}.gm-stat b{font-size:20px}
+.gm-grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.gm-grid{grid-template-columns:1fr}}
+.gm-card{background:#fff;border:1px solid #e3e3dc;border-radius:14px;padding:14px}
+.gm-card h3{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.gm-form{display:flex;flex-direction:column;gap:10px}
+.gm-form fieldset{border:1px solid #e3e3dc;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.gm-form legend{font-weight:700;font-size:13px;padding:0 4px}
+.gm-form label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.gm-form input[type=number]{width:90px;padding:6px 8px;border:1px solid #dcddd3;border-radius:8px}
+.gm-check{justify-content:flex-start!important;font-weight:700}
+.gm-lv{display:grid;grid-template-columns:70px repeat(4,1fr);gap:4px;align-items:center;font-size:12px}
+.gm-lv input{width:100%!important}
+.gm-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.gm-table th,.gm-table td{padding:6px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+.gm-table tr.review td{background:#FFF8E6}.gm-table tr.rejected td{opacity:.5;text-decoration:line-through}
+.gm-table .st{font-size:11px;font-weight:700;padding:2px 6px;border-radius:999px;background:#eee}
+.gm-wrap{overflow-x:auto;max-height:420px;overflow-y:auto}

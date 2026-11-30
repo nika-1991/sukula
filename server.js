@@ -10,6 +10,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
 
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '8mb' }));
 app.use(session({
   secret: process.env.SESSION_SECRET || 'change-me-please',
@@ -143,7 +144,7 @@ app.post('/api/quiz/result', (req, res) => {
 
 app.post('/api/orders', async (req, res) => {
   try {
-    const { customer = {}, items = [] } = req.body;
+    const { customer = {}, items = [], coupon: couponCode } = req.body;
     if (!customer.name || !customer.name.trim())
       return res.status(400).json({ error: 'სახელი სავალდებულოა' });
     if (!Array.isArray(items) || items.length === 0)
@@ -175,15 +176,30 @@ app.post('/api/orders', async (req, res) => {
       });
     }
 
+    // სათამაშო კუპონი (ერთ შეკვეთაზე მხოლოდ ერთი)
+    const subtotal = total;
+    let discount = 0, usedCoupon = null;
+    if (couponCode) {
+      const cr = Memory.checkCoupon(couponCode, customer.phone, subtotal);
+      if (cr.error) return res.status(400).json({ error: cr.error });
+      discount = cr.discount; usedCoupon = cr.coupon.code;
+      total = Math.round((subtotal - discount) * 100) / 100;
+      lines.push({ label: `🎁 ფასდაკლება ${cr.coupon.percent}% (${usedCoupon})`, unit: -discount, qty: 1, lineTotal: -discount });
+    }
+
     const dec = db.prepare('UPDATE products SET stock = stock - ? WHERE id = ? AND stock IS NOT NULL');
     db.transaction(() => { for (const [id, q] of Object.entries(need)) dec.run(q, id); })();
 
     const now = new Date().toISOString().replace('T', ' ').slice(0, 16);
     const info = db.prepare(
-      `INSERT INTO orders (created_at,customer_name,phone,email,address,total,items,status)
-       VALUES (?,?,?,?,?,?,?, 'new')`
+      `INSERT INTO orders (created_at,customer_name,phone,email,address,total,items,status,coupon,discount,subtotal)
+       VALUES (?,?,?,?,?,?,?, 'new',?,?,?)`
     ).run(now, customer.name.trim(), customer.phone || '', customer.email || '',
-          customer.address || '', total, JSON.stringify(lines));
+          customer.address || '', total, JSON.stringify(lines), usedCoupon, discount, subtotal);
+    if (usedCoupon && !Memory.markUsed(usedCoupon, info.lastInsertRowid)) {
+      db.prepare('DELETE FROM orders WHERE id = ?').run(info.lastInsertRowid);
+      return res.status(400).json({ error: 'კუპონი უკვე გამოყენებულია' });
+    }
 
     const order = { id: info.lastInsertRowid, created_at: now, total,
       customer_name: customer.name.trim(), phone: customer.phone,
@@ -193,7 +209,7 @@ app.post('/api/orders', async (req, res) => {
     try { mail = await sendOrderEmail(order, lines); }
     catch (e) { console.error('იმეილის შეცდომა:', e.message); }
 
-    res.json({ ok: true, orderId: order.id, total, emailSent: mail.sent });
+    res.json({ ok: true, orderId: order.id, total, discount, emailSent: mail.sent });
   } catch (e) {
     console.error(e);
     res.status(500).json({ error: 'სერვერის შეცდომა' });
@@ -215,6 +231,9 @@ app.post('/api/admin/login', (req, res) => {
 });
 app.post('/api/admin/logout', (req, res) => { req.session.destroy(() => res.json({ ok: true })); });
 app.get('/api/admin/me', (req, res) => res.json({ admin: !!(req.session && req.session.admin) }));
+
+// ---------- თამაში „იპოვე წყვილები“ + კუპონები ----------
+const Memory = require('./memory-game.js')(app, db, { secret: process.env.SESSION_SECRET || 'change-me-please', requireAdmin });
 
 // ---------- admin: products ----------
 app.get('/api/admin/products', requireAdmin, (req, res) => {
@@ -288,13 +307,15 @@ app.get('/api/admin/orders/export.xlsx', requireAdmin, (req, res) => {
       'ნივთები': itemsStr,
       'რაოდენობა': qtyTotal,
       'ჯამი (₾)': r.total,
+      'ფასდაკლება (₾)': r.discount || 0,
+      'კუპონი': r.coupon || '',
       'სტატუსი': r.status
     };
   });
   const ws = XLSX.utils.json_to_sheet(data);
   ws['!cols'] = [
     { wch: 5 }, { wch: 17 }, { wch: 18 }, { wch: 15 }, { wch: 24 },
-    { wch: 28 }, { wch: 40 }, { wch: 11 }, { wch: 10 }, { wch: 12 }
+    { wch: 28 }, { wch: 40 }, { wch: 11 }, { wch: 10 }, { wch: 12 }, { wch: 14 }, { wch: 14 }
   ];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'შეკვეთები');

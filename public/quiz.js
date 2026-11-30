@@ -9,7 +9,7 @@
   /* ---------- გახსნა: პატარა ღილაკი სლოტის გვერდით ---------- */
   el('quizMini').addEventListener('click', () => { Sfx.tap(); openQuiz(); });
   document.querySelectorAll('[data-gi-start="quiz"]').forEach(b => b.addEventListener('click', () => { Sfx.tap(); openQuiz(); }));
-  el('soonGame').addEventListener('click', () => { Sfx.tap(); toast('ახალი თამაში მალე 🎁'); });
+  el('memoryMini').addEventListener('click', () => { Sfx.tap(); location.href = '/memory'; });
 
   /* ---------- თამაშების „საათის ბორბალი“: აქტიური შუაშია და დიდი ---------- */
   const wheel = el('gameWheel');

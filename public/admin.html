@@ -38,6 +38,7 @@
   <div class="tabs">
     <button class="tab on" data-tab="products">პროდუქტები</button>
     <button class="tab" data-tab="orders">შეკვეთები</button>
+    <button class="tab" data-tab="game">🃏 თამაში</button>
   </div>
 
   <section class="panel on" id="panel-products">
@@ -57,6 +58,46 @@
       </div>
     </div>
     <div id="orderList"></div>
+  </section>
+
+  <section class="panel" id="panel-game">
+    <div class="bar"><h2>„იპოვე წყვილები“</h2><div style="display:flex;gap:10px"><a class="btn-sm" href="/memory" target="_blank">↗ თამაშის გვერდი</a><button class="btn-sm" id="gmRefresh">განახლება</button></div></div>
+    <div class="gm-stats" id="gmStats"></div>
+    <div class="gm-grid">
+      <div class="gm-card">
+        <h3>პარამეტრები</h3>
+        <form id="gmForm" class="gm-form" onsubmit="return false">
+          <label class="gm-check"><input type="checkbox" name="enabled"> თამაში ჩართულია</label>
+          <label>დრო (წამი)<input type="number" name="seconds" min="15" max="600"></label>
+          <fieldset><legend>სირთულის დონეები</legend><div id="gmLevels"></div></fieldset>
+          <fieldset><legend>ქულები</legend>
+            <label>წყვილი<input type="number" name="p.pair"></label>
+            <label>ზედიზედ გამოცნობის ბონუსი (თითო)<input type="number" name="p.streak"></label>
+            <label>ბონუსის მაქსიმუმი<input type="number" name="p.streakCap"></label>
+            <label>შეცდომის ჯარიმა<input type="number" name="p.miss"></label>
+            <label>დარჩენილი წამის ბონუსი<input type="number" name="p.timeBonus"></label>
+          </fieldset>
+          <fieldset><legend>ფასდაკლებები (%; 0 = გამორთული)</legend>
+            <label>პირადი რეკორდი<input type="number" name="d.record" min="0" max="90"></label>
+            <label>საერთო რეკორდი<input type="number" name="d.globalRecord" min="0" max="90"></label>
+            <label>დღის TOP 10<input type="number" name="d.top10" min="0" max="90"></label>
+            <label>დღის პირველი ადგილი<input type="number" name="d.first" min="0" max="90"></label>
+          </fieldset>
+          <fieldset><legend>კუპონები</legend>
+            <label>მოქმედების ვადა (საათი)<input type="number" name="couponHours" min="1"></label>
+            <label>მინიმალური შეკვეთა (₾)<input type="number" name="minOrder" min="0" step="0.5"></label>
+            <label>მაქსიმალური ფასდაკლება (₾)<input type="number" name="maxDiscount" min="0" step="0.5"></label>
+          </fieldset>
+          <button class="btn-primary" id="gmSave" type="button">შენახვა</button>
+        </form>
+      </div>
+      <div class="gm-card">
+        <h3>შედეგები <select id="gmFilter"><option value="today">დღეს</option><option value="review">საეჭვო (შემოწმებაზე)</option></select></h3>
+        <div id="gmResults"></div>
+        <h3 style="margin-top:18px">კუპონები</h3>
+        <div id="gmCoupons"></div>
+      </div>
+    </div>
   </section>
 </main>
 
