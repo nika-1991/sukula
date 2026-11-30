@@ -29,7 +29,7 @@ const T = {
     keepOn: 'გააგრძელე', noProducts: 'პროდუქტები არ არის. დაამატე ადმინ-პანელში.',
     loadFail: 'პროდუქტები ვერ ჩაიტვირთა',
     delivery: '↳ <b>უფასო მიწოდება</b>&nbsp;₾80-დან', contact: 'კონტაქტი',
-    plantS: 'მცენარე', potS: 'ქოთანი', pkgS: 'შეფუთვა', spin: 'შემთხვევით', game: 'თამაში',
+    plantS: 'მცენარე', potS: 'ქოთანი', pkgS: 'შეფუთვა', spin: 'შემთხვევით', game: 'თამაში', gameSlot: '🎰 იღბლის სლოტი', gameQuiz: '🌸 რომელი ყვავილი ხარ?',
     sumLabel: 'სულ', mH_lbl: 'სიმაღლე', mL_lbl: 'განათება', mW_lbl: 'მორწყვა', livePrev: 'ცოცხალი პრევიუ'
   },
   en: {
@@ -46,7 +46,7 @@ const T = {
     keepOn: 'Continue', noProducts: 'No products yet. Add them in the admin panel.',
     loadFail: 'Could not load products',
     delivery: '↳ <b>Free delivery</b>&nbsp;from ₾80', contact: 'Contact',
-    plantS: 'Plant', potS: 'Pot', pkgS: 'Wrap', spin: 'Random', game: 'Game',
+    plantS: 'Plant', potS: 'Pot', pkgS: 'Wrap', spin: 'Random', game: 'Game', gameSlot: '🎰 Lucky slot', gameQuiz: '🌸 Which flower are you?',
     sumLabel: 'Total', mH_lbl: 'Height', mL_lbl: 'Light', mW_lbl: 'Water', livePrev: 'Live Preview'
   }
 };
@@ -477,18 +477,23 @@ function addToCart() {
     showTab(miss);
     return;
   }
-  const key = `${c.plant.id}|${c.pot.id}|${c.pkg.id}`;
+  addComboToCart(c.plant, c.pot, c.pkg);
+}
+// ერთი კომბინაცია (მცენარე + ქოთანი + შეფუთვა) კალათაში — იყენებს თამაშიც
+function addComboToCart(plant, pot, pkg) {
+  const price = plant.price + pot.price + pkg.price;
+  const key = `${plant.id}|${pot.id}|${pkg.id}`;
   const ex = cart.find(i => i.key === key);
   if (ex) ex.qty++;
   else cart.push({
-    key, plantId: c.plant.id, potId: c.pot.id, pkgId: c.pkg.id,
-    plant: c.plant.name, pot: c.pot.name, pkg: c.pkg.name,
-    price: curPrice(), qty: 1,
-    svg: c.plant.image ? imgTag(c.plant) : FesviSVG.compose(c.plant, c.pot, c.pkg)
+    key, plantId: plant.id, potId: pot.id, pkgId: pkg.id,
+    plant: plant.name, pot: pot.name, pkg: pkg.name,
+    price, qty: 1,
+    svg: plant.image ? imgTag(plant) : FesviSVG.compose(plant, pot, pkg)
   });
   save(); renderCart(); bumpCnt();
   Sfx.chime();
-  toast(T[lang].added + GEL(curPrice()));
+  toast(T[lang].added + GEL(price));
 }
 function bumpCnt() { $('cartCount').textContent = cart.reduce((a, c) => a + c.qty, 0); }
 

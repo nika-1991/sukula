@@ -68,6 +68,7 @@ if (!cols.includes('image'))      db.exec('ALTER TABLE products ADD COLUMN image
 if (!cols.includes('image_type')) db.exec('ALTER TABLE products ADD COLUMN image_type TEXT');
 if (!cols.includes('image_v'))    db.exec('ALTER TABLE products ADD COLUMN image_v INTEGER NOT NULL DEFAULT 0');
 db.exec('CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)');
+if (!cols.includes('stock')) db.exec('ALTER TABLE products ADD COLUMN stock INTEGER'); // NULL = შეუზღუდავი
 
 function migrateOnce(key, fn) {
   if (db.prepare('SELECT 1 FROM meta WHERE key = ?').get(key)) return;
@@ -89,6 +90,19 @@ migrateOnce('add_flowers_vases', () => {
     { type:'pot',   name:'კერამიკული ვაზა', price:18, shape:'vase',     color:'#ECEAE4', attrs:'{}', sort:10 },
     { type:'pot',   name:'ქრაფტ ვაზა',      price:6,  shape:'vase',     color:'#C9A87C', attrs:'{}', sort:11 },
   ].forEach(r => { if (!has.get(r.type, r.name)) ins.run(r); });
+});
+
+// „რომელი ყვავილი ხარ?“ თამაშის ტეგები (ერთხელ; არსებულ ტეგებს არ ეხება)
+migrateOnce('quiz_tags_v1', () => {
+  const { PRODUCT_TAGS } = require('./public/quiz-data.js');
+  const rows = db.prepare('SELECT id,name,attrs FROM products').all();
+  const upd = db.prepare('UPDATE products SET attrs = ? WHERE id = ?');
+  for (const r of rows) {
+    const a = JSON.parse(r.attrs || '{}');
+    if (a.quiz || !PRODUCT_TAGS[r.name]) continue;
+    a.quiz = PRODUCT_TAGS[r.name];
+    upd.run(JSON.stringify(a), r.id);
+  }
 });
 
 module.exports = db;

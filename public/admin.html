@@ -112,6 +112,20 @@
         </div>
       </div>
 
+      <div class="field"><label>მარაგი (ცარიელი = შეუზღუდავი)</label><input id="fStock" type="number" min="0" step="1" placeholder="შეუზღუდავი"></div>
+
+      <details class="qt" open>
+        <summary>🌸 თამაშის ტეგები — „რომელი ყვავილი შეგეფერება?“</summary>
+        <p class="muted-note">ამ ტეგებით არჩევს თამაში პროდუქტს მომხმარებლის პასუხების მიხედვით.</p>
+        <div class="field"><label>ხასიათი</label><div class="tag-chips" id="fTraits"></div></div>
+        <div id="grpQuizPlant">
+          <div class="field"><label>ფერები</label><div class="tag-chips" id="fColors"></div></div>
+          <div class="field"><label>ვისთვის უხდება</label><div class="tag-chips" id="fRecips"></div></div>
+          <div class="field"><label>ტიპი</label><select id="fKind"><option value="plant">ქოთნის მცენარე</option><option value="bouquet">თაიგული (ვაზით)</option></select></div>
+          <div class="field"><label>მოკლე აღწერა (შედეგის ეკრანზე)</label><textarea id="fDesc" rows="2"></textarea></div>
+        </div>
+      </details>
+
       <div class="two">
         <div class="field"><label>რიგი (sort)</label><input id="fSort" type="number" value="0"></div>
         <div class="field"><label>აქტიური</label>
@@ -138,6 +152,7 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="quiz-data.js"></script>
 <script src="svg.js"></script>
 <script src="admin.js"></script>
 </body>

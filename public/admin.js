@@ -61,7 +61,7 @@ async function loadProducts() {
             <div class="pt">${thumbFor(p)}</div>
             <div style="flex:1">
               <div class="pn">${esc(p.name)}</div>
-              <div class="pp">${p.price ? GEL(p.price) : 'უფასო'}${p.active ? '' : ' · დამალული'}</div>
+              <div class="pp">${p.price ? GEL(p.price) : 'უფასო'}${p.active ? '' : ' · დამალული'}${p.stock === null || p.stock === undefined ? '' : (p.stock > 0 ? ' · მარაგი: ' + p.stock : ' · <b style="color:#B5483B">ამოიწურა</b>')}</div>
               <div class="pacts">
                 <button data-edit="${p.id}">რედაქტირება</button>
                 <button class="del" data-del="${p.id}">წაშლა</button>
@@ -80,6 +80,30 @@ async function delProduct(id) {
   toast('წაიშალა'); loadProducts();
 }
 
+/* ---------- თამაშის ტეგები ---------- */
+const Q = window.QuizData;
+function chipBox(id, map, name) {
+  $(id).innerHTML = Object.entries(map).map(([k, v]) =>
+    `<label><input type="checkbox" name="${name}" value="${k}">${esc(typeof v === 'string' ? v : v.label)}</label>`).join('');
+}
+chipBox('fTraits', Q.TRAITS, 'trait');
+chipBox('fColors', Q.COLORS, 'color');
+chipBox('fRecips', Q.RECIPIENTS, 'rec');
+const setChecks = (name, vals) => document.querySelectorAll(`input[name="${name}"]`).forEach(i => { i.checked = (vals || []).includes(i.value); });
+const getChecks = name => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(i => i.value);
+function fillQuiz(p, type) {
+  const q = (p && p.attrs && p.attrs.quiz) || {};
+  setChecks('trait', q.traits); setChecks('color', q.colors); setChecks('rec', q.recipients);
+  $('fKind').value = q.kind || ((p && ['peony', 'ranunculus', 'wildmix'].includes(p.shape)) ? 'bouquet' : 'plant');
+  $('fDesc').value = q.desc || '';
+  $('fStock').value = p && p.stock !== null && p.stock !== undefined ? p.stock : '';
+}
+function readQuiz(type) {
+  const q = { traits: getChecks('trait') };
+  if (type === 'plant') Object.assign(q, { colors: getChecks('color'), recipients: getChecks('rec'), kind: $('fKind').value, desc: $('fDesc').value.trim() });
+  return q;
+}
+
 /* ---------- product modal ---------- */
 function fillShapeSelect() {
   $('fShapePlant').innerHTML = FesviSVG.PLANT_SHAPES
@@ -90,6 +114,7 @@ function syncGroups() {
   $('grpPlant').style.display = t === 'plant' ? 'block' : 'none';
   $('grpPot').style.display = t === 'pot' ? 'block' : 'none';
   $('grpPkg').style.display = t === 'pkg' ? 'block' : 'none';
+  $('grpQuizPlant').style.display = t === 'plant' ? 'block' : 'none';
   updateModalPreview();
 }
 function updateModalPreview() {
@@ -146,6 +171,7 @@ function openCreate() {
   $('fShapePlant').value = FesviSVG.PLANT_SHAPES[0]; $('fShapePkg').value = 'plain';
   $('fColor').value = '#C77B53'; $('fH').value = ''; $('fLight').value = ''; $('fWater').value = '';
   $('fPotShape').value = 'pot';
+  fillQuiz(null, 'plant');
   imgState = { url: null, data: null, remove: false };
   $('modalErr').style.display = 'none';
   syncGroups(); openModal();
@@ -164,6 +190,7 @@ function openEdit(p) {
     $('fShapePkg').value = p.shape || 'plain';
   }
   imgState = { url: p.image, data: null, remove: false };
+  fillQuiz(p, p.type);
   $('modalErr').style.display = 'none';
   syncGroups(); openModal();
 }
@@ -184,6 +211,8 @@ $('saveProduct').addEventListener('click', async () => {
   if (type === 'plant') { body.shape = $('fShapePlant').value; body.attrs = { h: $('fH').value.trim(), light: $('fLight').value.trim(), water: $('fWater').value.trim() }; }
   else if (type === 'pot') { body.shape = $('fPotShape').value; body.color = $('fColor').value; }
   else { body.shape = $('fShapePkg').value; }
+  body.stock = $('fStock').value === '' ? null : Number($('fStock').value);
+  body.attrs = Object.assign({}, body.attrs, { quiz: readQuiz(type) });
   if (imgState.data) body.image = imgState.data;
   else if (imgState.remove) body.removeImage = true;
   const btn = $('saveProduct'); btn.disabled = true;

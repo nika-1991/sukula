@@ -221,3 +221,11 @@ td .it-line{white-space:pre-line}
 .photo-acts{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .photo-pick{cursor:pointer;display:inline-block}
 .pcard .pt img{width:100%;height:100%;object-fit:cover}
+
+/* თამაშის ტეგები ადმინში */
+.qt{border:1px solid #e3e3dc;border-radius:12px;padding:10px 12px;margin:6px 0 12px;background:#fafaf6}
+.qt summary{cursor:pointer;font-weight:700}
+.tag-chips{display:flex;flex-wrap:wrap;gap:6px}
+.tag-chips label{display:inline-flex;align-items:center;gap:5px;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid #dcddd3;background:#fff;cursor:pointer;user-select:none}
+.tag-chips input{accent-color:#5E3B9E}
+.tag-chips label:has(input:checked){background:#EFE9FA;border-color:#5E3B9E;color:#3B2170}
