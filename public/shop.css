@@ -1222,3 +1222,7 @@ html.quiz-lock,html.quiz-lock body{overflow:hidden}
 /* ტრიალისას გული მხოლოდ ვარდისფერში გადადის */
 @keyframes heartHue{0%,100%{color:#5E3B9E}50%{color:#EC4F97}}
 .gw-item.active .spin-btn.busy .spin-face .heart{filter:drop-shadow(0 0 10px rgba(236,79,151,.45))}
+/* გული უფრო ნელა ცემს */
+.slots.all-idle .gw-item.active .spin-face .heart{animation:beat 1.6s ease-in-out infinite}
+.gw-item.active .spin-btn.busy .spin-face .heart{animation:beat 1.1s ease-in-out infinite}
+.gw-item.active .spin-btn.busy .spin-face{animation:heartHue 2.2s ease-in-out infinite}
