@@ -49,50 +49,12 @@
   };
   let wraf;
   wheel.addEventListener('scroll', () => { if (!wraf) wraf = requestAnimationFrame(() => { wraf = 0; paintWheel(); }); }, { passive: true });
-  // ნელი, ნაბიჯ-ნაბიჯ მოძრაობა: ერთი სვაიპი / ბორბლის ერთი ბრუნი = ერთი თამაში
-  let anim = null;
-  const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-  function goTo(i) {
-    i = Math.max(0, Math.min(items.length - 1, i));
-    const it = items[i];
-    const from = wheel.scrollTop, to = centerOf(it) - wheel.clientHeight / 2;
-    if (Math.abs(to - from) < 1) return;
-    cancelAnimationFrame(anim && anim.raf);
-    const dur = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 480, t0 = performance.now();
-    anim = { busy: true };
-    (function step(now) {
-      const k = dur ? Math.min(1, (now - t0) / dur) : 1;
-      wheel.scrollTop = from + (to - from) * ease(k);
-      if (k < 1) anim.raf = requestAnimationFrame(step);
-      else setTimeout(() => { anim = null; }, 120);
-    })(t0);
-  }
-  const activeIdx = () => Math.max(0, items.indexOf(wheel.querySelector('.gw-item.active')));
-  // თითით: სვაიპის მიმართულებით ერთი ნაბიჯი
-  let ty = null;
-  wheel.addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
-  wheel.addEventListener('touchmove', e => { e.preventDefault(); }, { passive: false });
-  wheel.addEventListener('touchend', e => {
-    if (ty === null) return;
-    const dy = ty - e.changedTouches[0].clientY; ty = null;
-    if (Math.abs(dy) > 18) goTo(activeIdx() + (dy > 0 ? 1 : -1));
-  });
-  // მაუსის ბორბლით: ერთი ნაბიჯი, სანამ მოძრაობა არ დასრულდება
-  wheel.addEventListener('wheel', e => {
-    e.preventDefault();
-    if (anim || Math.abs(e.deltaY) < 6) return;
-    goTo(activeIdx() + (e.deltaY > 0 ? 1 : -1));
-  }, { passive: false });
-  wheel.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); goTo(activeIdx() + 1); }
-    if (e.key === 'ArrowUp') { e.preventDefault(); goTo(activeIdx() - 1); }
-  });
   // არააქტიურ თამაშზე დაჭერა → ჯერ შუაში მოდის; აქტიურზე → იწყება
   wheel.addEventListener('click', e => {
     const it = e.target.closest('.gw-item');
     if (!it || it.classList.contains('active')) return;
     e.preventDefault(); e.stopPropagation();
-    Sfx.tap(); goTo(items.indexOf(it));
+    Sfx.tap(); centerItemW(it, true);
   }, true);
   requestAnimationFrame(() => window.sizeWheel());
 
