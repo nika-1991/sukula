@@ -51,37 +51,57 @@
   wheel.addEventListener('scroll', () => { if (!wraf) wraf = requestAnimationFrame(() => { wraf = 0; paintWheel(); }); }, { passive: true });
   // ნელი, ნაბიჯ-ნაბიჯ მოძრაობა: ერთი სვაიპი / ბორბლის ერთი ბრუნი = ერთი თამაში
   let anim = null;
-  const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const ease = x => 1 - Math.pow(1 - x, 3);
   function goTo(i) {
     i = Math.max(0, Math.min(items.length - 1, i));
     const it = items[i];
     const from = wheel.scrollTop, to = centerOf(it) - wheel.clientHeight / 2;
     if (Math.abs(to - from) < 1) return;
     cancelAnimationFrame(anim && anim.raf);
-    const dur = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 480, t0 = performance.now();
+    const dur = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : Math.min(520, 200 + Math.abs(to - from) * 2.2), t0 = performance.now();
     anim = { busy: true };
     (function step(now) {
       const k = dur ? Math.min(1, (now - t0) / dur) : 1;
       wheel.scrollTop = from + (to - from) * ease(k);
       if (k < 1) anim.raf = requestAnimationFrame(step);
-      else setTimeout(() => { anim = null; }, 120);
+      else anim = null;
     })(t0);
   }
   const activeIdx = () => Math.max(0, items.indexOf(wheel.querySelector('.gw-item.active')));
-  // თითით: სვაიპის მიმართულებით ერთი ნაბიჯი
-  let ty = null;
-  wheel.addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
-  wheel.addEventListener('touchmove', e => { e.preventDefault(); }, { passive: false });
-  wheel.addEventListener('touchend', e => {
-    if (ty === null) return;
-    const dy = ty - e.changedTouches[0].clientY; ty = null;
-    if (Math.abs(dy) > 18) goTo(activeIdx() + (dy > 0 ? 1 : -1));
-  });
-  // მაუსის ბორბლით: ერთი ნაბიჯი, სანამ მოძრაობა არ დასრულდება
+  const posOf = i => centerOf(items[Math.max(0, Math.min(items.length - 1, i))]) - wheel.clientHeight / 2;
+  const stop = () => { if (anim) { cancelAnimationFrame(anim.raf); anim = null; } };
+  // გაშვებისას: უახლოესი თამაში, მაგრამ საწყისიდან მაქსიმუმ ერთი ნაბიჯით
+  function settle(fromIdx) {
+    const step = Math.abs(posOf(1) - posOf(0)) || 100;
+    const off = (wheel.scrollTop - posOf(fromIdx)) / step;
+    const dir = off > 0.22 ? 1 : off < -0.22 ? -1 : 0;
+    goTo(fromIdx + dir);
+  }
+  // თითით: ბორბალი თითს მიჰყვება (ცოტა ნელა), გაშვებისას რბილად ჩერდება
+  const DRAG = 0.6;
+  let drag = null;
+  wheel.addEventListener('touchstart', e => {
+    stop();
+    drag = { y: e.touches[0].clientY, top: wheel.scrollTop, idx: activeIdx() };
+  }, { passive: true });
+  wheel.addEventListener('touchmove', e => {
+    if (!drag) return;
+    e.preventDefault();
+    const lo = posOf(drag.idx - 1), hi = posOf(drag.idx + 1);
+    const t = drag.top + (drag.y - e.touches[0].clientY) * DRAG;
+    wheel.scrollTop = Math.max(lo, Math.min(hi, t));
+  }, { passive: false });
+  wheel.addEventListener('touchend', () => { if (drag) { const i = drag.idx; drag = null; settle(i); } });
+  wheel.addEventListener('touchcancel', () => { if (drag) { const i = drag.idx; drag = null; settle(i); } });
+  // მაუსის ბორბლით / თაჩპადით: უწყვეტი, შენელებული მოძრაობა და შემდეგ რბილი გაჩერება
+  let wg = null, wgT;
   wheel.addEventListener('wheel', e => {
     e.preventDefault();
-    if (anim || Math.abs(e.deltaY) < 6) return;
-    goTo(activeIdx() + (e.deltaY > 0 ? 1 : -1));
+    if (!wg) { stop(); wg = { idx: activeIdx() }; }
+    const lo = posOf(wg.idx - 1), hi = posOf(wg.idx + 1);
+    wheel.scrollTop = Math.max(lo, Math.min(hi, wheel.scrollTop + e.deltaY * 0.35));
+    clearTimeout(wgT);
+    wgT = setTimeout(() => { const i = wg.idx; wg = null; settle(i); }, 160);
   }, { passive: false });
   wheel.addEventListener('keydown', e => {
     if (e.key === 'ArrowDown') { e.preventDefault(); goTo(activeIdx() + 1); }
