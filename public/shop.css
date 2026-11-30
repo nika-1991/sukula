@@ -1265,3 +1265,9 @@ html.quiz-lock,html.quiz-lock body{overflow:hidden}
 
 /* ინფორმაციის პანელი: იგივე იკონები/ტექსტი, მწვანე-თეთრი ფერებით */
 .gi-card .gi-btn{display:inline-flex;align-items:center;gap:6px}
+/* მოძრავი ყვავილები — მწვანე ფანქრით მოხაზული */
+.qt-sketch{color:#2F7A50;gap:10px}
+.qt-sketch span{display:inline-flex}
+.qt-sketch svg{width:36px;height:40px;filter:drop-shadow(0.6px 0.6px 0 rgba(47,122,80,.35))}
+@media (max-width:760px){.qt-sketch svg{width:28px;height:32px}}
+.gi-btn-ico{width:20px;height:20px;color:#BFE3CB}
