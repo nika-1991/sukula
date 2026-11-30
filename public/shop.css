@@ -1219,3 +1219,6 @@ html.quiz-lock,html.quiz-lock body{overflow:hidden}
   0%{color:#E0244A} 25%{color:#EC4F97} 50%{color:#F28C28} 75%{color:#8A4FD6} 100%{color:#E0244A}
 }
 @media (prefers-reduced-motion:reduce){.gw-item.active .spin-btn.busy .spin-face{animation:none}}
+/* ტრიალისას გული მხოლოდ ვარდისფერში გადადის */
+@keyframes heartHue{0%,100%{color:#5E3B9E}50%{color:#EC4F97}}
+.gw-item.active .spin-btn.busy .spin-face .heart{filter:drop-shadow(0 0 10px rgba(236,79,151,.45))}
