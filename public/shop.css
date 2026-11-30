@@ -1199,3 +1199,12 @@ html.quiz-lock,html.quiz-lock body{overflow:hidden}
   .panel-game .slots{grid-template-columns:repeat(3,minmax(0,1fr)) calc(25% - 8.5px)}
   .panel-game .slots>.game-wheel{margin-left:-5px;margin-right:-2px}
 }
+/* „შემთხვევით“ გული: აქტიურიც ცოტა პატარა, არააქტიური — კიდევ უფრო პატარა */
+.gw-item .spin-face{width:96px;height:88px}
+.gw-item .spin-face .dice{width:38px;height:38px;margin-top:-8px}
+.gw-item[data-g="slot"]{transform:scale(calc(1 - var(--k) * .55))}
+@media (max-width:760px){
+  .gw-item .spin-face{width:64px;height:59px}
+  .gw-item .spin-face .dice{width:26px;height:26px;margin-top:-5px}
+  .gw-item .spin-btn .spin-lbl{font-size:10px}
+}
