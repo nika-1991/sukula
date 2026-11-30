@@ -8,6 +8,48 @@
 
   /* ---------- გახსნა: პატარა ღილაკი სლოტის გვერდით ---------- */
   el('quizMini').addEventListener('click', () => { Sfx.tap(); openQuiz(); });
+  el('soonGame').addEventListener('click', () => { Sfx.tap(); toast('ახალი თამაში მალე 🎁'); });
+
+  /* ---------- თამაშების „საათის ბორბალი“: აქტიური შუაშია და დიდი ---------- */
+  const wheel = el('gameWheel');
+  const items = [...wheel.querySelectorAll('.gw-item')];
+  const centerOf = it => it.offsetTop + it.offsetHeight / 2;
+  function nearestItem() {
+    const mid = wheel.scrollTop + wheel.clientHeight / 2;
+    return items.reduce((a, b) => Math.abs(centerOf(a) - mid) <= Math.abs(centerOf(b) - mid) ? a : b);
+  }
+  function paintWheel() {
+    const mid = wheel.scrollTop + wheel.clientHeight / 2;
+    const step = items[1] ? Math.abs(centerOf(items[1]) - centerOf(items[0])) : 100;
+    const near = nearestItem();
+    for (const it of items) {
+      const k = Math.min(1, Math.abs(centerOf(it) - mid) / step);
+      it.style.setProperty('--k', k.toFixed(3));
+      it.classList.toggle('active', it === near);
+    }
+    if (wheel._last && wheel._last !== near) Sfx.tick(1, true);
+    wheel._last = near;
+  }
+  function centerItemW(it, smooth) {
+    wheel.scrollTo({ top: centerOf(it) - wheel.clientHeight / 2, behavior: smooth ? 'smooth' : 'auto' });
+  }
+  window.sizeWheel = function () {
+    if (!wheel.clientHeight) return;
+    const pad = Math.max(0, (wheel.clientHeight - items[0].offsetHeight) / 2);
+    wheel.style.paddingTop = wheel.style.paddingBottom = pad + 'px';
+    centerItemW(wheel.querySelector('.gw-item.active') || items.find(i => i.dataset.g === 'slot'), false);
+    wheel._last = null; paintWheel();
+  };
+  let wraf;
+  wheel.addEventListener('scroll', () => { if (!wraf) wraf = requestAnimationFrame(() => { wraf = 0; paintWheel(); }); }, { passive: true });
+  // არააქტიურ თამაშზე დაჭერა → ჯერ შუაში მოდის; აქტიურზე → იწყება
+  wheel.addEventListener('click', e => {
+    const it = e.target.closest('.gw-item');
+    if (!it || it.classList.contains('active')) return;
+    e.preventDefault(); e.stopPropagation();
+    Sfx.tap(); centerItemW(it, true);
+  }, true);
+  requestAnimationFrame(() => window.sizeWheel());
 
   /* ---------- გახსნა / დახურვა ---------- */
   function openQuiz() {

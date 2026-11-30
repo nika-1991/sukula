@@ -1113,3 +1113,30 @@ html.quiz-lock,html.quiz-lock body{overflow:hidden}
   .mg-ico{width:38px;height:38px;font-size:20px}
   .mg-lbl{font-size:9px;max-width:60px}
 }
+
+/* ── თამაშების ბორბალი (როგორც სმარტ-საათის მენიუ) ── */
+.side-games{display:none}
+.game-wheel{--k:0;position:relative;align-self:stretch;height:var(--reel-h);overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;
+  display:flex;flex-direction:column;gap:6px;
+  -webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+.game-wheel::-webkit-scrollbar{display:none}
+.gw-item{flex:none;height:132px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;
+  transform:scale(calc(1 - var(--k) * .45));opacity:calc(1 - var(--k) * .55);transition:filter .2s}
+.gw-item:not(.active){filter:saturate(.7)}
+.gw-item .spin-btn{margin:0;align-self:auto}
+.gw-item .mg-ico{width:64px;height:64px;font-size:32px}
+.gw-item .mg-lbl{font-size:11px;max-width:90px}
+.gw-item.active .mini-game .mg-ico{box-shadow:0 0 0 2px var(--qz),0 10px 20px -8px rgba(94,59,158,.55)}
+.mini-game.soon .mg-ico{background:radial-gradient(circle at 35% 30%,#FFF 0%,#FFF2D9 60%,#F6E9FF 100%)}
+@media (max-width:760px){
+  .game-wheel{height:auto;min-height:0}
+  .gw-item{height:96px}
+  .gw-item .mg-ico{width:50px;height:50px;font-size:26px}
+  .gw-item .mg-lbl{font-size:9px;max-width:62px}
+}
+@media (prefers-reduced-motion:reduce){.game-wheel{scroll-behavior:auto}}
+.game-wheel{-webkit-mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent)}
+.gw-item{transform:scale(calc(1 - var(--k) * .38));opacity:calc(1 - var(--k) * .3)}
+.gw-item .spin-btn{background:transparent!important;box-shadow:none!important}
+.gw-item .spin-face .heart{filter:none}
+.gw-item:not(.active){filter:none}
