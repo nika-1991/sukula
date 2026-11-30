@@ -1271,3 +1271,13 @@ html.quiz-lock,html.quiz-lock body{overflow:hidden}
 .qt-sketch svg{width:36px;height:40px;filter:drop-shadow(0.6px 0.6px 0 rgba(47,122,80,.35))}
 @media (max-width:760px){.qt-sketch svg{width:28px;height:32px}}
 .gi-btn-ico{width:20px;height:20px;color:#BFE3CB}
+/* თამაშის იკონი — მწვანე */
+.mg-ico.mg-sketch{background:radial-gradient(circle at 35% 30%,#FFFFFF 0%,#EEF6F0 60%,#DCECE1 100%);color:#2F7A50;box-shadow:0 0 0 1.5px #CFE3D5,0 6px 14px -6px rgba(23,61,42,.4)}
+.mg-ico.mg-sketch svg{width:58%;height:58%}
+.gw-item.active .mini-game .mg-ico.mg-sketch{box-shadow:0 0 0 2px #1F5238,0 10px 20px -8px rgba(23,61,42,.5)}
+.gw-item.active #quizMini .mg-lbl{color:#173D2A}
+/* თამაშის იკონი — იასამნისფერი, როგორც გული */
+.mg-ico.mg-sketch{background:#5E3B9E;color:#fff;box-shadow:0 6px 14px -6px rgba(94,59,158,.55)}
+.mg-ico.mg-sketch svg{width:60%;height:60%}
+.gw-item.active .mini-game .mg-ico.mg-sketch{box-shadow:0 8px 18px -8px rgba(94,59,158,.65)}
+.gw-item.active #quizMini .mg-lbl{color:#5E3B9E}
