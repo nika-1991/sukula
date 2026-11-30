@@ -1192,3 +1192,10 @@ html.quiz-lock,html.quiz-lock body{overflow:hidden}
   .gw-item .spin-face{width:76px;height:70px}
   .gw-item .mg-ico{width:56px;height:56px;font-size:28px}
 }
+/* მარცხენა ნაწილი ზუსტად „თამაში" ჩანართის საზღვრამდე */
+.panel-game .slots{grid-template-columns:repeat(3,minmax(0,1fr)) calc(25% - 20px)}
+.panel-game .slots>.game-wheel{margin-left:-14px;margin-right:-6px}
+@media (max-width:760px){
+  .panel-game .slots{grid-template-columns:repeat(3,minmax(0,1fr)) calc(25% - 8.5px)}
+  .panel-game .slots>.game-wheel{margin-left:-5px;margin-right:-2px}
+}
