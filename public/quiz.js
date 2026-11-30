@@ -8,6 +8,7 @@
 
   /* ---------- გახსნა: პატარა ღილაკი სლოტის გვერდით ---------- */
   el('quizMini').addEventListener('click', () => { Sfx.tap(); openQuiz(); });
+  document.querySelectorAll('[data-gi-start="quiz"]').forEach(b => b.addEventListener('click', () => { Sfx.tap(); openQuiz(); }));
   el('soonGame').addEventListener('click', () => { Sfx.tap(); toast('ახალი თამაში მალე 🎁'); });
 
   /* ---------- თამაშების „საათის ბორბალი“: აქტიური შუაშია და დიდი ---------- */
@@ -26,6 +27,12 @@
       const k = Math.min(1, Math.abs(centerOf(it) - mid) / step);
       it.style.setProperty('--k', k.toFixed(3));
       it.classList.toggle('active', it === near);
+    }
+    // მარცხენა მხარე აქტიურ თამაშს ერგება
+    const slots = el('slots');
+    if (slots.dataset.game !== near.dataset.g) {
+      slots.dataset.game = near.dataset.g;
+      if (near.dataset.g === 'slot') requestAnimationFrame(() => TYPES.forEach(t => { centerSelected(t); markCenter(reelOf(t)); }));
     }
     if (wheel._last && wheel._last !== near) Sfx.tick(1, true);
     wheel._last = near;

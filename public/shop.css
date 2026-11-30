@@ -1140,3 +1140,27 @@ html.quiz-lock,html.quiz-lock body{overflow:hidden}
 .gw-item .spin-btn{background:transparent!important;box-shadow:none!important}
 .gw-item .spin-face .heart{filter:none}
 .gw-item:not(.active){filter:none}
+
+/* ── ბორბალი: მეზობლები უფრო ახლოს ── */
+.gw-item{height:104px}
+.game-wheel{gap:0}
+@media (max-width:760px){.gw-item{height:76px}.gw-item .mg-ico{width:44px;height:44px;font-size:22px}}
+
+/* ── მარცხენა მხარე აქტიური თამაშის მიხედვით ── */
+.game-info{grid-column:1 / 4;grid-row:1;align-self:stretch;position:relative;display:none;min-height:0}
+.slots[data-game="quiz"] .game-info,.slots[data-game="soon"] .game-info{display:block}
+.slots[data-game="quiz"] .reel-col,.slots[data-game="soon"] .reel-col{visibility:hidden;opacity:0}
+.reel-col{transition:opacity .25s}
+.gi-card{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:18px 14px;
+  border-radius:18px;background:radial-gradient(120% 90% at 50% 0%,#FBE7F1 0%,#F3EEFB 55%,#EDE6FA 100%);animation:gifade .3s ease}
+.slots[data-game="quiz"] .gi-card[data-for="quiz"],.slots[data-game="soon"] .gi-card[data-for="soon"]{display:flex}
+.gi-card h3{font-size:20px;line-height:1.3;color:#2E1C52;max-width:420px;text-wrap:balance}
+.gi-card p{font-size:13.5px;line-height:1.45;color:#6B6676;max-width:340px}
+@keyframes gifade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (max-width:760px){.gi-card{padding:12px 10px;border-radius:14px}.gi-card h3{font-size:15.5px}.gi-card p{font-size:12px}.gi-card .qz-primary{padding:11px 20px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){.gi-card{animation:none}}
+.slots>.reel-col{grid-row:1}
+.slots>.reel-col:nth-of-type(1){grid-column:1}
+.slots>.reel-col:nth-of-type(2){grid-column:2}
+.slots>.reel-col:nth-of-type(3){grid-column:3}
+.slots>.game-wheel{grid-row:1;grid-column:4}
