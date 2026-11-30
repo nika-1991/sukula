@@ -1095,3 +1095,21 @@ html.quiz-lock,html.quiz-lock body{overflow:hidden}
   .qz-screen,.quiz-card,.qz-bar i{transition:none}
 }
 .quiz-petals span{opacity:.6}
+
+/* ── თამაში: მარჯვნივ გული (შემთხვევით) და ქვემოთ სხვა თამაშები პატარად ── */
+.game-switch,.quiz-teaser{display:none!important}
+.side-games{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;align-self:center;margin-top:28px}
+.side-games .spin-btn{margin-top:0}
+.mini-games{display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:14px;border-top:1px dashed #E1D8F0;width:100%}
+.mini-game{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;cursor:pointer;font:inherit;padding:0;color:var(--qz-d)}
+.mg-ico{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;
+  background:radial-gradient(circle at 35% 30%,#FFF 0%,#FBE3EE 60%,#F0E3FB 100%);box-shadow:0 0 0 1.5px #E7D9F6,0 6px 14px -6px rgba(94,59,158,.45);transition:transform .15s}
+.mini-game:hover .mg-ico{transform:translateY(-2px) rotate(-8deg)}
+.mini-game:active .mg-ico{transform:scale(.92)}
+.mg-lbl{font-size:10.5px;font-weight:800;line-height:1.15;text-align:center;max-width:84px}
+@media (max-width:760px){
+  .side-games{margin-top:18px;gap:12px;align-self:center}
+  .mini-games{padding-top:10px;gap:8px}
+  .mg-ico{width:38px;height:38px;font-size:20px}
+  .mg-lbl{font-size:9px;max-width:60px}
+}

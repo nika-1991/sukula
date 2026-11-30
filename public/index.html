@@ -96,16 +96,6 @@
       <div class="panel" data-panel="pot"><div class="pick-grid" id="potGrid" data-type="pot"></div></div>
       <div class="panel" data-panel="pkg"><div class="pick-grid" id="pkgGrid" data-type="pkg"></div></div>
       <div class="panel panel-game" data-panel="game">
-        <div class="game-switch" role="tablist" aria-label="თამაშები">
-          <button class="gs on" type="button" role="tab" aria-selected="true" data-game="slot"><span data-i18n="gameSlot">🎰 იღბლის სლოტი</span></button>
-          <button class="gs" type="button" role="tab" aria-selected="false" data-game="quiz"><span data-i18n="gameQuiz">🌸 რომელი ყვავილი ხარ?</span></button>
-        </div>
-        <div class="quiz-teaser" id="quizTeaser" hidden>
-          <div class="qt-flowers" aria-hidden="true"><span>🌷</span><span>🌸</span><span>🌹</span><span>🌼</span></div>
-          <h3>მოდი, გავარკვიოთ, რომელი ყვავილი შეგეფერება...</h3>
-          <p>10 სახალისო კითხვა და ერთი ძალიან გულწრფელი შედეგი.</p>
-          <button class="qz-primary" id="quizOpen" type="button">ვითამაშოთ 🌸</button>
-        </div>
         <div class="slots" id="slots">
           <div class="reel-col">
             <div class="reel-title"><span class="step-num">01</span><span data-i18n="plantS">მცენარე</span></div>
@@ -122,13 +112,21 @@
             <div class="reel-q" aria-hidden="true">?</div>
           <div class="reel" id="pkgCar" data-type="pkg"></div>
           </div>
-          <button class="spin-btn" id="spinBtn" type="button" aria-label="შემთხვევითი არჩევა">
+          <div class="side-games">
+    <button class="spin-btn" id="spinBtn" type="button" aria-label="შემთხვევითი არჩევა">
             <span class="spin-face" aria-hidden="true">
               <svg class="heart" viewBox="0 0 24 22"><path d="M12 21.2S1.5 14.6 1.5 7.6A5.6 5.6 0 0 1 12 4.7a5.6 5.6 0 0 1 10.5 2.9c0 7-10.5 13.6-10.5 13.6Z" fill="currentColor"/></svg>
               <svg class="dice" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9" r="1.5" fill="currentColor"/><circle cx="15" cy="9" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="9" cy="15" r="1.5" fill="currentColor"/><circle cx="15" cy="15" r="1.5" fill="currentColor"/></svg>
             </span>
             <span class="spin-lbl" data-i18n="spin">შემთხვევით</span>
           </button>
+      <div class="mini-games" aria-label="სხვა თამაშები">
+        <button class="mini-game" id="quizMini" type="button" aria-label="თამაში: რომელი ყვავილი ხარ?">
+          <span class="mg-ico" aria-hidden="true">🌸</span>
+          <span class="mg-lbl" data-i18n="gameQuizShort">რომელი ყვავილი ხარ?</span>
+        </button>
+      </div>
+    </div>
         </div>
       </div>
     </div>

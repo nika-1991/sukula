@@ -6,18 +6,8 @@
   const el = id => document.getElementById(id);
   const total = () => 1 + qz.seq.length;
 
-  /* ---------- თამაშების გადამრთველი ---------- */
-  function showGame(name) {
-    document.querySelectorAll('.gs').forEach(b => {
-      const on = b.dataset.game === name;
-      b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on));
-    });
-    el('quizTeaser').hidden = name !== 'quiz';
-    el('slots').hidden = name === 'quiz';
-    if (name === 'slot') requestAnimationFrame(sizeReels);
-  }
-  document.querySelectorAll('.gs').forEach(b => b.addEventListener('click', () => { Sfx.tap(); showGame(b.dataset.game); }));
-  el('quizOpen').addEventListener('click', () => openQuiz());
+  /* ---------- გახსნა: პატარა ღილაკი სლოტის გვერდით ---------- */
+  el('quizMini').addEventListener('click', () => { Sfx.tap(); openQuiz(); });
 
   /* ---------- გახსნა / დახურვა ---------- */
   function openQuiz() {
@@ -287,7 +277,7 @@
   // გაზიარებული ბმულიდან (?quiz=1) შემოსვლისას თამაში თავისით იხსნება
   try {
     if (new URLSearchParams(location.search).get('quiz') === '1') {
-      setTimeout(() => { showTab('game'); showGame('quiz'); openQuiz(); }, 400);
+      setTimeout(() => { showTab('game'); openQuiz(); }, 400);
     }
   } catch (e) {}
 })();
