@@ -1164,3 +1164,4 @@ html.quiz-lock,html.quiz-lock body{overflow:hidden}
 .slots>.reel-col:nth-of-type(2){grid-column:2}
 .slots>.reel-col:nth-of-type(3){grid-column:3}
 .slots>.game-wheel{grid-row:1;grid-column:4}
+.game-wheel{overflow-y:hidden;scroll-snap-type:none;touch-action:none}
