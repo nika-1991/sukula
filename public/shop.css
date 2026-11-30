@@ -1237,3 +1237,31 @@ html.quiz-lock,html.quiz-lock body{overflow:hidden}
 .gi-btn:hover{background:#1F5238;transform:translateY(-1px)}
 .gi-btn:active{transform:translateY(1px)}
 @media (max-width:760px){.gi-ico{width:48px;height:48px;font-size:22px}.gi-btn{font-size:14px;padding:10px 24px}}
+
+/* ── მთელი ტესტი მწვანე-თეთრში ── */
+:root{--qz:#1F5238;--qz-d:#173D2A;--qz-soft:#EAF3EC;--qz-pink:#3E8E5E}
+.qz-primary,.qz-ribbon{background:linear-gradient(135deg,#2F7A50,#173D2A)}
+.qz-primary{box-shadow:0 10px 22px -10px rgba(23,61,42,.6)}
+.qz-primary:hover{box-shadow:0 14px 26px -10px rgba(23,61,42,.7)}
+.qz-primary.done{background:#2F9E62}
+.qz-bar i{background:linear-gradient(90deg,#5DAE7E,#173D2A)}
+.qz-res-h b{background:linear-gradient(135deg,#3E8E5E,#173D2A);-webkit-background-clip:text;background-clip:text}
+.quiz-card{background:linear-gradient(180deg,#FFFFFF 0%,#F4F9F5 100%)}
+.qz-text,.qz-intro h2,.qz-analyze h2,.qz-res-h,.qz-pinfo h3,.qz-price,.qz-confirm-card p,.qz-opt{color:#173D2A}
+.qz-opt{border-color:#DCE9DF}
+.qz-opt:hover{border-color:#B9D6C1;background:#F4F9F5}
+.qz-ghost{border-color:#D2E4D6}
+.qz-ghost:hover{border-color:var(--qz);background:var(--qz-soft)}
+.qz-res-text{background:#F4F9F5;border-color:#E1EDE4}
+.qz-pick{border-color:#E1EDE4;box-shadow:0 10px 24px -18px rgba(23,61,42,.45)}
+.qz-pick.best{border-color:var(--qz);box-shadow:0 14px 30px -16px rgba(23,61,42,.45)}
+.qz-pthumb{background:#EEF5F0}
+.qz-psub,.qz-think,.qz-share span{color:#7A8A80}
+.qz-icon:hover{background:#DDEBE1}
+.qz-bar{background:#E4EEE7}
+.qz-spin{background:conic-gradient(from 0deg,#E3F0E7,#FFFFFF,#E3F0E7)}
+.qz-confirm-card{border-color:#E1EDE4}
+.quiz{background:rgba(10,30,20,.55)}
+
+/* ინფორმაციის პანელი: იგივე იკონები/ტექსტი, მწვანე-თეთრი ფერებით */
+.gi-card .gi-btn{display:inline-flex;align-items:center;gap:6px}
