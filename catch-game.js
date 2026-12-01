@@ -13,10 +13,9 @@ const DEFAULT_CFG = {
   couponHours: 48,
   minOrder: 30,
   maxDiscount: 30,
-  odds: { thorn: 0.1, gold: 0.05, rare: 0.15, logo: 0.035 },
+  odds: { thorn: 0.1, gold: 0.05, rare: 0.15, logo: 0.035, time: 0.07 },
   maxRunsPerHour: 60
 };
-const CATCH_HALF = K.C.BASKET_W / 2 + 0.025;   // კალათის ნახევარი + ყვავილის რადიუსი
 
 module.exports = function mountCatch(app, db, h) {
   const { player, cleanName, today, requireAdmin } = h;
@@ -86,7 +85,7 @@ module.exports = function mountCatch(app, db, h) {
     for (const s of samples) {
       if (!Array.isArray(s) || s.length !== 2) return { error: 'არასწორი მონაცემები' };
       const t = Number(s[0]), x = Number(s[1]);
-      if (!Number.isFinite(t) || !Number.isFinite(x) || x < 0 || x > 1 || t < -0.5 || t > run.seconds + 3) return { error: 'არასწორი მონაცემები' };
+      if (!Number.isFinite(t) || !Number.isFinite(x) || x < 0 || x > 1 || t < -0.5 || t > run.seconds + K.C.MAX_BONUS + 3) return { error: 'არასწორი მონაცემები' };
       if (S.length && t < S[S.length - 1][0]) return { error: 'არასწორი მონაცემები' };
       S.push([t, x]);
     }
@@ -97,26 +96,9 @@ module.exports = function mountCatch(app, db, h) {
       if (dx > K.C.VMAX * 1.2 * dt + 0.012) fast++;
     }
     if (fast > 2) reasons.push('კალათა შეუძლებლად სწრაფად მოძრაობდა');
-    // რომელი ყვავილი ჩავარდა: პირველი ჩანაწერი, რომელიც ყვავილის კალათამდე მოსვლის შემდეგაა
-    let score = 0, caught = 0, thorns = 0, positives = 0, posCaught = 0, j = 0;
-    const got = [];
-    const sorted = flowers.slice().sort((a, b) => K.arrival(a) - K.arrival(b));
-    for (const f of sorted) {
-      const ta = K.arrival(f);
-      if (ta > run.seconds + 0.05) continue;            // დროის ამოწურვის შემდეგ აღარ ითვლება
-      if (f.type !== 'thorn') positives++;
-      while (j < S.length && S[j][0] < ta) j++;
-      if (j >= S.length || S[j][0] - ta > 0.25) continue;
-      const fx = K.posAt(f, S[j][0]).x;
-      if (Math.abs(fx - S[j][1]) <= CATCH_HALF) {
-        score += K.C.POINTS[f.type];
-        got.push(f.i);
-        if (f.type === 'thorn') thorns++; else { caught++; posCaught++; }
-      }
-    }
-    score = Math.max(0, score);
-    if (positives >= 25 && posCaught / positives >= 0.97 && thorns === 0) reasons.push('თითქმის იდეალური თამაში');
-    return { score, caught, thorns, total: flowers.length, got, reasons };
+    const r = K.judge(flowers, run.seconds, S);
+    if (r.positives >= 25 && r.posCaught / r.positives >= 0.97 && r.thorns === 0) reasons.push('თითქმის იდეალური თამაში');
+    return Object.assign(r, { total: flowers.filter(f => K.arrival(f) <= r.end + 0.05 && f.type !== 'time').length, reasons });
   }
 
   app.post('/api/catch/finish', (req, res) => {
@@ -126,7 +108,7 @@ module.exports = function mountCatch(app, db, h) {
     if (run.finished) return res.status(409).json({ error: 'შედეგი უკვე ჩაწერილია' });
     const now = Date.now();
     if (now < run.started_at + (3 + run.seconds - 2) * 1000) return res.status(425).json({ error: 'დრო ჯერ არ ამოწურულა' });
-    const late = now > run.started_at + (3 + run.seconds + 120) * 1000;
+    const late = now > run.started_at + (3 + run.seconds + K.C.MAX_BONUS + 120) * 1000;
     const j = judge(run, req.body.samples);
     if (j.error) return res.status(400).json({ error: j.error });
     if (db.prepare('UPDATE catch_runs SET finished = 1 WHERE id = ? AND finished = 0').run(run.id).changes !== 1)
@@ -155,7 +137,7 @@ module.exports = function mountCatch(app, db, h) {
     }
     const next = c.tiers.filter(t => t.percent > 0 && t.score > j.score).sort((a, b) => a.score - b.score)[0] || null;
     res.json({
-      score: j.score, caught: j.caught, thorns: j.thorns, total: j.total, got: j.got,
+      score: j.score, caught: j.caught, thorns: j.thorns, total: j.total, got: j.got, bonus: j.bonus, clocks: j.clocks,
       prevBest, record: Math.max(prevBest, suspicious ? 0 : j.score), isRecord,
       todayBest: Math.max(prevDay, suspicious ? 0 : j.score), allBest: Math.max(prevAll, suspicious ? 0 : j.score),
       isDayRecord: !suspicious && j.score > prevDay && j.score > 0,

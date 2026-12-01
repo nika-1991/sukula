@@ -201,6 +201,13 @@
       s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + 0.5);
     },
 
+    clock() {                                       // საათი: ტიკ-ტაკ + ზარი
+      if (!ready()) return;
+      const t = ctx.currentTime + 0.002;
+      burst(t, 0.012, 'highpass', 3200, 0.7, 0.2); burst(t + 0.11, 0.012, 'highpass', 2200, 0.7, 0.17);
+      [1568, 2093, 2637].forEach((f, i) => { mode(t + 0.22 + i * 0.07, f, 0.08, 0.55); mode(t + 0.22 + i * 0.07, f * 2.4, 0.015, 0.25); });
+    },
+
     chime() {
       if (!ready()) return;
       const t = ctx.currentTime + 0.002;

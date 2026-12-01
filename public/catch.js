@@ -106,7 +106,36 @@
   logoImg.onload = () => { spriteCache.clear(); drawLegend(); };
   logoImg.src = 'logo.png';
 
+  // მაღვიძარა საათი: +2 მწვანე, +3 ცისფერი, +4 იისფერი, +5 ოქროსფერი
+  const CLOCK_COL = { 2: ['#4CBF86', '#2E8B5E'], 3: ['#4DA3F0', '#2A6FC0'], 4: ['#A47BEA', '#6F44C2'], 5: ['#FFC93C', '#D49A00'] };
+  function drawClock(g, r, n) {
+    const [c1, c2] = CLOCK_COL[n];
+    glow(g, r, c1 + '88');
+    g.lineCap = 'round';
+    g.strokeStyle = c2; g.lineWidth = r * 0.12;                        // ფეხები
+    g.beginPath(); g.moveTo(-r * 0.5, r * 0.62); g.lineTo(-r * 0.72, r * 0.98); g.moveTo(r * 0.5, r * 0.62); g.lineTo(r * 0.72, r * 0.98); g.stroke();
+    g.lineWidth = r * 0.08;                                            // ზარების ჩაქუჩი
+    g.beginPath(); g.moveTo(0, -r * 0.82); g.lineTo(0, -r * 1.0); g.stroke();
+    g.fillStyle = c2; g.beginPath(); g.arc(0, -r * 1.02, r * 0.08, 0, TAU); g.fill();
+    for (const sgn of [-1, 1]) {                                       // ორი ზარი
+      g.save(); g.translate(sgn * r * 0.55, -r * 0.72); g.rotate(sgn * 0.6);
+      const bg = g.createLinearGradient(0, -r * 0.3, 0, r * 0.1); bg.addColorStop(0, c1); bg.addColorStop(1, c2);
+      g.fillStyle = bg; g.beginPath(); g.arc(0, 0, r * 0.3, Math.PI, 0); g.closePath(); g.fill();
+      g.restore();
+    }
+    const fg = g.createLinearGradient(0, -r * 0.8, 0, r * 0.8); fg.addColorStop(0, c1); fg.addColorStop(1, c2);
+    g.fillStyle = fg; g.beginPath(); g.arc(0, 0, r * 0.82, 0, TAU); g.fill();      // კორპუსი
+    g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(0, 0, r * 0.64, 0, TAU); g.fill(); // ციფერბლატი
+    g.strokeStyle = 'rgba(40,40,60,.35)'; g.lineWidth = Math.max(1, r * 0.05);
+    for (let i = 0; i < 12; i++) { const a = i * TAU / 12, d0 = r * (i % 3 ? 0.55 : 0.5); g.beginPath(); g.moveTo(Math.cos(a) * d0, Math.sin(a) * d0); g.lineTo(Math.cos(a) * r * 0.6, Math.sin(a) * r * 0.6); g.stroke(); }
+    g.fillStyle = c2; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `900 ${Math.round(r * 0.62)}px system-ui, sans-serif`;
+    g.fillText('+' + n, 0, r * 0.04);
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(-r * 0.38, -r * 0.5, r * 0.16, r * 0.08, -0.7, 0, TAU); g.fill();
+  }
+
   const DRAW = {
+    clock2: (g, r) => drawClock(g, r, 2), clock3: (g, r) => drawClock(g, r, 3), clock4: (g, r) => drawClock(g, r, 4), clock5: (g, r) => drawClock(g, r, 5),
     logo(g, r) {
       const w = r * 3.1, h = w * 421 / 914;
       const gr = g.createRadialGradient(0, 0, r * 0.3, 0, 0, r * 1.75);
@@ -247,9 +276,10 @@
   function drawLegend() {
     document.querySelectorAll('.cg-legend canvas').forEach(c => {
       const d = Math.min(2.5, window.devicePixelRatio || 1), kind = c.dataset.k;
-      const pw = kind === 'logo' ? 40 : 34, ph = 34;
+      const pw = kind === "logo" ? 38 : 34, ph = 34;
       c.width = pw * d; c.height = ph * d;
       const g = c.getContext('2d');
+      if (kind.startsWith('clock')) { g.translate(pw * d / 2, ph * d / 2 + 1 * d); g.scale(d, d); DRAW[kind](g, 12); return; }
       if (kind === 'logo') { g.translate(pw * d / 2, ph * d / 2); g.scale(d, d); DRAW.logo(g, 11.5); return; }
       g.translate(pw * d / 2, ph * d / 2 - 2 * d); g.scale(d, d); g.scale(0.85, 0.85);
       DRAW[kind](g, 11);
@@ -394,7 +424,7 @@
   const G = {
     state: 'idle', run: null, seconds: 30, flowers: [], next: 0, live: [], t: 0, t0: 0,
     x: 0.5, target: 0.5, keyL: false, keyR: false, samples: [], lastS: null,
-    score: 0, caught: 0, combo: 0, pile: [], parts: [], floats: [], fallen: [],
+    score: 0, caught: 0, combo: 0, pile: [], parts: [], floats: [], fallen: [], toHud: [], end: 30, bonus: 0,
     shake: 0, squash: 0, flash: 0, phaseShown: 0, lastSec: -1, endT: 0, endFrom: 0.5, home: null
   };
   const deco = [];                                                   // საწყის ეკრანზე ნელა ცვივა
@@ -411,7 +441,7 @@
 
   function resetGame() {
     Object.assign(G, { flowers: [], next: 0, live: [], t: 0, x: 0.5, target: 0.5, samples: [], lastS: null, score: 0, caught: 0, combo: 0,
-      pile: [], parts: [], floats: [], fallen: [], shake: 0, squash: 0, flash: 0, phaseShown: 0, lastSec: -1, endT: 0 });
+      pile: [], parts: [], floats: [], fallen: [], toHud: [], end: G.seconds, bonus: 0, shake: 0, squash: 0, flash: 0, phaseShown: 0, lastSec: -1, endT: 0 });
     setScore(0); setTime(G.seconds, 1);
   }
   function setScore(v, dir) {
@@ -508,23 +538,22 @@
   /* ---------- ერთი კადრი თამაშში ---------- */
   function stepPlay(now) {
     const t = Math.round(now - G.t0) / 1000;
-    const final = t >= G.seconds;
     const dt = Math.min(0.1, Math.max(0, t - G.prevT)); G.prevT = t;
     moveBasket(dt);
     // ახალი ყვავილები
     while (G.next < G.flowers.length && G.flowers[G.next].t <= t) { G.live.push({ f: G.flowers[G.next], done: false }); G.next++; }
     // დაჭერის შემოწმება (სერვერზეც ზუსტად ასე მოწმდება)
     let decided = false;
-    for (const L of G.live) {
-      if (L.done) continue;
+    const due = G.live.filter(L => !L.done && t >= K.arrival(L.f)).sort((a, b) => K.arrival(a.f) - K.arrival(b.f));
+    for (const L of due) {
       const ta = K.arrival(L.f);
-      if (t < ta) continue;
       L.done = true; decided = true;
-      if (ta > G.seconds + 0.05 || t - ta > 0.25) { L.missed = true; continue; }
+      if (ta > G.end + 0.05 || t - ta > 0.25) { L.missed = true; continue; }
       const p = K.posAt(L.f, t);
       if (Math.abs(p.x - G.x) <= CATCH_HALF) onCatch(L, p); else { L.missed = true; if (L.f.type !== 'thorn') G.combo = 0; }
     }
     G.live = G.live.filter(L => !L.caught);
+    const final = t >= G.end;
     // ტრაექტორიის ჩანაწერი
     const ls = G.lastS;
     if (t <= ls[0]) ls[1] = G.x;                                  // იგივე მილიწამი — ბოლო ჩანაწერს ვაახლებთ
@@ -532,8 +561,8 @@
     // ფაზები
     const third = G.seconds / 3;
     if (G.phaseShown === 0 && t >= third) { G.phaseShown = 1; banner('⚡ უფრო სწრაფად!'); Sfx.whoosh(); }
-    if (G.phaseShown === 1 && t >= third * 2) { G.phaseShown = 2; banner('🔥 ბოლო ' + Math.round(third) + ' წამი!'); Sfx.whoosh(); }
-    const left = G.seconds - t;
+    if (G.phaseShown === 1 && t >= third * 2) { G.phaseShown = 2; banner('🔥 მაქსიმალური სიჩქარე!'); Sfx.whoosh(); }
+    const left = G.end - t;
     const sec = Math.ceil(left);
     if (sec !== G.lastSec) { G.lastSec = sec; if (sec <= 5 && sec > 0) Sfx.tick(0, true); }
     setTime(left, left / G.seconds);
@@ -547,6 +576,16 @@
     const pts = C.POINTS[f.type];
     G.score = Math.max(0, G.score + pts);
     setScore(G.score, pts);
+    if (f.type === 'time') {                                       // საათი: დრო ემატება
+      const add = Math.min(f.bonus, G.seconds + C.MAX_BONUS - G.end);
+      G.end += add; G.bonus += add; G.lastSec = -1;
+      floatText(px, rimY - R * 1.2, `+${add} წმ`, '#1F8A70');
+      burst(px, rimY - R * 0.3, '#5FD3B0', 14, true);
+      G.toHud.push({ kind: f.kind, x: px, y: py, t: 0 });
+      Sfx.clock();
+      const b = $('time'); b.classList.remove('up'); void b.offsetWidth; b.classList.add('up');
+      return;
+    }
     if (f.type === 'thorn') {
       G.combo = 0; G.shake = 1; G.flash = 1;
       floatText(px, rimY - R, '−3', '#D64545');
@@ -605,6 +644,7 @@
     else if (!d.isRecord) parts.push(`<p class="r-msg">${FUN[Math.floor(Math.random() * FUN.length)]}</p>`);
     parts.push(`<div class="r-grid">
       <div><span>დაჭერილი</span><b>${d.caught} 🌸</b></div>
+      ${d.bonus ? `<div><span>დამატებითი დრო</span><b>+${d.bonus} წმ ⏰</b></div>` : ''}
       <div><span>ჩემი რეკორდი</span><b>${d.record || '—'}</b></div>
       <div><span>დღის საუკეთესო</span><b>${d.todayBest || '—'}</b></div></div>`);
     if (d.coupon) parts.push(`<div class="r-coupon" id="couponBox">
@@ -679,7 +719,7 @@
       const f = L.f;
       let y = (C.Y0 + (gameT - f.t) * f.speed) * H;
       const x = K.posAt(f, gameT).x * W;
-      const rot = f.type === 'logo' ? Math.sin(f.phase + gameT * 2.6) * 0.15 : Math.sin(f.phase + gameT * 2.2) * 0.35 + f.spin * 0.3;
+      const rot = f.type === 'logo' || f.type === 'time' ? Math.sin(f.phase + gameT * 2.6) * 0.15 : Math.sin(f.phase + gameT * 2.2) * 0.35 + f.spin * 0.3;
       let alpha = 1;
       if (L.missed) {
         const yl = groundY + R * 0.6 + (f.i % 3) * R * 0.3;
@@ -734,6 +774,18 @@
       drawSprite(q.kind, R, q.x, q.y, q.rot, q.sc || 1, a);
     }
     G.fallen = G.fallen.filter(q => !q.dead);
+
+    // საათი მიფრინავს დროის მაჩვენებელთან
+    if (G.toHud.length) {
+      const hr = $('hudTime').getBoundingClientRect(), sr = stage.getBoundingClientRect();
+      const hx = hr.left - sr.left + hr.width / 2, hy = hr.top - sr.top + hr.height / 2;
+      for (const q of G.toHud) {
+        q.t = Math.min(1, q.t + dt / 0.55);
+        const k = easeOut(q.t);
+        drawSprite(q.kind, R, lerp(q.x, hx, k), lerp(q.y, hy, k) - Math.sin(k * Math.PI) * R * 1.5, Math.sin(q.t * 12) * 0.2, lerp(1.1, 0.35, k), q.t > 0.85 ? (1 - q.t) / 0.15 : 1);
+      }
+      G.toHud = G.toHud.filter(q => q.t < 1);
+    }
 
     // „+1“ წარწერები
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';

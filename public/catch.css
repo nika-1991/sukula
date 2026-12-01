@@ -114,3 +114,13 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
   .cg-legend{margin-bottom:8px}.cg-stats{margin-bottom:6px}.r-score{font-size:46px}
 }
 @media (prefers-reduced-motion:reduce){.cg-emoji span,.r-score.rec,.r-rec{animation:none}}
+
+/* საათი (+წამი) */
+.cg-legend{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.cg-legend li{padding:7px 1px 5px}
+.cg-legend span{font-size:10px;white-space:nowrap}
+.cg-legend b{font-size:13.5px;white-space:nowrap}
+.cg-legend li.time{background:#E6F7F1}.cg-legend li.time b{color:#1F8A70;font-size:12px}
+.cg-legend li.best canvas{width:38px}
+.cg-time b.up{animation:bump .5s cubic-bezier(.3,1.6,.5,1);color:#1F8A70}
+.r-grid:has(> div:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
