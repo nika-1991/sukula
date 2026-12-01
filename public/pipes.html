@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#BFE3F8">
+<title>გადაარჩინე ყვავილი — სუკულა</title>
+<meta name="description" content="შეაერთე მილები, მიიტანე წყალი ყვავილამდე და გადაარჩინე იგი!">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="stylesheet" href="pipes.css">
+</head>
+<body class="pp-page">
+<div class="pp-garden" aria-hidden="true">
+  <svg viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice">
+    <path d="M0 150 C 200 90 380 160 600 120 S 1000 80 1200 130 V260 H0Z" fill="#CFE9D3"/>
+    <path d="M0 190 C 240 140 420 200 660 170 S 1000 150 1200 180 V260 H0Z" fill="#A9DCAF"/>
+    <path d="M0 225 C 260 200 520 235 760 215 S 1060 205 1200 220 V260 H0Z" fill="#86C98E"/>
+    <g id="gFlowers"></g>
+  </svg>
+</div>
+
+<header class="pp-top">
+  <a class="pp-ic" id="backBtn" href="/" aria-label="უკან">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+  </a>
+  <div class="pp-title">გადაარჩინე ყვავილი <span>🌸</span></div>
+  <button class="pp-ic" id="soundBtn" type="button" aria-pressed="true" aria-label="ხმა">
+    <svg class="s-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor" fill-opacity=".2"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+    <svg class="s-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor" fill-opacity=".2"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+  </button>
+</header>
+
+<main class="pp-main">
+  <!-- დონეების რუკა -->
+  <section class="pp-screen on" id="scrMap">
+    <div class="pp-hero">
+      <h1>შეაერთე მილები და გადაარჩინე ყვავილი! 💧🌸</h1>
+      <p>დააჭირე მილს, რომ შემოაბრუნო. მიიტანე წყალი ონკანიდან დამჭკნარ ყვავილამდე.</p>
+    </div>
+    <div class="pp-off" id="offMsg" hidden>თამაში დროებით გამორთულია. მალე დაბრუნდება 🌿</div>
+
+    <div class="pp-card pp-sum">
+      <div class="pp-sum-row">
+        <div><span>ვარსკვლავები</span><b id="sumStars">0</b><i>/ 60</i></div>
+        <div><span>ქულები</span><b id="sumScore">0</b></div>
+        <div><span>დონეები</span><b id="sumDone">0</b><i>/ 20</i></div>
+      </div>
+      <div class="pp-track" id="track"><i id="trackFill"></i></div>
+      <p class="pp-next" id="nextTier"></p>
+      <div id="pendingBox"></div>
+    </div>
+
+    <button class="pp-card pp-daily" id="dailyBtn" type="button">
+      <span class="pd-ico" aria-hidden="true">🌞</span>
+      <span class="pd-txt"><b>დღის თავსატეხი</b><small id="dailySub">ახალი თავსატეხი ყოველდღე · 6×6</small></span>
+      <span class="pd-streak" id="streak"></span>
+    </button>
+
+    <div class="pp-levels" id="levels"></div>
+  </section>
+
+  <!-- თამაში -->
+  <section class="pp-screen" id="scrGame">
+    <div class="pp-hud">
+      <div class="ph"><span>დონე</span><b id="hLevel">1</b></div>
+      <div class="ph"><span>სვლა</span><b id="hMoves">0</b><small id="hPar"></small></div>
+      <div class="ph"><span>ქულა</span><b id="hScore">100</b><small class="ph-stars" id="hStars">★★★</small></div>
+      <button class="ph-btn" id="hintBtn" type="button" aria-label="მინიშნება"><span>💡</span><small id="hintCost">−20</small></button>
+      <button class="ph-btn" id="resetBtn" type="button" aria-label="თავიდან დაწყება"><span>↻</span><small>თავიდან</small></button>
+    </div>
+    <div class="pp-stage" id="stage">
+      <div class="pp-board" id="board"></div>
+    </div>
+    <p class="pp-tip" id="tip">დააჭირე მილს, რომ 90°-ით შემოაბრუნო 💧</p>
+  </section>
+</main>
+
+<!-- წარმატება -->
+<div class="pp-modal" id="winModal" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+  <div class="pp-win" id="win"></div>
+</div>
+<div class="pp-confetti" id="confetti" aria-hidden="true"></div>
+<div class="pp-toast" id="toast" role="status"></div>
+
+<script src="sound.js"></script>
+<script src="pipes-core.js"></script>
+<script src="pipes.js"></script>
+</body>
+</html>

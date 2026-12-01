@@ -309,7 +309,7 @@ async function loadGameResults() {
 }
 async function loadGameCoupons() {
   const d = await api('/api/admin/memory/coupons');
-  const KIND = { record: 'პირადი რეკ.', globalRecord: 'საერთო რეკ.', top10: 'TOP 10', first: '1-ლი ადგილი', catch: '🧺 დაიჭირე ყვავ.' };
+  const KIND = { record: 'პირადი რეკ.', globalRecord: 'საერთო რეკ.', top10: 'TOP 10', first: '1-ლი ადგილი', catch: '🧺 დაიჭირე ყვავ.', pipes: '💧 გადაარჩინე ყვ.' };
   $('gmCoupons').innerHTML = d.rows.length ? `<div class="gm-wrap"><table class="gm-table"><thead><tr><th>კოდი</th><th>%</th><th>მიზეზი</th><th>ტელეფონი</th><th>ვადა</th><th>სტატუსი</th></tr></thead><tbody>${
     d.rows.map(c => `<tr><td><b>${esc(c.code)}</b></td><td>${c.percent}%</td><td>${KIND[c.kind] || c.kind}</td><td>${c.phone ? esc(c.phone) : '—'}</td>
       <td>${c.expires_at ? esc(c.expires_at.slice(0, 16).replace('T', ' ')) : '—'}</td>
@@ -334,6 +334,7 @@ async function loadCatch() {
     f.couponHours.value = cfg.couponHours; f.minOrder.value = cfg.minOrder; f.maxDiscount.value = cfg.maxDiscount;
   } catch (e) { if (e.message !== 'auth') toast(e.message); }
   loadCatchResults();
+  loadPipes();
 }
 $('cgSave').addEventListener('click', async () => {
   const f = $('cgForm'), v = n => f[n].value;
@@ -355,3 +356,30 @@ async function loadCatchResults() {
   document.querySelectorAll('[data-cgok]').forEach(b => b.addEventListener('click', () => set(b.dataset.cgok, 'ok')));
   document.querySelectorAll('[data-cgno]').forEach(b => b.addEventListener('click', () => set(b.dataset.cgno, 'rejected')));
 }
+
+/* ---------- თამაში „გადაარჩინე ყვავილი“ ---------- */
+async function loadPipes() {
+  try {
+    const [cfg, st] = await Promise.all([api('/api/admin/pipes/config'), api('/api/admin/pipes/stats')]);
+    $('ppStats').innerHTML = [
+      ['ამოხსნა დღეს', st.solvedToday], ['მოთამაშე დღეს', st.playersToday], ['მოთამაშე სულ', st.playersAll],
+      ['დღის თავსატეხი დღეს', st.dailyToday], ['ყველა დონე გაიარა', st.finishedAll], ['საეჭვო', st.suspicious], ['გაცემული კუპონი', st.coupons]
+    ].map(([k, v]) => `<div class="gm-stat"><span>${k}</span><b>${v}</b></div>`).join('');
+    const f = $('ppForm');
+    f.enabled.checked = cfg.enabled;
+    const tiers = cfg.tiers.slice(); while (tiers.length < 3) tiers.push({ stars: 0, percent: 0 });
+    $('ppTiers').innerHTML = tiers.map((t, i) => `<div class="gm-lv cg-tier"><b>${i + 1}</b>
+      <input type="number" name="t${i}.stars" value="${t.stars}" min="0" max="60"><input type="number" name="t${i}.percent" value="${t.percent}" min="0" max="90"></div>`).join('');
+    for (const k of ['movePenalty', 'hintCost', 'couponHours', 'maxPerCustomer', 'minOrder', 'maxDiscount']) f[k].value = cfg[k];
+    $('ppLevels').innerHTML = st.levels.length ? `<div class="gm-wrap"><table class="gm-table"><thead><tr><th>დონე</th><th>ამოხსნა</th><th>საშ. ★</th></tr></thead><tbody>${
+      st.levels.map(r => `<tr><td><b>${esc(r.level)}</b></td><td>${r.n}</td><td>${r.stars}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted-note">ჯერ არავის უთამაშია.</p>';
+  } catch (e) { if (e.message !== 'auth') toast(e.message); }
+}
+$('ppSave').addEventListener('click', async () => {
+  const f = $('ppForm'), v = n => f[n].value;
+  const tiers = [...$('ppTiers').querySelectorAll('.cg-tier')].map((_, i) => ({ stars: +v(`t${i}.stars`), percent: +v(`t${i}.percent`) })).filter(t => t.stars > 0);
+  const body = { enabled: f.enabled.checked, tiers };
+  for (const k of ['movePenalty', 'hintCost', 'couponHours', 'maxPerCustomer', 'minOrder', 'maxDiscount']) body[k] = +v(k);
+  try { await api('/api/admin/pipes/config', { method: 'PUT', body: JSON.stringify(body) }); toast('შენახულია'); loadPipes(); }
+  catch (e) { toast(e.message); }
+});

@@ -27,7 +27,7 @@ const EXTRA_FACES = ['x:tulip', 'x:rose', 'x:sunflower', 'x:lavender', 'x:daisy'
 module.exports = function mountMemory(app, db, opts) {
   const SECRET = opts.secret;
   const requireAdmin = opts.requireAdmin;
-  let Catch = null;
+  let Catch = null, Pipes = null;
 
   /* ---------- ბაზა ---------- */
   db.exec(`
@@ -329,7 +329,11 @@ module.exports = function mountMemory(app, db, opts) {
     if (n >= 3) return res.status(429).json({ error: 'ამ ნომერზე დღევანდელი კუპონების ლიმიტი ამოიწურა' });
     const other = db.prepare('SELECT COUNT(DISTINCT player_id) c FROM coupons WHERE phone = ? AND player_id != ?').get(phone, p.id).c;
     if (other >= 2) return res.status(429).json({ error: 'ეს ნომერი უკვე სხვა მოწყობილობებზე გამოიყენება' });
-    const hours = cp.kind === 'catch' && Catch ? Catch.couponHours() : c.couponHours;
+    if (cp.kind === 'pipes' && Pipes) {                             // „გადაარჩინე ყვავილი“: ლიმიტი ერთ მომხმარებელზე
+      const used = db.prepare("SELECT COUNT(*) c FROM coupons WHERE kind = 'pipes' AND claimed = 1 AND (phone = ? OR player_id = ?)").get(phone, p.id).c;
+      if (used >= Pipes.maxPerCustomer()) return res.status(429).json({ error: 'ამ თამაშის კუპონების ლიმიტი ამ ნომერზე ამოიწურა' });
+    }
+    const hours = cp.kind === 'catch' && Catch ? Catch.couponHours() : cp.kind === 'pipes' && Pipes ? Pipes.couponHours() : c.couponHours;
     const expires = new Date(Date.now() + hours * 3600e3).toISOString();
     db.prepare('UPDATE coupons SET claimed = 1, phone = ?, expires_at = ? WHERE code = ?').run(phone, expires, cp.code);
     if (!p.phone) db.prepare('UPDATE memory_players SET phone = ? WHERE id = ?').run(phone, p.id);
@@ -428,6 +432,8 @@ module.exports = function mountMemory(app, db, opts) {
 
   // „დაიჭირე ყვავილები!“ — იგივე მოთამაშე და კუპონების სისტემა
   Catch = require('./catch-game.js')(app, db, { player, cleanName, today, requireAdmin });
+  // „გადაარჩინე ყვავილი“
+  Pipes = require('./pipes-game.js')(app, db, { player, today, requireAdmin });
 
   return { checkCoupon, markUsed: (code, orderId) => db.prepare('UPDATE coupons SET used_order_id = ?, used_at = ? WHERE code = ? AND used_order_id IS NULL').run(orderId, new Date().toISOString(), code).changes === 1 };
 };

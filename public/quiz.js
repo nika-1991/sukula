@@ -11,6 +11,7 @@
   document.querySelectorAll('[data-gi-start="quiz"]').forEach(b => b.addEventListener('click', () => { Sfx.tap(); openQuiz(); }));
   el('memoryMini').addEventListener('click', () => { Sfx.tap(); location.href = '/memory'; });
   el('catchMini').addEventListener('click', () => { Sfx.tap(); location.href = '/catch'; });
+  el('pipesMini').addEventListener('click', () => { Sfx.tap(); location.href = '/pipes'; });
 
   /* ---------- თამაშების „საათის ბორბალი“: აქტიური შუაშია და დიდი ---------- */
   const wheel = el('gameWheel');

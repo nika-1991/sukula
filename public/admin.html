@@ -125,6 +125,37 @@
         <div id="cgResults"></div>
       </div>
     </div>
+
+    <div class="bar" style="margin-top:28px"><h2>„გადაარჩინე ყვავილი“</h2><div style="display:flex;gap:10px"><a class="btn-sm" href="/pipes" target="_blank">↗ თამაშის გვერდი</a></div></div>
+    <div class="gm-stats" id="ppStats"></div>
+    <div class="gm-grid">
+      <div class="gm-card">
+        <h3>პარამეტრები</h3>
+        <form id="ppForm" class="gm-form" onsubmit="return false">
+          <label class="gm-check"><input type="checkbox" name="enabled"> თამაში ჩართულია</label>
+          <fieldset><legend>ფასდაკლება ვარსკვლავებისთვის (სულ 60 ★)</legend>
+            <div class="gm-lv cg-tier"><b>ზღვარი</b><b>★ ვარსკვლავი</b><b>%</b></div>
+            <div id="ppTiers"></div>
+            <span class="muted-note">ზღვარზე ასვლისას მოთამაშე იღებს კუპონს. % = 0 → ზღვარი გამორთულია.</span>
+          </fieldset>
+          <fieldset><legend>ქულები</legend>
+            <label>ჯარიმა ყოველ ზედმეტ სვლაზე<input type="number" name="movePenalty" min="0" max="50"></label>
+            <label>მინიშნების ფასი (ქულა)<input type="number" name="hintCost" min="0" max="100"></label>
+          </fieldset>
+          <fieldset><legend>კუპონები</legend>
+            <label>მოქმედების ვადა (საათი)<input type="number" name="couponHours" min="1"></label>
+            <label>მაქს. კუპონი ერთ მომხმარებელზე<input type="number" name="maxPerCustomer" min="0" max="100"></label>
+            <label>მინიმალური შეკვეთა (₾)<input type="number" name="minOrder" min="0" step="0.5"></label>
+            <label>მაქსიმალური ფასდაკლება (₾)<input type="number" name="maxDiscount" min="0" step="0.5"></label>
+          </fieldset>
+          <button class="btn-primary" id="ppSave" type="button">შენახვა</button>
+        </form>
+      </div>
+      <div class="gm-card">
+        <h3>დონეების სტატისტიკა</h3>
+        <div id="ppLevels"></div>
+      </div>
+    </div>
   </section>
 </main>
 

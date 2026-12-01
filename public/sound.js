@@ -201,6 +201,22 @@
       s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + 0.5);
     },
 
+    water() {                                       // წყალი მილებში: ბუყბუყი
+      if (!ready()) return;
+      const t = ctx.currentTime + 0.002;
+      for (let i = 0; i < 9; i++) {
+        const st = t + i * 0.09 + Math.random() * 0.04, f = 380 + Math.random() * 380 + i * 40;
+        const o = ctx.createOscillator(); o.type = 'sine';
+        o.frequency.setValueAtTime(f, st); o.frequency.exponentialRampToValueAtTime(f * 1.9, st + 0.07);
+        const g = ctx.createGain(); env(g, st, 0.07, 0.004, 0.08);
+        o.connect(g).connect(master); o.start(st); o.stop(st + 0.12);
+      }
+      const s = ctx.createBufferSource(); s.buffer = noiseBuf;
+      const fl = ctx.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = 900; fl.Q.value = 0.8;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+      s.connect(fl).connect(g).connect(master); s.start(t); s.stop(t + 1.2);
+    },
+
     clock() {                                       // საათი: ტიკ-ტაკ + ზარი
       if (!ready()) return;
       const t = ctx.currentTime + 0.002;
