@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#173D2A">
+<title>დაიჭირე ყვავილები! — სუკულა</title>
+<meta name="description" content="დაიჭირე რაც შეიძლება მეტი ყვავილი კალათით და მოიგე ფასდაკლება!">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="stylesheet" href="catch.css">
+</head>
+<body class="cg-page">
+<div class="cg-stage" id="stage">
+  <canvas id="cv" aria-label="სათამაშო მოედანი"></canvas>
+
+  <!-- ზედა ზოლი -->
+  <div class="cg-top">
+    <a class="cg-ic" href="/" aria-label="მაღაზიაში დაბრუნება">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <div class="cg-pill cg-score" id="hudScore"><span class="k">ქულა</span><b id="score">0</b></div>
+    <div class="cg-pill cg-time" id="hudTime"><span class="k">დრო</span><b id="time">30</b><i class="bar"><i id="timeBar"></i></i></div>
+    <button class="cg-ic" id="soundBtn" type="button" aria-pressed="true" aria-label="ხმა">
+      <svg class="s-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor" fill-opacity=".2"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      <svg class="s-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor" fill-opacity=".2"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+    </button>
+  </div>
+  <div class="cg-banner" id="banner"></div>
+
+  <!-- საწყისი ეკრანი -->
+  <section class="cg-ov on" id="ovStart">
+    <div class="cg-card">
+      <div class="cg-emoji" aria-hidden="true"><span>🌷</span><span>🌸</span><span>🌻</span></div>
+      <h1>მოემზადე, ყვავილები ცვივა! 🌸</h1>
+      <p class="cg-sub">გადაადგილე კალათა მარცხნივ და მარჯვნივ და დაიჭირე რაც შეიძლება მეტი ყვავილი!</p>
+      <ul class="cg-legend">
+        <li><canvas data-k="rose"></canvas><span>ყვავილი</span><b>+1</b></li>
+        <li><canvas data-k="orchid"></canvas><span>იშვიათი</span><b>+3</b></li>
+        <li><canvas data-k="gold"></canvas><span>ოქროს</span><b>+5</b></li>
+        <li class="bad"><canvas data-k="thorn"></canvas><span>ეკალი</span><b>−3</b></li>
+      </ul>
+      <div class="cg-stats">
+        <div><span>ჩემი რეკორდი</span><b id="stRecord">—</b></div>
+        <div><span>დღის საუკეთესო</span><b id="stDay">—</b></div>
+      </div>
+      <p class="cg-prize" id="prizeLine"></p>
+      <div class="cg-off" id="offMsg" hidden>თამაში დროებით გამორთულია. მალე დაბრუნდება 🌿</div>
+      <button class="cg-btn" type="button" id="startBtn">თამაშის დაწყება</button>
+      <p class="cg-hint" id="ctlHint">🖱️ მაუსი ან ⬅️ ➡️ ისრები</p>
+    </div>
+  </section>
+
+  <!-- უკუთვლა -->
+  <div class="cg-count" id="count" aria-live="assertive"></div>
+
+  <!-- შედეგი -->
+  <section class="cg-ov cg-res" id="ovResult">
+    <div class="cg-card" id="result"></div>
+  </section>
+
+  <div class="cg-toast" id="toast" role="status"></div>
+</div>
+
+<script src="sound.js"></script>
+<script src="catch-core.js"></script>
+<script src="catch.js"></script>
+</body>
+</html>

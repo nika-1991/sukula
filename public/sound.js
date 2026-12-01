@@ -168,6 +168,39 @@
       thump(t, 520, 300, 0.04, 0.08);
     },
 
+    // „დაიჭირე ყვავილები“: რბილი ხის/მარიმბას „პოპ“; step — ზედიზედ დაჭერისას ტონი მაღლა მიდის
+    pop(step = 0) {
+      if (!ready()) return;
+      const t = ctx.currentTime + 0.002;
+      const scale = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.7, 1318.5];
+      const f = scale[Math.min(step, scale.length - 1)];
+      mode(t, f, 0.11, 0.22); mode(t, f * 3.98, 0.018, 0.06);
+      thump(t, 420, 260, 0.05, 0.06);
+    },
+    sparkle() {                                     // ოქროს / იშვიათი ყვავილი
+      if (!ready()) return;
+      const t = ctx.currentTime + 0.002;
+      [1046.5, 1318.5, 1568, 2093].forEach((f, i) => { mode(t + i * 0.055, f, 0.07, 0.5); mode(t + i * 0.055, f * 2.01, 0.015, 0.2); });
+    },
+    ouch() {                                        // ეკალი
+      if (!ready()) return;
+      const t = ctx.currentTime + 0.002;
+      thump(t, 180, 70, 0.22, 0.2);
+      const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(150, t); o.frequency.linearRampToValueAtTime(95, t + 0.2);
+      const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 900;
+      const g = ctx.createGain(); env(g, t, 0.05, 0.005, 0.2);
+      o.connect(fl).connect(g).connect(master); o.start(t); o.stop(t + 0.25);
+    },
+    whoosh() {                                      // სიჩქარის მატება
+      if (!ready()) return;
+      const t = ctx.currentTime + 0.002;
+      const s = ctx.createBufferSource(); s.buffer = noiseBuf;
+      const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.2;
+      f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(2400, t + 0.35);
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.15); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+      s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + 0.5);
+    },
+
     chime() {
       if (!ready()) return;
       const t = ctx.currentTime + 0.002;

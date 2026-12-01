@@ -1289,6 +1289,9 @@ html.quiz-lock,html.quiz-lock body{overflow:hidden}
 .slots[data-game="memory"] .game-info{display:block}
 .slots[data-game="memory"] .reel-col{visibility:hidden;opacity:0}
 .slots[data-game="memory"] .gi-card[data-for="memory"]{display:flex}
+.slots[data-game="catch"] .game-info{display:block}
+.slots[data-game="catch"] .reel-col{visibility:hidden;opacity:0}
+.slots[data-game="catch"] .gi-card[data-for="catch"]{display:flex}
 .gi-card a.gi-btn{text-decoration:none}
 .mg-ico.mg-cards{background:#5E3B9E;box-shadow:0 6px 14px -6px rgba(94,59,158,.55)}
 .mg-ico.mg-cards svg{width:78%;height:78%}

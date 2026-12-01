@@ -280,7 +280,7 @@ async function loadGame() {
     for (const k in cfg.discounts) if (f['d.' + k]) f['d.' + k].value = cfg.discounts[k];
     f.couponHours.value = cfg.couponHours; f.minOrder.value = cfg.minOrder; f.maxDiscount.value = cfg.maxDiscount;
   } catch (e) { if (e.message !== 'auth') toast(e.message); }
-  loadGameResults(); loadGameCoupons();
+  loadGameResults(); loadGameCoupons(); loadCatch();
 }
 $('gmSave').addEventListener('click', async () => {
   const f = $('gmForm'), v = n => f[n].value;
@@ -309,7 +309,7 @@ async function loadGameResults() {
 }
 async function loadGameCoupons() {
   const d = await api('/api/admin/memory/coupons');
-  const KIND = { record: 'პირადი რეკ.', globalRecord: 'საერთო რეკ.', top10: 'TOP 10', first: '1-ლი ადგილი' };
+  const KIND = { record: 'პირადი რეკ.', globalRecord: 'საერთო რეკ.', top10: 'TOP 10', first: '1-ლი ადგილი', catch: '🧺 დაიჭირე ყვავ.' };
   $('gmCoupons').innerHTML = d.rows.length ? `<div class="gm-wrap"><table class="gm-table"><thead><tr><th>კოდი</th><th>%</th><th>მიზეზი</th><th>ტელეფონი</th><th>ვადა</th><th>სტატუსი</th></tr></thead><tbody>${
     d.rows.map(c => `<tr><td><b>${esc(c.code)}</b></td><td>${c.percent}%</td><td>${KIND[c.kind] || c.kind}</td><td>${c.phone ? esc(c.phone) : '—'}</td>
       <td>${c.expires_at ? esc(c.expires_at.slice(0, 16).replace('T', ' ')) : '—'}</td>
@@ -317,3 +317,41 @@ async function loadGameCoupons() {
   }</tbody></table></div>` : '<p class="muted-note">კუპონები ჯერ არ გაცემულა.</p>';
 }
 document.querySelector('.tab[data-tab="game"]').addEventListener('click', loadGame);
+
+/* ---------- თამაში „დაიჭირე ყვავილები!“ ---------- */
+async function loadCatch() {
+  try {
+    const [cfg, st] = await Promise.all([api('/api/admin/catch/config'), api('/api/admin/catch/stats')]);
+    $('cgStats').innerHTML = [
+      ['თამაში დღეს', st.runsToday], ['მოთამაშე დღეს', st.playersToday], ['საშუალო ქულა დღეს', st.avgScore],
+      ['საუკეთესო დღეს', st.bestToday], ['რეკორდი', st.bestAll], ['შემოწმებაზე', st.review], ['გაცემული კუპონი', st.coupons]
+    ].map(([k, v]) => `<div class="gm-stat"><span>${k}</span><b>${v}</b></div>`).join('');
+    const f = $('cgForm');
+    f.enabled.checked = cfg.enabled; f.seconds.value = cfg.seconds;
+    const tiers = cfg.tiers.slice(); while (tiers.length < 3) tiers.push({ score: 0, percent: 0 });
+    $('cgTiers').innerHTML = tiers.map((t, i) => `<div class="gm-lv cg-tier"><b>${i + 1}</b>
+      <input type="number" name="t${i}.score" value="${t.score}" min="0"><input type="number" name="t${i}.percent" value="${t.percent}" min="0" max="90"></div>`).join('');
+    f.couponHours.value = cfg.couponHours; f.minOrder.value = cfg.minOrder; f.maxDiscount.value = cfg.maxDiscount;
+  } catch (e) { if (e.message !== 'auth') toast(e.message); }
+  loadCatchResults();
+}
+$('cgSave').addEventListener('click', async () => {
+  const f = $('cgForm'), v = n => f[n].value;
+  const tiers = [...$('cgTiers').querySelectorAll('.cg-tier')].map((_, i) => ({ score: +v(`t${i}.score`), percent: +v(`t${i}.percent`) })).filter(t => t.score > 0);
+  const body = { enabled: f.enabled.checked, seconds: +v('seconds'), tiers, couponHours: +v('couponHours'), minOrder: +v('minOrder'), maxDiscount: +v('maxDiscount') };
+  try { await api('/api/admin/catch/config', { method: 'PUT', body: JSON.stringify(body) }); toast('შენახულია'); loadCatch(); }
+  catch (e) { toast(e.message); }
+});
+$('cgFilter').addEventListener('change', loadCatchResults);
+async function loadCatchResults() {
+  const d = await api('/api/admin/catch/results' + ($('cgFilter').value === 'review' ? '?filter=review' : ''));
+  $('cgResults').innerHTML = d.rows.length ? `<div class="gm-wrap"><table class="gm-table"><thead><tr><th>მოთამაშე</th><th>ქულა</th><th>დაჭერილი</th><th>ეკალი</th><th>სტატუსი</th><th></th></tr></thead><tbody>${
+    d.rows.map(r => `<tr class="${r.status}"><td>${esc(r.name)}<br><span class="muted-note">${esc(r.created_at.slice(0, 16).replace('T', ' '))}</span></td>
+      <td><b>${r.score}</b></td><td>${r.caught}/${r.total}</td><td>${r.thorns}</td>
+      <td><span class="st">${r.status === 'ok' ? 'დადასტ.' : r.status === 'review' ? 'შემოწმება' : 'უარყოფილი'}</span>${r.reason ? `<br><span class="muted-note">${esc(r.reason)}</span>` : ''}</td>
+      <td>${r.status !== 'ok' ? `<button class="btn-sm" data-cgok="${r.id}">დადასტურება</button>` : ''} ${r.status !== 'rejected' ? `<button class="btn-sm" data-cgno="${r.id}">უარყოფა</button>` : ''}</td></tr>`).join('')
+  }</tbody></table></div>` : '<p class="muted-note">შედეგები არ არის.</p>';
+  const set = (id, status) => api('/api/admin/catch/results/' + id, { method: 'PUT', body: JSON.stringify({ status }) }).then(() => { toast('განახლდა'); loadCatch(); });
+  document.querySelectorAll('[data-cgok]').forEach(b => b.addEventListener('click', () => set(b.dataset.cgok, 'ok')));
+  document.querySelectorAll('[data-cgno]').forEach(b => b.addEventListener('click', () => set(b.dataset.cgno, 'rejected')));
+}

@@ -27,6 +27,7 @@ const EXTRA_FACES = ['x:tulip', 'x:rose', 'x:sunflower', 'x:lavender', 'x:daisy'
 module.exports = function mountMemory(app, db, opts) {
   const SECRET = opts.secret;
   const requireAdmin = opts.requireAdmin;
+  let Catch = null;
 
   /* ---------- ბაზა ---------- */
   db.exec(`
@@ -328,7 +329,8 @@ module.exports = function mountMemory(app, db, opts) {
     if (n >= 3) return res.status(429).json({ error: 'ამ ნომერზე დღევანდელი კუპონების ლიმიტი ამოიწურა' });
     const other = db.prepare('SELECT COUNT(DISTINCT player_id) c FROM coupons WHERE phone = ? AND player_id != ?').get(phone, p.id).c;
     if (other >= 2) return res.status(429).json({ error: 'ეს ნომერი უკვე სხვა მოწყობილობებზე გამოიყენება' });
-    const expires = new Date(Date.now() + c.couponHours * 3600e3).toISOString();
+    const hours = cp.kind === 'catch' && Catch ? Catch.couponHours() : c.couponHours;
+    const expires = new Date(Date.now() + hours * 3600e3).toISOString();
     db.prepare('UPDATE coupons SET claimed = 1, phone = ?, expires_at = ? WHERE code = ?').run(phone, expires, cp.code);
     if (!p.phone) db.prepare('UPDATE memory_players SET phone = ? WHERE id = ?').run(phone, p.id);
     res.json({ code: cp.code, percent: cp.percent, expires, phone: '•••' + phone.slice(-3) });
@@ -423,6 +425,9 @@ module.exports = function mountMemory(app, db, opts) {
   app.get('/api/admin/memory/coupons', requireAdmin, (req, res) => {
     res.json({ rows: db.prepare('SELECT * FROM coupons ORDER BY created_at DESC LIMIT 200').all() });
   });
+
+  // „დაიჭირე ყვავილები!“ — იგივე მოთამაშე და კუპონების სისტემა
+  Catch = require('./catch-game.js')(app, db, { player, cleanName, today, requireAdmin });
 
   return { checkCoupon, markUsed: (code, orderId) => db.prepare('UPDATE coupons SET used_order_id = ?, used_at = ? WHERE code = ? AND used_order_id IS NULL').run(orderId, new Date().toISOString(), code).changes === 1 };
 };

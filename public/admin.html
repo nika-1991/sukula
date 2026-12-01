@@ -98,6 +98,33 @@
         <div id="gmCoupons"></div>
       </div>
     </div>
+
+    <div class="bar" style="margin-top:28px"><h2>„დაიჭირე ყვავილები!“</h2><div style="display:flex;gap:10px"><a class="btn-sm" href="/catch" target="_blank">↗ თამაშის გვერდი</a></div></div>
+    <div class="gm-stats" id="cgStats"></div>
+    <div class="gm-grid">
+      <div class="gm-card">
+        <h3>პარამეტრები</h3>
+        <form id="cgForm" class="gm-form" onsubmit="return false">
+          <label class="gm-check"><input type="checkbox" name="enabled"> თამაში ჩართულია</label>
+          <label>დრო (წამი)<input type="number" name="seconds" min="15" max="120"></label>
+          <fieldset><legend>ფასდაკლება ახალი პირადი რეკორდისთვის</legend>
+            <div class="gm-lv cg-tier"><b>ზღვარი</b><b>ქულა</b><b>%</b></div>
+            <div id="cgTiers"></div>
+            <span class="muted-note">კუპონი გაიცემა მხოლოდ მაშინ, როცა ახალი რეკორდი უფრო მაღალ ზღვარს აღწევს, ვიდრე მოთამაშეს აქამდე მიუღია. % = 0 → ზღვარი გამორთულია.</span>
+          </fieldset>
+          <fieldset><legend>კუპონები</legend>
+            <label>მოქმედების ვადა (საათი)<input type="number" name="couponHours" min="1"></label>
+            <label>მინიმალური შეკვეთა (₾)<input type="number" name="minOrder" min="0" step="0.5"></label>
+            <label>მაქსიმალური ფასდაკლება (₾)<input type="number" name="maxDiscount" min="0" step="0.5"></label>
+          </fieldset>
+          <button class="btn-primary" id="cgSave" type="button">შენახვა</button>
+        </form>
+      </div>
+      <div class="gm-card">
+        <h3>შედეგები <select id="cgFilter"><option value="today">დღეს</option><option value="review">საეჭვო (შემოწმებაზე)</option></select></h3>
+        <div id="cgResults"></div>
+      </div>
+    </div>
   </section>
 </main>
 
