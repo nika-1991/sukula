@@ -12,7 +12,7 @@
     BASKET_W: 0.24,     // კალათის სიგანე
     VMAX: 1.7,          // კალათის მაქსიმალური სიჩქარე (სიგანე/წამში)
     WOBBLE: 0.018,      // ყვავილის ჰორიზონტალური რხევა
-    POINTS: { normal: 1, rare: 3, gold: 5, thorn: -3 }
+    POINTS: { normal: 1, rare: 3, gold: 5, logo: 10, thorn: -3 }
   };
   const NORMAL = ['rose', 'tulip', 'sunflower', 'daisy', 'lily', 'poppy', 'peony', 'bluebell'];
   const RARE = ['orchid', 'lotus'];
@@ -37,12 +37,12 @@
 
   function schedule(seed, seconds, odds) {
     const r = rng(seed), out = [];
-    const o = Object.assign({ thorn: 0.1, gold: 0.05, rare: 0.15 }, odds || {});
+    const o = Object.assign({ thorn: 0.1, gold: 0.05, rare: 0.15, logo: 0.035 }, odds || {});
     let t = 0.4, lastX = 0.5, i = 0;
     while (t < seconds - 0.2) {
       const ph = phaseOf(t, seconds);
       const roll = r();
-      const type = roll < o.thorn ? 'thorn' : roll < o.thorn + o.gold ? 'gold' : roll < o.thorn + o.gold + o.rare ? 'rare' : 'normal';
+      const type = roll < o.thorn ? 'thorn' : roll < o.thorn + o.gold ? 'gold' : roll < o.thorn + o.gold + o.rare ? 'rare' : roll < o.thorn + o.gold + o.rare + o.logo ? 'logo' : 'normal';
       let x = 0.07 + r() * 0.86;
       if (Math.abs(x - lastX) < 0.08) x = Math.min(0.93, Math.max(0.07, x + (x < 0.5 ? 0.15 : -0.15)));
       const speed = ph.speed[0] + r() * (ph.speed[1] - ph.speed[0]);

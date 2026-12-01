@@ -13,7 +13,7 @@ const DEFAULT_CFG = {
   couponHours: 48,
   minOrder: 30,
   maxDiscount: 30,
-  odds: { thorn: 0.1, gold: 0.05, rare: 0.15 },
+  odds: { thorn: 0.1, gold: 0.05, rare: 0.15, logo: 0.035 },
   maxRunsPerHour: 60
 };
 const CATCH_HALF = K.C.BASKET_W / 2 + 0.025;   // კალათის ნახევარი + ყვავილის რადიუსი

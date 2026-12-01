@@ -101,7 +101,23 @@
     g.beginPath(); for (let a = 0; a < 9; a += 0.25) { const d = r * 0.03 * a; g.lineTo(Math.cos(a) * d, Math.sin(a) * d); } g.stroke();
   }
 
+  // სუკულას ლოგო (+10): ფერადი ნათება და ვარსკვლავები
+  const logoImg = new Image();
+  logoImg.onload = () => { spriteCache.clear(); drawLegend(); };
+  logoImg.src = 'logo.png';
+
   const DRAW = {
+    logo(g, r) {
+      const w = r * 3.1, h = w * 421 / 914;
+      const gr = g.createRadialGradient(0, 0, r * 0.3, 0, 0, r * 1.75);
+      gr.addColorStop(0, 'rgba(255,236,150,.9)'); gr.addColorStop(0.5, 'rgba(255,170,210,.45)'); gr.addColorStop(1, 'rgba(200,160,255,0)');
+      g.fillStyle = gr; g.beginPath(); g.ellipse(0, 0, r * 1.78, r * 1.25, 0, 0, TAU); g.fill();
+      if (logoImg.complete && logoImg.naturalWidth) {
+        g.save(); g.shadowColor = 'rgba(94,59,158,.35)'; g.shadowBlur = r * 0.25; g.shadowOffsetY = r * 0.08;
+        g.drawImage(logoImg, -w / 2, -h / 2, w, h); g.restore();
+      }
+      star(g, r * 1.45, -r * 0.65, r * 0.3, '#FFFFFF'); star(g, -r * 1.5, r * 0.5, r * 0.22, '#FFE27A'); star(g, r * 0.2, -r * 0.95, r * 0.18, '#FFFFFF');
+    },
     rose(g, r) { stem(g, r, 1); roseHead(g, r, ['#FFB3C4', '#F0587B', '#D42A52', '#A0173A']); },
     gold(g, r) {
       glow(g, r, 'rgba(255,214,80,.75)');
@@ -230,11 +246,13 @@
   }
   function drawLegend() {
     document.querySelectorAll('.cg-legend canvas').forEach(c => {
-      const d = Math.min(2.5, window.devicePixelRatio || 1), px = 34;
-      c.width = px * d; c.height = px * d;
-      const g = c.getContext('2d'); g.translate(px * d / 2, px * d / 2 - 2 * d); g.scale(d, d);
-      const kind = c.dataset.k; g.scale(0.85, 0.85);
-      (DRAW[kind])(g, 11);
+      const d = Math.min(2.5, window.devicePixelRatio || 1), kind = c.dataset.k;
+      const pw = kind === 'logo' ? 40 : 34, ph = 34;
+      c.width = pw * d; c.height = ph * d;
+      const g = c.getContext('2d');
+      if (kind === 'logo') { g.translate(pw * d / 2, ph * d / 2); g.scale(d, d); DRAW.logo(g, 11.5); return; }
+      g.translate(pw * d / 2, ph * d / 2 - 2 * d); g.scale(d, d); g.scale(0.85, 0.85);
+      DRAW[kind](g, 11);
     });
   }
 
@@ -447,7 +465,7 @@
 
   /* ---------- ეფექტები ---------- */
   const COLORS = { rose: '#F0587B', tulip: '#FF8A65', sunflower: '#FFCE2E', daisy: '#FFFFFF', lily: '#F8A5C2', poppy: '#F4511E', peony: '#F48FB1',
-    bluebell: '#8C9AF0', orchid: '#C77DFF', lotus: '#FF8FB1', gold: '#FFD24A', thorn: '#6B4A35' };
+    bluebell: '#8C9AF0', logo: '#F48FB1', orchid: '#C77DFF', lotus: '#FF8FB1', gold: '#FFD24A', thorn: '#6B4A35' };
   function burst(x, y, color, n, big) {
     if (reduce) n = Math.ceil(n / 3);
     for (let i = 0; i < n; i++) {
@@ -543,7 +561,8 @@
     G.squash = 1;
     const slot = pileSlot(G.pile.length);
     G.pile.push({ kind: f.kind, slot, from: { x: px, y: py, rot: f.spin * G.t * 1.2 }, t: 0 });
-    floatText(px, rimY - R * 1.2, '+' + pts, f.type === 'gold' ? '#E0A800' : f.type === 'rare' ? '#9D4EDD' : '#5E3B9E');
+    floatText(px, rimY - R * 1.2, '+' + pts, f.type === 'logo' ? '#E0578C' : f.type === 'gold' ? '#E0A800' : f.type === 'rare' ? '#9D4EDD' : '#5E3B9E');
+    if (f.type === 'logo') { banner('სუკულა! +10 🌟'); burst(px, rimY - R, '#FFD24A', 16, true); burst(px, rimY - R, '#C77DFF', 12, true); Sfx.reveal(); }
     burst(px, rimY - R * 0.2, COLORS[f.kind] || '#F48FB1', f.type === 'normal' ? 9 : 18, f.type !== 'normal');
     if (f.type === 'normal') Sfx.pop(Math.min(7, G.combo - 1)); else { Sfx.pop(Math.min(7, G.combo)); Sfx.sparkle(); }
     if (G.combo > 0 && G.combo % 5 === 0) floatText(W / 2, H * 0.32, `${G.combo} ზედიზედ! ✨`, '#5E3B9E');
@@ -660,7 +679,7 @@
       const f = L.f;
       let y = (C.Y0 + (gameT - f.t) * f.speed) * H;
       const x = K.posAt(f, gameT).x * W;
-      const rot = Math.sin(f.phase + gameT * 2.2) * 0.35 + f.spin * 0.3;
+      const rot = f.type === 'logo' ? Math.sin(f.phase + gameT * 2.6) * 0.15 : Math.sin(f.phase + gameT * 2.2) * 0.35 + f.spin * 0.3;
       let alpha = 1;
       if (L.missed) {
         const yl = groundY + R * 0.6 + (f.i % 3) * R * 0.3;
