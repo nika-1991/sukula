@@ -137,15 +137,25 @@
   const DRAW = {
     clock2: (g, r) => drawClock(g, r, 2), clock3: (g, r) => drawClock(g, r, 3), clock4: (g, r) => drawClock(g, r, 4), clock5: (g, r) => drawClock(g, r, 5),
     logo(g, r) {
-      const w = r * 3.1, h = w * 421 / 914;
-      const gr = g.createRadialGradient(0, 0, r * 0.3, 0, 0, r * 1.75);
-      gr.addColorStop(0, 'rgba(255,236,150,.9)'); gr.addColorStop(0.5, 'rgba(255,170,210,.45)'); gr.addColorStop(1, 'rgba(200,160,255,0)');
-      g.fillStyle = gr; g.beginPath(); g.ellipse(0, 0, r * 1.78, r * 1.25, 0, 0, TAU); g.fill();
+      // თეთრი „ნიშანი“ ოქროსფერი ჩარჩოთი — ფერად ფონზე ლოგო არ იკარგება
+      const bw = r * 3.3, bh = r * 1.8, rad = r * 0.42;
+      const rr = (x, y, w, h, k) => { g.beginPath(); g.moveTo(x + k, y); g.arcTo(x + w, y, x + w, y + h, k); g.arcTo(x + w, y + h, x, y + h, k); g.arcTo(x, y + h, x, y, k); g.arcTo(x, y, x + w, y, k); g.closePath(); };
+      g.save(); g.shadowColor = 'rgba(60,30,110,.45)'; g.shadowBlur = r * 0.5; g.shadowOffsetY = r * 0.18;
+      rr(-bw / 2, -bh / 2, bw, bh, rad); g.fillStyle = '#5E3B9E'; g.fill(); g.restore();
+      const gg = g.createLinearGradient(0, -bh / 2, 0, bh / 2); gg.addColorStop(0, '#FFE58A'); gg.addColorStop(.5, '#F2B705'); gg.addColorStop(1, '#C98E00');
+      rr(-bw / 2 + r * .09, -bh / 2 + r * .09, bw - r * .18, bh - r * .18, rad * .85); g.fillStyle = gg; g.fill();
+      rr(-bw / 2 + r * .2, -bh / 2 + r * .2, bw - r * .4, bh - r * .4, rad * .7); g.fillStyle = '#FFFFFF'; g.fill();
       if (logoImg.complete && logoImg.naturalWidth) {
-        g.save(); g.shadowColor = 'rgba(94,59,158,.35)'; g.shadowBlur = r * 0.25; g.shadowOffsetY = r * 0.08;
-        g.drawImage(logoImg, -w / 2, -h / 2, w, h); g.restore();
+        const w = bw - r * .55, h = w * 421 / 914;
+        g.drawImage(logoImg, -w / 2, -h / 2, w, h);
       }
-      star(g, r * 1.45, -r * 0.65, r * 0.3, '#FFFFFF'); star(g, -r * 1.5, r * 0.5, r * 0.22, '#FFE27A'); star(g, r * 0.2, -r * 0.95, r * 0.18, '#FFFFFF');
+      // „+10“ იარლიყი
+      g.save(); g.translate(bw / 2 - r * .25, bh / 2 - r * .05); g.rotate(-0.18);
+      rr(-r * .62, -r * .3, r * 1.24, r * .6, r * .3); g.fillStyle = '#E0578C'; g.fill();
+      g.lineWidth = r * .07; g.strokeStyle = '#fff'; g.stroke();
+      g.fillStyle = '#fff'; g.font = `900 ${Math.round(r * .44)}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('+10', 0, r * .02);
+      g.restore();
+      star(g, -bw / 2 + r * .1, -bh / 2 + r * .05, r * 0.28, '#FFFFFF');
     },
     rose(g, r) { stem(g, r, 1); roseHead(g, r, ['#FFB3C4', '#F0587B', '#D42A52', '#A0173A']); },
     gold(g, r) {
@@ -257,7 +267,7 @@
     const key = kind + '|' + Math.round(r * 10);
     let s = spriteCache.get(key);
     if (s) return s;
-    const S = Math.ceil(r * 3.6 * DPR);
+    const S = Math.ceil(r * (kind === 'logo' ? 4.8 : 3.6) * DPR);
     s = document.createElement('canvas'); s.width = S; s.height = S;
     const g = s.getContext('2d');
     g.translate(S / 2, S / 2); g.scale(DPR, DPR);
@@ -280,10 +290,20 @@
       c.width = pw * d; c.height = ph * d;
       const g = c.getContext('2d');
       if (kind.startsWith('clock')) { g.translate(pw * d / 2, ph * d / 2 + 1 * d); g.scale(d, d); DRAW[kind](g, 12); return; }
-      if (kind === 'logo') { g.translate(pw * d / 2, ph * d / 2); g.scale(d, d); DRAW.logo(g, 11.5); return; }
+      if (kind === 'logo') { g.translate(pw * d / 2, ph * d / 2); g.scale(d, d); DRAW.logo(g, 10.5); return; }
       g.translate(pw * d / 2, ph * d / 2 - 2 * d); g.scale(d, d); g.scale(0.85, 0.85);
       DRAW[kind](g, 11);
     });
+  }
+
+  function logoRays(x, y, now, alpha) {
+    const n = 12, rIn = R * 1.6, rOut = R * 4, a0 = now / 1400;
+    ctx.save(); ctx.translate(x, y); ctx.globalAlpha = 0.5 * (alpha ?? 1);
+    const gr = ctx.createRadialGradient(0, 0, rIn * .5, 0, 0, rOut);
+    gr.addColorStop(0, 'rgba(255,214,60,.95)'); gr.addColorStop(1, 'rgba(255,214,60,0)');
+    ctx.fillStyle = gr; ctx.beginPath();
+    for (let i = 0; i < n; i++) { const a = a0 + i * TAU / n; ctx.moveTo(Math.cos(a - .1) * rIn, Math.sin(a - .1) * rIn); ctx.lineTo(Math.cos(a) * rOut, Math.sin(a) * rOut); ctx.lineTo(Math.cos(a + .1) * rIn, Math.sin(a + .1) * rIn); }
+    ctx.fill(); ctx.restore();
   }
 
   /* ═════════════ ფონი: პასტელური ცა და ბაღი ═════════════ */
@@ -727,7 +747,8 @@
       }
       if (G.state === 'end') alpha = Math.min(alpha, 1 - (now - G.endT) / 600);
       if (alpha <= 0) { L.gone = true; continue; }
-      drawSprite(f.kind, R, x, y, L.landT ? 1.3 : rot, 1, alpha);
+      if (f.type === 'logo' && !L.landT) logoRays(x, y, now, alpha);
+      drawSprite(f.kind, R, x, y, L.landT ? 1.3 : rot, f.type === 'logo' ? 1.35 : 1, alpha);
     }
     G.live = G.live.filter(L => !L.gone);
 
