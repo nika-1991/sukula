@@ -1484,3 +1484,8 @@ body::before,body::after{filter:blur(2.4px)}
 }
 .logo-blob{display:none!important}
 #logoImg{filter:none}
+@media (min-width:1024px){
+  header{position:relative!important}
+  .builder{--row-h:clamp(520px,calc(100vh - 150px),780px);padding-top:22px!important;padding-bottom:24px}
+  .specimen{background:linear-gradient(180deg,rgba(4,22,13,.55) 0%,rgba(4,22,13,.42) 100%)!important;border-color:rgba(255,255,255,.12)!important}
+}
