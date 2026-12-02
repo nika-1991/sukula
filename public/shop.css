@@ -1332,3 +1332,38 @@ html.quiz-lock,html.quiz-lock body{overflow:hidden}
 .spec-body{grid-template-columns:minmax(0,1fr) 104px}
 @media (max-width:760px){.spec-body{grid-template-columns:minmax(0,1fr) 92px}}
 @media (max-width:760px){.spec-body{grid-template-columns:minmax(0,1fr) 104px}.metric .v{white-space:normal;overflow:visible;text-overflow:clip;max-width:none;font-size:10.5px}}
+
+/* ══ ქვედა/მარჯვენა პანელი — „მინის“ მწვანე სტილი ══ */
+.picker{background:linear-gradient(180deg,rgba(255,255,255,.11) 0%,rgba(255,255,255,.04) 100%);border:1px solid rgba(255,255,255,.16);border-radius:28px;padding:10px;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 26px 50px -26px rgba(0,0,0,.65)}
+.tabs{background:transparent!important;box-shadow:none!important;border-radius:0;padding:0 0 10px!important;gap:6px!important}
+.tab,.tab-game{color:rgba(255,255,255,.7)!important;background:transparent!important;border-radius:999px!important;box-shadow:none!important;padding:10px 6px!important}
+.tab:hover{color:#fff!important;background:rgba(255,255,255,.07)!important}
+.tab.on,.tab-game.on{background:rgba(255,255,255,.16)!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)!important}
+.tab-panels{background:transparent!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+.gcard{background:linear-gradient(180deg,#CDD2CD 0%,#A3ADA6 52%,#6E7C73 100%);box-shadow:none;border:0;overflow:hidden;border-radius:18px}
+.gcard .opt-thumb{background:transparent!important}
+.gcard .opt-name{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.gcard .opt-price{color:rgba(255,255,255,.92);text-shadow:0 1px 3px rgba(0,0,0,.35);font-weight:700}
+.gcard:hover{box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.gcard.sel{box-shadow:0 0 0 2px #fff,0 12px 22px -10px rgba(0,0,0,.6)}
+.gcard .check-mark{background:#fff;color:#1F5238}
+.panel-game .reel{background:rgba(255,255,255,.07)!important;border-radius:18px}
+.mg-lbl,.gw-item .mg-lbl{color:#fff}
+.gw-item .spin-btn .spin-lbl{color:#fff}
+@media (max-width:760px){
+  .picker{border-radius:22px;padding:7px}
+  .tabs{padding:0 0 7px!important;gap:4px!important}
+  .tab,.tab-game{padding:8px 2px!important}
+  .gcard{border-radius:13px}
+}
+.opt.gcard.sel,.reel .opt.gcard.sel{background:linear-gradient(180deg,#D6DBD6 0%,#A9B4AC 52%,#6A796F 100%)}
+.reel .opt.gcard.sel{box-shadow:0 0 0 2px #fff,0 0 0 5px rgba(255,255,255,.18),0 14px 26px -10px rgba(0,0,0,.6)}
+.gcard .check-mark{background:#fff!important;color:#1F5238!important}
+/* დოლების ბარათები — იგივე „სტუდიის“ ფონი */
+.panel-game .reel .opt{background:linear-gradient(180deg,#CDD2CD 0%,#A3ADA6 52%,#6E7C73 100%)!important;border:0}
+.panel-game .reel .opt .opt-thumb{background:transparent!important}
+.panel-game .reel .opt .opt-name{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.panel-game .reel .opt .opt-price{color:rgba(255,255,255,.92);text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.panel-game .reel .opt.sel{background:linear-gradient(180deg,#D6DBD6 0%,#A9B4AC 52%,#6A796F 100%)!important;box-shadow:0 0 0 2px #fff,0 0 0 5px rgba(255,255,255,.18),0 14px 26px -10px rgba(0,0,0,.6)!important}
+.panel-game .reel .opt .check-mark{background:#fff!important;color:#1F5238!important}
