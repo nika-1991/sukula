@@ -1427,3 +1427,11 @@ body::before,body::after{filter:blur(2.4px)}
 .gi-btn{background:#F6F4F2;color:#123A25;box-shadow:0 10px 22px -10px rgba(0,0,0,.55)}
 .gi-btn:hover{background:#FFFFFF;color:#0E331F}
 .gi-btn-ico{color:#2F7A50}
+/* თამაშის ბარათი: პანელისგან დაშორებული + თამაშის ფრაგმენტი */
+.gi-card{inset:6px 14px 10px 4px!important;gap:10px}
+.gi-frag{display:block;width:min(100%,260px);height:auto;border-radius:16px;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 14px 26px -14px rgba(0,0,0,.6);flex:none}
+@media (max-width:760px){
+  .gi-card{inset:4px 8px 6px 2px!important;gap:7px;padding:10px 8px!important}
+  .gi-frag{width:min(100%,200px);border-radius:12px}
+  .gi-card p{font-size:11.5px;line-height:1.4}
+}
