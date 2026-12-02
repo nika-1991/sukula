@@ -1489,3 +1489,14 @@ body::before,body::after{filter:blur(2.4px)}
   .builder{--row-h:clamp(520px,calc(100vh - 150px),780px);padding-top:22px!important;padding-bottom:24px}
   .specimen{background:linear-gradient(180deg,rgba(4,22,13,.55) 0%,rgba(4,22,13,.42) 100%)!important;border-color:rgba(255,255,255,.12)!important}
 }
+/* კომპიუტერი: პანელის შიგთავსი თეთრ ფონზე */
+@media (min-width:1024px){
+  .picker{background:#FFFFFF!important;border-color:rgba(255,255,255,.4)!important}
+  .tabs{background:#0F2E1E!important}
+  .tab,.tab-game{background:transparent!important;color:rgba(255,255,255,.72)!important}
+  .tab:hover{background:rgba(255,255,255,.07)!important;color:#fff!important}
+  .tab.on,.tab-game.on{background:#FFFFFF!important;color:#123A25!important;box-shadow:inset 0 3px 0 #B59CEB!important}
+  .tab-panels{background:#FFFFFF!important}
+  .panel-game .reel{background:#F1F3F1!important}
+  .gi-card{background:linear-gradient(180deg,#1A4A31 0%,#123A25 100%)!important;border-color:rgba(18,58,37,.2)!important}
+}
