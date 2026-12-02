@@ -1435,3 +1435,50 @@ body::before,body::after{filter:blur(2.4px)}
   .gi-frag{width:min(100%,200px);border-radius:12px}
   .gi-card p{font-size:11.5px;line-height:1.4}
 }
+
+/* ══ კომპიუტერი: ფართო განლაგება — მარცხნივ პრევიუს ბარათი, მარჯვნივ პანელი, ერთნაირი სიმაღლით ══ */
+.live-tag{display:none}
+@media (min-width:1024px){
+  .wrap{max-width:1680px;padding-left:clamp(24px,3vw,56px);padding-right:clamp(24px,3vw,56px)}
+  .builder{--row-h:clamp(560px,calc(100vh - 150px),780px);grid-template-columns:clamp(380px,30vw,520px) minmax(0,1fr)!important;gap:clamp(20px,2vw,32px);align-items:stretch;padding-top:28px}
+  .builder>.stage,.builder>.picker{height:var(--row-h);align-self:stretch}
+  /* პრევიუს ბარათი */
+  .stage{display:flex;position:static}
+  .specimen{flex:1;display:flex!important;flex-direction:column;height:100%;padding:16px 18px 18px!important;border-radius:28px!important;
+    background:linear-gradient(180deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,.04) 100%)!important;border:1px solid rgba(255,255,255,.16)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 26px 50px -26px rgba(0,0,0,.65)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .live-tag{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:rgba(232,242,235,.78);margin:0 2px 12px}
+  .live-tag i{width:8px;height:8px;border-radius:50%;background:#4CD38A;box-shadow:0 0 0 3px rgba(76,211,138,.18);animation:livePulse 2s ease-in-out infinite}
+  @keyframes livePulse{50%{box-shadow:0 0 0 6px rgba(76,211,138,.05)}}
+  .spec-body{flex:1;min-height:0;display:flex!important;flex-direction:column;gap:14px;padding:0!important;background:transparent!important}
+  .viewer:not(.grow),.viewer-ph{flex:1;min-height:0;width:100%!important;height:auto!important;aspect-ratio:auto!important}
+  .viewer,.viewer-ph{border-radius:20px!important}
+  .viewer.grow{aspect-ratio:auto!important}
+  #previewWrap{width:78%;height:86%}
+  /* მახასიათებლები ერთ რიგად */
+  .readout{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px!important;margin:0!important;padding:2px 4px 0!important;border:0!important}
+  .metric{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"i k" "v v";column-gap:6px;row-gap:5px;align-items:center;padding:0!important}
+  .metric>div{display:contents}
+  .metric .ico{grid-area:i;width:20px!important;height:20px!important;border-radius:6px!important;background:transparent!important}
+  .metric .ico svg{width:15px!important;height:15px!important}
+  .metric .k{grid-area:k;font-size:12px!important;margin:0!important}
+  .metric .v{grid-area:v;font-size:15px!important;font-weight:700;max-width:none!important;white-space:normal}
+  /* ჯამი და ღილაკი */
+  .buy{display:flex!important;align-items:flex-end;justify-content:space-between;gap:16px;padding:14px 4px 0!important;margin:0!important;border-top:1px solid rgba(255,255,255,.14)!important}
+  .price-wrap{display:flex;flex-direction:column;gap:0}
+  .price-wrap .num{font-size:34px!important;line-height:1.05}
+  .add-btn{flex:0 1 62%;justify-content:center;padding:15px 18px!important;font-size:15px!important;border-radius:16px!important}
+  /* მარჯვენა პანელი იმავე სიმაღლით */
+  .picker{display:flex!important;flex-direction:column;min-height:0}
+  .tab-panels{flex:1;min-height:0;display:flex;flex-direction:column}
+  .tab-panels>.panel.on{flex:1;min-height:0;display:flex;flex-direction:column}
+  .pick-grid{flex:1;min-height:0;max-height:none!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;align-content:start;overflow-y:auto}
+  .panel-game .slots{--reel-h:calc(var(--row-h) - 92px);flex:1}
+}
+@media (min-width:1024px){
+  .specimen{align-items:stretch!important}
+  .spec-body{align-items:stretch!important;width:100%}
+  .viewer:not(.grow),.readout,.buy{align-self:stretch!important;width:100%!important}
+  .readout{justify-items:start}
+  .live-tag{align-self:flex-start}
+}
