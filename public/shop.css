@@ -1307,3 +1307,27 @@ html.quiz-lock,html.quiz-lock body{overflow:hidden}
 .cpn-mine{font-size:12px;color:#6E7B72;margin-top:5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .cpn-chip{border:1px dashed #9C7FD6;background:#F6F0FF;color:#4A2B85;border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .cpn-line .total-amount{color:#2F7A50}
+
+/* ── პრევიუ: სათაურის გარეშე, მაქსიმალური ფანჯარა, მახასიათებლები მარჯვნივ პატარა შრიფტით ── */
+.spec-head{display:none}
+.spec-body{grid-template-columns:minmax(0,1fr) max-content;column-gap:14px;padding-top:0}
+.readout{gap:14px;align-self:center}
+.metric{gap:8px}
+.metric .ico{width:28px;height:28px;border-radius:8px}
+.metric .ico svg{width:15px;height:15px}
+.metric .k{font-size:10.5px;line-height:1.2}
+.metric .v{font-size:12px;font-weight:700;line-height:1.25;max-width:92px}
+.viewer.empty .w-h{font-size:19px}
+@media (max-width:760px){
+  .spec-body{column-gap:10px}
+  .readout{gap:10px}
+  .metric .ico{width:24px;height:24px;border-radius:7px}
+  .metric .ico svg{width:13px;height:13px}
+  .metric .k{font-size:9.5px}
+  .metric .v{font-size:11px;max-width:80px}
+}
+@media (min-width:1100px){.builder{grid-template-columns:480px minmax(0,1fr)}}
+@media (min-width:761px) and (max-width:1099px){.builder{grid-template-columns:420px minmax(0,1fr)}}
+@media (min-width:761px){.pick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.spec-body{grid-template-columns:minmax(0,1fr) 104px}
+@media (max-width:760px){.spec-body{grid-template-columns:minmax(0,1fr) 92px}}

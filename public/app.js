@@ -449,7 +449,7 @@ function renderPreview(anim) {
     $('viewer').classList.remove('photo');
     $('previewWrap').innerHTML = `<div class="welcome"><div class="w-emoji">🪴</div><div class="w-h">${h}</div><div class="w-sub">${sub}</div></div>`;
     $('specTitle').textContent = N.title;
-    $('mH').textContent = N.pickPlant; $('mL').textContent = '—'; $('mW').textContent = '—';
+    $('mH').textContent = '—'; $('mL').textContent = '—'; $('mW').textContent = '—';
     $('dimTag').textContent = '';
     $('total').textContent = GEL(curPrice());
     return;
