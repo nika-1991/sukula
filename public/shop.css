@@ -1331,3 +1331,4 @@ html.quiz-lock,html.quiz-lock body{overflow:hidden}
 @media (min-width:761px){.pick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .spec-body{grid-template-columns:minmax(0,1fr) 104px}
 @media (max-width:760px){.spec-body{grid-template-columns:minmax(0,1fr) 92px}}
+@media (max-width:760px){.metric .v{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}}
