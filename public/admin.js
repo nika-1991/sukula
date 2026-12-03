@@ -140,7 +140,11 @@ function renderTable() {
   const box = $('productList');
   const focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.flt : null;
   box.innerHTML = `<section class="pcol"><div class="pcol-h"><b>ყველა პროდუქტი</b><span>${rows.length}${rows.length !== PRODUCTS.length ? ' / ' + PRODUCTS.length : ''}</span>${active ? '<button class="clr" data-clear>ფილტრების გასუფთავება ×</button>' : ''}</div>
-    <div class="ptable-wrap"><table class="ptable"><thead><tr><th class="c-img"></th>${head}<th class="c-act"></th></tr><tr class="frow"><th></th>${flt}<th></th></tr></thead><tbody>${body}</tbody></table></div></section>`;
+    <div class="ptable-wrap"><table class="ptable"><thead><tr><th class="c-img"></th>${head}<th class="c-act"></th></tr><tr class="frow"><th class="c-img"></th>${flt}<th class="c-act"></th></tr></thead><tbody>${body}</tbody></table></div></section>`;
+  const tbl = box.querySelector('.ptable'), h1 = tbl && tbl.querySelector('thead tr');
+  if (h1) tbl.style.setProperty('--h1', h1.getBoundingClientRect().height + 'px');   // მეორე სათაურის რიგი პირველის ქვეშ მიემაგრება
+  const wrap = box.querySelector('.ptable-wrap'); if (wrap && window.__ptScroll) { wrap.scrollTop = window.__ptScroll[0]; wrap.scrollLeft = window.__ptScroll[1]; }
+  if (wrap) wrap.addEventListener('scroll', () => { window.__ptScroll = [wrap.scrollTop, wrap.scrollLeft]; }, { passive: true });
   if (focus) { const el = box.querySelector(`[data-flt="${focus}"]`); if (el) { el.focus(); if (el.setSelectionRange) el.setSelectionRange(el.value.length, el.value.length); } }
   bindRows(box);
 }

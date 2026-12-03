@@ -358,3 +358,34 @@ td .it-line{white-space:pre-line}
 .dcell input:not(:placeholder-shown){border-color:#E8A79E;background:#FFF5F3;color:#B5483B;font-weight:700}
 .dcell i{font-style:normal;color:#8a918c;font-size:12px}
 .ptable .c-disc{width:90px}
+
+/* ══ პროდუქტები: ექსელის სტილის ცხრილი — ბადე, ზოლები, მიმაგრებული სათაურები ══ */
+#panel-products .pcol{padding:0;overflow:hidden;border-radius:14px;border:1px solid #d9ddd7;box-shadow:0 10px 30px -22px rgba(20,40,30,.45)}
+#panel-products .pcol-h{padding:12px 14px;border-bottom:1px solid #d9ddd7;background:#fff}
+#panel-products .ptable-wrap{max-height:calc(100vh - 230px);min-height:320px;overflow:auto;overscroll-behavior:contain;background:#fff}
+#panel-products .ptable{border-collapse:separate;border-spacing:0;font-size:13px;min-width:1180px}
+#panel-products .ptable th,#panel-products .ptable td{border-right:1px solid #E6E9E4;border-bottom:1px solid #E6E9E4;padding:5px 9px;height:42px}
+#panel-products .ptable th:last-child,#panel-products .ptable td:last-child{border-right:0}
+/* მიმაგრებული სათაურები */
+#panel-products .ptable thead th{position:sticky;z-index:3;background:#EEF2EC;color:#2f3833;font-size:12px;font-weight:700;height:auto}
+#panel-products .ptable thead tr:first-child th{top:0;padding-top:9px;padding-bottom:7px;border-bottom:1px solid #DCE2D9}
+#panel-products .ptable thead .frow th{top:var(--h1,36px);background:#F7F9F6;padding:6px 7px;border-bottom:2px solid #B9C7BD;box-shadow:0 6px 10px -8px rgba(20,40,30,.35)}
+#panel-products .srt{font-weight:700;color:#2f3833}
+#panel-products .srt.on{color:#1F5238}
+/* ზოლები და მონიშვნა */
+#panel-products .ptable tbody tr:nth-child(even) td{background:#FAFBF9}
+#panel-products .ptable tbody tr:nth-child(odd) td{background:#fff}
+#panel-products .ptable tbody tr:hover td{background:#EDF6EF}
+#panel-products .ptable tbody td{transition:background .1s}
+/* მარცხენა სვეტები (სურათი + კოდი) მიმაგრებულია ჰორიზონტალური სქროლისას */
+#panel-products .ptable .c-img{position:sticky;left:0;z-index:2;width:46px;min-width:46px;padding:4px 6px}
+#panel-products .ptable .c-code{position:sticky;left:46px;z-index:2;min-width:74px;box-shadow:1px 0 0 #D3D9D0}
+#panel-products .ptable thead .c-img,#panel-products .ptable thead .c-code{z-index:5}
+#panel-products .pth{width:32px;height:32px;border-radius:7px}
+#panel-products .pcode{font-size:12.5px}
+#panel-products .ptable td.main{min-width:170px}
+#panel-products .stk-btn{height:28px}
+#panel-products .dcell input{height:28px}
+#panel-products .frow select,#panel-products .frow input{height:28px;padding:3px 6px}
+/* ცხრილის ქვედა ზოლი */
+#panel-products .ptable tbody tr:last-child td{border-bottom:0}
