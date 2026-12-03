@@ -61,37 +61,124 @@ function stockBadge(p) {
   return `<span class="stk ${p.stock <= 0 ? 'zero' : p.stock <= 3 ? 'low' : ''}">${p.stock}</span>`;
 }
 let PRODUCTS = [];
-async function loadProducts() {
-  const rows = PRODUCTS = await api('/api/admin/products');
-  const groups = { plant: [], pot: [], pkg: [] };
-  rows.forEach(r => groups[r.type] && groups[r.type].push(r));
-  $('productList').innerHTML = '<div class="pcols">' + ['plant', 'pot', 'pkg'].map(type => `
-    <div class="pcol">
-      <div class="pcol-h"><b>${COL_LABEL[type]}</b><span>${groups[type].length}</span></div>
-      <div class="phead"><span></span><span>დასახელება</span><span title="მარაგი">მარაგი</span><span title="ჩანს მაღაზიაში">ჩანს</span><span></span></div>
-      ${groups[type].map(p => `
-        <div class="prow ${p.active ? '' : 'off'} ${p.stock !== null && p.stock <= 0 ? 'out' : ''}">
-          <div class="pth">${thumbFor(p)}</div>
-          <div class="pinfo">
-            <div class="pn">${esc(p.name)} <em>${p.price ? GEL(p.price) : 'უფასო'}</em></div>
-            <div class="pa">${attrLine(p)}</div>
-          </div>
-          <button class="stk-btn" data-stock="${p.id}" title="მარაგის კორექტირება">${stockBadge(p)}<small>±</small></button>
-          <label class="vis" title="ჩანს მაღაზიაში"><input type="checkbox" data-vis="${p.id}" ${p.active ? 'checked' : ''}><i></i></label>
-          <div class="pmenu">
-            <button data-edit="${p.id}" title="რედაქტირება">✎</button>
-            <button class="del" data-del="${p.id}" title="წაშლა">🗑</button>
-          </div>
-        </div>`).join('') || '<p class="muted-note">ცარიელია</p>'}
-    </div>`).join('') + '</div>';
-  document.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openEdit(rows.find(r => r.id == b.dataset.edit))));
-  document.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => delProduct(b.dataset.del)));
-  document.querySelectorAll('[data-stock]').forEach(b => b.addEventListener('click', () => openStock(rows.find(r => r.id == b.dataset.stock))));
-  document.querySelectorAll('[data-vis]').forEach(c => c.addEventListener('change', async () => {
+const KIND_LABEL = { plant: 'ქოთნის მცენარე', bouquet: 'თაიგული' };
+const BOUQUET_SHAPES = ['peony', 'ranunculus', 'wildmix'];
+const plantKind = p => KIND_LABEL[(p.attrs && p.attrs.quiz && p.attrs.quiz.kind) || (BOUQUET_SHAPES.includes(p.shape) ? 'bouquet' : 'plant')];
+const stockState = p => p.stock === null || p.stock === undefined ? 'inf' : p.stock <= 0 ? 'zero' : p.stock <= 3 ? 'low' : 'ok';
+// სვეტები: key, სათაური, მნიშვნელობა, ფილტრის სახე (select | text | stock | vis | none)
+const COLS = {
+  plant: [
+    { k: 'kind', t: 'ტიპი', v: plantKind, f: 'select' },
+    { k: 'size', t: 'ზომა', v: p => (p.attrs || {}).h || '', f: 'select', num: true },
+    { k: 'name', t: 'დასახელება', v: p => p.name, f: 'text', main: true },
+    { k: 'water', t: 'მორწყვა', v: p => (p.attrs || {}).water || '', f: 'select' },
+    { k: 'light', t: 'განათება', v: p => (p.attrs || {}).light || '', f: 'select' },
+    { k: 'price', t: 'ფასი', v: p => p.price, f: 'text', num: true, fmt: p => p.price ? GEL(p.price) : 'უფასო' }
+  ],
+  pot: [
+    { k: 'kind', t: 'ტიპი', v: p => SHAPE_LABEL[p.shape] || p.shape || '', f: 'select' },
+    { k: 'size', t: 'ზომა', v: p => (p.attrs || {}).size || '', f: 'select', num: true },
+    { k: 'name', t: 'დასახელება', v: p => p.name, f: 'text', main: true, fmt: p => `<i class="sw" style="background:${esc(p.color || '#ccc')}"></i>${esc(p.name)}` },
+    { k: 'price', t: 'ფასი', v: p => p.price, f: 'text', num: true, fmt: p => p.price ? GEL(p.price) : 'უფასო' }
+  ],
+  pkg: [
+    { k: 'kind', t: 'ტიპი', v: p => SHAPE_LABEL[p.shape] || p.shape || '', f: 'select' },
+    { k: 'name', t: 'დასახელება', v: p => p.name, f: 'text', main: true },
+    { k: 'price', t: 'ფასი', v: p => p.price, f: 'text', num: true, fmt: p => p.price ? GEL(p.price) : 'უფასო' }
+  ]
+};
+const EXTRA = [
+  { k: 'stock', t: 'მარაგი', v: p => p.stock ?? Infinity, f: 'stock', num: true },
+  { k: 'vis', t: 'ჩანს', v: p => p.active ? 1 : 0, f: 'vis', num: true }
+];
+const TV = { plant: { sort: null, dir: 1, f: {} }, pot: { sort: null, dir: 1, f: {} }, pkg: { sort: null, dir: 1, f: {} } };
+const numOf = x => { if (typeof x === 'number') return x; const m = String(x).replace(',', '.').match(/-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : Infinity; };
+function priceMatch(price, q) {
+  q = q.replace(/\s/g, '').replace(',', '.'); if (!q) return true;
+  let m;
+  if ((m = q.match(/^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/))) return price >= +m[1] && price <= +m[2];
+  if ((m = q.match(/^(<=?|>=?)(\d+(?:\.\d+)?)$/))) return m[1] === '<' ? price < +m[2] : m[1] === '<=' ? price <= +m[2] : m[1] === '>' ? price > +m[2] : price >= +m[2];
+  return String(price).startsWith(q);
+}
+function rowsFor(type, all) {
+  const st = TV[type], cols = COLS[type].concat(EXTRA);
+  let out = all.filter(p => cols.every(c => {
+    const fv = st.f[c.k]; if (fv === undefined || fv === '') return true;
+    if (c.f === 'select') return String(c.v(p)) === fv;
+    if (c.f === 'text') return c.k === 'price' ? priceMatch(p.price, fv) : String(c.v(p)).toLowerCase().includes(fv.toLowerCase());
+    if (c.f === 'stock') return fv === 'in' ? stockState(p) !== 'zero' : stockState(p) === fv;
+    if (c.f === 'vis') return fv === '1' ? p.active : !p.active;
+    return true;
+  }));
+  if (st.sort) {
+    const c = cols.find(x => x.k === st.sort);
+    out = out.slice().sort((a, b) => {
+      const x = c.v(a), y = c.v(b);
+      const r = c.num ? numOf(x) - numOf(y) : String(x).localeCompare(String(y), 'ka');
+      return (r || a.name.localeCompare(b.name, 'ka')) * st.dir;
+    });
+  }
+  return out;
+}
+function filterCell(type, c, all) {
+  const cur = TV[type].f[c.k] ?? '';
+  const sel = (opts) => `<select data-flt="${type}:${c.k}"><option value="">ყველა</option>${opts.map(([v, l]) => `<option value="${esc(v)}"${String(v) === cur ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  if (c.f === 'select') {
+    const vals = [...new Set(all.map(p => String(c.v(p))).filter(Boolean))].sort((a, b) => c.num ? numOf(a) - numOf(b) : a.localeCompare(b, 'ka'));
+    return sel(vals.map(v => [v, v]));
+  }
+  if (c.f === 'text') return `<input data-flt="${type}:${c.k}" value="${esc(cur)}" placeholder="${c.k === 'price' ? 'მაგ. 10-30' : 'ძებნა'}">`;
+  if (c.f === 'stock') return sel([['in', 'მარაგშია'], ['low', 'მცირე (1–3)'], ['zero', 'ამოიწურა'], ['inf', '∞ აღურიცხავი']]);
+  if (c.f === 'vis') return sel([['1', 'ჩანს'], ['0', 'დამალული']]);
+  return '';
+}
+function tableHTML(type, all) {
+  const st = TV[type], cols = COLS[type].concat(EXTRA), rows = rowsFor(type, all);
+  const head = cols.map(c => `<th class="c-${c.k}${c.num ? ' num' : ''}"><button class="srt${st.sort === c.k ? ' on' : ''}" data-sort="${type}:${c.k}">${c.t}<i>${st.sort === c.k ? (st.dir > 0 ? '▲' : '▼') : '↕'}</i></button></th>`).join('');
+  const flt = cols.map(c => `<th class="c-${c.k}">${filterCell(type, c, all)}</th>`).join('');
+  const body = rows.map(p => `<tr class="${p.active ? '' : 'off'} ${stockState(p) === 'zero' ? 'out' : ''}">
+      <td class="c-img"><div class="pth">${thumbFor(p)}</div></td>
+      ${COLS[type].map(c => `<td class="c-${c.k}${c.num ? ' num' : ''}${c.main ? ' main' : ''}">${c.fmt ? c.fmt(p) : esc(c.v(p)) || '<span class="muted">—</span>'}</td>`).join('')}
+      <td class="c-stock"><button class="stk-btn" data-stock="${p.id}" title="მარაგის კორექტირება">${stockBadge(p)}<small>±</small></button></td>
+      <td class="c-vis"><label class="vis" title="ჩანს მაღაზიაში"><input type="checkbox" data-vis="${p.id}" ${p.active ? 'checked' : ''}><i></i></label></td>
+      <td class="c-act"><div class="pmenu"><button data-edit="${p.id}" title="რედაქტირება">✎</button><button class="del" data-del="${p.id}" title="წაშლა">🗑</button></div></td>
+    </tr>`).join('') || `<tr><td colspan="${cols.length + 2}" class="empty">ფილტრით ვერაფერი მოიძებნა</td></tr>`;
+  const active = Object.values(st.f).some(v => v);
+  return `<div class="pcol-h"><b>${COL_LABEL[type]}</b><span>${rows.length}${rows.length !== all.length ? ' / ' + all.length : ''}</span>${active ? `<button class="clr" data-clear="${type}">ფილტრების გასუფთავება ×</button>` : ''}</div>
+    <div class="ptable-wrap"><table class="ptable"><thead><tr><th class="c-img"></th>${head}<th class="c-act"></th></tr><tr class="frow"><th></th>${flt}<th></th></tr></thead><tbody>${body}</tbody></table></div>`;
+}
+function renderType(type) {
+  const all = PRODUCTS.filter(p => p.type === type);
+  const box = document.querySelector(`.pcol[data-type="${type}"]`);
+  const focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.flt : null;
+  box.innerHTML = tableHTML(type, all);
+  if (focus) { const el = box.querySelector(`[data-flt="${focus}"]`); if (el) { el.focus(); if (el.setSelectionRange) el.setSelectionRange(el.value.length, el.value.length); } }
+  bindRows(box);
+}
+function bindRows(box) {
+  box.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => {
+    const [type, k] = b.dataset.sort.split(':'), st = TV[type];
+    if (st.sort === k) { if (st.dir > 0) st.dir = -1; else { st.sort = null; st.dir = 1; } } else { st.sort = k; st.dir = 1; }
+    renderType(type);
+  }));
+  box.querySelectorAll('[data-flt]').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
+    const [type, k] = el.dataset.flt.split(':'); TV[type].f[k] = el.value; renderType(type);
+  }));
+  box.querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click', () => { TV[b.dataset.clear].f = {}; renderType(b.dataset.clear); }));
+  box.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openEdit(PRODUCTS.find(r => r.id == b.dataset.edit))));
+  box.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => delProduct(b.dataset.del)));
+  box.querySelectorAll('[data-stock]').forEach(b => b.addEventListener('click', () => openStock(PRODUCTS.find(r => r.id == b.dataset.stock))));
+  box.querySelectorAll('[data-vis]').forEach(c => c.addEventListener('change', async () => {
     try { await api(`/api/admin/products/${c.dataset.vis}/visible`, { method: 'PUT', body: JSON.stringify({ visible: c.checked }) });
-      c.closest('.prow').classList.toggle('off', !c.checked); toast(c.checked ? 'ჩანს მაღაზიაში' : 'დამალულია'); }
+      const p = PRODUCTS.find(r => r.id == c.dataset.vis); if (p) p.active = c.checked ? 1 : 0;
+      c.closest('tr').classList.toggle('off', !c.checked); toast(c.checked ? 'ჩანს მაღაზიაში' : 'დამალულია'); }
     catch (e) { c.checked = !c.checked; toast(e.message); }
   }));
+}
+async function loadProducts() {
+  PRODUCTS = await api('/api/admin/products');
+  $('productList').innerHTML = '<div class="ptables">' + ['plant', 'pot', 'pkg'].map(t => `<section class="pcol" data-type="${t}"></section>`).join('') + '</div>';
+  ['plant', 'pot', 'pkg'].forEach(renderType);
 }
 
 /* ---------- მარაგი: შემოსვლა / ჩამოწერა ---------- */
@@ -245,6 +332,7 @@ function openEdit(p) {
   } else if (p.type === 'pot') {
     $('fColor').value = p.color || '#C77B53';
     $('fPotShape').value = p.shape === 'vase' ? 'vase' : 'pot';
+    $('fPotSize').value = (p.attrs && p.attrs.size) || '';
   } else {
     $('fShapePkg').value = p.shape || 'plain';
   }
@@ -268,7 +356,7 @@ $('saveProduct').addEventListener('click', async () => {
   };
   if (!body.name) { $('modalErr').textContent = 'სახელი სავალდებულოა'; $('modalErr').style.display = 'block'; return; }
   if (type === 'plant') { body.shape = $('fShapePlant').value; body.attrs = { h: $('fH').value.trim(), light: $('fLight').value.trim(), water: $('fWater').value.trim() }; }
-  else if (type === 'pot') { body.shape = $('fPotShape').value; body.color = $('fColor').value; }
+  else if (type === 'pot') { body.shape = $('fPotShape').value; body.color = $('fColor').value; body.attrs = { size: $('fPotSize').value.trim() }; }
   else { body.shape = $('fShapePkg').value; }
   body.stock = $('fStock').value === '' ? null : Number($('fStock').value);
   body.attrs = Object.assign({}, body.attrs, { quiz: readQuiz(type) });

@@ -314,3 +314,33 @@ td .it-line{white-space:pre-line}
 .pn em{white-space:nowrap}
 .pa{white-space:normal;flex-wrap:wrap;line-height:1.35;overflow:visible}
 .stk.inf{font-family:system-ui,sans-serif;font-size:16px}
+
+/* ── პროდუქტების ცხრილები: სვეტები, სორტირება, ფილტრები ── */
+.ptables{display:flex;flex-direction:column;gap:16px}
+.ptables .pcol{padding:12px 12px 6px}
+.pcol-h{gap:10px;justify-content:flex-start!important}
+.pcol-h .clr{margin-left:auto;border:0;background:#FBEFED;color:#8E2F25;border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}
+.ptable-wrap{overflow-x:auto}
+.ptable{width:100%;border-collapse:collapse;font-size:13px}
+.ptable th,.ptable td{padding:6px 8px;text-align:left;border-bottom:1px solid #f1f2ef;white-space:nowrap;vertical-align:middle}
+.ptable thead th{font-weight:600;color:#6b726e;font-size:12px;border-bottom:0;padding-bottom:2px}
+.ptable .frow th{padding-top:2px;padding-bottom:8px;border-bottom:1px solid #e9ebe7}
+.ptable .num{text-align:right}
+.ptable td.main{font-weight:700;white-space:normal;min-width:140px}
+.ptable td.main .sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.ptable td.c-price{font-variant-numeric:tabular-nums;font-weight:600}
+.ptable .c-img{width:48px;padding-right:0}
+.ptable .c-stock,.ptable .c-vis{text-align:center;width:72px}
+.ptable .c-act{width:60px}
+.ptable tr.off td:not(.c-vis):not(.c-act){opacity:.45}
+.ptable tr.out td.main{color:#9a4b40}
+.ptable tbody tr:hover{background:#FAFBF8}
+.ptable .empty{text-align:center;color:#8a918c;padding:18px}
+.ptable .muted{color:#b5bab6}
+.srt{border:0;background:transparent;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:2px 0}
+.srt i{font-style:normal;font-size:10px;color:#b5bab6}
+.srt.on{color:#1F5238}.srt.on i{color:#1F5238}
+.ptable .num .srt{flex-direction:row-reverse}
+.frow select,.frow input{width:100%;min-width:76px;font:inherit;font-size:12px;font-weight:400;padding:5px 6px;border:1px solid #e3e6e1;border-radius:8px;background:#fff;color:#2b322e}
+.frow .c-price input{min-width:70px;max-width:90px;margin-left:auto;display:block}
+.frow .c-name input{min-width:120px}
