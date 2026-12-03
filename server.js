@@ -73,7 +73,11 @@ ${itemsTxt}
 }
 
 // ---------- products helpers ----------
-const PRODUCT_COLS = 'id,type,name,price,shape,color,attrs,active,sort,stock,image_v,(image IS NOT NULL) AS has_image';
+const PRODUCT_COLS = 'id,code,type,name,price,shape,color,attrs,active,sort,stock,discount,image_v,(image IS NOT NULL) AS has_image';
+// ფასდაკლების შემდეგ ფასი (2 ათწილადამდე)
+const finalPrice = p => p.discount > 0 ? Math.round(p.price * (100 - p.discount)) / 100 : p.price;
+// მაღაზიისთვის: price = საბოლოო ფასი, oldPrice = ძველი, discount = %
+function publicPrice(r) { if (r.discount > 0) { r.oldPrice = r.price; r.price = finalPrice(r); } return r; }
 const IN_STOCK = '(stock IS NULL OR stock > 0)';
 function shapeProduct(r) {
   r.attrs = JSON.parse(r.attrs || '{}');
@@ -90,6 +94,7 @@ function parseImage(dataUrl) {
   return { buf, type: m[1] };
 }
 // მარაგი: ცარიელი/null = შეუზღუდავი, სხვა შემთხვევაში 0-ზე მეტი ან ტოლი მთელი რიცხვი
+const discVal = v => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(90, Math.max(0, n)) : 0; };
 function stockVal(v) {
   if (v === null || v === undefined || v === '') return null;
   const n = parseInt(v, 10);
@@ -133,13 +138,13 @@ app.get('/api/products', (req, res) => {
   ).all();
   const out = { plant: [], pot: [], pkg: [] };
   for (const r of rows) {
-    shapeProduct(r);
+    shapeProduct(r); publicPrice(r);
     if (out[r.type]) out[r.type].push(r);
   }
   // მარაგში არ არის, მაგრამ ადმინმა „ჩანს“ დატოვა — მაღაზიაში მკრთლად ჩანს და ვერ აირჩევა
   out.soldout = { plant: [], pot: [], pkg: [] };
   for (const r of db.prepare(`SELECT ${PRODUCT_COLS} FROM products WHERE active = 1 AND stock IS NOT NULL AND stock <= 0 ORDER BY type, sort, id`).all()) {
-    shapeProduct(r);
+    shapeProduct(r); publicPrice(r);
     if (out.soldout[r.type]) out.soldout[r.type].push(r);
   }
   res.json(out);
@@ -153,7 +158,7 @@ app.post('/api/quiz/result', (req, res) => {
   // მარაგი მოწმდება ახლავე: მხოლოდ აქტიური და მარაგში არსებული პროდუქტები
   const rows = db.prepare(`SELECT ${PRODUCT_COLS} FROM products WHERE active = 1 AND ${IN_STOCK} ORDER BY type, sort, id`).all();
   const grouped = { plant: [], pot: [], pkg: [] };
-  for (const r of rows) { shapeProduct(r); if (grouped[r.type]) grouped[r.type].push(r); }
+  for (const r of rows) { shapeProduct(r); publicPrice(r); if (grouped[r.type]) grouped[r.type].push(r); }
   const out = QuizEngine.result(answers, grouped);
   if (!out.picks.length) return res.status(404).json({ error: 'ამჟამად შესაფერისი პროდუქტი მარაგში არ არის' });
   res.json(out);
@@ -183,8 +188,8 @@ app.post('/api/orders', async (req, res) => {
         if (p.stock !== null && p.stock < need[p.id])
           return res.status(400).json({ error: `მარაგში საკმარისი აღარ არის: ${p.name}` });
       }
-      const unit = plant.price + pot.price + pkg.price;
-      const lineTotal = unit * qty;
+      const unit = Math.round((finalPrice(plant) + finalPrice(pot) + finalPrice(pkg)) * 100) / 100;
+      const lineTotal = Math.round(unit * qty * 100) / 100;
       total += lineTotal;
       lines.push({
         plant: plant.name, pot: pot.name, pkg: pkg.name,
@@ -268,12 +273,12 @@ app.post('/api/admin/products', requireAdmin, (req, res) => {
   if (!b.name || !String(b.name).trim())
     return res.status(400).json({ error: 'სახელი სავალდებულოა' });
   const info = db.prepare(
-    `INSERT INTO products (type,name,price,shape,color,attrs,active,sort,stock)
-     VALUES (?,?,?,?,?,?,?,?,?)`
+    `INSERT INTO products (type,name,price,shape,color,attrs,active,sort,stock,discount,code)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?)`
   ).run(b.type, String(b.name).trim(), Number(b.price) || 0,
         b.shape || null, b.color || null,
         JSON.stringify(b.attrs || {}),
-        b.active === false ? 0 : 1, Number(b.sort) || 0, stockVal(b.stock));
+        b.active === false ? 0 : 1, Number(b.sort) || 0, stockVal(b.stock), discVal(b.discount), db.nextCode(b.type));
   const err = saveImage(info.lastInsertRowid, b);
   res.json({ ok: true, id: info.lastInsertRowid, warning: err || undefined });
 });
@@ -285,10 +290,10 @@ app.put('/api/admin/products/:id', requireAdmin, (req, res) => {
   const newStock = b.stock === undefined ? exists.stock : stockVal(b.stock);
   if (b.stock === undefined) b.stock = exists.stock;
   db.prepare(
-    `UPDATE products SET name=?,price=?,shape=?,color=?,attrs=?,active=?,sort=?,stock=? WHERE id=?`
+    `UPDATE products SET name=?,price=?,shape=?,color=?,attrs=?,active=?,sort=?,stock=?,discount=? WHERE id=?`
   ).run(String(b.name).trim(), Number(b.price) || 0, b.shape || null, b.color || null,
         JSON.stringify(b.attrs || {}), b.active === false ? 0 : 1,
-        Number(b.sort) || 0, stockVal(b.stock), req.params.id);
+        Number(b.sort) || 0, stockVal(b.stock), discVal(b.discount), req.params.id);
   if (newStock !== exists.stock) logMove(req.params.id, 'set', (newStock ?? 0) - (exists.stock ?? 0), newStock === null ? 'შეუზღუდავი' : 'ხელით შეცვლა');
   const err = saveImage(req.params.id, b);
   if (err) return res.status(400).json({ error: err });
@@ -300,6 +305,14 @@ app.put('/api/admin/products/:id/visible', requireAdmin, (req, res) => {
   const r = db.prepare('UPDATE products SET active = ? WHERE id = ?').run(req.body.visible ? 1 : 0, req.params.id);
   if (!r.changes) return res.status(404).json({ error: 'ვერ მოიძებნა' });
   res.json({ ok: true });
+});
+
+// ფასდაკლება % — პირდაპირ ცხრილიდან
+app.put('/api/admin/products/:id/discount', requireAdmin, (req, res) => {
+  const d = discVal(req.body.discount);
+  const r = db.prepare('UPDATE products SET discount = ? WHERE id = ?').run(d, req.params.id);
+  if (!r.changes) return res.status(404).json({ error: 'ვერ მოიძებნა' });
+  res.json({ ok: true, discount: d });
 });
 
 // მარაგის კორექტირება: შემოსვლა (in) ან ჩამოწერა (out)

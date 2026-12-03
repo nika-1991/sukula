@@ -99,6 +99,8 @@ const imgTag = p => `<img src="${esc(p.image)}" alt="${esc(pName(p))}" loading="
 const thumb = (type, p) => p.image ? imgTag(p)
   : type === 'plant' ? FesviSVG.plantThumb(p) : type === 'pot' ? FesviSVG.potThumb(p) : FesviSVG.pkgThumb(p);
 
+// ფასი ფასდაკლებით: ძველი გადახაზული, ახალი გამოკვეთილი
+const priceHTML = p => p.oldPrice ? `<s class="old">${GEL(p.oldPrice)}</s> <b class="new">${GEL(p.price)}</b>` : (p.price ? GEL(p.price) : T[lang].free);
 const TYPES = ['plant', 'pot', 'pkg'];
 const reelOf = type => $(type + 'Car');
 
@@ -113,9 +115,9 @@ function buildOpts() {
         <div class="opt-thumb">${thumb(type, p)}</div>
         <div class="opt-txt">
           <div class="opt-name">${esc(pName(p))}</div>
-          <div class="opt-price">${p.price ? GEL(p.price) : T[lang].free}</div>
+          <div class="opt-price">${priceHTML(p)}</div>
         </div>
-        <div class="check-mark">✓</div>
+        <div class="check-mark">✓</div>${p.discount > 0 ? `<span class="disc-tag">−${p.discount}%</span>` : ''}
       </button>`).join('');
     const reel = reelOf(type);
     reel.innerHTML = Array.from({ length: COPIES }, (_, c) => one.replace(/class="opt"/g, `class="opt" data-copy="${c}"`)).join('');
@@ -139,9 +141,9 @@ function buildGrids() {
         <div class="opt-thumb">${thumb(type, p)}</div>
         <div class="opt-txt">
           <div class="opt-name">${esc(pName(p))}</div>
-          <div class="opt-price">${p.price ? GEL(p.price) : T[lang].free}</div>
+          <div class="opt-price">${priceHTML(p)}</div>
         </div>
-        <div class="check-mark">✓</div>
+        <div class="check-mark">✓</div>${p.discount > 0 ? `<span class="disc-tag">−${p.discount}%</span>` : ''}
       </button>`).join('') + (SOLD[type] || []).map(p => `
       <div class="opt gcard soldout" aria-disabled="true" title="${esc(T[lang].soldOut)}">
         <div class="opt-thumb">${thumb(type, p)}</div>

@@ -69,6 +69,8 @@ if (!cols.includes('image_type')) db.exec('ALTER TABLE products ADD COLUMN image
 if (!cols.includes('image_v'))    db.exec('ALTER TABLE products ADD COLUMN image_v INTEGER NOT NULL DEFAULT 0');
 db.exec('CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)');
 if (!cols.includes('stock')) db.exec('ALTER TABLE products ADD COLUMN stock INTEGER'); // NULL = შეუზღუდავი
+if (!cols.includes('code')) db.exec('ALTER TABLE products ADD COLUMN code INTEGER'); // 1001… / 2001… / 3001…
+if (!cols.includes('discount')) db.exec('ALTER TABLE products ADD COLUMN discount INTEGER NOT NULL DEFAULT 0'); // ფასდაკლება %
 
 function migrateOnce(key, fn) {
   if (db.prepare('SELECT 1 FROM meta WHERE key = ?').get(key)) return;
@@ -104,5 +106,31 @@ migrateOnce('quiz_tags_v1', () => {
     upd.run(JSON.stringify(a), r.id);
   }
 });
+
+// პროდუქტის „ტიპი“ (attrs.cat): მცენარე — სუკულენტი/კაქტუსი/თაიგული, ქოთანი — მასალა
+migrateOnce('product_cat_v1', () => {
+  const CAT = { echeveria: 'სუკულენტი', aloe: 'სუკულენტი', zebra: 'სუკულენტი', pearls: 'სუკულენტი', cactus: 'კაქტუსი',
+    peony: 'თაიგული', ranunculus: 'თაიგული', wildmix: 'თაიგული', plain: 'უბრალო', kraft: 'ქრაფტი', premium: 'სასაჩუქრე ყუთი' };
+  const POT = { 'ტერაკოტა': 'თიხა', 'თეთრი კერამიკა': 'კერამიკა', 'შავი მატი': 'კერამიკა', 'ბეტონი': 'ბეტონი', 'კერამიკული ვაზა': 'კერამიკა', 'ქრაფტ ვაზა': 'ქაღალდი' };
+  const upd = db.prepare('UPDATE products SET attrs = ? WHERE id = ?');
+  for (const r of db.prepare('SELECT id, type, name, shape, attrs FROM products').all()) {
+    const a = JSON.parse(r.attrs || '{}');
+    if (a.cat) continue;
+    a.cat = r.type === 'pot' ? (POT[r.name] || '') : (CAT[r.shape] || '');
+    if (a.cat) upd.run(JSON.stringify(a), r.id);
+  }
+});
+
+// პროდუქტის კოდი: მცენარე 1001…, ქოთანი 2001…, შეფუთვა 3001… (ცარიელებს ერთხელ ვანიჭებთ, ყოველ გაშვებაზე ვამოწმებთ)
+const CODE_BASE = { plant: 1000, pot: 2000, pkg: 3000 };
+function nextCode(type) {
+  const m = db.prepare('SELECT MAX(code) m FROM products WHERE type = ?').get(type).m;
+  return Math.max(m || 0, CODE_BASE[type] || 9000) + 1;
+}
+db.transaction(() => {
+  for (const r of db.prepare('SELECT id, type FROM products WHERE code IS NULL ORDER BY type, sort, id').all())
+    db.prepare('UPDATE products SET code = ? WHERE id = ?').run(nextCode(r.type), r.id);
+})();
+db.nextCode = nextCode;
 
 module.exports = db;
