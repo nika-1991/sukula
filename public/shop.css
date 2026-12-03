@@ -1500,3 +1500,14 @@ body::before,body::after{filter:blur(2.4px)}
   .panel-game .reel{background:#F1F3F1!important}
   .gi-card{background:linear-gradient(180deg,#1A4A31 0%,#123A25 100%)!important;border-color:rgba(18,58,37,.2)!important}
 }
+/* მარაგში არაა — მკრთლად, ვერ აირჩევა */
+.gcard.soldout{cursor:not-allowed;opacity:.5;filter:grayscale(.85)}
+.gcard.soldout:hover{transform:none!important;box-shadow:none!important}
+.gcard.soldout .opt-price{color:#fff;font-weight:800;background:rgba(181,72,59,.85);border-radius:6px;padding:1px 6px;display:inline-block;text-shadow:none;font-size:11px}
+.gcard.soldout .opt-price{padding:0 6px;line-height:15px;margin-top:1px}
+.gcard.soldout .opt-name{line-height:1.15}
+.gcard.soldout{opacity:1;filter:none;position:relative}
+.gcard.soldout .opt-thumb,.gcard.soldout .opt-name{opacity:.42;filter:grayscale(1)}
+.gcard.soldout .opt-price{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) rotate(-6deg);margin:0;white-space:nowrap;
+  background:#B5483B;color:#fff;font-size:12px;font-weight:800;line-height:1;padding:6px 10px;border-radius:8px;box-shadow:0 6px 14px -6px rgba(0,0,0,.5)}
+@media (max-width:760px){.gcard.soldout .opt-price{font-size:9px;padding:4px 6px}}

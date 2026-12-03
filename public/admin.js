@@ -48,31 +48,90 @@ function thumbFor(p) {
   if (p.type === 'pot') return FesviSVG.potThumb(p);
   return FesviSVG.pkgThumb(p);
 }
+const COL_LABEL = { plant: '🌱 მცენარე', pot: '🪴 ქოთანი', pkg: '🎁 შეფუთვა' };
+const SHAPE_LABEL = { pot: 'ქოთანი', vase: 'ვაზა', plain: 'უბრალო', kraft: 'ქრაფტი', premium: 'სასაჩუქრე ყუთი' };
+function attrLine(p) {
+  const a = p.attrs || {};
+  if (p.type === 'plant') return [a.h && '↕ ' + a.h, a.light && '☀ ' + a.light, a.water && '💧 ' + a.water].filter(Boolean).map(esc).join(' · ');
+  if (p.type === 'pot') return `<i class="sw" style="background:${esc(p.color || '#ccc')}"></i>${esc(SHAPE_LABEL[p.shape] || p.shape || '')}`;
+  return esc(SHAPE_LABEL[p.shape] || p.shape || '');
+}
+function stockBadge(p) {
+  if (p.stock === null || p.stock === undefined) return '<span class="stk inf" title="შეუზღუდავი">∞</span>';
+  return `<span class="stk ${p.stock <= 0 ? 'zero' : p.stock <= 3 ? 'low' : ''}">${p.stock}</span>`;
+}
+let PRODUCTS = [];
 async function loadProducts() {
-  const rows = await api('/api/admin/products');
+  const rows = PRODUCTS = await api('/api/admin/products');
   const groups = { plant: [], pot: [], pkg: [] };
   rows.forEach(r => groups[r.type] && groups[r.type].push(r));
-  $('productList').innerHTML = ['plant', 'pot', 'pkg'].map(type => `
-    <div class="ptype">
-      <h3>${TYPE_LABEL[type]} (${groups[type].length})</h3>
-      <div class="pgrid">
-        ${groups[type].map(p => `
-          <div class="pcard ${p.active ? '' : 'off'}">
-            <div class="pt">${thumbFor(p)}</div>
-            <div style="flex:1">
-              <div class="pn">${esc(p.name)}</div>
-              <div class="pp">${p.price ? GEL(p.price) : 'უფასო'}${p.active ? '' : ' · დამალული'}${p.stock === null || p.stock === undefined ? '' : (p.stock > 0 ? ' · მარაგი: ' + p.stock : ' · <b style="color:#B5483B">ამოიწურა</b>')}</div>
-              <div class="pacts">
-                <button data-edit="${p.id}">რედაქტირება</button>
-                <button class="del" data-del="${p.id}">წაშლა</button>
-              </div>
-            </div>
-          </div>`).join('') || '<p class="muted-note">ცარიელია</p>'}
-      </div>
-    </div>`).join('');
+  $('productList').innerHTML = '<div class="pcols">' + ['plant', 'pot', 'pkg'].map(type => `
+    <div class="pcol">
+      <div class="pcol-h"><b>${COL_LABEL[type]}</b><span>${groups[type].length}</span></div>
+      <div class="phead"><span></span><span>დასახელება</span><span title="მარაგი">მარაგი</span><span title="ჩანს მაღაზიაში">ჩანს</span><span></span></div>
+      ${groups[type].map(p => `
+        <div class="prow ${p.active ? '' : 'off'} ${p.stock !== null && p.stock <= 0 ? 'out' : ''}">
+          <div class="pth">${thumbFor(p)}</div>
+          <div class="pinfo">
+            <div class="pn">${esc(p.name)} <em>${p.price ? GEL(p.price) : 'უფასო'}</em></div>
+            <div class="pa">${attrLine(p)}</div>
+          </div>
+          <button class="stk-btn" data-stock="${p.id}" title="მარაგის კორექტირება">${stockBadge(p)}<small>±</small></button>
+          <label class="vis" title="ჩანს მაღაზიაში"><input type="checkbox" data-vis="${p.id}" ${p.active ? 'checked' : ''}><i></i></label>
+          <div class="pmenu">
+            <button data-edit="${p.id}" title="რედაქტირება">✎</button>
+            <button class="del" data-del="${p.id}" title="წაშლა">🗑</button>
+          </div>
+        </div>`).join('') || '<p class="muted-note">ცარიელია</p>'}
+    </div>`).join('') + '</div>';
   document.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openEdit(rows.find(r => r.id == b.dataset.edit))));
   document.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => delProduct(b.dataset.del)));
+  document.querySelectorAll('[data-stock]').forEach(b => b.addEventListener('click', () => openStock(rows.find(r => r.id == b.dataset.stock))));
+  document.querySelectorAll('[data-vis]').forEach(c => c.addEventListener('change', async () => {
+    try { await api(`/api/admin/products/${c.dataset.vis}/visible`, { method: 'PUT', body: JSON.stringify({ visible: c.checked }) });
+      c.closest('.prow').classList.toggle('off', !c.checked); toast(c.checked ? 'ჩანს მაღაზიაში' : 'დამალულია'); }
+    catch (e) { c.checked = !c.checked; toast(e.message); }
+  }));
 }
+
+/* ---------- მარაგი: შემოსვლა / ჩამოწერა ---------- */
+const MOVE_LABEL = { in: 'შემოსვლა', out: 'ჩამოწერა', sale: 'გაყიდვა', set: 'შეცვლა' };
+let stockProd = null, stockKind = 'in';
+async function openStock(p) {
+  stockProd = p; stockKind = 'in';
+  $('stTitle').textContent = p.name;
+  $('stThumb').innerHTML = thumbFor(p);
+  $('stNow').textContent = p.stock === null || p.stock === undefined ? '∞ (შეუზღუდავი)' : p.stock;
+  $('stQty').value = ''; $('stNote').value = '';
+  setKind('in');
+  $('stockModal').classList.add('open');
+  setTimeout(() => $('stQty').focus(), 50);
+  $('stMoves').innerHTML = '<p class="muted-note">იტვირთება…</p>';
+  try {
+    const d = await api(`/api/admin/products/${p.id}/moves`);
+    $('stMoves').innerHTML = d.rows.length ? `<table class="mv"><tbody>${d.rows.map(m => `
+      <tr><td>${esc(m.created_at.slice(0, 16).replace('T', ' '))}</td><td><span class="mvk ${m.kind}">${MOVE_LABEL[m.kind] || m.kind}</span></td>
+      <td class="q ${m.qty < 0 ? 'neg' : 'pos'}">${m.qty > 0 ? '+' : ''}${m.qty}</td><td>${m.balance ?? '∞'}</td><td class="nt">${esc(m.note || '')}</td></tr>`).join('')}</tbody></table>`
+      : '<p class="muted-note">მოძრაობები ჯერ არ არის.</p>';
+  } catch (e) { $('stMoves').innerHTML = ''; }
+}
+function setKind(k) {
+  stockKind = k;
+  document.querySelectorAll('.st-kind button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  $('stSave').textContent = k === 'in' ? '+ შემოსვლის დამატება' : '− ჩამოწერა';
+}
+document.querySelectorAll('.st-kind button').forEach(b => b.addEventListener('click', () => setKind(b.dataset.k)));
+$('stClose').addEventListener('click', () => $('stockModal').classList.remove('open'));
+$('stockModal').addEventListener('click', e => { if (e.target.id === 'stockModal') $('stockModal').classList.remove('open'); });
+$('stQty').addEventListener('keydown', e => { if (e.key === 'Enter') $('stSave').click(); });
+$('stSave').addEventListener('click', async () => {
+  try {
+    const d = await api(`/api/admin/products/${stockProd.id}/stock`, { method: 'POST', body: JSON.stringify({ kind: stockKind, qty: $('stQty').value, note: $('stNote').value }) });
+    toast(`მარაგი: ${d.stock}`);
+    $('stockModal').classList.remove('open');
+    loadProducts();
+  } catch (e) { toast(e.message); }
+});
 
 async function delProduct(id) {
   if (!confirm('წავშალო ეს პროდუქტი?')) return;

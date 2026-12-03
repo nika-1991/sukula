@@ -4,6 +4,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 let DATA = { plant: [], pot: [], pkg: [] };
+let SOLD = { plant: [], pot: [], pkg: [] };   // მარაგში არაა, მაგრამ ჩანს (მკრთლად)
 const state = { plant: null, pot: null, pkg: null };
 let lang = 'ka';
 let cart = [];
@@ -29,7 +30,7 @@ const T = {
     keepOn: 'გააგრძელე', noProducts: 'პროდუქტები არ არის. დაამატე ადმინ-პანელში.',
     loadFail: 'პროდუქტები ვერ ჩაიტვირთა',
     delivery: '↳ <b>უფასო მიწოდება</b>&nbsp;₾80-დან', contact: 'კონტაქტი',
-    plantS: 'მცენარე', potS: 'ქოთანი', pkgS: 'შეფუთვა', spin: 'შემთხვევით', game: 'თამაში', gameSlot: '🎰 იღბლის სლოტი', gameQuiz: '🌸 რომელი ყვავილია შესაფერისი?', gameQuizShort: 'რომელი ყვავილია შესაფერისი?', gameSoon: 'მალე', gameMemory: 'იპოვე წყვილები', gameCatch: 'დაიჭირე ყვავილები', gamePipes: 'გადაარჩინე ყვავილი', livePrev: 'ცოცხალი პრევიუ',
+    plantS: 'მცენარე', potS: 'ქოთანი', pkgS: 'შეფუთვა', spin: 'შემთხვევით', game: 'თამაში', gameSlot: '🎰 იღბლის სლოტი', gameQuiz: '🌸 რომელი ყვავილია შესაფერისი?', gameQuizShort: 'რომელი ყვავილია შესაფერისი?', gameSoon: 'მალე', gameMemory: 'იპოვე წყვილები', gameCatch: 'დაიჭირე ყვავილები', gamePipes: 'გადაარჩინე ყვავილი', livePrev: 'ცოცხალი პრევიუ', soldOut: 'მარაგში არაა',
     sumLabel: 'სულ', mH_lbl: 'სიმაღლე', mL_lbl: 'განათება', mW_lbl: 'მორწყვა', livePrev: 'ცოცხალი პრევიუ'
   },
   en: {
@@ -46,7 +47,7 @@ const T = {
     keepOn: 'Continue', noProducts: 'No products yet. Add them in the admin panel.',
     loadFail: 'Could not load products',
     delivery: '↳ <b>Free delivery</b>&nbsp;from ₾80', contact: 'Contact',
-    plantS: 'Plant', potS: 'Pot', pkgS: 'Wrap', spin: 'Random', game: 'Game', gameSlot: '🎰 Lucky slot', gameQuiz: '🌸 Which flower suits best?', gameQuizShort: 'Which flower suits best?', gameSoon: 'Soon', gameMemory: 'Find the pairs', gameCatch: 'Catch the flowers', gamePipes: 'Save the flower', livePrev: 'Live preview',
+    plantS: 'Plant', potS: 'Pot', pkgS: 'Wrap', spin: 'Random', game: 'Game', gameSlot: '🎰 Lucky slot', gameQuiz: '🌸 Which flower suits best?', gameQuizShort: 'Which flower suits best?', gameSoon: 'Soon', gameMemory: 'Find the pairs', gameCatch: 'Catch the flowers', gamePipes: 'Save the flower', livePrev: 'Live preview', soldOut: 'Out of stock',
     sumLabel: 'Total', mH_lbl: 'Height', mL_lbl: 'Light', mW_lbl: 'Water', livePrev: 'Live Preview'
   }
 };
@@ -80,6 +81,7 @@ async function init() {
     const res = await fetch('/api/products');
     if (!res.ok) throw new Error();
     DATA = await res.json();
+    SOLD = Object.assign({ plant: [], pot: [], pkg: [] }, DATA.soldout || {}); delete DATA.soldout;
   } catch (e) {
     toast(T[lang].loadFail);
   }
@@ -140,8 +142,15 @@ function buildGrids() {
           <div class="opt-price">${p.price ? GEL(p.price) : T[lang].free}</div>
         </div>
         <div class="check-mark">✓</div>
-      </button>`).join('');
-    gridOf(type).querySelectorAll('.gcard').forEach(el => el.addEventListener('click', () => {
+      </button>`).join('') + (SOLD[type] || []).map(p => `
+      <div class="opt gcard soldout" aria-disabled="true" title="${esc(T[lang].soldOut)}">
+        <div class="opt-thumb">${thumb(type, p)}</div>
+        <div class="opt-txt">
+          <div class="opt-name">${esc(pName(p))}</div>
+          <div class="opt-price">${esc(T[lang].soldOut)}</div>
+        </div>
+      </div>`).join('');
+    gridOf(type).querySelectorAll('.gcard:not(.soldout)').forEach(el => el.addEventListener('click', () => {
       Sfx.tap();
       select(type, Number(el.dataset.id));
       centerSelected(type); markCenter(reelOf(type));

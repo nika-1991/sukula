@@ -95,6 +95,17 @@ function stockVal(v) {
   const n = parseInt(v, 10);
   return Number.isFinite(n) ? Math.max(0, n) : null;
 }
+// მარაგის მოძრაობები: შემოსვლა / ჩამოწერა / გაყიდვა / ხელით შეცვლა
+db.exec(`CREATE TABLE IF NOT EXISTS stock_moves (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, product_id INTEGER NOT NULL, kind TEXT NOT NULL, qty INTEGER NOT NULL,
+  balance INTEGER, note TEXT, order_id INTEGER, created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS stock_moves_p ON stock_moves(product_id, id DESC);`);
+function logMove(pid, kind, qty, note, orderId) {
+  const b = db.prepare('SELECT stock FROM products WHERE id = ?').get(pid);
+  db.prepare('INSERT INTO stock_moves (product_id, kind, qty, balance, note, order_id, created_at) VALUES (?,?,?,?,?,?,?)')
+    .run(pid, kind, qty, b ? b.stock : null, note || null, orderId || null, new Date().toISOString());
+}
 function saveImage(id, b) {
   if (b.removeImage) {
     db.prepare('UPDATE products SET image=NULL,image_type=NULL,image_v=image_v+1 WHERE id=?').run(id);
@@ -124,6 +135,12 @@ app.get('/api/products', (req, res) => {
   for (const r of rows) {
     shapeProduct(r);
     if (out[r.type]) out[r.type].push(r);
+  }
+  // მარაგში არ არის, მაგრამ ადმინმა „ჩანს“ დატოვა — მაღაზიაში მკრთლად ჩანს და ვერ აირჩევა
+  out.soldout = { plant: [], pot: [], pkg: [] };
+  for (const r of db.prepare(`SELECT ${PRODUCT_COLS} FROM products WHERE active = 1 AND stock IS NOT NULL AND stock <= 0 ORDER BY type, sort, id`).all()) {
+    shapeProduct(r);
+    if (out.soldout[r.type]) out.soldout[r.type].push(r);
   }
   res.json(out);
 });
@@ -188,7 +205,8 @@ app.post('/api/orders', async (req, res) => {
     }
 
     const dec = db.prepare('UPDATE products SET stock = stock - ? WHERE id = ? AND stock IS NOT NULL');
-    db.transaction(() => { for (const [id, q] of Object.entries(need)) dec.run(q, id); })();
+    const sold = [];
+    db.transaction(() => { for (const [id, q] of Object.entries(need)) if (dec.run(q, id).changes) sold.push([id, q]); })();
 
     const now = new Date().toISOString().replace('T', ' ').slice(0, 16);
     const info = db.prepare(
@@ -196,6 +214,7 @@ app.post('/api/orders', async (req, res) => {
        VALUES (?,?,?,?,?,?,?, 'new',?,?,?)`
     ).run(now, customer.name.trim(), customer.phone || '', customer.email || '',
           customer.address || '', total, JSON.stringify(lines), usedCoupon, discount, subtotal);
+    for (const [id, q] of sold) logMove(id, 'sale', -q, 'შეკვეთა #' + info.lastInsertRowid, info.lastInsertRowid);
     if (usedCoupon && !Memory.markUsed(usedCoupon, info.lastInsertRowid)) {
       db.prepare('DELETE FROM orders WHERE id = ?').run(info.lastInsertRowid);
       return res.status(400).json({ error: 'კუპონი უკვე გამოყენებულია' });
@@ -261,16 +280,44 @@ app.post('/api/admin/products', requireAdmin, (req, res) => {
 
 app.put('/api/admin/products/:id', requireAdmin, (req, res) => {
   const b = req.body;
-  const exists = db.prepare('SELECT id FROM products WHERE id = ?').get(req.params.id);
+  const exists = db.prepare('SELECT id, stock FROM products WHERE id = ?').get(req.params.id);
   if (!exists) return res.status(404).json({ error: 'ვერ მოიძებნა' });
+  const newStock = b.stock === undefined ? exists.stock : stockVal(b.stock);
+  if (b.stock === undefined) b.stock = exists.stock;
   db.prepare(
     `UPDATE products SET name=?,price=?,shape=?,color=?,attrs=?,active=?,sort=?,stock=? WHERE id=?`
   ).run(String(b.name).trim(), Number(b.price) || 0, b.shape || null, b.color || null,
         JSON.stringify(b.attrs || {}), b.active === false ? 0 : 1,
         Number(b.sort) || 0, stockVal(b.stock), req.params.id);
+  if (newStock !== exists.stock) logMove(req.params.id, 'set', (newStock ?? 0) - (exists.stock ?? 0), newStock === null ? 'შეუზღუდავი' : 'ხელით შეცვლა');
   const err = saveImage(req.params.id, b);
   if (err) return res.status(400).json({ error: err });
   res.json({ ok: true });
+});
+
+// „ჩანს მაღაზიაში“ — სწრაფი ჩართვა/გამორთვა სიიდან
+app.put('/api/admin/products/:id/visible', requireAdmin, (req, res) => {
+  const r = db.prepare('UPDATE products SET active = ? WHERE id = ?').run(req.body.visible ? 1 : 0, req.params.id);
+  if (!r.changes) return res.status(404).json({ error: 'ვერ მოიძებნა' });
+  res.json({ ok: true });
+});
+
+// მარაგის კორექტირება: შემოსვლა (in) ან ჩამოწერა (out)
+app.post('/api/admin/products/:id/stock', requireAdmin, (req, res) => {
+  const p = db.prepare('SELECT id, stock FROM products WHERE id = ?').get(req.params.id);
+  if (!p) return res.status(404).json({ error: 'ვერ მოიძებნა' });
+  const kind = req.body.kind === 'out' ? 'out' : 'in';
+  const qty = parseInt(req.body.qty, 10);
+  if (!(qty > 0 && qty <= 100000)) return res.status(400).json({ error: 'რაოდენობა უნდა იყოს დადებითი რიცხვი' });
+  const cur = p.stock ?? 0;
+  if (kind === 'out' && qty > cur) return res.status(400).json({ error: `ჩამოსაწერად მარაგში მხოლოდ ${cur} ცალია` });
+  const next = kind === 'in' ? cur + qty : cur - qty;
+  db.prepare('UPDATE products SET stock = ? WHERE id = ?').run(next, p.id);
+  logMove(p.id, kind, kind === 'in' ? qty : -qty, String(req.body.note || '').slice(0, 120) || null);
+  res.json({ ok: true, stock: next });
+});
+app.get('/api/admin/products/:id/moves', requireAdmin, (req, res) => {
+  res.json({ rows: db.prepare('SELECT * FROM stock_moves WHERE product_id = ? ORDER BY id DESC LIMIT 30').all(req.params.id) });
 });
 
 app.delete('/api/admin/products/:id', requireAdmin, (req, res) => {

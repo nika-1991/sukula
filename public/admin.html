@@ -159,6 +159,24 @@
   </section>
 </main>
 
+<!-- stock modal -->
+<div class="modal" id="stockModal">
+  <div class="modal-box st-box">
+    <div class="mh"><h3>მარაგი</h3><button class="x" id="stClose">×</button></div>
+    <div class="mb">
+      <div class="st-head"><div class="st-thumb" id="stThumb"></div><div><b id="stTitle"></b><div class="muted-note">ახლა მარაგშია: <b id="stNow"></b></div></div></div>
+      <div class="st-kind"><button type="button" data-k="in" class="on">＋ შემოსვლა</button><button type="button" data-k="out">− ჩამოწერა</button></div>
+      <div class="two">
+        <div class="field"><label>რაოდენობა</label><input id="stQty" type="number" min="1" step="1" placeholder="მაგ. 10"></div>
+        <div class="field"><label>შენიშვნა (არასავალდებულო)</label><input id="stNote" maxlength="120" placeholder="მაგ. მომწოდებელი / დაზიანდა"></div>
+      </div>
+      <button class="btn-primary" id="stSave" type="button">+ შემოსვლის დამატება</button>
+      <h4 class="st-h4">ბოლო მოძრაობები</h4>
+      <div id="stMoves"></div>
+    </div>
+  </div>
+</div>
+
 <!-- product modal -->
 <div class="modal" id="prodModal">
   <div class="modal-box">

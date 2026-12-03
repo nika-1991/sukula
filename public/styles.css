@@ -253,3 +253,64 @@ td .it-line{white-space:pre-line}
 .gm-wrap{overflow-x:auto;max-height:420px;overflow-y:auto}
 
 .gm-lv.cg-tier{grid-template-columns:60px 1fr 1fr}
+
+/* ── პროდუქტები: სამი სვეტი, კომპაქტური რიგები ── */
+.pcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+@media (max-width:1100px){.pcols{grid-template-columns:1fr}}
+.pcol{background:#fff;border:1px solid #e3e3dc;border-radius:14px;padding:10px 10px 6px;min-width:0}
+.pcol-h{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 8px}
+.pcol-h b{font-size:15px}.pcol-h span{font-size:12px;background:#F1F3EF;border-radius:999px;padding:2px 9px;color:#5c6660}
+.phead,.prow{display:grid;grid-template-columns:38px minmax(0,1fr) 54px 40px 52px;gap:8px;align-items:center}
+.phead{font-size:11px;color:#8a918c;padding:0 4px 4px;border-bottom:1px solid #eef0ec}
+.phead span:nth-child(3),.phead span:nth-child(4){text-align:center}
+.prow{padding:6px 4px;border-bottom:1px solid #f1f2ef}
+.prow:last-child{border-bottom:0}
+.prow.off{opacity:.5}
+.prow.out .pn{color:#9a4b40}
+.pth{width:38px;height:38px;border-radius:9px;background:#F6F5F1;overflow:hidden;display:grid;place-items:center}
+.pth svg,.pth img{width:100%;height:100%;object-fit:cover}
+.pinfo{min-width:0}
+.pn{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn em{font-style:normal;font-weight:600;color:#6b726e;font-size:12px;margin-left:4px}
+.pa{font-size:11.5px;color:#7b827e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px}
+.pa .sw{display:inline-block;width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);flex:none}
+.stk-btn{display:flex;align-items:center;justify-content:center;gap:3px;border:1px solid #e3e6e1;background:#fff;border-radius:9px;height:30px;cursor:pointer;font:inherit;padding:0 4px}
+.stk-btn:hover{border-color:#2F7A50;background:#F3F8F4}
+.stk-btn small{font-size:11px;color:#8a918c}
+.stk{font-weight:800;font-size:13px;font-variant-numeric:tabular-nums}
+.stk.inf{color:#8a918c}.stk.low{color:#B7791F}.stk.zero{color:#B5483B}
+.vis{display:flex;justify-content:center;cursor:pointer}
+.vis input{position:absolute;opacity:0;pointer-events:none}
+.vis i{width:32px;height:18px;border-radius:999px;background:#d5d9d4;position:relative;transition:.15s}
+.vis i::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.vis input:checked+i{background:#2F7A50}
+.vis input:checked+i::after{left:16px}
+.vis input:focus-visible+i{outline:2px solid #2F7A50;outline-offset:2px}
+.pmenu{display:flex;gap:2px;justify-content:flex-end}
+.pmenu button{border:0;background:transparent;cursor:pointer;width:24px;height:26px;border-radius:7px;font-size:13px;color:#5c6660}
+.pmenu button:hover{background:#F1F3EF}
+.pmenu .del:hover{background:#FBECEA}
+/* მარაგის ფანჯარა */
+.st-box{max-width:520px}
+.st-head{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.st-thumb{width:52px;height:52px;border-radius:12px;background:#F6F5F1;overflow:hidden;flex:none}
+.st-thumb svg,.st-thumb img{width:100%;height:100%;object-fit:cover}
+.st-kind{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.st-kind button{border:1.5px solid #e3e6e1;background:#fff;border-radius:11px;padding:10px;font:inherit;font-weight:700;cursor:pointer;color:#5c6660}
+.st-kind button.on[data-k="in"]{border-color:#2F7A50;background:#EEF7F1;color:#1F5238}
+.st-kind button.on[data-k="out"]{border-color:#B5483B;background:#FBEFED;color:#8E2F25}
+.st-h4{margin:16px 0 6px;font-size:13px;color:#5c6660}
+.mv{width:100%;border-collapse:collapse;font-size:12.5px}
+.mv td{padding:6px 4px;border-bottom:1px solid #f1f2ef;white-space:nowrap}
+.mv td.nt{white-space:normal;color:#7b827e}
+.mv .q{font-weight:800;text-align:right}.mv .q.pos{color:#2F7A50}.mv .q.neg{color:#B5483B}
+.mvk{font-size:11px;border-radius:999px;padding:2px 8px;background:#F1F3EF}
+.mvk.in{background:#EEF7F1;color:#1F5238}.mvk.out{background:#FBEFED;color:#8E2F25}.mvk.sale{background:#EEF1FB;color:#2E4A9E}
+#stMoves{max-height:220px;overflow:auto}
+/* პროდუქტების სია: უფრო ფართო, სახელი და მახასიათებლები სრულად */
+.admin-wrap{max-width:1560px!important}
+.phead,.prow{grid-template-columns:40px minmax(0,1fr) 56px 40px 52px}
+.pn{white-space:normal;line-height:1.25}
+.pn em{white-space:nowrap}
+.pa{white-space:normal;flex-wrap:wrap;line-height:1.35;overflow:visible}
+.stk.inf{font-family:system-ui,sans-serif;font-size:16px}
