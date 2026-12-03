@@ -91,11 +91,27 @@ function priceMatch(price, q) {
   if ((m = q.match(/^(<=?|>=?)(\d+(?:\.\d+)?)$/))) return m[1] === '<' ? price < +m[2] : m[1] === '<=' ? price <= +m[2] : m[1] === '>' ? price > +m[2] : price >= +m[2];
   return String(price).startsWith(q);
 }
+// ძებნა როგორც ექსელში: * — ნებისმიერი სიმბოლოები, ? — ერთი სიმბოლო, ~* / ~? — თვითონ ნიშანი
+function wildRegex(q) {
+  let re = '';
+  for (let i = 0; i < q.length; i++) {
+    const ch = q[i];
+    if (ch === '~' && (q[i + 1] === '*' || q[i + 1] === '?' || q[i + 1] === '~')) { re += '\\' + q[++i]; continue; }
+    re += ch === '*' ? '.*' : ch === '?' ? '.' : ch.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+  }
+  return re;
+}
+function textMatch(val, q, prefix) {
+  q = q.trim(); if (!q) return true;
+  if (!/[*?]/.test(q)) return prefix ? val.startsWith(q) : val.toLowerCase().includes(q.toLowerCase());
+  // კოდი მთლიანად უნდა დაემთხვეს (2* → ქოთნები, *3 → 3-ით მთავრდება); სახელში — „შეიცავს“, როგორც ექსელის ფილტრის ძებნა
+  try { return new RegExp(prefix ? '^' + wildRegex(q) + '$' : wildRegex(q), 'i').test(val); } catch (e) { return true; }
+}
 function visibleRows() {
   let out = PRODUCTS.filter(p => COLS.every(c => {
     const fv = TV.f[c.k]; if (fv === undefined || fv === '') return true;
     if (c.f === 'select') return String(c.v(p)) === fv;
-    if (c.f === 'text') return c.k === 'price' ? priceMatch(p.price, fv) : c.k === 'code' ? String(c.v(p)).startsWith(fv.trim()) : String(c.v(p)).toLowerCase().includes(fv.toLowerCase());
+    if (c.f === 'text') return c.k === 'price' ? priceMatch(p.price, fv) : textMatch(String(c.v(p)), fv, c.k === 'code');
     if (c.f === 'stock') return fv === 'in' ? stockState(p) !== 'zero' : stockState(p) === fv;
     if (c.f === 'vis') return fv === '1' ? p.active : !p.active;
     if (c.f === 'disc') return fv === '1' ? p.discount > 0 : !(p.discount > 0);
@@ -121,7 +137,7 @@ function filterCell(c) {
       .sort((a, b) => c.k === 'type' ? 0 : c.num ? numOf(a) - numOf(b) : a.localeCompare(b, 'ka'));
     return sel(vals.map(v => [v, v]));
   }
-  if (c.f === 'text') return `<input data-flt="${c.k}" value="${esc(cur)}" placeholder="${c.k === 'price' ? 'მაგ. 10-30' : c.k === 'code' ? 'მაგ. 10' : 'ძებნა'}">`;
+  if (c.f === 'text') return `<input data-flt="${c.k}" value="${esc(cur)}" placeholder="${c.k === 'price' ? 'მაგ. 10-30' : c.k === 'code' ? 'მაგ. 10*' : 'ძებნა  * ?'}" title="${c.k === 'price' ? '10-30, <20, >25' : '* — ნებისმიერი სიმბოლოები, ? — ერთი სიმბოლო, ~* — თვითონ ვარსკვლავი'}">`;
   if (c.f === 'stock') return sel([['in', 'მარაგშია'], ['low', 'მცირე (1–3)'], ['zero', 'ამოიწურა'], ['inf', '∞ აღურიცხავი']]);
   if (c.f === 'vis') return sel([['1', 'ჩანს'], ['0', 'დამალული']]);
   if (c.f === 'disc') return sel([['1', 'აქვს'], ['0', 'არ აქვს']]);
