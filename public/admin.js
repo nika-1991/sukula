@@ -109,17 +109,31 @@ function textMatch(val, q, prefix) {
   // კოდი მთლიანად უნდა დაემთხვეს (2* → ქოთნები, *3 → 3-ით მთავრდება); სახელში — „შეიცავს“, როგორც ექსელის ფილტრის ძებნა
   try { return new RegExp(prefix ? '^' + wildRegex(q) + '$' : wildRegex(q), 'i').test(val); } catch (e) { return true; }
 }
-function visibleRows() {
+// ექსელის ავტოფილტრი: TV.sel[col] = მონიშნული მნიშვნელობების Set
+TV.sel = {};
+const STOCK_LBL = { zero: 'ამოიწურა', low: 'მცირე', ok: 'მარაგშია', inf: '∞ აღურიცხავი' };
+function keyOf(c, p) {
+  if (c.k === 'price') return p.price ? GEL(p.price) : 'უფასო';
+  if (c.k === 'disc') return (p.discount || 0) + '%';
+  if (c.k === 'stock') return STOCK_LBL[stockState(p)];
+  if (c.k === 'vis') return p.active ? 'ჩანს' : 'დამალული';
+  return String(c.v(p) ?? '');
+}
+function ribbonOk(p) {
+  const f = TV.f;
+  if (f.type && TYPE_ONE[p.type] !== f.type) return false;
+  if (f.vis && (f.vis === '1') !== !!p.active) return false;
+  if (f.stock) { const st = stockState(p); if (f.stock === 'in' ? st === 'zero' : st !== f.stock) return false; }
+  return true;
+}
+function passes(p, exceptK) {
   const q = (TV.q || '').trim();
-  let out = PRODUCTS.filter(p => (!q || [p.code, p.name, A(p).cat, TYPE_ONE[p.type]].some(v => textMatch(String(v || ''), q, false))) && COLS.every(c => {
-    const fv = TV.f[c.k]; if (fv === undefined || fv === '') return true;
-    if (c.f === 'select') return String(c.v(p)) === fv;
-    if (c.f === 'text') return c.k === 'price' ? priceMatch(p.price, fv) : textMatch(String(c.v(p)), fv, c.k === 'code');
-    if (c.f === 'stock') return fv === 'in' ? stockState(p) !== 'zero' : stockState(p) === fv;
-    if (c.f === 'vis') return fv === '1' ? p.active : !p.active;
-    if (c.f === 'disc') return fv === '1' ? p.discount > 0 : !(p.discount > 0);
-    return true;
-  }));
+  if (q && ![p.code, p.name, A(p).cat, TYPE_ONE[p.type]].some(v => textMatch(String(v || ''), q, false))) return false;
+  if (!ribbonOk(p)) return false;
+  return COLS.every(c => c.k === exceptK || !TV.sel[c.k] || TV.sel[c.k].has(keyOf(c, p)));
+}
+function visibleRows() {
+  let out = PRODUCTS.filter(p => passes(p, null));
   if (TV.sort) {
     const c = COLS.find(x => x.k === TV.sort);
     out = out.slice().sort((a, b) => {
@@ -129,6 +143,62 @@ function visibleRows() {
     });
   }
   return out;
+}
+/* ---------- ავტოფილტრის მენიუ ---------- */
+let AF = null;
+function closeAF() { if (AF) { AF.remove(); AF = null; document.removeEventListener('mousedown', afOut, true); } }
+function afOut(e) { if (AF && !AF.contains(e.target) && !e.target.closest('[data-af]')) closeAF(); }
+addEventListener('keydown', e => { if (e.key === 'Escape') closeAF(); });
+function openAF(k, btn) {
+  if (AF && AF.dataset.k === k) { closeAF(); return; }
+  closeAF();
+  const c = COLS.find(x => x.k === k), cur = TV.sel[k];
+  const base = PRODUCTS.filter(p => passes(p, k));        // სხვა ფილტრების გათვალისწინებით, როგორც ექსელში
+  const sample = new Map(); base.forEach(p => { const v = keyOf(c, p); if (!sample.has(v)) sample.set(v, p); });
+  if (cur) cur.forEach(v => { if (!sample.has(v)) sample.set(v, null); });
+  const order = ['ამოიწურა', 'მცირე', 'მარაგშია', '∞ აღურიცხავი'];
+  const vals = [...sample.keys()].sort((x, y) => {
+    if (k === 'stock') return order.indexOf(x) - order.indexOf(y);
+    if (c.ord) { const px = sample.get(x), py = sample.get(y); return (px ? c.ord(px) : 9) - (py ? c.ord(py) : 9); }
+    if (c.num) return numOf(x === 'უფასო' ? 0 : x) - numOf(y === 'უფასო' ? 0 : y);
+    return x.localeCompare(y, 'ka');
+  });
+  AF = document.createElement('div'); AF.className = 'afm'; AF.dataset.k = k;
+  const num = c.num || c.ord;
+  AF.innerHTML = `<button type="button" class="af-s" data-s="1"><b>↑</b> ${num ? 'ზრდადობით (1→9)' : 'ანბანით (ა→ჰ)'}</button>
+    <button type="button" class="af-s" data-s="-1"><b>↓</b> ${num ? 'კლებადობით (9→1)' : 'უკუღმა (ჰ→ა)'}</button>
+    ${cur ? `<button type="button" class="af-s af-clr"><b>✕</b> ფილტრის მოხსნა „${esc(c.t)}“</button>` : ''}
+    <div class="af-sep"></div>
+    <label class="af-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input placeholder="ძებნა (* ?)"></label>
+    <div class="af-list"><label class="af-all"><input type="checkbox"><span>(ყველას მონიშვნა)</span></label>
+      ${vals.map(v => `<label class="af-v"><input type="checkbox" value="${esc(v)}" ${!cur || cur.has(v) ? 'checked' : ''}><span>${v === '' ? '(ცარიელი)' : esc(v)}</span></label>`).join('')}</div>
+    <div class="af-btns"><button type="button" class="af-ok">OK</button><button type="button" class="af-no">გაუქმება</button></div>`;
+  document.body.appendChild(AF);
+  const r = btn.getBoundingClientRect(), w = AF.offsetWidth;
+  AF.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + 'px';
+  AF.style.top = Math.min(r.bottom + 4, innerHeight - AF.offsetHeight - 8) + 'px';
+  const boxes = () => [...AF.querySelectorAll('.af-v')].filter(l => !l.hidden).map(l => l.querySelector('input'));
+  const all = AF.querySelector('.af-all input');
+  const syncAll = () => { const b = boxes(), n = b.filter(x => x.checked).length; all.checked = n === b.length && n > 0; all.indeterminate = n > 0 && n < b.length; };
+  syncAll();
+  all.addEventListener('change', () => { boxes().forEach(x => { x.checked = all.checked; }); });
+  AF.querySelectorAll('.af-v input').forEach(x => x.addEventListener('change', syncAll));
+  const q = AF.querySelector('.af-q input');
+  q.addEventListener('input', () => {
+    AF.querySelectorAll('.af-v').forEach(l => { const v = l.querySelector('input').value; l.hidden = !textMatch(v, q.value, false); if (q.value.trim()) l.querySelector('input').checked = !l.hidden; });
+    syncAll();
+  });
+  q.addEventListener('keydown', e => { if (e.key === 'Enter') AF.querySelector('.af-ok').click(); });
+  AF.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => { TV.sort = k; TV.dir = +b.dataset.s; closeAF(); renderTable(); }));
+  const clr = AF.querySelector('.af-clr'); if (clr) clr.addEventListener('click', () => { delete TV.sel[k]; closeAF(); renderTable(); });
+  AF.querySelector('.af-no').addEventListener('click', closeAF);
+  AF.querySelector('.af-ok').addEventListener('click', () => {
+    const chosen = [...AF.querySelectorAll('.af-v')].filter(l => !l.hidden && l.querySelector('input').checked).map(l => l.querySelector('input').value);
+    if (!q.value.trim() && chosen.length === vals.length) delete TV.sel[k]; else TV.sel[k] = new Set(chosen);
+    closeAF(); renderTable();
+  });
+  setTimeout(() => q.focus(), 0);
+  document.addEventListener('mousedown', afOut, true);
 }
 function filterCell(c) {
   const cur = TV.f[c.k] ?? '';
@@ -148,19 +218,20 @@ function filterCell(c) {
 }
 function renderTable() {
   const rows = visibleRows();
-  const head = COLS.map(c => `<th class="c-${c.k}${c.num ? ' num' : ''}"><button class="srt${TV.sort === c.k ? ' on' : ''}" data-sort="${c.k}">${c.t}<i>${TV.sort === c.k ? (TV.dir > 0 ? '▲' : '▼') : '↕'}</i></button></th>`).join('');
-  const flt = COLS.map(c => `<th class="c-${c.k}">${filterCell(c)}</th>`).join('');
+  const FUN = '<svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z" fill="currentColor"/></svg>';
+  const head = COLS.map(c => { const on = !!TV.sel[c.k], s = TV.sort === c.k;
+    return `<th class="c-${c.k}${c.num ? ' num' : ''}"><div class="hc"><button type="button" class="srt${s ? ' on' : ''}" data-sort="${c.k}" title="სორტირება">${c.t}${s ? `<i>${TV.dir > 0 ? '▲' : '▼'}</i>` : ''}</button><button type="button" class="afb${on ? ' on' : ''}" data-af="${c.k}" title="ფილტრი" aria-label="ფილტრი: ${c.t}">${on ? FUN : '<svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z" fill="currentColor"/></svg>'}</button></div></th>`; }).join('');
   const body = rows.map(p => `<tr class="${p.active ? '' : 'off'} ${stockState(p) === 'zero' ? 'out' : ''}">
       <td class="c-img"><div class="pth">${thumbFor(p)}</div></td>
       ${COLS.map(c => { const raw = c.v(p); return `<td class="c-${c.k}${c.num ? ' num' : ''}${c.main ? ' main' : ''}">${c.fmt ? c.fmt(p) : (raw === '' ? dash : esc(raw))}</td>`; }).join('')}
       <td class="c-act"><div class="pmenu"><button data-edit="${p.id}" title="რედაქტირება">✎</button><button class="del" data-del="${p.id}" title="წაშლა">🗑</button></div></td>
     </tr>`).join('') || `<tr><td colspan="${COLS.length + 2}" class="empty">ფილტრით ვერაფერი მოიძებნა</td></tr>`;
-  const active = Object.values(TV.f).some(v => v) || !!(TV.q || '').trim();
+  const active = Object.values(TV.f).some(v => v) || Object.keys(TV.sel).length > 0 || !!(TV.q || '').trim();
   const box = $('productList');
   renderRibbon();
   const focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.flt : null;
   box.innerHTML = `<section class="pcol"><div class="pcol-h"><b>ყველა პროდუქტი</b><span>${rows.length}${rows.length !== PRODUCTS.length ? ' / ' + PRODUCTS.length : ''}</span>${active ? '<button class="clr" data-clear>ფილტრების გასუფთავება ×</button>' : ''}</div>
-    <div class="ptable-wrap"><table class="ptable"><thead><tr><th class="c-img"></th>${head}<th class="c-act"></th></tr><tr class="frow"><th class="c-img"></th>${flt}<th class="c-act"></th></tr></thead><tbody>${body}</tbody></table></div></section>`;
+    <div class="ptable-wrap"><table class="ptable"><thead><tr><th class="c-img"></th>${head}<th class="c-act"></th></tr></thead><tbody>${body}</tbody></table></div></section>`;
   const tbl = box.querySelector('.ptable'), h1 = tbl && tbl.querySelector('thead tr');
   if (h1) tbl.style.setProperty('--h1', h1.getBoundingClientRect().height + 'px');   // მეორე სათაურის რიგი პირველის ქვეშ მიემაგრება
   const wrap = box.querySelector('.ptable-wrap'); if (wrap && window.__ptScroll) { wrap.scrollTop = window.__ptScroll[0]; wrap.scrollLeft = window.__ptScroll[1]; }
@@ -179,7 +250,8 @@ function bindRows(box) {
     if (el.dataset.flt === 'type') { TV.f.cat = ''; TV.f.size = ''; }
     renderTable();
   }));
-  box.querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click', () => { TV.f = {}; TV.q = ''; $('rbSearch').value = ''; renderTable(); }));
+  box.querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click', () => { TV.f = {}; TV.sel = {}; TV.q = ''; $('rbSearch').value = ''; renderTable(); }));
+  box.querySelectorAll('[data-af]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openAF(b.dataset.af, b); }));
   box.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openEdit(PRODUCTS.find(r => r.id == b.dataset.edit))));
   box.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => delProduct(b.dataset.del)));
   box.querySelectorAll('[data-stock]').forEach(b => b.addEventListener('click', () => openStock(PRODUCTS.find(r => r.id == b.dataset.stock))));

@@ -522,3 +522,47 @@ body.no-rb .topbar .tab.on::after{background:radial-gradient(circle at 100% 0,tr
 .rb-low::-webkit-inner-spin-button,.rb-low::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .rb-low:focus{outline:2px solid rgba(60,196,136,.45);border-color:#3CC488}
 .rb-it{user-select:none}
+
+/* ══ ავტოფილტრი სათაურზე + თეთრი, ვიწრო ცხრილი ══ */
+#panel-products .ptable tbody tr td{background:#fff!important;height:32px;padding:2px 8px}
+#panel-products .ptable tbody tr:hover td{background:#F1F8F3!important}
+#panel-products .ptable .c-img{width:36px;min-width:36px;padding:2px 5px}
+#panel-products .ptable .c-code{left:36px}
+#panel-products .pth{width:24px;height:24px;border-radius:5px}
+#panel-products .stk-btn{height:22px;padding:0 6px}
+#panel-products .dcell input{height:22px;width:46px;padding:1px 5px}
+#panel-products .vis i{width:28px;height:16px}
+#panel-products .vis i::after{width:12px;height:12px}
+#panel-products .vis input:checked+i::after{left:14px}
+#panel-products .pmenu button{height:22px}
+#panel-products .tchip{padding:1px 8px;font-size:11px}
+#panel-products .ptable td.main{font-weight:600}
+#panel-products .ptable thead tr:first-child th{top:0;padding:6px 6px 6px 8px;border-bottom:2px solid #B9C7BD;box-shadow:0 4px 8px -6px rgba(20,40,30,.35)}
+.hc{display:flex;align-items:center;gap:4px;justify-content:space-between}
+.num .hc{flex-direction:row}
+.hc .srt{flex:1;min-width:0;justify-content:flex-start;white-space:nowrap}
+.num .hc .srt{justify-content:flex-end}
+.hc .srt i{color:#1F5238;font-size:9px}
+.afb{flex:none;width:18px;height:18px;border:1px solid #C3CEC6;border-radius:3px;background:#fff;color:#4c5550;display:grid;place-items:center;cursor:pointer;padding:0}
+.afb svg{width:14px;height:14px}
+.afb:hover{border-color:#2E9E5B;color:#1F5238}
+.afb.on{background:#D9F5E3;border-color:#2E9E5B;color:#14532D}
+.afb.on svg{width:11px;height:11px}
+.afm{position:fixed;z-index:200;width:260px;max-width:92vw;background:#fff;border:1px solid #C9D3CB;border-radius:8px;box-shadow:0 14px 34px -10px rgba(20,40,30,.45);padding:6px;font-size:13px;color:#1E2B23}
+.af-s{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;font:inherit;text-align:left;padding:6px 8px;border-radius:5px;cursor:pointer}
+.af-s b{width:16px;text-align:center;color:#2E7A50}
+.af-s:hover{background:#EEF5F0}
+.af-clr{color:#9a3b30}.af-clr b{color:#9a3b30}
+.af-sep{height:1px;background:#E3E9E3;margin:5px 2px}
+.af-q{display:flex;align-items:center;gap:6px;border:1px solid #D3DCD5;border-radius:6px;padding:0 8px;height:30px;margin:2px 2px 6px}
+.af-q svg{width:14px;height:14px;color:#6B7A70;flex:none}
+.af-q input{border:0;outline:0;font:inherit;font-size:13px;width:100%;background:transparent}
+.af-list{max-height:230px;overflow:auto;border:1px solid #E3E9E3;border-radius:6px;padding:4px 2px}
+.af-list label{display:flex;align-items:center;gap:7px;padding:3px 6px;cursor:pointer;border-radius:4px;white-space:nowrap}
+.af-list label[hidden]{display:none}
+.af-list label:hover{background:#F2F7F3}
+.af-list input{accent-color:#1F8A5C;width:14px;height:14px;margin:0}
+.af-all{font-weight:600;border-bottom:1px solid #EEF2EE;margin-bottom:2px}
+.af-btns{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
+.af-btns button{font:inherit;font-size:13px;padding:5px 16px;border-radius:5px;cursor:pointer;border:1px solid #C9D3CB;background:#fff}
+.af-btns .af-ok{background:#1F6E46;border-color:#1F6E46;color:#fff;font-weight:600}
