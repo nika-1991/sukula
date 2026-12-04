@@ -401,6 +401,56 @@ app.get('/api/admin/orders/export.xlsx', requireAdmin, (req, res) => {
 
 // ---------- static + pages ----------
 app.use(express.static(path.join(__dirname, 'public')));
+// ---------- საიტის ინფორმაცია (კონტაქტი, ჩვენს შესახებ, ჩატი) ----------
+const SITE_DEFAULT = {
+  phone: '', whatsapp: '', messenger: '', email: '', address: 'თბილისი', hours: 'ყოველდღე 10:00–20:00',
+  about: 'სუკულა — პატარა ყვავილების სტუდია თბილისში. ვაგროვებთ სუკულენტებს, კაქტუსებს და სეზონურ ყვავილებს, ვარჩევთ ქოთანს და ვფუთავთ ისე, რომ საჩუქარი მზად იყოს. შენ თავად აწყობ კომპოზიციას — ჩვენ ვზრუნავთ, რომ ცოცხალი და ჯანსაღი ჩაგაბაროთ.',
+  freeFrom: 80
+};
+function siteCfg() {
+  const r = db.prepare("SELECT value FROM meta WHERE key = 'site_cfg'").get();
+  let v = {}; try { v = r ? JSON.parse(r.value) : {}; } catch (e) {}
+  return Object.assign({}, SITE_DEFAULT, v);
+}
+app.get('/api/site', (req, res) => res.json(siteCfg()));
+app.get('/api/admin/site', requireAdmin, (req, res) => res.json(siteCfg()));
+app.put('/api/admin/site', requireAdmin, (req, res) => {
+  const b = req.body || {}, c = siteCfg();
+  for (const k of ['phone', 'whatsapp', 'messenger', 'email', 'address', 'hours']) if (b[k] !== undefined) c[k] = String(b[k]).trim().slice(0, 160);
+  if (b.about !== undefined) c.about = String(b.about).trim().slice(0, 2000);
+  if (b.freeFrom !== undefined) { const n = Number(b.freeFrom); if (Number.isFinite(n) && n >= 0) c.freeFrom = n; }
+  db.prepare("INSERT INTO meta (key,value) VALUES ('site_cfg', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(JSON.stringify(c));
+  res.json(c);
+});
+
+// ---------- უკუკავშირი ----------
+db.exec(`CREATE TABLE IF NOT EXISTS feedback (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL, name TEXT, contact TEXT, rating INTEGER,
+  message TEXT NOT NULL, ip TEXT, status TEXT NOT NULL DEFAULT 'new'
+)`);
+app.post('/api/feedback', (req, res) => {
+  const b = req.body || {};
+  const message = String(b.message || '').trim().slice(0, 2000);
+  if (message.length < 3) return res.status(400).json({ error: 'დაწერე შეტყობინება' });
+  if (String(b.website || '')) return res.json({ ok: true });                     // ბოტების ხაფანგი
+  const hourAgo = new Date(Date.now() - 3600e3).toISOString();
+  if (db.prepare('SELECT COUNT(*) c FROM feedback WHERE ip = ? AND created_at > ?').get(req.ip, hourAgo).c >= 5)
+    return res.status(429).json({ error: 'ძალიან ბევრი შეტყობინება. სცადე მოგვიანებით' });
+  const rating = Math.round(Number(b.rating));
+  db.prepare('INSERT INTO feedback (created_at, name, contact, rating, message, ip) VALUES (?,?,?,?,?,?)')
+    .run(new Date().toISOString(), String(b.name || '').trim().slice(0, 80) || null, String(b.contact || '').trim().slice(0, 120) || null,
+      rating >= 1 && rating <= 5 ? rating : null, message, req.ip);
+  res.json({ ok: true });
+});
+app.get('/api/admin/feedback', requireAdmin, (req, res) => {
+  res.json({ rows: db.prepare('SELECT id, created_at, name, contact, rating, message, status FROM feedback ORDER BY id DESC LIMIT 300').all() });
+});
+app.put('/api/admin/feedback/:id', requireAdmin, (req, res) => {
+  const st = ['new', 'done'].includes(req.body.status) ? req.body.status : 'done';
+  db.prepare('UPDATE feedback SET status = ? WHERE id = ?').run(st, req.params.id);
+  res.json({ ok: true });
+});
+
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 
 app.listen(PORT, () => {

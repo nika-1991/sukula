@@ -18,6 +18,7 @@
     <button class="tab on" data-tab="products"><span class="tl">პროდუქტები</span></button>
     <button class="tab" data-tab="orders"><span class="tl">შეკვეთები</span></button>
     <button class="tab" data-tab="game"><span class="tl">თამაშები</span></button>
+    <button class="tab" data-tab="site"><span class="tl">საიტი</span><i class="tb-badge" id="fbBadge" hidden></i></button>
   </nav>
   <div class="tb-right">
     <a class="tb-ic" href="/" title="მაღაზიის ნახვა" aria-label="მაღაზია"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M10 20v-5h4v5"/></svg></a>
@@ -64,6 +65,29 @@
       </div>
     </div>
     <div id="orderList"></div>
+  </section>
+
+  <section class="panel" id="panel-site">
+    <div class="site-grid">
+      <div class="gm-card">
+        <h3>უკუკავშირი <select id="fbFilter"><option value="new">ახალი</option><option value="">ყველა</option></select></h3>
+        <div id="fbList"></div>
+      </div>
+      <div class="gm-card">
+        <h3>კონტაქტი და ჩატი</h3>
+        <form id="siteForm" class="gm-form" onsubmit="return false">
+          <label>ტელეფონი<input name="phone" placeholder="მაგ. 555 12 34 56"></label>
+          <label>WhatsApp ნომერი (ცარიელი = ტელეფონი)<input name="whatsapp" placeholder="მაგ. 555123456"></label>
+          <label>Messenger (გვერდის სახელი ან ბმული)<input name="messenger" placeholder="მაგ. sukula.ge"></label>
+          <label>ელფოსტა<input name="email" type="email"></label>
+          <label>მისამართი<input name="address"></label>
+          <label>სამუშაო საათები<input name="hours"></label>
+          <label>უფასო მიწოდება ₾-დან<input name="freeFrom" type="number" min="0"></label>
+          <label>„ჩვენს შესახებ“ ტექსტი<textarea name="about" rows="5"></textarea></label>
+          <button class="btn-primary" id="siteSave" type="button">შენახვა</button>
+        </form>
+      </div>
+    </div>
   </section>
 
   <section class="panel" id="panel-game">

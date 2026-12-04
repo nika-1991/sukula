@@ -16,7 +16,7 @@ async function api(url, opts = {}) {
 
 /* ---------- auth ---------- */
 function showLogin() { $('loginView').style.display = 'block'; $('dashView').style.display = 'none'; $('logoutBtn').style.display = 'none'; $('topTabs').hidden = true; $('tbAv').hidden = true; }
-function showDash() { $('loginView').style.display = 'none'; $('dashView').style.display = 'block'; $('logoutBtn').style.display = 'grid'; $('topTabs').hidden = false; $('tbAv').hidden = false; loadProducts(); loadOrders(); }
+function showDash() { setTimeout(loadSite, 0); $('loginView').style.display = 'none'; $('dashView').style.display = 'block'; $('logoutBtn').style.display = 'grid'; $('topTabs').hidden = false; $('tbAv').hidden = false; loadProducts(); loadOrders(); }
 
 async function checkAuth() {
   try { const d = await api('/api/admin/me'); d.admin ? showDash() : showLogin(); }
@@ -677,3 +677,36 @@ $('ppSave').addEventListener('click', async () => {
   try { await api('/api/admin/pipes/config', { method: 'PUT', body: JSON.stringify(body) }); toast('შენახულია'); loadPipes(); }
   catch (e) { toast(e.message); }
 });
+
+/* ---------- საიტი: უკუკავშირი და კონტაქტი ---------- */
+async function loadSite() {
+  try {
+    const [c, f] = await Promise.all([api('/api/admin/site'), api('/api/admin/feedback')]);
+    const form = $('siteForm');
+    for (const k of ['phone', 'whatsapp', 'messenger', 'email', 'address', 'hours', 'freeFrom', 'about']) form[k].value = c[k] ?? '';
+    FB = f.rows; renderFb();
+  } catch (e) { if (e.message !== 'auth') toast(e.message); }
+}
+let FB = [];
+function renderFb() {
+  const flt = $('fbFilter').value, rows = FB.filter(r => !flt || r.status === flt);
+  const n = FB.filter(r => r.status === 'new').length;
+  $('fbBadge').hidden = !n; $('fbBadge').textContent = n;
+  $('fbList').innerHTML = rows.length ? rows.map(r => `<div class="fbi ${r.status}">
+      <div class="fbi-h"><b>${esc(r.name || 'სტუმარი')}</b>${r.rating ? `<span class="fbi-st">${'★'.repeat(r.rating)}<i>${'★'.repeat(5 - r.rating)}</i></span>` : ''}<small>${esc(r.created_at.slice(0, 16).replace('T', ' '))}</small></div>
+      ${r.contact ? `<div class="fbi-c">${esc(r.contact)}</div>` : ''}
+      <p>${esc(r.message)}</p>
+      <button class="btn-sm" data-fb="${r.id}" data-st="${r.status === 'new' ? 'done' : 'new'}">${r.status === 'new' ? '✓ წაკითხულია' : 'ახალად მონიშვნა'}</button>
+    </div>`).join('') : '<p class="muted-note">შეტყობინებები არ არის.</p>';
+  document.querySelectorAll('[data-fb]').forEach(b => b.addEventListener('click', async () => {
+    await api('/api/admin/feedback/' + b.dataset.fb, { method: 'PUT', body: JSON.stringify({ status: b.dataset.st }) });
+    const r = FB.find(x => x.id == b.dataset.fb); if (r) r.status = b.dataset.st; renderFb();
+  }));
+}
+$('fbFilter').addEventListener('change', renderFb);
+$('siteSave').addEventListener('click', async () => {
+  const f = $('siteForm'), body = {};
+  for (const k of ['phone', 'whatsapp', 'messenger', 'email', 'address', 'hours', 'freeFrom', 'about']) body[k] = f[k].value;
+  try { await api('/api/admin/site', { method: 'PUT', body: JSON.stringify(body) }); toast('შენახულია'); } catch (e) { toast(e.message); }
+});
+document.querySelector('.tab[data-tab="site"]').addEventListener('click', loadSite);
