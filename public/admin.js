@@ -59,13 +59,14 @@ function attrLine(p) {
 }
 function stockBadge(p) {
   if (p.stock === null || p.stock === undefined) return '<span class="stk inf" title="შეუზღუდავი">∞</span>';
-  return `<span class="stk ${p.stock <= 0 ? 'zero' : p.stock <= 3 ? 'low' : ''}">${p.stock}</span>`;
+  return `<span class="stk ${p.stock <= 0 ? 'zero' : p.stock <= LOW ? 'low' : ''}">${p.stock}</span>`;
 }
 let PRODUCTS = [];
 const TYPE_ONE = { plant: 'მცენარე', pot: 'ქოთანი', pkg: 'შეფუთვა' };
 const TYPE_ORDER = { plant: 0, pot: 1, pkg: 2 };
 const CAT_SUGGEST = { plant: ['სუკულენტი', 'კაქტუსი', 'თაიგული', 'ოთახის მცენარე', 'ყვავილი'], pot: ['კერამიკა', 'პლასტმასი', 'თიხა', 'ბეტონი', 'მინა', 'ქაღალდი', 'ლითონი'], pkg: ['უბრალო', 'ქრაფტი', 'სასაჩუქრე ყუთი'] };
-const stockState = p => p.stock === null || p.stock === undefined ? 'inf' : p.stock <= 0 ? 'zero' : p.stock <= 3 ? 'low' : 'ok';
+let LOW = 3;   // „მცირე მარაგის“ ზღვარი (ადმინი ცვლის)
+const stockState = p => p.stock === null || p.stock === undefined ? 'inf' : p.stock <= 0 ? 'zero' : p.stock <= LOW ? 'low' : 'ok';
 const A = p => p.attrs || {};
 const dash = '<span class="muted">—</span>';
 const finalPrice = p => p.discount > 0 ? Math.round(p.price * (100 - p.discount)) / 100 : p.price;
@@ -140,7 +141,7 @@ function filterCell(c) {
     return sel(vals.map(v => [v, v]));
   }
   if (c.f === 'text') return `<input data-flt="${c.k}" value="${esc(cur)}" placeholder="${c.k === 'price' ? 'მაგ. 10-30' : c.k === 'code' ? 'მაგ. 10*' : 'ძებნა  * ?'}" title="${c.k === 'price' ? '10-30, <20, >25' : '* — ნებისმიერი სიმბოლოები, ? — ერთი სიმბოლო, ~* — თვითონ ვარსკვლავი'}">`;
-  if (c.f === 'stock') return sel([['in', 'მარაგშია'], ['low', 'მცირე (1–3)'], ['zero', 'ამოიწურა'], ['inf', '∞ აღურიცხავი']]);
+  if (c.f === 'stock') return sel([['in', 'მარაგშია'], ['low', `მცირე (1–${LOW})`], ['zero', 'ამოიწურა'], ['inf', '∞ აღურიცხავი']]);
   if (c.f === 'vis') return sel([['1', 'ჩანს'], ['0', 'დამალული']]);
   if (c.f === 'disc') return sel([['1', 'აქვს'], ['0', 'არ აქვს']]);
   return '';
@@ -212,7 +213,7 @@ const IC = {
 };
 function rbItem(key, val, label, icon, count) {
   const on = (key === 'q' ? '' : (TV.f[key] || '')) === val;
-  return `<button type="button" class="rb-it${on ? ' on' : ''}" data-rb="${key}:${val}">${icon || ''}<span>${label}</span>${count !== undefined ? `<b>${count}</b>` : ''}</button>`;
+  return `<div role="button" tabindex="0" aria-pressed="${on}" class="rb-it${on ? ' on' : ''}" data-rb="${key}:${val}">${icon || ''}<span>${label}</span>${count !== undefined ? `<b>${count}</b>` : ''}</div>`;
 }
 function renderRibbon() {
   const n = f => PRODUCTS.filter(f).length;
@@ -221,8 +222,21 @@ function renderRibbon() {
   const dot = c => `<i class="dot" style="background:${c}"></i>`;
   $('rbStock').innerHTML = rbItem('stock', '', 'ყველა', IC.all)
     + rbItem('stock', 'zero', 'ამოიწურა', dot('#D64545'), n(p => stockState(p) === 'zero'))
-    + rbItem('stock', 'low', 'მცირე (1–3)', dot('#E0A100'), n(p => stockState(p) === 'low'))
+    + rbItem('stock', 'low', `მცირე (1–<input class="rb-low" type="number" min="1" max="10000" value="${LOW}" title="მცირე მარაგის ზღვარი — ჩაწერე და Enter" aria-label="მცირე მარაგის ზღვარი">)`, dot('#E0A100'), n(p => stockState(p) === 'low'))
     + rbItem('stock', 'in', 'მარაგშია', dot('#2E9E5B'), n(p => stockState(p) !== 'zero'));
+  const li = document.querySelector('.rb-low');
+  if (li) {
+    ['click', 'mousedown'].forEach(ev => li.addEventListener(ev, e => e.stopPropagation()));
+    const save = async () => {
+      const v = Math.round(Number(li.value));
+      if (!(v >= 1) || v === LOW) { li.value = LOW; return; }
+      try { const d = await api('/api/admin/settings', { method: 'PUT', body: JSON.stringify({ lowStock: v }) }); LOW = d.lowStock; toast(`მცირე მარაგი: 1–${LOW}`); renderTable(); }
+      catch (e) { toast(e.message); li.value = LOW; }
+    };
+    li.addEventListener('change', save);
+    li.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); li.blur(); } });
+  }
+  document.querySelectorAll('[data-rb]').forEach(b => b.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === b) { e.preventDefault(); b.click(); } }));
   document.querySelectorAll('[data-rb]').forEach(b => b.addEventListener('click', () => {
     const [k, v] = b.dataset.rb.split(':'); TV.f[k] = v;
     if (k === 'type') { TV.f.cat = ''; TV.f.size = ''; }
@@ -233,6 +247,7 @@ $('rbSearch').addEventListener('input', e => { TV.q = e.target.value; renderTabl
 $('rbFold').addEventListener('click', () => { const r = $('ribbon'); r.classList.toggle('folded'); $('rbFold').title = r.classList.contains('folded') ? 'გაშლა' : 'ჩაკეცვა'; });
 
 async function loadProducts() {
+  try { LOW = (await api('/api/admin/settings')).lowStock || 3; } catch (e) {}
   PRODUCTS = await api('/api/admin/products');
   renderTable();
 }

@@ -518,3 +518,7 @@ body.no-rb .topbar .tab.on::after{background:radial-gradient(circle at 100% 0,tr
 /* dpr-web-ში აქტიურ ჩანართს გარე მომრგვალებები არ აქვს — სწორი კუთხეები */
 .topbar .tab.on::before,.topbar .tab.on::after{content:none!important;display:none!important}
 .topbar .tab .tl{border-radius:0}
+.rb-low{width:38px;height:20px;margin:0 1px;padding:0 3px;border:1px solid #C9D6CC;border-radius:5px;background:#fff;font:inherit;font-size:11.5px;font-weight:700;text-align:center;color:#8A5A00;-moz-appearance:textfield}
+.rb-low::-webkit-inner-spin-button,.rb-low::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.rb-low:focus{outline:2px solid rgba(60,196,136,.45);border-color:#3CC488}
+.rb-it{user-select:none}

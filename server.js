@@ -260,6 +260,18 @@ app.get('/api/admin/me', (req, res) => res.json({ admin: !!(req.session && req.s
 const Memory = require('./memory-game.js')(app, db, { secret: process.env.SESSION_SECRET || 'change-me-please', requireAdmin });
 
 // ---------- admin: products ----------
+// ადმინის პარამეტრები: „მცირე მარაგის“ ზღვარი
+app.get('/api/admin/settings', requireAdmin, (req, res) => {
+  const r = db.prepare("SELECT value FROM meta WHERE key = 'low_stock'").get();
+  res.json({ lowStock: r ? Number(r.value) : 3 });
+});
+app.put('/api/admin/settings', requireAdmin, (req, res) => {
+  const n = Math.round(Number(req.body.lowStock));
+  if (!(n >= 1 && n <= 10000)) return res.status(400).json({ error: 'ზღვარი უნდა იყოს 1-დან 10000-მდე' });
+  db.prepare("INSERT INTO meta (key,value) VALUES ('low_stock', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(String(n));
+  res.json({ lowStock: n });
+});
+
 app.get('/api/admin/products', requireAdmin, (req, res) => {
   const rows = db.prepare(`SELECT ${PRODUCT_COLS} FROM products ORDER BY type, sort, id`).all();
   rows.forEach(shapeProduct);
