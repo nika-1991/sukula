@@ -1519,8 +1519,10 @@ body::before,body::after{filter:blur(2.4px)}
 .reel .opt-price b.new{color:#fff}
 @media (max-width:760px){.disc-tag{font-size:9px;padding:3px 5px;top:4px;left:4px}.opt-price s.old{display:none}}
 
-/* ══════════ მომხმარებლის გვერდი: მწვანე ზედა ზოლი, თეთრი ფონი ══════════ */
 @font-face{font-family:"BPG Nino Mtavruli";src:url("/fonts/bpg-nino-mtavruli-webfont.woff2") format("woff2"),url("/fonts/bpg-nino-mtavruli-webfont.woff") format("woff");font-weight:400;font-display:swap}
+/* მწვანე ზედა ზოლი და თეთრი ფონი — მხოლოდ კომპიუტერზე */
+@media (min-width:1024px){
+/* ══════════ მომხმარებლის გვერდი: მწვანე ზედა ზოლი, თეთრი ფონი ══════════ */
 body{background:#FFFFFF!important}
 body::before,body::after{display:none!important}
 .builder::before{display:none!important}
@@ -1536,11 +1538,11 @@ header .hbar{height:58px!important;gap:10px}
 .snav-i.on .tl{background:#fff;font-weight:800;box-shadow:inset 0 4px 0 #3CC488}
 .sound-btn{margin-left:0!important}
 /* ტექსტი და ელემენტები თეთრ ფონზე */
-@media (min-width:1024px){
+
   .specimen{background:#F4F7F5!important;border:1px solid #E1E8E3!important;box-shadow:0 18px 40px -26px rgba(18,58,37,.45)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
   .live-tag{color:#4E5E54}
   .picker{border:1px solid #E1E8E3!important;box-shadow:0 18px 40px -26px rgba(18,58,37,.45)!important}
-}
+
 .viewer{box-shadow:0 0 0 1px #E3E8E5!important}
 .metric .k{color:#6B7A70!important}
 .metric .v{color:#1E2B23!important}
@@ -1553,23 +1555,12 @@ header .hbar{height:58px!important;gap:10px}
 footer .strip-it,footer .f-links{color:#5F6E64!important}
 footer .strip-it b{color:#123A25!important}
 /* მობილური: პანელი თეთრ ფონზე */
-@media (max-width:1023px){
-  .specimen{background:#F4F7F5!important;color:#1E2B23}
-  .picker{background:#fff!important;border:1px solid #E1E8E3!important;box-shadow:0 14px 30px -22px rgba(18,58,37,.4)!important}
-  .tabs{background:#0F2E1E!important}
-  .tab.on,.tab-game.on{background:#fff!important;color:#123A25!important}
-  .tab-panels{background:#fff!important}
-  .gi-card{background:linear-gradient(180deg,#1A4A31 0%,#123A25 100%)!important}
+
+
+
 }
-@media (max-width:760px){
-  header .hbar{height:auto!important;flex-wrap:wrap;padding-top:6px;row-gap:0}
-  #logoImg{height:32px!important}
-  .snav{order:5;width:100%;margin:0;overflow-x:auto;scrollbar-width:none}
-  .snav::-webkit-scrollbar{display:none}
-  .snav-i{flex:none;font-size:11.5px}
-  .snav-i .tl{padding:0 12px;margin-top:4px;height:36px}
-  .sound-btn{margin-left:auto!important}
-}
+/* ტელეფონზე/პლანშეტზე ზედა მენიუ დამალულია (ძველი სახე) */
+@media (max-width:1023px){.snav{display:none}}
 
 /* ── მარჯვენა კიდე: უკუკავშირი + ტელეფონი, ქვემოთ ჩატი ── */
 .edge{position:fixed;right:0;top:42%;z-index:45;display:flex;flex-direction:column;align-items:flex-end;gap:12px;transform:translateY(-50%)}
@@ -1664,3 +1655,4 @@ button.of-card{cursor:pointer}
 @keyframes livePulse{50%{box-shadow:0 0 0 6px rgba(76,211,138,.05)}}
 .edge-fb{transform:none;border-radius:12px 0 0 12px}
 .edge-fb:hover{padding:18px 17px 18px 11px}
+@media (max-width:760px){.edge{gap:8px;bottom:80px}.edge-fb{font-size:10.5px;padding:10px 6px;letter-spacing:.03em;border-radius:9px 0 0 9px}.edge-fb:hover{padding:10px 6px}.edge-ph{width:32px;height:36px;border-radius:9px 0 0 9px}.edge-ph svg{width:17px;height:17px}.chat-fab{width:48px;height:48px;right:12px;bottom:12px}.chat-fab svg{width:34px;height:34px}.chat-pop{bottom:70px}}
