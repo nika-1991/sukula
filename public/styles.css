@@ -455,3 +455,63 @@ header.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:stretch;
 }
 .tb-av[hidden]{display:none}
 @media (max-width:900px){.rb-fold{display:none}}
+
+/* ══════ ზედა ზოლი და ribbon — dpr-web-ის ზუსტი ზომებით, სუკულას მწვანეში ══════ */
+@font-face{font-family:"BPG Nino Mtavruli";src:url("/fonts/bpg-nino-mtavruli-webfont.woff2") format("woff2"),url("/fonts/bpg-nino-mtavruli-webfont.woff") format("woff");font-weight:400;font-display:swap}
+:root{--sk-acc:#3CC488;--sk-rb1:#EEF2EF;--sk-rb2:#E2E9E3}
+header.topbar{height:58px;padding:0 14px;gap:12px;align-items:stretch;background:linear-gradient(135deg,#0B2A1A 0%,#0F3622 50%,#14432B 100%);box-shadow:0 4px 14px -6px rgba(4,26,15,.55)}
+.tb-logo{align-self:center;margin-right:6px;padding:0}
+.tb-logo img{height:38px}
+.topbar .tabs{align-self:stretch;align-items:stretch;gap:2px;margin:0;padding:0 2px 0 14px;height:auto}
+.topbar .tab{position:relative;height:auto;display:flex;align-items:stretch;padding:0;border-radius:0;background:transparent!important;
+  font-family:"BPG Nino Mtavruli","Noto Sans Georgian",system-ui,sans-serif;font-size:12.8px;font-weight:600;letter-spacing:.02em;color:rgba(230,244,236,.62)}
+.topbar .tab::before{content:none}
+.topbar .tab>span,.topbar .tab{line-height:1.2}
+.topbar .tab:hover{color:#fff}
+.topbar .tab .tl{display:flex;align-items:center;padding:0 20px;margin-top:10px;height:48px}
+.topbar .tab.on{color:#0F2A1B}
+.topbar .tab.on .tl{background:var(--sk-rb1);font-weight:800;box-shadow:inset 0 4px 0 var(--sk-acc),0 -2px 12px -2px rgba(0,0,0,.45)}
+.topbar .tab.on::before,.topbar .tab.on::after{content:"";position:absolute;bottom:0;width:12px;height:12px;pointer-events:none}
+.topbar .tab.on::before{left:-12px;background:radial-gradient(circle at 0 0,transparent 11.5px,var(--sk-rb1) 12px)}
+.topbar .tab.on::after{right:-12px;background:radial-gradient(circle at 100% 0,transparent 11.5px,var(--sk-rb1) 12px)}
+.tb-right{gap:8px;align-self:center}
+.tb-ic{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#174A2F,#0D321F);color:#E6F4EC;box-shadow:3px 3px 7px rgba(0,0,0,.35),-2px -2px 6px rgba(255,255,255,.07)}
+.tb-ic:hover{background:linear-gradient(145deg,#1D5739,#113A25)}
+.tb-ic svg{width:18px;height:18px}
+.tb-av{width:34px;height:34px;border-radius:12px;font-size:11.5px;font-weight:600;background:linear-gradient(145deg,#24A066,#0F6E43);box-shadow:3px 3px 7px rgba(0,0,0,.35),-2px -2px 6px rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.25)}
+/* ribbon */
+.ribbon{padding:10px 18px 12px;gap:4px;background:linear-gradient(180deg,var(--sk-rb1) 0%,var(--sk-rb2) 100%);border:0;box-shadow:0 6px 14px -8px rgba(40,70,50,.35)}
+.rb-grp{position:relative;gap:4px;padding:0 18px;border:0}
+.rb-grp:first-child{padding:0 18px 0 4px}
+.rb-grp+.rb-grp::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;border-radius:2px;background:#B7C6BB}
+.rb-h{font-size:10.9px;font-weight:800;letter-spacing:.02em;color:#2F3F35}
+.rb-input{width:300px;height:30px;padding:0 10px;gap:8px;border:0;border-radius:14px;background:var(--sk-rb2);box-shadow:inset 3px 3px 6px rgba(110,140,120,.35),inset -3px -3px 6px rgba(255,255,255,.9)}
+.rb-input:focus-within{border:0;box-shadow:inset 3px 3px 6px rgba(110,140,120,.35),inset -3px -3px 6px rgba(255,255,255,.9),0 0 0 2px rgba(60,196,136,.35)}
+.rb-input svg{width:15px;height:15px;color:#5D6E63}
+.rb-input input{font-size:12.8px;font-weight:300}
+.rb-list{gap:1px}
+.rb-it{gap:6px;padding:3px 10px;border-radius:6px;font-size:11.8px;color:#334339;line-height:1.35}
+.rb-it svg{width:13px;height:13px;color:#5D6E63}
+.rb-it b{font-size:11.5px;padding-left:12px;color:#5D6E63;font-weight:600}
+.rb-it:hover{background:rgba(255,255,255,.55)}
+.rb-it.on{background:linear-gradient(145deg,#D9F5E3,#BFECCF);color:#14532D;font-weight:600;box-shadow:0 1px 3px rgba(21,128,61,.22)}
+.rb-it.on svg{color:#14532D}
+.rb-dots .dot{width:8px;height:8px;margin:0 4px 0 2px}
+.rb-plus{width:34px;height:34px;box-shadow:3px 3px 7px rgba(80,110,90,.35),-3px -3px 7px rgba(255,255,255,.9);background:var(--sk-rb1)}
+.rb-plus svg{width:18px;height:18px}
+.rb-fold{width:28px;height:28px;border-radius:10px;right:18px;bottom:10px;color:#64748B}
+/* ცხრილი ribbon-ის ქვეშ — ნაკლები დაშორება */
+#productList{padding:14px 18px 0}
+@media (max-width:900px){
+  header.topbar{height:auto;padding:6px 10px 0}
+  .topbar .tabs{padding:0}
+  .topbar .tab .tl{margin-top:4px;height:40px;padding:0 14px}
+  .tb-right{align-self:center}
+  .rb-input{width:220px}
+}
+.topbar .tab.on::before,.topbar .tab.on::after{top:auto;border-radius:0}
+/* შეკვეთები/თამაშები: ribbon არ აქვთ — აქტიური ჩანართი თეთრ გვერდს ერწყმის */
+body.no-rb .topbar .tab.on .tl{background:#fff}
+body.no-rb .topbar .tab.on::before{background:radial-gradient(circle at 0 0,transparent 11.5px,#fff 12px)}
+body.no-rb .topbar .tab.on::after{background:radial-gradient(circle at 100% 0,transparent 11.5px,#fff 12px)}
+#panel-orders,#panel-game{padding-top:16px!important}

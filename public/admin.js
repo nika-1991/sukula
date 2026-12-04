@@ -39,6 +39,7 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
   document.querySelectorAll('.panel').forEach(x => x.classList.remove('on'));
   t.classList.add('on');
   $('panel-' + t.dataset.tab).classList.add('on');
+  document.body.classList.toggle('no-rb', t.dataset.tab !== 'products');
 }));
 
 /* ---------- products ---------- */
