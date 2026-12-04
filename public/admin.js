@@ -15,8 +15,8 @@ async function api(url, opts = {}) {
 }
 
 /* ---------- auth ---------- */
-function showLogin() { $('loginView').style.display = 'block'; $('dashView').style.display = 'none'; $('logoutBtn').style.display = 'none'; }
-function showDash() { $('loginView').style.display = 'none'; $('dashView').style.display = 'block'; $('logoutBtn').style.display = 'inline-block'; loadProducts(); loadOrders(); }
+function showLogin() { $('loginView').style.display = 'block'; $('dashView').style.display = 'none'; $('logoutBtn').style.display = 'none'; $('topTabs').hidden = true; $('tbAv').hidden = true; }
+function showDash() { $('loginView').style.display = 'none'; $('dashView').style.display = 'block'; $('logoutBtn').style.display = 'grid'; $('topTabs').hidden = false; $('tbAv').hidden = false; loadProducts(); loadOrders(); }
 
 async function checkAuth() {
   try { const d = await api('/api/admin/me'); d.admin ? showDash() : showLogin(); }
@@ -108,7 +108,8 @@ function textMatch(val, q, prefix) {
   try { return new RegExp(prefix ? '^' + wildRegex(q) + '$' : wildRegex(q), 'i').test(val); } catch (e) { return true; }
 }
 function visibleRows() {
-  let out = PRODUCTS.filter(p => COLS.every(c => {
+  const q = (TV.q || '').trim();
+  let out = PRODUCTS.filter(p => (!q || [p.code, p.name, A(p).cat, TYPE_ONE[p.type]].some(v => textMatch(String(v || ''), q, false))) && COLS.every(c => {
     const fv = TV.f[c.k]; if (fv === undefined || fv === '') return true;
     if (c.f === 'select') return String(c.v(p)) === fv;
     if (c.f === 'text') return c.k === 'price' ? priceMatch(p.price, fv) : textMatch(String(c.v(p)), fv, c.k === 'code');
@@ -152,8 +153,9 @@ function renderTable() {
       ${COLS.map(c => { const raw = c.v(p); return `<td class="c-${c.k}${c.num ? ' num' : ''}${c.main ? ' main' : ''}">${c.fmt ? c.fmt(p) : (raw === '' ? dash : esc(raw))}</td>`; }).join('')}
       <td class="c-act"><div class="pmenu"><button data-edit="${p.id}" title="რედაქტირება">✎</button><button class="del" data-del="${p.id}" title="წაშლა">🗑</button></div></td>
     </tr>`).join('') || `<tr><td colspan="${COLS.length + 2}" class="empty">ფილტრით ვერაფერი მოიძებნა</td></tr>`;
-  const active = Object.values(TV.f).some(v => v);
+  const active = Object.values(TV.f).some(v => v) || !!(TV.q || '').trim();
   const box = $('productList');
+  renderRibbon();
   const focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.flt : null;
   box.innerHTML = `<section class="pcol"><div class="pcol-h"><b>ყველა პროდუქტი</b><span>${rows.length}${rows.length !== PRODUCTS.length ? ' / ' + PRODUCTS.length : ''}</span>${active ? '<button class="clr" data-clear>ფილტრების გასუფთავება ×</button>' : ''}</div>
     <div class="ptable-wrap"><table class="ptable"><thead><tr><th class="c-img"></th>${head}<th class="c-act"></th></tr><tr class="frow"><th class="c-img"></th>${flt}<th class="c-act"></th></tr></thead><tbody>${body}</tbody></table></div></section>`;
@@ -175,7 +177,7 @@ function bindRows(box) {
     if (el.dataset.flt === 'type') { TV.f.cat = ''; TV.f.size = ''; }
     renderTable();
   }));
-  box.querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click', () => { TV.f = {}; renderTable(); }));
+  box.querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click', () => { TV.f = {}; TV.q = ''; $('rbSearch').value = ''; renderTable(); }));
   box.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openEdit(PRODUCTS.find(r => r.id == b.dataset.edit))));
   box.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => delProduct(b.dataset.del)));
   box.querySelectorAll('[data-stock]').forEach(b => b.addEventListener('click', () => openStock(PRODUCTS.find(r => r.id == b.dataset.stock))));
@@ -198,6 +200,37 @@ function bindRows(box) {
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
   });
 }
+/* ---------- ზედა ზოლი (ribbon): ჯგუფური ფილტრები ---------- */
+const IC = {
+  all: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>',
+  plant: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11"/><path d="M12 11c-4 0-7-3-7-7 4 0 7 3 7 7z"/><path d="M12 14c3 0 6-2.5 6-6-3.5 0-6 2.5-6 6z"/></svg>',
+  pot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h16l-2 12H6L4 8z"/><path d="M3 5h18v3H3z"/></svg>',
+  pkg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="1"/><path d="M2 6h20v3H2zM12 6v15"/><path d="M12 6c-2-3-6-3-6-1s4 1 6 1c2 0 6 1 6-1s-4-2-6 1"/></svg>',
+  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  eyeOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.4-1"/></svg>'
+};
+function rbItem(key, val, label, icon, count) {
+  const on = (key === 'q' ? '' : (TV.f[key] || '')) === val;
+  return `<button type="button" class="rb-it${on ? ' on' : ''}" data-rb="${key}:${val}">${icon || ''}<span>${label}</span>${count !== undefined ? `<b>${count}</b>` : ''}</button>`;
+}
+function renderRibbon() {
+  const n = f => PRODUCTS.filter(f).length;
+  $('rbType').innerHTML = rbItem('type', '', 'ყველა', IC.all) + ['plant', 'pot', 'pkg'].map(t => rbItem('type', TYPE_ONE[t], TYPE_ONE[t], IC[t], n(p => p.type === t))).join('');
+  $('rbVis').innerHTML = rbItem('vis', '', 'ყველა', IC.all) + rbItem('vis', '1', 'ჩანს', IC.eye, n(p => p.active)) + rbItem('vis', '0', 'დამალული', IC.eyeOff, n(p => !p.active));
+  const dot = c => `<i class="dot" style="background:${c}"></i>`;
+  $('rbStock').innerHTML = rbItem('stock', '', 'ყველა', IC.all)
+    + rbItem('stock', 'zero', 'ამოიწურა', dot('#D64545'), n(p => stockState(p) === 'zero'))
+    + rbItem('stock', 'low', 'მცირე (1–3)', dot('#E0A100'), n(p => stockState(p) === 'low'))
+    + rbItem('stock', 'in', 'მარაგშია', dot('#2E9E5B'), n(p => stockState(p) !== 'zero'));
+  document.querySelectorAll('[data-rb]').forEach(b => b.addEventListener('click', () => {
+    const [k, v] = b.dataset.rb.split(':'); TV.f[k] = v;
+    if (k === 'type') { TV.f.cat = ''; TV.f.size = ''; }
+    renderTable();
+  }));
+}
+$('rbSearch').addEventListener('input', e => { TV.q = e.target.value; renderTable(); });
+$('rbFold').addEventListener('click', () => { const r = $('ribbon'); r.classList.toggle('folded'); $('rbFold').title = r.classList.contains('folded') ? 'გაშლა' : 'ჩაკეცვა'; });
+
 async function loadProducts() {
   PRODUCTS = await api('/api/admin/products');
   renderTable();

@@ -12,13 +12,17 @@
 </head>
 <body>
 
-<header>
-  <div class="wrap hbar">
-    <a class="brand" href="/"><img src="logo.png" alt="სუკულა" class="logo"><span class="tag">// admin</span></a>
-    <div class="hlinks">
-      <a class="ghost" href="/">↗ მაღაზია</a>
-      <button class="btn-sm" id="logoutBtn" style="display:none">გასვლა</button>
-    </div>
+<header class="topbar">
+  <a class="tb-logo" href="/" title="მაღაზია"><img src="logo-sticker.png" alt="სუკულა"></a>
+  <nav class="tabs" id="topTabs" hidden>
+    <button class="tab on" data-tab="products">პროდუქტები</button>
+    <button class="tab" data-tab="orders">შეკვეთები</button>
+    <button class="tab" data-tab="game">თამაშები</button>
+  </nav>
+  <div class="tb-right">
+    <a class="tb-ic" href="/" title="მაღაზიის ნახვა" aria-label="მაღაზია"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M10 20v-5h4v5"/></svg></a>
+    <span class="tb-av" id="tbAv" title="ადმინი" hidden>ა</span>
+    <button class="tb-ic" id="logoutBtn" style="display:none" title="გასვლა" aria-label="გასვლა"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg></button>
   </div>
 </header>
 
@@ -34,17 +38,19 @@
 </div>
 
 <!-- dashboard -->
-<main id="dashView" class="admin-wrap" style="display:none;padding-top:24px">
-  <div class="tabs">
-    <button class="tab on" data-tab="products">პროდუქტები</button>
-    <button class="tab" data-tab="orders">შეკვეთები</button>
-    <button class="tab" data-tab="game">🃏 თამაში</button>
-  </div>
-
+<main id="dashView" class="admin-wrap" style="display:none">
   <section class="panel on" id="panel-products">
-    <div class="bar">
-      <h2>პროდუქტები</h2>
-      <button class="btn-sm solid" id="addProductBtn">+ ახალი პროდუქტი</button>
+    <div class="ribbon" id="ribbon">
+      <div class="rb-grp rb-search">
+        <span class="rb-h">ძებნა</span>
+        <label class="rb-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input id="rbSearch" placeholder="დასახელება, ტიპი, კოდი…  (* ?)" autocomplete="off"></label>
+      </div>
+      <div class="rb-grp"><span class="rb-h">პროდუქტი</span><div class="rb-list" id="rbType"></div></div>
+      <div class="rb-grp"><span class="rb-h">ხილვადობა</span><div class="rb-list" id="rbVis"></div></div>
+      <div class="rb-grp"><span class="rb-h">მარაგი</span><div class="rb-list rb-dots" id="rbStock"></div></div>
+      <div class="rb-grp rb-new"><span class="rb-h">ახალი</span><button class="rb-plus" id="addProductBtn" title="ახალი პროდუქტი" aria-label="ახალი პროდუქტი"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <button class="rb-fold" id="rbFold" title="ჩაკეცვა" aria-label="ჩაკეცვა"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
     </div>
     <div id="productList"></div>
   </section>

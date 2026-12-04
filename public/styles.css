@@ -389,3 +389,69 @@ td .it-line{white-space:pre-line}
 #panel-products .frow select,#panel-products .frow input{height:28px;padding:3px 6px}
 /* ცხრილის ქვედა ზოლი */
 #panel-products .ptable tbody tr:last-child td{border-bottom:0}
+
+/* ══════ ადმინი: ახალი დიზაინი — მუქი ზედა ზოლი, ribbon ფილტრები, სუფთა ცხრილი ══════ */
+body{background:#FFFFFF}
+header.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:stretch;gap:14px;height:62px;padding:0 18px;background:linear-gradient(180deg,#123A25,#0F311F);backdrop-filter:none;border:0;box-shadow:0 2px 0 rgba(0,0,0,.04)}
+.tb-logo{display:flex;align-items:center;padding:0 6px 0 0;text-decoration:none}
+.tb-logo img{height:40px;width:auto;display:block}
+.topbar .tabs{display:flex;align-items:flex-end;gap:2px;margin:0 0 0 18px;border:0;height:100%}
+.topbar .tabs[hidden]{display:none}
+.topbar .tab{height:52px;padding:0 22px;border:0;border-radius:10px 10px 0 0;background:transparent;color:rgba(255,255,255,.78);font-family:var(--ui);font-size:14.5px;font-weight:700;letter-spacing:.01em;cursor:pointer;position:relative}
+.topbar .tab:hover{background:rgba(255,255,255,.07);color:#fff}
+.topbar .tab.on{background:#F3F6F2;color:#123A25}
+.topbar .tab.on::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:3px 3px 0 0;background:#3BC28A}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.tb-ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.08);color:#E6F1EA;border:0;cursor:pointer;text-decoration:none}
+.tb-ic:hover{background:rgba(255,255,255,.16)}
+.tb-ic svg{width:20px;height:20px}
+.tb-av{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#1F8A5C;color:#fff;font-weight:800;box-shadow:inset 0 0 0 2px rgba(255,255,255,.15)}
+.admin-wrap{max-width:none!important;padding:0!important}
+#panel-products,#panel-orders,#panel-game{padding:0 0 30px}
+#panel-orders,#panel-game{padding:22px 24px 30px}
+/* ribbon */
+.ribbon{position:relative;display:flex;align-items:stretch;gap:0;padding:12px 20px 14px;background:#F3F6F2;border-bottom:1px solid #DFE6DF;box-shadow:0 8px 18px -14px rgba(18,58,37,.35)}
+.rb-grp{display:flex;flex-direction:column;gap:8px;padding:0 22px;border-right:1px solid #D9E1D9;min-width:0}
+.rb-grp:first-child{padding-left:2px}
+.rb-grp.rb-new{border-right:0}
+.rb-h{font-size:12.5px;font-weight:800;color:#1E2B23}
+.rb-input{display:flex;align-items:center;gap:8px;width:clamp(220px,24vw,380px);height:38px;padding:0 14px;border-radius:999px;background:#fff;border:1px solid #DDE4DC;box-shadow:inset 0 1px 2px rgba(0,0,0,.03)}
+.rb-input:focus-within{border-color:#2E9E5B;box-shadow:0 0 0 3px rgba(46,158,91,.15)}
+.rb-input svg{width:17px;height:17px;color:#6B7A70;flex:none}
+.rb-input input{border:0;outline:0;background:transparent;font:inherit;font-size:13.5px;width:100%;color:#1E2B23}
+.rb-list{display:flex;flex-direction:column;gap:2px}
+.rb-it{display:flex;align-items:center;gap:8px;border:0;background:transparent;font:inherit;font-size:13px;color:#46544B;padding:5px 12px 5px 10px;border-radius:9px;cursor:pointer;text-align:left;white-space:nowrap}
+.rb-it svg{width:15px;height:15px;flex:none;color:#6B7A70}
+.rb-it b{margin-left:auto;padding-left:14px;font-weight:700;color:#7F8C84;font-variant-numeric:tabular-nums;font-size:12.5px}
+.rb-it:hover{background:#E8EFE8}
+.rb-it.on{background:#D4F0DE;color:#0F4D2C;font-weight:700}
+.rb-it.on svg{color:#0F4D2C}
+.rb-dots .dot{width:9px;height:9px;border-radius:50%;flex:none;margin:0 3px}
+.rb-plus{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#123A25;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px -4px rgba(18,58,37,.35),inset 0 0 0 1px #DDE4DC}
+.rb-plus:hover{background:#123A25;color:#fff}
+.rb-plus svg{width:22px;height:22px}
+.rb-fold{position:absolute;right:14px;bottom:8px;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:#6B7A70;cursor:pointer;display:grid;place-items:center}
+.rb-fold:hover{background:#E8EFE8}.rb-fold svg{width:18px;height:18px;transition:transform .2s}
+.ribbon.folded .rb-grp:not(.rb-search){display:none}
+.ribbon.folded .rb-search{flex-direction:row;align-items:center;gap:12px;border-right:0}
+.ribbon.folded .rb-fold svg{transform:rotate(180deg)}
+/* ცხრილი ribbon-ის ქვეშ */
+#productList{padding:18px 20px 0}
+#panel-products .pcol{border-radius:10px;border-color:#DCE3DC;box-shadow:none}
+#panel-products .pcol-h{display:flex;padding:9px 12px;border-bottom:1px solid #E3E9E3}
+#panel-products .pcol-h b{font-size:13.5px}
+#panel-products .ptable thead tr:first-child th{background:#F3F6F2;color:#1E2B23;font-size:12.5px}
+#panel-products .ptable thead .frow th{background:#FAFCFA}
+#panel-products .ptable-wrap{max-height:calc(100vh - 260px)}
+.rb-count{font-size:12.5px;color:#6B7A70;padding:10px 4px 0}
+@media (max-width:900px){
+  header.topbar{height:auto;flex-wrap:wrap;padding:8px 12px 0;gap:8px}
+  .topbar .tabs{order:3;width:100%;margin:0;overflow-x:auto}
+  .topbar .tab{height:42px;padding:0 14px;font-size:13.5px;flex:none}
+  .ribbon{overflow-x:auto;padding:10px 12px 12px}
+  .rb-grp{padding:0 14px;flex:none}
+  .rb-input{width:220px}
+  #productList{padding:12px 10px 0}
+}
+.tb-av[hidden]{display:none}
+@media (max-width:900px){.rb-fold{display:none}}
