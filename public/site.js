@@ -2,7 +2,7 @@
    app.js-ის გლობალურ ცვლადებს იყენებს (DATA, select, showTab, GEL, esc, lang). */
 (function () {
   const $ = id => document.getElementById(id);
-  let SITE = { phone: '', whatsapp: '', messenger: '', email: '', address: 'თბილისი', hours: '', about: '', freeFrom: 80 };
+  let SITE = { phone: '', whatsapp: '', messenger: '', email: '', address: 'თბილისი', hours: '', about: 'სუკულა — პატარა ყვავილების სტუდია თბილისში. ვაგროვებთ სუკულენტებს, კაქტუსებს და სეზონურ ყვავილებს, ვარჩევთ ქოთანს და ვფუთავთ ისე, რომ საჩუქარი მზად იყოს.', freeFrom: 80 };
   fetch('/api/site').then(r => r.ok ? r.json() : null).then(d => { if (d) { SITE = d; syncChat(); } }).catch(() => {});
 
   const digits = v => String(v || '').replace(/[^\d+]/g, '');
