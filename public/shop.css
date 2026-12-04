@@ -1734,3 +1734,123 @@ button.of-card{cursor:pointer}
   .gcard .opt-name,.panel-game .reel .opt .opt-name{font-size:13.5px;line-height:1.3}
   .gcard .opt-price,.panel-game .reel .opt .opt-price{font-size:13px;line-height:1.3;margin-top:1px}
 }
+
+/* ══════════ კომპიუტერი v3: ღია თავი, დეკორი, ისრები, უპირატესობები, რაოდენობა, ნაბიჯები, ბანერი ══════════ */
+.deco,.perks,.qty,.promo,.howto,.pv-nav,.pv-dots{display:none}
+@media (min-width:1024px){
+  body{background:radial-gradient(ellipse 70% 60% at 50% 30%,#FFFDFB 0%,#F8F1EC 55%,#F1E7E0 100%) fixed!important;background-color:#F6EEE8!important}
+  /* დეკორი კიდეებზე */
+  .deco{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .dl{position:absolute;opacity:.55;filter:blur(2px)}
+  .dl1{left:-40px;top:70px;width:150px;transform:rotate(-24deg)}
+  .dl2{left:-60px;bottom:-40px;width:200px;transform:rotate(18deg);filter:blur(3px);opacity:.45}
+  .dl3{right:-50px;bottom:40px;width:170px;transform:scaleX(-1) rotate(-20deg);opacity:.4;filter:blur(3px)}
+  .pt{position:absolute;width:26px;height:15px;border-radius:60% 40% 60% 40%/70% 50% 50% 30%;background:linear-gradient(135deg,#F8B3C6,#EE8AA8);opacity:.75;filter:blur(.4px)}
+  .pt1{left:3%;top:42%;transform:rotate(-30deg)}.pt2{left:28%;bottom:5%;transform:rotate(20deg) scale(.8)}.pt3{right:7%;top:60%;transform:rotate(40deg) scale(1.2)}
+  .pt4{right:2%;top:18%;transform:rotate(-10deg) scale(.7);opacity:.5}.pt5{left:44%;top:12%;transform:rotate(60deg) scale(.6);opacity:.45}.pt6{right:30%;bottom:3%;transform:rotate(-50deg);opacity:.6}
+  .bl{position:absolute;border-radius:50%;filter:blur(30px);opacity:.45}
+  .bl1{right:-80px;bottom:-60px;width:320px;height:320px;background:#F6B8C8}.bl2{left:-90px;top:-40px;width:260px;height:260px;background:#E6EFDF}
+  main,footer{position:relative;z-index:1}
+  /* ღია თავი */
+  header{position:relative!important;background:transparent!important;box-shadow:none!important}
+  header .hbar{height:80px!important}
+  #logoImg{height:48px!important}
+  .snav{margin:0 auto;gap:6px;align-self:center}
+  .snav-i{color:#3D3A33!important;font-family:"Noto Sans Georgian",system-ui,sans-serif!important;font-size:15px!important;font-weight:500!important;letter-spacing:0!important}
+  .snav-i .tl{margin:0!important;height:42px!important;padding:0 18px!important;border-radius:999px}
+  .snav-i:hover .tl{background:rgba(255,255,255,.6)}
+  .snav-i.on .tl{background:#FFFDFB!important;box-shadow:0 6px 16px -8px rgba(90,60,40,.4)!important;font-weight:700!important;color:#1F2A22;position:relative}
+  .snav-i.on .tl::after{content:"";position:absolute;left:50%;bottom:7px;width:22px;height:2px;border-radius:2px;background:#1F4D33;transform:translateX(-50%)}
+  .sound-btn,.lang-btn,.cart-btn{background:#FFFDFB!important;color:#2B2A26!important;box-shadow:0 6px 16px -8px rgba(90,60,40,.4)!important;height:46px!important;border-radius:999px!important}
+  .sound-btn{width:46px!important}.lang-btn{min-width:46px;padding:0 12px!important;font-weight:700}
+  .cart-btn{position:relative;width:46px!important;padding:0!important;justify-content:center}
+  .cart-cnt{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:999px;background:#E0453F!important;color:#fff!important;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px;box-shadow:0 0 0 2px #FFFDFB}
+  .builder{padding-top:8px!important}
+  /* პრევიუს ბარათი — მინისებრი თეთრი */
+  .specimen{background:rgba(255,253,251,.78)!important;border:1px solid rgba(255,255,255,.9)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 30px 60px -36px rgba(90,60,40,.5)!important}
+  .live-tag{left:28px!important;top:28px!important;transform:none!important}
+  .viewer{background:radial-gradient(ellipse 90% 70% at 35% 25%,#FBF5F0 0%,#F0E6DE 60%,#E7DBD1 100%)!important;box-shadow:inset 0 -30px 40px -30px rgba(90,60,40,.2)!important}
+  .viewer:not(.grow){border-radius:42% 42% 26px 26px/30% 30% 26px 26px!important}
+  /* მარმარილოს მრგვალი კვარცხლბეკი */
+  .viewer::after{width:60%!important;height:20%!important;border-radius:0!important;box-shadow:none!important;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23DCD7D0'/%3E%3Cstop offset='.4' stop-color='%23F8F6F3'/%3E%3Cstop offset='.75' stop-color='%23ECE8E2'/%3E%3Cstop offset='1' stop-color='%23D3CDC5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 16h200v64H0z' fill='url(%23a)'/%3E%3Cellipse cx='100' cy='16' rx='100' ry='16' fill='%23FAF8F5' stroke='%23E4DED6'/%3E%3Cpath d='M30 40c20 6 30 2 46 10M120 30c14 8 30 6 50 18M60 64c18-4 30 4 52 0' stroke='%23D9D3CB' stroke-width='1.2' fill='none'/%3E%3C/svg%3E") center/100% 100% no-repeat!important}
+  #previewWrap{margin-bottom:16%!important}
+  .pv-nav{display:grid;place-items:center;position:absolute;z-index:4;top:50%;width:44px;height:44px;margin-top:-22px;border:0;border-radius:50%;background:rgba(255,253,251,.92);color:#2B2A26;cursor:pointer;box-shadow:0 8px 18px -8px rgba(90,60,40,.45);transition:transform .15s}
+  .pv-nav:hover{transform:scale(1.08)}
+  .pv-nav svg{width:20px;height:20px}
+  .pv-prev{left:14px}.pv-next{right:14px}
+  .viewer.grow .pv-nav,.viewer.grow .pv-dots{display:none}
+  .pv-dots{display:flex;position:absolute;z-index:4;left:50%;bottom:12px;transform:translateX(-50%);gap:7px}
+  .pv-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(90,60,40,.12)}
+  .pv-dots i.on{background:#1F4D33}
+  .cheer{bottom:30px!important}
+  /* სპეციფიკაციები + უპირატესობები */
+  .readout{padding:2px 6px 0!important}
+  .perks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:10px 4px;border-radius:18px;background:rgba(255,255,255,.7);box-shadow:0 8px 20px -16px rgba(90,60,40,.4)}
+  .perks div{display:flex;align-items:center;gap:8px;padding:0 10px;font-size:12px;line-height:1.25;color:#3D3A33;min-width:0}
+  .perks div+div{border-left:1px solid #EDE4DA}
+  .perks svg{width:30px;height:30px;flex:none;padding:5px;border-radius:50%;background:#F3EDE6;color:#3D3A33}
+  /* ფასი, რაოდენობა, ღილაკი */
+  .buy{gap:10px!important;border-top:0!important;padding-top:4px!important;align-items:center!important}
+  .price-wrap .lab{display:none}
+  .price-wrap .num{font-size:36px!important}
+  .qty{display:flex;align-items:center;height:46px;border-radius:999px;background:#FFFDFB;box-shadow:inset 0 0 0 1px #EAE1D7;flex:none}
+  .qty button{width:38px;height:46px;border:0;background:none;font-size:20px;color:#3D3A33;cursor:pointer}
+  .qty span{min-width:22px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+  .add-btn{flex:1 1 auto!important;height:50px;background:#1F4D33!important;box-shadow:0 14px 26px -12px rgba(31,77,51,.7)!important;border-radius:999px!important;font-size:15px!important}
+  .add-btn:hover{background:#255C3D!important;filter:none}
+  /* პანელი: ცალკე ტაბები ხატულებით, მარჯვნივ ნაბიჯები */
+  .picker{display:grid!important;grid-template-columns:minmax(0,1fr) 210px;grid-template-rows:auto minmax(0,1fr);column-gap:14px;padding:16px!important;
+    background:rgba(255,253,251,.7)!important;border:1px solid rgba(255,255,255,.9)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 30px 60px -36px rgba(90,60,40,.5)!important}
+  .picker>.tabs{grid-column:1;grid-row:1;background:transparent!important;margin:0 0 14px!important;padding:0!important;gap:10px!important;display:flex!important;flex-wrap:wrap}
+  .picker>.tab-panels{grid-column:1;grid-row:2}
+  .tab,.tab-game{flex:none;display:flex;align-items:center;gap:8px;padding:11px 20px!important;background:#FBF7F3!important;box-shadow:inset 0 0 0 1px #EDE4DA!important;color:#2B2A26!important;font-size:14.5px!important}
+  .tab.on,.tab-game.on{background:#1F4D33!important;color:#fff!important;box-shadow:0 10px 20px -10px rgba(31,77,51,.7)!important}
+  .tab::before{content:"";width:18px;height:18px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+  .tab-game::before{display:none}
+  .tab[data-tab=plant]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='9' r='2.5'/%3E%3Cpath d='M12 6.5c-1-3 1-4.5 0-5M14.3 8c2.5-2 4.5-1 5.2-.5M14 11c2.5 1 3 3 3 4M10 11c-2.5 1-3 3-3 4M9.7 8C7.2 6 5.2 7 4.5 7.5M12 11.5V22'/%3E%3C/svg%3E")}
+  .tab[data-tab=pot]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M4 9h16l-2 11H6z'/%3E%3Cpath d='M3 6h18v3H3z'/%3E%3C/svg%3E")}
+  .tab[data-tab=pkg]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Crect x='4' y='10' width='16' height='10' rx='1'/%3E%3Cpath d='M3 7h18v3H3zM12 7v13M12 7c-2-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3-2-5 1'/%3E%3C/svg%3E")}
+  .tab-panels{display:flex!important;flex-direction:column;min-height:0}
+  .tab-panels>.panel.on{flex:1;min-height:0}
+  .gcard,.panel-game .reel .opt{background:#FFFDFB!important;border:1px solid #F0E8DF!important;border-radius:18px!important}
+  .gcard .opt-thumb,.panel-game .reel .opt .opt-thumb{background:#F6F0EA!important}
+  .gcard.sel,.panel-game .reel .opt.sel{background:#FFFDFB!important;border-color:#1F4D33!important;box-shadow:0 0 0 2px #1F4D33,0 14px 24px -14px rgba(31,77,51,.5)!important}
+  .gcard .check-mark,.panel-game .reel .opt .check-mark{background:#1F4D33!important;width:22px!important;height:22px!important}
+  /* ნაბიჯები */
+  .howto{display:block;grid-column:2;grid-row:1/3;align-self:start;background:#FFFDFB;border:1px solid #F0E8DF;border-radius:20px;padding:14px 14px 6px;box-shadow:0 16px 30px -20px rgba(90,60,40,.45)}
+  .howto h4{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;color:#1F2A22}
+  .howto h4 svg{width:20px;height:20px;color:#1F4D33}
+  .howto ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+  .howto li{display:flex;gap:10px;align-items:flex-start;padding:7px 6px;border-radius:12px;font-size:12.8px;line-height:1.35;color:#4D4A43;cursor:pointer}
+  .howto li:hover{background:#F7F1EB}
+  .howto li b{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:#F3EDE6;color:#3D3A33}
+  .howto li.cur{background:#EFF5F0;color:#1F2A22;font-weight:700}
+  .howto li.cur b{background:#1F4D33;color:#fff}
+  .howto li.done b{background:#D6EBDC;color:#1F4D33;font-size:0}
+  .howto li.done b::after{content:"✓";font-size:12px}
+  .howto-art{display:block;width:100%;height:60px;margin-top:4px}
+  .picker[data-tab=game] .howto{display:none}
+  .picker[data-tab=game]{grid-template-columns:minmax(0,1fr)}
+  /* ბანერი */
+  .promo{display:flex;align-items:center;gap:14px;flex:none;margin-top:12px;height:118px;border-radius:22px;overflow:hidden;position:relative;padding:0 26px 0 0;
+    background:radial-gradient(ellipse 60% 120% at 20% 50%,#2E6A47 0%,#1F4D33 55%,#163A26 100%);color:#fff;box-shadow:0 16px 30px -18px rgba(31,77,51,.7)}
+  .picker[data-tab=game] .promo{display:none}
+  .promo-art{flex:none;width:130px;height:150px;margin:6px 0 -40px 8px}
+  .promo-art svg{width:100%;height:100%;filter:drop-shadow(0 10px 12px rgba(0,0,0,.35))}
+  .promo-txt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+  .promo-txt h4{margin:0;font-size:21px;font-weight:600;font-style:italic;letter-spacing:.01em}
+  .promo-txt h4 span{color:#F8B3C6;font-style:normal}
+  .promo-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.7);background:transparent;color:#fff;font:inherit;font-size:13.5px;padding:8px 18px;border-radius:999px;cursor:pointer}
+  .promo-btn:hover{background:rgba(255,255,255,.12)}
+  .promo-gift{flex:none;width:120px;height:100px}
+  .promo-gift svg{width:100%;height:100%}
+  /* ჩატი/უკუკავშირი */
+  .chat-fab{background:#1F4D33!important}
+  footer{position:relative;z-index:1}
+}
+@media (min-width:1024px) and (max-width:1279px){
+  .picker{grid-template-columns:minmax(0,1fr)}
+  .howto{display:none}
+  .promo-gift{display:none}
+}

@@ -150,4 +150,53 @@
     try { Sfx.tap(); } catch (er) {}
   });
   syncChat();
+
+  /* ---------- მთავარი ---------- */
+  document.querySelectorAll('[data-home]').forEach(b => b.addEventListener('click', () => {
+    close(); closeChat(); scrollTo({ top: 0, behavior: 'smooth' });
+    document.querySelectorAll('.snav-i').forEach(x => x.classList.toggle('on', x.hasAttribute('data-home')));
+  }));
+  const homeOn = () => document.querySelectorAll('.snav-i').forEach(x => x.classList.toggle('on', x.hasAttribute('data-home')));
+  $('infoClose').addEventListener('click', homeOn);
+  $('infoModal').addEventListener('click', e => { if (e.target.id === 'infoModal') homeOn(); });
+
+  /* ---------- რაოდენობა ---------- */
+  const qv = $('qVal');
+  if (qv) {
+    $('qMinus').addEventListener('click', () => { qv.textContent = Math.max(1, (+qv.textContent || 1) - 1); });
+    $('qPlus').addEventListener('click', () => { qv.textContent = Math.min(99, (+qv.textContent || 1) + 1); });
+  }
+
+  /* ---------- პრევიუს ისრები: მცენარეებში გადართვა ---------- */
+  function stepPlant(d) {
+    const list = DATA.plant || []; if (!list.length) return;
+    const i = list.findIndex(p => p.id === state.plant);
+    const nx = list[((i < 0 ? (d > 0 ? -1 : 0) : i) + d + list.length) % list.length];
+    select('plant', nx.id);
+    try { centerSelected('plant'); markCenter(reelOf('plant')); } catch (e) {}
+    try { Sfx.tap(); } catch (e) {}
+  }
+  if ($('pvPrev')) { $('pvPrev').addEventListener('click', () => stepPlant(-1)); $('pvNext').addEventListener('click', () => stepPlant(1)); }
+
+  /* ---------- „როგორ შევქმნათ?“ და წერტილები ---------- */
+  const art = $('promoArt');
+  const fillArt = () => { const p = (DATA.plant || []).find(x => x.shape === 'peony') || (DATA.plant || [])[0], pot = (DATA.pot || []).find(x => x.shape === 'vase') || (DATA.pot || [])[0];
+    if (art && p && pot) art.innerHTML = FesviSVG.compose(p, pot, (DATA.pkg || [])[0]); };
+  function syncExtras() {
+    const list = DATA.plant || [], i = list.findIndex(p => p.id === state.plant);
+    const dots = $('pvDots');
+    if (dots) dots.innerHTML = list.slice(0, 12).map((p, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('');
+    if (art && !art.innerHTML) fillArt();
+    const cur = !state.plant ? 'plant' : !state.pot ? 'pot' : 'pkg';
+    document.querySelectorAll('#howto li').forEach(li => {
+      const st = li.dataset.step;
+      li.classList.toggle('done', (st === 'plant' && state.plant) || (st === 'pot' && state.pot));
+      li.classList.toggle('cur', st === cur);
+    });
+  }
+  document.querySelectorAll('#howto li').forEach(li => li.addEventListener('click', () => showTab(li.dataset.step)));
+  const _rp = renderPreview;
+  renderPreview = function (a) { _rp(a); syncExtras(); };
+  syncExtras();
+  fillArt(); if (art && !art.innerHTML) setTimeout(fillArt, 800);
 })();

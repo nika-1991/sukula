@@ -30,7 +30,7 @@ const T = {
     keepOn: 'გააგრძელე', noProducts: 'პროდუქტები არ არის. დაამატე ადმინ-პანელში.',
     loadFail: 'პროდუქტები ვერ ჩაიტვირთა',
     delivery: '↳ <b>უფასო მიწოდება</b>&nbsp;₾80-დან', contact: 'კონტაქტი',
-    plantS: 'მცენარე', potS: 'ქოთანი', pkgS: 'შეფუთვა', spin: 'შემთხვევით', game: 'თამაში', gameSlot: '🎰 იღბლის სლოტი', gameQuiz: '🌸 რომელი ყვავილია შესაფერისი?', gameQuizShort: 'რომელი ყვავილია შესაფერისი?', gameSoon: 'მალე', gameMemory: 'იპოვე წყვილები', gameCatch: 'დაიჭირე ყვავილები', gamePipes: 'გადაარჩინე ყვავილი', livePrev: 'ცოცხალი პრევიუ', soldOut: 'მარაგში არაა', navAbout: 'ჩვენს შესახებ', navDisc: 'ფასდაკლებები', navOffers: 'შეთავაზებები', feedback: 'უკუკავშირი',
+    plantS: 'მცენარე', potS: 'ქოთანი', pkgS: 'შეფუთვა', spin: 'შემთხვევით', game: 'თამაში', gameSlot: '🎰 იღბლის სლოტი', gameQuiz: '🌸 რომელი ყვავილია შესაფერისი?', gameQuizShort: 'რომელი ყვავილია შესაფერისი?', gameSoon: 'მალე', gameMemory: 'იპოვე წყვილები', gameCatch: 'დაიჭირე ყვავილები', gamePipes: 'გადაარჩინე ყვავილი', livePrev: 'ცოცხალი პრევიუ', soldOut: 'მარაგში არაა', navAbout: 'ჩვენს შესახებ', navHome: 'მთავარი', navContact: 'კონტაქტი', navDisc: 'ფასდაკლებები', navOffers: 'შეთავაზებები', feedback: 'უკუკავშირი',
     sumLabel: 'სულ', mH_lbl: 'სიმაღლე', mL_lbl: 'განათება', mW_lbl: 'მორწყვა', livePrev: 'ცოცხალი პრევიუ'
   },
   en: {
@@ -47,7 +47,7 @@ const T = {
     keepOn: 'Continue', noProducts: 'No products yet. Add them in the admin panel.',
     loadFail: 'Could not load products',
     delivery: '↳ <b>Free delivery</b>&nbsp;from ₾80', contact: 'Contact',
-    plantS: 'Plant', potS: 'Pot', pkgS: 'Wrap', spin: 'Random', game: 'Game', gameSlot: '🎰 Lucky slot', gameQuiz: '🌸 Which flower suits best?', gameQuizShort: 'Which flower suits best?', gameSoon: 'Soon', gameMemory: 'Find the pairs', gameCatch: 'Catch the flowers', gamePipes: 'Save the flower', livePrev: 'Live preview', soldOut: 'Out of stock', navAbout: 'About us', navDisc: 'Discounts', navOffers: 'Offers', feedback: 'Feedback',
+    plantS: 'Plant', potS: 'Pot', pkgS: 'Wrap', spin: 'Random', game: 'Game', gameSlot: '🎰 Lucky slot', gameQuiz: '🌸 Which flower suits best?', gameQuizShort: 'Which flower suits best?', gameSoon: 'Soon', gameMemory: 'Find the pairs', gameCatch: 'Catch the flowers', gamePipes: 'Save the flower', livePrev: 'Live preview', soldOut: 'Out of stock', navAbout: 'About us', navHome: 'Home', navContact: 'Contact', navDisc: 'Discounts', navOffers: 'Offers', feedback: 'Feedback',
     sumLabel: 'Total', mH_lbl: 'Height', mL_lbl: 'Light', mW_lbl: 'Water', livePrev: 'Live Preview'
   }
 };
@@ -170,6 +170,7 @@ function showTab(name) {
     t.classList.toggle('on', on); t.setAttribute('aria-selected', on);
   });
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.dataset.panel === name));
+  const pk = document.querySelector('.picker'); if (pk) pk.dataset.tab = name;
   if (name === 'game') requestAnimationFrame(sizeReels);
   try { localStorage.setItem('sukula_tab', name); } catch (e) {}
 }
@@ -489,23 +490,25 @@ function addToCart() {
     showTab(miss);
     return;
   }
-  addComboToCart(c.plant, c.pot, c.pkg);
+  const n = Math.max(1, Math.min(99, parseInt(($('qVal') || {}).textContent, 10) || 1));
+  addComboToCart(c.plant, c.pot, c.pkg, n);
+  if ($('qVal')) $('qVal').textContent = '1';
 }
 // ერთი კომბინაცია (მცენარე + ქოთანი + შეფუთვა) კალათაში — იყენებს თამაშიც
-function addComboToCart(plant, pot, pkg) {
+function addComboToCart(plant, pot, pkg, n = 1) {
   const price = plant.price + pot.price + pkg.price;
   const key = `${plant.id}|${pot.id}|${pkg.id}`;
   const ex = cart.find(i => i.key === key);
-  if (ex) ex.qty++;
+  if (ex) ex.qty += n;
   else cart.push({
     key, plantId: plant.id, potId: pot.id, pkgId: pkg.id,
     plant: plant.name, pot: pot.name, pkg: pkg.name,
-    price, qty: 1,
+    price, qty: n,
     svg: plant.image ? imgTag(plant) : FesviSVG.compose(plant, pot, pkg)
   });
   save(); renderCart(); bumpCnt();
   Sfx.chime();
-  toast(T[lang].added + GEL(price));
+  toast(T[lang].added + GEL(Math.round(price * n * 100) / 100) + (n > 1 ? ` (×${n})` : ''));
 }
 function bumpCnt() { $('cartCount').textContent = cart.reduce((a, c) => a + c.qty, 0); }
 

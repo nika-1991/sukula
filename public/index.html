@@ -9,6 +9,13 @@
 <link rel="stylesheet" href="shop.css">
 </head>
 <body>
+<div class="deco" aria-hidden="true">
+  <svg class="dl dl1" viewBox="0 0 200 300"><path d="M60 300C40 220 50 120 120 40c30 70 20 170-60 260z" fill="#6E9A6A"/><path d="M60 300C80 210 100 120 120 40" stroke="#4E7A4C" stroke-width="3" fill="none"/></svg>
+  <svg class="dl dl2" viewBox="0 0 200 300"><path d="M100 300C60 230 40 130 90 30c50 60 60 170 10 270z" fill="#7FA77A"/></svg>
+  <svg class="dl dl3" viewBox="0 0 200 300"><path d="M60 300C40 220 50 120 120 40c30 70 20 170-60 260z" fill="#86AE82"/></svg>
+  <i class="pt pt1"></i><i class="pt pt2"></i><i class="pt pt3"></i><i class="pt pt4"></i><i class="pt pt5"></i><i class="pt pt6"></i>
+  <span class="bl bl1"></span><span class="bl bl2"></span>
+</div>
 <header>
   <div class="logo-blob" aria-hidden="true"><div class="logo-blob-paper"></div></div>
   <div class="wrap hbar">
@@ -29,9 +36,11 @@
       </div>
     </a>
     <nav class="snav" id="snav" aria-label="მენიუ">
-      <button type="button" class="snav-i" data-info="about"><span class="tl" data-i18n="navAbout">ჩვენს შესახებ</span></button>
+      <button type="button" class="snav-i on" data-home><span class="tl" data-i18n="navHome">მთავარი</span></button>
       <button type="button" class="snav-i" data-info="discounts"><span class="tl" data-i18n="navDisc">ფასდაკლებები</span></button>
       <button type="button" class="snav-i" data-info="offers"><span class="tl" data-i18n="navOffers">შეთავაზებები</span></button>
+      <button type="button" class="snav-i" data-info="about"><span class="tl" data-i18n="navAbout">ჩვენს შესახებ</span></button>
+      <button type="button" class="snav-i" data-info="contact"><span class="tl" data-i18n="navContact">კონტაქტი</span></button>
     </nav>
     <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="ხმის გამორთვა">
       <svg class="s-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor" fill-opacity=".15"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
@@ -61,6 +70,9 @@
       <div class="spec-body">
       <div class="viewer" id="viewer">
         <div id="previewWrap"></div>
+        <button type="button" class="pv-nav pv-prev" id="pvPrev" aria-label="წინა მცენარე"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" class="pv-nav pv-next" id="pvNext" aria-label="შემდეგი მცენარე"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+        <div class="pv-dots" id="pvDots" aria-hidden="true"></div>
         <div class="cheer" id="cheer" role="status" aria-live="polite"></div>
         <div class="countdown" id="countdown" aria-live="polite"><span class="cd-num">3</span><span class="cd-msg"></span></div>
       </div>
@@ -79,11 +91,17 @@
           <div><div class="k" data-i18n="mW_lbl">მორწყვა</div><div class="v" id="mW">—</div></div>
         </div>
       </div>
+      <div class="perks" aria-label="უპირატესობები">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h12v9H2z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span>სწრაფი<br>მიწოდება</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>უსაფრთხო<br>გადახდა</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="1"/><path d="M3 7h18v3H3zM12 7v13"/><path d="M12 7c-2-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3-2-5 1"/></svg><span>ლამაზი<br>შეფუთვა</span></div>
+      </div>
       <div class="buy">
         <div class="price-wrap">
           <span class="lab" data-i18n="sumLabel">სულ</span>
           <span class="num" id="total">₾0</span>
         </div>
+        <div class="qty" aria-label="რაოდენობა"><button type="button" id="qMinus" aria-label="ნაკლები">−</button><span id="qVal">1</span><button type="button" id="qPlus" aria-label="მეტი">+</button></div>
         <button class="add-btn" id="addBtn"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 1h2l2.4 7.4a1 1 0 0 0 .96.6H12a1 1 0 0 0 .96-.72L14 4H4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="13.5" r="1" fill="currentColor"/><circle cx="11.5" cy="13.5" r="1" fill="currentColor"/></svg><span data-i18n="addCart">კალათაში</span></button>
       </div>
       </div>
@@ -181,7 +199,22 @@
     </div>
         </div>
       </div>
+      <div class="promo" aria-label="შეთავაზება">
+        <div class="promo-art" id="promoArt" aria-hidden="true"></div>
+        <div class="promo-txt"><h4>გაახარე საყვარელი ადამიანი <span>♡</span></h4>
+          <button type="button" class="promo-btn" data-info="offers">იხილე შეთავაზებები <span>→</span></button></div>
+        <div class="promo-gift" aria-hidden="true"><svg viewBox="0 0 120 100"><defs><linearGradient id="gbx" x1="0" x2="1"><stop offset="0" stop-color="#F3E9E4"/><stop offset="1" stop-color="#E1D2CA"/></linearGradient></defs><path d="M22 44h76v48a4 4 0 0 1-4 4H26a4 4 0 0 1-4-4z" fill="url(#gbx)"/><rect x="16" y="32" width="88" height="16" rx="3" fill="#F7EFEA"/><rect x="54" y="32" width="12" height="64" fill="#F2A7B9"/><path d="M60 32c-8-14-26-16-26-6 0 7 14 7 26 6zM60 32c8-14 26-16 26-6 0 7-14 7-26 6z" fill="#F48FB1"/><circle cx="60" cy="31" r="5" fill="#E9739A"/></svg></div>
+      </div>
     </div>
+    <aside class="howto" id="howto" aria-label="როგორ შევქმნათ?">
+      <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>როგორ შევქმნათ?</h4>
+      <ol>
+        <li data-step="plant"><b>1</b><span>აირჩიე მცენარე</span></li>
+        <li data-step="pot"><b>2</b><span>დაამატე ქოთანი</span></li>
+        <li data-step="pkg"><b>3</b><span>აირჩიე შეფუთვა და დაამატე კალათაში</span></li>
+      </ol>
+      <svg class="howto-art" viewBox="0 0 120 70" fill="none" stroke="#B9C9BD" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M60 68V36"/><path d="M60 36c-8-2-12-10-10-18 6 2 10 8 10 18zM60 36c8-2 12-10 10-18-6 2-10 8-10 18zM60 36c-2-9 0-17 0-22 3 4 3 13 0 22z"/><path d="M60 52c-10 0-16-6-18-12 8 0 14 4 18 12zM60 56c9-1 14-6 16-11-7 0-12 4-16 11z"/><path d="M14 66c6-10 14-12 20-8M106 66c-6-10-14-12-20-8"/></svg>
+    </aside>
   </div>
 </section>
 
