@@ -2134,3 +2134,50 @@ button.of-card{cursor:pointer}
   .howto{width:auto}
   .picker{grid-template-columns:minmax(0,1fr) 190px!important}
 }
+
+/* ══════════ სურათის ზუსტი ფერები და განლაგება ══════════ */
+.howto-end,.rose,.bl3{display:none}
+@media (min-width:1024px){
+  :root{--nv:#24344E;--nv2:#31415B;--pk:#DE4D7E;--pk2:#C9386B}
+  body{background:radial-gradient(ellipse 70% 60% at 60% 30%,#FCF5F1 0%,#F6EDEC 60%,#F2E3E2 100%) fixed!important;background-color:#F6EDEC!important}
+  .gblob::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.45' cy='.45' r='.75'%3E%3Cstop offset='0' stop-color='%232C3E5C'/%3E%3Cstop offset='.6' stop-color='%2324344E'/%3E%3Cstop offset='1' stop-color='%231C2A42'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M0 0H70C63 5 68 11 83 17C98 24 100 48 99 68C98 87 93 95 79 97.5C58 100 30 96 0 99Z' fill='url(%23g)'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat!important}
+  /* ბუნდოვანი ვარდისფერი ყვავილები კიდეებზე */
+  .rose{display:block;position:absolute;border-radius:50%;filter:blur(6px);opacity:.75;
+    background:radial-gradient(circle at 50% 50%,#F8C9D3 0 18%,#F2A9BA 19% 34%,#EC93A8 35% 50%,#F6BFCB 51% 66%,rgba(246,191,203,0) 70%)}
+  .rs1{left:-60px;bottom:-40px;width:260px;height:240px}.rs2{left:110px;bottom:-90px;width:200px;height:190px;opacity:.55}.rs3{left:-50px;top:46%;width:150px;height:150px;opacity:.5;filter:blur(8px)}
+  .bl3{display:block;left:30%;bottom:-120px;width:300px;height:220px;background:#F9D7DF}
+  /* პანელი: კონფიგურატორი + ინსტრუქცია ზემოთ, ბანერი და სერვისები მთელ სიგანეზე ქვემოთ */
+  .picker{grid-template-rows:auto minmax(0,1fr) auto auto!important;row-gap:0}
+  .picker>.howto{grid-column:2;grid-row:1/3!important}
+  .picker>.promo{grid-column:1/3;grid-row:3;margin-top:16px!important;height:128px!important}
+  .picker>.services{grid-column:1/3;grid-row:4}
+  .picker[data-tab=game]>.promo,.picker[data-tab=game]>.services{display:none!important}
+  .promo{background:linear-gradient(100deg,#18293F 0%,#24344E 45%,#31415B 100%)!important}
+  .promo-txt h4{font-size:24px!important}
+  /* ინსტრუქცია */
+  .howto{display:flex!important;flex-direction:column;background:#FAE4E4!important;border-color:#F6D6D9!important;max-height:none!important}
+  .howto li{font-size:13.5px!important}
+  .howto li b{width:30px!important;height:30px!important;font-size:14px!important;background:#FDF3F4!important;color:#482037!important;box-shadow:0 0 0 2px #E6B4C3!important}
+  .howto li.cur b{background:var(--pk)!important;color:#fff!important}
+  .howto li.done b{background:#F4C7D2!important;color:var(--pk2)!important}
+  .howto-end{display:flex;align-items:flex-end;gap:6px;margin-top:auto;padding:8px 2px 4px}
+  .howto-bq{width:44px;height:60px;flex:none}
+  .howto-end span{font-family:"Noto Serif Georgian",Georgia,serif;font-style:italic;font-size:14px;line-height:1.3;color:#6B3550;transform:rotate(-6deg);transform-origin:left bottom}
+  .howto-end b{color:var(--pk)}
+  .howto-art{display:none!important}
+  .gcard.sel,.panel-game .reel .opt.sel{background:#FFF3F6!important}
+  .gcard .check-mark,.panel-game .reel .opt .check-mark{background:var(--pk2)!important}
+  .buy{background:rgba(246,231,229,.86)!important}
+  .add-btn{background:var(--pk)!important}
+}
+@media (min-width:1024px) and (max-width:1499px){.picker>.promo{height:110px!important}.promo-txt h4{font-size:19px!important}}
+@media (min-width:1024px){
+  .howto li.done b{font-size:0!important}
+  .howto li.done b::after{font-size:13px}
+  .edge{top:50%!important;bottom:auto!important;right:0!important;transform:translateY(-50%)!important;flex-direction:column!important;align-items:flex-end!important;gap:10px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+  .edge-tab{background:var(--nv)!important;color:#fff!important;border-radius:14px 0 0 14px!important;box-shadow:-4px 8px 18px -10px rgba(36,52,78,.7)!important}
+  .edge-tab:hover{background:var(--nv2)!important}
+  .edge-fb{writing-mode:vertical-rl!important;transform:rotate(180deg)!important;border-radius:0 14px 14px 0!important;padding:16px 10px!important;font-size:13.5px!important;letter-spacing:.04em!important}
+  .edge-fb::before{display:none}
+  .edge-ph{width:44px!important;height:48px!important}
+}
