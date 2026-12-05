@@ -2609,3 +2609,8 @@ button.of-card{cursor:pointer}
   .panel-game .slots>.game-wheel .gw-item.active .mg-ico{box-shadow:0 0 0 3px #8FBFB3,0 10px 22px -10px rgba(18,57,58,.55)!important}
 }
 @media (min-width:1024px){ .panel-game .slots>.game-wheel .gw-item .mg-ico.mg-cards{background:radial-gradient(circle at 35% 30%,#3C8A7E,#1A5350)!important} }
+@media (min-width:1024px){
+  .game-wheel .gw-item,.game-wheel .gw-item[data-g="slot"]{transform:scale(.58)!important;opacity:.6!important}
+  .game-wheel .gw-item.active,.game-wheel .gw-item.active[data-g="slot"]{transform:scale(1.06)!important;opacity:1!important}
+  .game-wheel .gw-item:not(.active) .mg-lbl,.game-wheel .gw-item:not(.active) .spin-lbl{opacity:.85}
+}
