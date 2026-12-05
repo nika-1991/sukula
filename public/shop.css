@@ -2596,3 +2596,16 @@ button.of-card{cursor:pointer}
   .panel-game .slots>.game-wheel .gw-item .spin-face{color:#FF5C8A!important}
 }
 @media (min-width:1024px){ .panel-game .slots>.game-wheel{-webkit-mask-image:none!important;mask-image:none!important;border-radius:20px!important} }
+/* იღბლის პანელი — მსუბუქი, ლარნაკის ფერებში (ესკიზის მიხედვით) */
+@media (min-width:1024px){
+  .panel-game .slots>.game-wheel{background:linear-gradient(180deg,#EEF6F3 0%,#E2EFEB 100%)!important;border:2px solid #8FBFB3!important;
+    box-shadow:0 14px 28px -20px rgba(18,57,58,.55),inset 0 1px 0 #fff!important;border-radius:24px!important}
+  .panel-game .slots>.game-wheel .gw-item .mg-lbl,.panel-game .slots>.game-wheel .gw-item .spin-btn .spin-lbl{color:#173F3D!important;text-shadow:none!important;font-weight:700!important}
+  .panel-game .slots>.game-wheel .gw-item .mg-ico{background:#fff!important;box-shadow:0 8px 18px -10px rgba(18,57,58,.5),0 0 0 4px rgba(255,255,255,.55)!important}
+  .panel-game .slots>.game-wheel .gw-item .spin-face{width:96px!important;height:96px!important;border-radius:50%!important;background:#fff!important;color:#1A5350!important;
+    box-shadow:0 10px 22px -10px rgba(18,57,58,.55),0 0 0 5px rgba(255,255,255,.6)!important}
+  .panel-game .slots>.game-wheel .gw-item .spin-face .heart{inset:24% 19% 20% 19%!important;width:auto!important;height:auto!important;filter:drop-shadow(0 4px 6px rgba(18,57,58,.3))!important}
+  .panel-game .slots>.game-wheel .gw-item .spin-face .dice{position:relative;z-index:1;width:26px!important;height:26px!important;margin-top:-4px!important;color:#fff}
+  .panel-game .slots>.game-wheel .gw-item.active .mg-ico{box-shadow:0 0 0 3px #8FBFB3,0 10px 22px -10px rgba(18,57,58,.55)!important}
+}
+@media (min-width:1024px){ .panel-game .slots>.game-wheel .gw-item .mg-ico.mg-cards{background:radial-gradient(circle at 35% 30%,#3C8A7E,#1A5350)!important} }
