@@ -2614,3 +2614,30 @@ button.of-card{cursor:pointer}
   .game-wheel .gw-item.active,.game-wheel .gw-item.active[data-g="slot"]{transform:scale(1.06)!important;opacity:1!important}
   .game-wheel .gw-item:not(.active) .mg-lbl,.game-wheel .gw-item:not(.active) .spin-lbl{opacity:.85}
 }
+/* იღბლის პანელი — ესკიზის სტილი: ღია მწვანე ზოლი, არააქტიურები ნაცრისფერ თეთრ წრეებში, შუაში — მწვანე ბარათი */
+@media (min-width:1024px){
+  .panel-game .slots>.game-wheel{background:linear-gradient(180deg,#F7FBF7 0%,#EAF5EC 100%)!important;border:2px solid #BFDCC6!important;
+    box-shadow:0 18px 34px -22px rgba(40,110,60,.55),inset 0 1px 0 #fff,inset 0 0 0 4px rgba(255,255,255,.55)!important;border-radius:26px!important}
+  .game-wheel .gw-item{height:150px!important}
+  .game-wheel .gw-item:not(.active),.game-wheel .gw-item[data-g="slot"]:not(.active){filter:grayscale(1)!important;opacity:.85!important}
+  .panel-game .slots>.game-wheel .gw-item .mg-ico,.panel-game .slots>.game-wheel .gw-item .spin-face{background:#fff!important;
+    box-shadow:0 10px 20px -12px rgba(0,0,0,.35),0 0 0 6px rgba(255,255,255,.6)!important}
+  .panel-game .slots>.game-wheel .gw-item .mg-ico.mg-cards{background:radial-gradient(circle at 35% 30%,#6E8F86,#3E5E57)!important}
+  .panel-game .slots>.game-wheel .gw-item .mg-lbl,.panel-game .slots>.game-wheel .gw-item .spin-btn .spin-lbl{color:#5F6664!important}
+  /* აქტიური — მწვანე ბარათი */
+  .panel-game .slots>.game-wheel .gw-item.active .mini-game,.panel-game .slots>.game-wheel .gw-item.active .spin-btn{
+    width:128px!important;padding:14px 10px 14px!important;border-radius:28px!important;
+    background:radial-gradient(120% 90% at 50% 20%,#F2FAF2 0%,#DDF0DF 70%,#CFE9D3 100%)!important;
+    box-shadow:0 14px 28px -12px rgba(46,140,70,.5),0 0 0 1px rgba(255,255,255,.8),inset 0 1px 0 #fff!important}
+  .panel-game .slots>.game-wheel .gw-item.active .mg-ico,.panel-game .slots>.game-wheel .gw-item.active .spin-face{background:transparent!important;box-shadow:none!important}
+  .panel-game .slots>.game-wheel .gw-item.active .mg-ico.mg-cards{background:radial-gradient(circle at 35% 30%,#3C8A7E,#1A5350)!important;border-radius:50%!important}
+  .panel-game .slots>.game-wheel .gw-item.active .spin-face{color:#2E8B57!important}
+  .panel-game .slots>.game-wheel .gw-item.active .mg-lbl,.panel-game .slots>.game-wheel .gw-item.active .spin-btn .spin-lbl{color:#1E6B3A!important;font-weight:800!important}
+}
+@media (min-width:1024px){
+  .panel-game .slots>.game-wheel .gw-item.active .mini-game,.panel-game .slots>.game-wheel .gw-item.active .spin-btn{width:min(84%,128px)!important;padding:12px 6px!important}
+  .game-wheel .gw-item.active,.game-wheel .gw-item.active[data-g="slot"]{transform:scale(1)!important}
+  .panel-game .slots>.game-wheel .gw-item.active .mg-ico{width:74px!important;height:74px!important}
+  .panel-game .slots>.game-wheel .gw-item.active .spin-face{width:80px!important;height:74px!important}
+  .panel-game .slots>.game-wheel .gw-item.active .mg-lbl,.panel-game .slots>.game-wheel .gw-item.active .spin-btn .spin-lbl{font-size:12.5px!important}
+}
