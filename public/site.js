@@ -297,11 +297,33 @@
   syncFav();
   // ფორმის სიმაღლე: ფასის ბარათის შუამდე
   // ლარნაკი: სიმაღლე = სიგანე × 1.22 (როგორც ნიმუშზე), კონტენტი ამ სიმაღლეში ეტევა
-  const fitBlob = () => { const g = document.querySelector('.gblob'), sp = document.querySelector('.specimen'), pk = document.querySelector('.picker'); if (!g || !sp || !pk || innerWidth < 1024) return;
+  // ლარნაკი: სიგანე პანელამდე, სიმაღლე ეკრანზე მორგებული; ქვეშ — მიწოდების პირობები
+  const VASE_D = 'M0 0H433C426 14 424 30 432 46C442 66 470 82 510 96C560 114 596 150 612 200C624 240 624 300 623 360C622 440 614 520 596 584C578 648 548 700 506 732C484 748 458 754 424 756C318 764 176 752 70 748C36 746 12 736 0 722Z';
+  const vp = document.createElementNS('http://www.w3.org/2000/svg', 'path'); vp.setAttribute('d', VASE_D);
+  const vpts = (() => { const L = vp.getTotalLength(), a = []; for (let i = 0; i <= 900; i++) { const q = vp.getPointAtLength(L * i / 900); a.push([q.x, q.y]); } return a; })();
+  const dl = document.querySelector('.services.delivery');
+  const fitBlob = () => { const g = document.querySelector('.gblob'), sp = document.querySelector('.specimen'), pk = document.querySelector('.picker'); if (!g || !sp || !pk) return;
+    if (innerWidth < 1024) { if (dl && dl.parentElement === document.body) pk.appendChild(dl); return; }
+    if (dl && dl.parentElement !== document.body) document.body.appendChild(dl);
     const R = document.documentElement.style, sn = document.querySelector('.snav');
     if (sn) { const ml = parseFloat(getComputedStyle(sn).marginLeft) || 0; R.setProperty('--nav-ml', Math.max(0, Math.round(ml + pk.getBoundingClientRect().left - sn.getBoundingClientRect().left)) + 'px'); }
     const w = Math.round(pk.getBoundingClientRect().left - 14), top = sp.getBoundingClientRect().top + scrollY;
-    const h = Math.max(Math.round(Math.min(w * 1.42, innerHeight - 40)), Math.round(top + 470));
-    R.setProperty('--blob-w', w + 'px'); R.setProperty('--blob-h', h + 'px'); R.setProperty('--spec-h', Math.round(h - top - 26) + 'px'); };
+    const h = Math.max(Math.round(Math.min(w * 1.3, innerHeight - 120)), Math.round(top + 440));
+    R.setProperty('--blob-w', w + 'px'); R.setProperty('--blob-h', h + 'px'); R.setProperty('--spec-h', Math.round(h - top - 34) + 'px');
+    requestAnimationFrame(() => clipViewer(w, h)); };
+  // პრევიუს მარჯვენა კიდე მიჰყვება ლარნაკის კონტურს
+  function clipViewer(w, h) { const v = document.querySelector('.spec-body>.viewer'); if (!v) return;
+    if (innerWidth < 1024) { v.style.clipPath = ''; return; }
+    const r = v.getBoundingClientRect(), vx = r.left + scrollX, vy = r.top + scrollY, W = r.width, H = r.height, gap = 18, rad = 22;
+    const edge = {}; vpts.forEach(([x, y]) => { const py = Math.round(y * h / 760 - vy), px = x * w / 625 - vx; if (x > 300 && (edge[py] === undefined || px > edge[py])) edge[py] = px; });
+    const ys = Object.keys(edge).map(Number).sort((a, b) => a - b);
+    const ex = y => { let lo = null, hi = null; for (const k of ys) { if (k <= y) lo = k; if (k >= y) { hi = k; break; } } const k = lo === null ? hi : lo; return k === null ? Infinity : edge[k]; };
+    const Rx = y => Math.min(W, ex(y) - gap);
+    if ([0, 20, 40, 60, 80, 100, 140].every(y => Rx(y) >= W - 0.5)) { v.style.clipPath = ''; return; }
+    let d = `M ${rad} 0 L ${Rx(0) - rad * 0.4} 0`;
+    for (let y = 4; y <= H - rad; y += 4) d += ` L ${Rx(y).toFixed(1)} ${y}`;
+    const rb = Rx(H); d += ` Q ${rb} ${H} ${rb - rad} ${H} L ${rad} ${H} Q 0 ${H} 0 ${H - rad} L 0 ${rad} Q 0 0 ${rad} 0 Z`;
+    v.style.clipPath = `path('${d}')`; }
   addEventListener('resize', fitBlob); setTimeout(fitBlob, 50); setTimeout(fitBlob, 600);
+  { const pk = document.querySelector('.picker'); if (innerWidth >= 1024 && pk && pk.dataset.tab === 'extra') showTab('pkg'); }
 })();
