@@ -2335,3 +2335,8 @@ button.of-card{cursor:pointer}
   body>.services.delivery{left:var(--logo-x,40px)!important;width:calc(var(--blob-w,560px)*.72)!important}
 }
 @media (min-width:1024px){ .buy .price-wrap{margin-right:clamp(28px,3vw,48px)!important} }
+@media (min-width:1024px){
+  .buy .price-wrap{margin-right:0!important}
+  .buy .fav-btn{margin-left:auto!important}
+  .picker>.tabs .tab-game{order:-1}
+}
