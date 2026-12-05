@@ -2446,3 +2446,20 @@ button.of-card{cursor:pointer}
   .vb-i:hover,.vb-i:focus-visible{transform:none!important;height:68px!important;box-shadow:0 -8px 24px rgba(30,44,71,.16)!important}
   .vb-i{transition:height .35s cubic-bezier(.2,.8,.2,1),background .3s,box-shadow .3s!important}
 }
+/* ქვედა ღილაკები — ერთნაირი ზომის, ლარნაკის ლურჯ ფერში */
+@media (min-width:1024px){
+  .foot .f-links,.f-links{display:none!important}
+  .vbar{gap:8px!important}
+  .vb-i{position:relative;min-width:64px;height:58px!important;padding:0 20px!important;justify-content:center;
+    background:linear-gradient(180deg,#2E4268,#1E2C47)!important;color:#fff!important;border:0!important;
+    border-radius:16px 16px 0 0!important;box-shadow:0 -6px 20px -6px rgba(30,44,71,.45),inset 0 1px 0 rgba(255,255,255,.12)!important}
+  .vb-i::before{content:"";position:absolute;left:50%;top:0;width:0;height:3px;border-radius:0 0 3px 3px;background:var(--pk,#E0457B);
+    transform:translateX(-50%);transition:width .4s cubic-bezier(.2,.8,.2,1)}
+  .vb-i svg,.vb-i:first-child svg{width:24px!important;height:24px!important;color:#fff}
+  .vb-i span,.vb-i .vb-2l,.vb-i .vb-2l b{color:#fff!important}
+  .vb-i .vb-2l{color:rgba(255,255,255,.8)!important}
+  .vb-i:hover,.vb-i:focus-visible{height:66px!important;background:linear-gradient(180deg,#34497A,#22324F)!important;
+    box-shadow:0 -10px 28px -8px rgba(30,44,71,.55),inset 0 1px 0 rgba(255,255,255,.16)!important}
+  .vb-i:hover::before,.vb-i:focus-visible::before{width:calc(100% - 28px)}
+  .vb-i:hover svg,.vb-i:focus-visible svg{color:#FFB3CB!important;transform:none!important}
+}
