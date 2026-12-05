@@ -2334,3 +2334,4 @@ button.of-card{cursor:pointer}
   .viewer::after,.viewer .pv-360{display:none!important}
   body>.services.delivery{left:var(--logo-x,40px)!important;width:calc(var(--blob-w,560px)*.72)!important}
 }
+@media (min-width:1024px){ .buy .price-wrap{margin-right:clamp(28px,3vw,48px)!important} }
