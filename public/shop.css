@@ -2588,3 +2588,11 @@ button.of-card{cursor:pointer}
   .game-wheel .gw-item,.game-wheel .gw-item[data-g="slot"]{transform:scale(.72)!important}
   .game-wheel .gw-item.active,.game-wheel .gw-item.active[data-g="slot"]{transform:scale(1)!important}
 }
+/* იღბლის მარჯვენა პანელი — ლარნაკის ზღვისფერში */
+@media (min-width:1024px){
+  .panel-game .slots>.game-wheel{background:radial-gradient(circle,rgba(255,255,255,.5) 0 1px,transparent 1.4px) 0 0/34px 34px,linear-gradient(170deg,#0F3133 0%,#164744 55%,#1D5A55 100%)!important;
+    border:0!important;box-shadow:0 16px 30px -18px rgba(11,36,40,.8),inset 0 1px 0 rgba(255,255,255,.08)!important}
+  .panel-game .slots>.game-wheel .gw-item .mg-lbl,.panel-game .slots>.game-wheel .gw-item .spin-btn .spin-lbl{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.35)!important}
+  .panel-game .slots>.game-wheel .gw-item .spin-face{color:#FF5C8A!important}
+}
+@media (min-width:1024px){ .panel-game .slots>.game-wheel{-webkit-mask-image:none!important;mask-image:none!important;border-radius:20px!important} }
