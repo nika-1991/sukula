@@ -87,6 +87,19 @@
           <button class="btn-primary" id="siteSave" type="button">შენახვა</button>
         </form>
       </div>
+      <div class="gm-card">
+        <h3>ბანერი (კომპიუტერის ვერსია, კონფიგურატორის ქვეშ)</h3>
+        <form id="bnForm" class="gm-form" onsubmit="return false">
+          <label style="flex-direction:row;align-items:center;gap:8px"><input name="bnOn" type="checkbox" style="width:auto"> ჩანდეს საიტზე</label>
+          <label>სათაური<input name="bnTitle" maxlength="120" placeholder="მაგ. ითამაშე და მოიგე დამატებითი ფასდაკლება"></label>
+          <label>ღილაკის ტექსტი<input name="bnCta" maxlength="60" placeholder="მაგ. სცადე იღბალი"></label>
+          <label>სად გადავიდეს
+            <select name="bnLinkSel"><option value="game">იღბალი (თამაშები)</option><option value="discounts">აქციები</option><option value="plant">ყვავილები</option><option value="about">ჩვენ შესახებ</option><option value="url">სხვა ბმული…</option></select></label>
+          <label>ბმული (თუ „სხვა ბმული“)<input name="bnUrl" placeholder="https://..."></label>
+          <label>სურათის ბმული (ცარიელი = ჩვენი ილუსტრაცია)<input name="bnImg" placeholder="https://.../banner.jpg"></label>
+          <button class="btn-primary" id="bnSave" type="button">ბანერის შენახვა</button>
+        </form>
+      </div>
     </div>
   </section>
 

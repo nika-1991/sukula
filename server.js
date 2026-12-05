@@ -411,7 +411,9 @@ app.use(express.static(path.join(__dirname, 'public')));
 const SITE_DEFAULT = {
   phone: '', whatsapp: '', messenger: '', email: '', address: 'თბილისი', hours: 'ყოველდღე 10:00–20:00',
   about: 'სუკულა — პატარა ყვავილების სტუდია თბილისში. ვაგროვებთ სუკულენტებს, კაქტუსებს და სეზონურ ყვავილებს, ვარჩევთ ქოთანს და ვფუთავთ ისე, რომ საჩუქარი მზად იყოს. შენ თავად აწყობ კომპოზიციას — ჩვენ ვზრუნავთ, რომ ცოცხალი და ჯანსაღი ჩაგაბაროთ.',
-  freeFrom: 80
+  freeFrom: 80,
+  // ბანერი კონფიგურატორის ქვეშ
+  bnOn: true, bnTitle: 'ითამაშე და მოიგე დამატებითი ფასდაკლება', bnCta: 'სცადე იღბალი', bnLink: 'game', bnImg: ''
 };
 function siteCfg() {
   const r = db.prepare("SELECT value FROM meta WHERE key = 'site_cfg'").get();
@@ -425,6 +427,11 @@ app.put('/api/admin/site', requireAdmin, (req, res) => {
   for (const k of ['phone', 'whatsapp', 'messenger', 'email', 'address', 'hours']) if (b[k] !== undefined) c[k] = String(b[k]).trim().slice(0, 160);
   if (b.about !== undefined) c.about = String(b.about).trim().slice(0, 2000);
   if (b.freeFrom !== undefined) { const n = Number(b.freeFrom); if (Number.isFinite(n) && n >= 0) c.freeFrom = n; }
+  if (b.bnOn !== undefined) c.bnOn = !!b.bnOn && b.bnOn !== 'false';
+  if (b.bnTitle !== undefined) c.bnTitle = String(b.bnTitle).trim().slice(0, 120);
+  if (b.bnCta !== undefined) c.bnCta = String(b.bnCta).trim().slice(0, 60);
+  if (b.bnLink !== undefined) { const v = String(b.bnLink).trim().slice(0, 300); if (/^(game|discounts|about|plant|pot|pkg)$/.test(v) || /^https?:\/\//i.test(v) || v === '') c.bnLink = v; }
+  if (b.bnImg !== undefined) { const v = String(b.bnImg).trim().slice(0, 500); if (v === '' || /^https?:\/\//i.test(v) || /^\/[\w\-./]+$/.test(v)) c.bnImg = v; }
   db.prepare("INSERT INTO meta (key,value) VALUES ('site_cfg', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(JSON.stringify(c));
   res.json(c);
 });

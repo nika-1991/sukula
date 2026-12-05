@@ -691,6 +691,9 @@ async function loadSite() {
     const [c, f] = await Promise.all([api('/api/admin/site'), api('/api/admin/feedback')]);
     const form = $('siteForm');
     for (const k of ['phone', 'whatsapp', 'messenger', 'email', 'address', 'hours', 'freeFrom', 'about']) form[k].value = c[k] ?? '';
+    const bf = $('bnForm'); bf.bnOn.checked = c.bnOn !== false; bf.bnTitle.value = c.bnTitle || ''; bf.bnCta.value = c.bnCta || ''; bf.bnImg.value = c.bnImg || '';
+    const internal = ['game', 'discounts', 'plant', 'about'].includes(c.bnLink || 'game');
+    bf.bnLinkSel.value = internal ? (c.bnLink || 'game') : 'url'; bf.bnUrl.value = internal ? '' : (c.bnLink || '');
     FB = f.rows; renderFb();
   } catch (e) { if (e.message !== 'auth') toast(e.message); }
 }
@@ -715,5 +718,11 @@ $('siteSave').addEventListener('click', async () => {
   const f = $('siteForm'), body = {};
   for (const k of ['phone', 'whatsapp', 'messenger', 'email', 'address', 'hours', 'freeFrom', 'about']) body[k] = f[k].value;
   try { await api('/api/admin/site', { method: 'PUT', body: JSON.stringify(body) }); toast('შენახულია'); } catch (e) { toast(e.message); }
+});
+$('bnSave').addEventListener('click', async () => {
+  const f = $('bnForm'), sel = f.bnLinkSel.value;
+  if (sel === 'url' && !/^https?:\/\//i.test(f.bnUrl.value.trim())) { toast('ბმული უნდა იწყებოდეს https://-ით'); return; }
+  const body = { bnOn: f.bnOn.checked, bnTitle: f.bnTitle.value, bnCta: f.bnCta.value, bnLink: sel === 'url' ? f.bnUrl.value.trim() : sel, bnImg: f.bnImg.value.trim() };
+  try { await api('/api/admin/site', { method: 'PUT', body: JSON.stringify(body) }); toast('ბანერი შენახულია'); } catch (e) { toast(e.message); }
 });
 document.querySelector('.tab[data-tab="site"]').addEventListener('click', loadSite);

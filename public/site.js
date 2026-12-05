@@ -3,7 +3,7 @@
 (function () {
   const $ = id => document.getElementById(id);
   let SITE = { phone: '', whatsapp: '', messenger: '', email: '', address: 'თბილისი', hours: '', about: 'სუკულა — პატარა ყვავილების სტუდია თბილისში. ვაგროვებთ სუკულენტებს, კაქტუსებს და სეზონურ ყვავილებს, ვარჩევთ ქოთანს და ვფუთავთ ისე, რომ საჩუქარი მზად იყოს.', freeFrom: 80 };
-  fetch('/api/site').then(r => r.ok ? r.json() : null).then(d => { if (d) { SITE = d; syncChat(); const f = document.getElementById('dlFree'); if (f && d.freeFrom) f.textContent = d.freeFrom; } }).catch(() => {});
+  fetch('/api/site').then(r => r.ok ? r.json() : null).then(d => { if (d) { SITE = d; syncChat(); const f = document.getElementById('dlFree'); if (f && d.freeFrom) f.textContent = d.freeFrom; syncBanner(); } }).catch(() => {});
 
   const digits = v => String(v || '').replace(/[^\d+]/g, '');
   const waLink = () => { const d = digits(SITE.whatsapp || SITE.phone).replace(/^\+/, ''); return d ? 'https://wa.me/' + (d.length === 9 ? '995' + d : d) : ''; };
@@ -29,6 +29,23 @@
   $('infoClose').addEventListener('click', close);
   $('infoModal').addEventListener('click', e => { if (e.target.id === 'infoModal') close(); });
   addEventListener('keydown', e => { if (e.key === 'Escape') { close(); closeChat(); } });
+
+  /* ---------- ბანერი (ადმინიდან იცვლება) ---------- */
+  function syncBanner() {
+    const box = $('bnBox'); if (!box) return;
+    box.hidden = SITE.bnOn === false;
+    if (SITE.bnTitle) $('bnTitle').textContent = SITE.bnTitle;
+    if (SITE.bnCta) $('bnCta').textContent = SITE.bnCta;
+    const pic = $('bnPic');
+    if (SITE.bnImg && /^(https?:\/\/|\/)/i.test(SITE.bnImg)) { pic.innerHTML = ''; const im = new Image(); im.alt = ''; im.src = SITE.bnImg; im.onerror = () => { im.remove(); }; pic.appendChild(im); }
+  }
+  { const b = $('bnBtn'); if (b) b.addEventListener('click', () => {
+    const l = (SITE.bnLink || 'game');
+    if (/^https?:\/\//i.test(l)) { window.open(l, '_blank', 'noopener'); return; }
+    if (l === 'discounts' || l === 'about') { const x = document.querySelector(`[data-info="${l}"]`); if (x) x.click(); return; }
+    showTab(['game', 'plant', 'pot', 'pkg'].includes(l) ? l : 'game');
+    const pk = document.querySelector('.picker'); if (pk) pk.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }); }
 
   /* ---------- შიგთავსი ---------- */
   function about() {
