@@ -2559,3 +2559,32 @@ button.of-card{cursor:pointer}
   .spec-row>.pv-info h3{color:#1D3A33!important}
   .spec-row>.pv-info p{color:#4C5F58!important}
 }
+/* იღბალი: მარჯვენა სვეტი გამოკვეთილ პანელად; აქტიური — ერთი ზომა, არააქტიურები — ერთი ზომა */
+@media (min-width:1024px){
+  .panel-game .slots>.game-wheel{background:linear-gradient(180deg,#FFFFFF 0%,#FBF3F4 100%)!important;border:1.5px solid #EBD3D9!important;
+    box-shadow:0 14px 28px -18px rgba(36,52,78,.45),inset 0 1px 0 #fff!important;border-radius:20px!important;margin-left:0!important;margin-right:0!important}
+  .game-wheel .gw-item,.game-wheel .gw-item[data-g="slot"]{transform:scale(.6)!important;opacity:.7!important;filter:grayscale(.35)!important;
+    transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s,filter .3s!important}
+  .game-wheel .gw-item.active,.game-wheel .gw-item.active[data-g="slot"]{transform:scale(1)!important;opacity:1!important;filter:none!important}
+  .game-wheel .gw-item{height:120px!important}
+  .game-wheel .gw-item .mg-ico{width:86px!important;height:86px!important;font-size:42px!important}
+  .game-wheel .gw-item .spin-face{width:96px!important;height:86px!important}
+  .game-wheel .gw-item .mini-game,.game-wheel .gw-item .spin-btn{width:110px;gap:6px!important}
+  .game-wheel .gw-item .mg-lbl,.game-wheel .gw-item .spin-btn .spin-lbl{font-size:13px!important;max-width:110px!important;min-height:2.3em;display:flex;align-items:flex-start;justify-content:center}
+  /* დაბალი ბარათები — მეტი ეტევა */
+  .slots{--item-h:124px!important;--thumb-h:66px!important}
+  .pick-grid .opt-thumb{height:68px!important}
+  .pick-grid .opt{min-height:0!important}
+}
+@media (min-width:1024px){
+  .spec-row>.pv-info{background:#D6E5D3!important}
+  .spec-row>.pv-info::before{background:rgba(96,150,118,.6)!important}
+  .spec-row>.pv-info p{color:#3F5A4E!important}
+}
+@media (min-width:1024px){
+  .pick-grid{grid-auto-rows:auto!important;align-items:start!important}
+  .pick-grid .opt{height:auto!important;aspect-ratio:auto!important;padding-bottom:10px!important}
+  .pick-grid .opt .opt-price,.pick-grid .opt .price{margin-top:4px!important}
+  .game-wheel .gw-item,.game-wheel .gw-item[data-g="slot"]{transform:scale(.72)!important}
+  .game-wheel .gw-item.active,.game-wheel .gw-item.active[data-g="slot"]{transform:scale(1)!important}
+}
