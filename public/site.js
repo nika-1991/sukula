@@ -262,14 +262,15 @@
     const dots = $('pvDots');
     if (dots) dots.innerHTML = list.slice(0, 12).map((p, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('');
     if (art && !art.innerHTML) fillArt();
-    const cur = !state.pot ? 'pot' : !state.plant ? 'plant' : 'extra';
+    const cur = !state.pot ? 'pot' : !state.plant ? 'plant' : !state.pkg ? 'pkg' : 'extra';
     document.querySelectorAll('#howto li').forEach(li => {
       const s2 = li.dataset.step;
-      li.classList.toggle('done', (s2 === 'plant' && !!state.plant) || (s2 === 'pot' && !!state.pot));
+      li.classList.toggle('done', (s2 === 'plant' && !!state.plant) || (s2 === 'pot' && !!state.pot) || (s2 === 'pkg' && !!state.pkg) || (s2 === 'extra' && !!(state.extras && state.extras.length)));
       li.classList.toggle('cur', s2 === cur);
     });
   }
-  document.querySelectorAll('#howto li').forEach(li => li.addEventListener('click', () => showTab(li.dataset.step === 'extra' ? (state.pkg ? 'extra' : 'pkg') : li.dataset.step)));
+  document.querySelectorAll('#howto li').forEach(li => li.addEventListener('click', () => showTab(li.dataset.step)));
+  const hg = $('howtoGame'); if (hg) { const go = () => showTab('game'); hg.addEventListener('click', go); hg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); }
   const _rp = renderPreview;
   renderPreview = function (a) { _rp(a); syncSide(); };
   syncSide();
@@ -302,6 +303,6 @@
   // ფორმის სიმაღლე: ფასის ბარათის შუამდე
   const fitBlob = () => { const b = document.querySelector('.buy'), g = document.querySelector('.gblob'); if (!b || !g || innerWidth < 1024) return;
     const r = b.getBoundingClientRect(), R = document.documentElement.style;
-    R.setProperty('--blob-h', Math.round(r.bottom + scrollY + 12) + 'px'); const pk = document.querySelector('.picker'); R.setProperty('--blob-w', Math.round(pk ? pk.getBoundingClientRect().left - 14 : r.right + 40) + 'px'); };
+    R.setProperty('--blob-h', Math.round(r.bottom + scrollY + 16) + 'px'); const pk = document.querySelector('.picker'); const sn = document.querySelector('.snav'); if (pk && sn) { const ml = parseFloat(getComputedStyle(sn).marginLeft) || 0; R.setProperty('--nav-ml', Math.max(0, Math.round(ml + pk.getBoundingClientRect().left - sn.getBoundingClientRect().left)) + 'px'); } R.setProperty('--blob-w', Math.round(pk ? pk.getBoundingClientRect().left - 14 : r.right + 40) + 'px'); };
   addEventListener('resize', fitBlob); setTimeout(fitBlob, 50); setTimeout(fitBlob, 600);
 })();
