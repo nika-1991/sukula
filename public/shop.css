@@ -2340,3 +2340,7 @@ button.of-card{cursor:pointer}
   .buy .fav-btn{margin-left:auto!important}
   .picker>.tabs .tab-game{order:-1}
 }
+@media (min-width:1024px){
+  .spec-body>.viewer .welcome .w-h{color:var(--nv)!important}
+  .spec-body>.viewer .welcome .w-sub{color:#5E6478!important}
+}
