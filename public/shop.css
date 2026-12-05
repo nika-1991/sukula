@@ -2641,3 +2641,8 @@ button.of-card{cursor:pointer}
   .panel-game .slots>.game-wheel .gw-item.active .spin-face{width:80px!important;height:74px!important}
   .panel-game .slots>.game-wheel .gw-item.active .mg-lbl,.panel-game .slots>.game-wheel .gw-item.active .spin-btn .spin-lbl{font-size:12.5px!important}
 }
+/* იღბლის ზოლი — თეთრი, ამოწეული ღილაკივით */
+@media (min-width:1024px){
+  .panel-game .slots>.game-wheel{background:linear-gradient(180deg,#FFFFFF 0%,#FAFCFA 60%,#F2F6F3 100%)!important;border:1px solid rgba(255,255,255,.9)!important;
+    box-shadow:0 22px 40px -16px rgba(30,60,45,.38),0 6px 14px -6px rgba(30,60,45,.18),0 1px 2px rgba(0,0,0,.06),inset 0 2px 0 #fff,inset 0 -4px 8px rgba(30,60,45,.06)!important}
+}
