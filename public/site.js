@@ -3,7 +3,7 @@
 (function () {
   const $ = id => document.getElementById(id);
   let SITE = { phone: '', whatsapp: '', messenger: '', email: '', address: 'თბილისი', hours: '', about: 'სუკულა — პატარა ყვავილების სტუდია თბილისში. ვაგროვებთ სუკულენტებს, კაქტუსებს და სეზონურ ყვავილებს, ვარჩევთ ქოთანს და ვფუთავთ ისე, რომ საჩუქარი მზად იყოს.', freeFrom: 80 };
-  fetch('/api/site').then(r => r.ok ? r.json() : null).then(d => { if (d) { SITE = d; syncChat(); } }).catch(() => {});
+  fetch('/api/site').then(r => r.ok ? r.json() : null).then(d => { if (d) { SITE = d; syncChat(); const f = document.getElementById('dlFree'); if (f && d.freeFrom) f.textContent = d.freeFrom; } }).catch(() => {});
 
   const digits = v => String(v || '').replace(/[^\d+]/g, '');
   const waLink = () => { const d = digits(SITE.whatsapp || SITE.phone).replace(/^\+/, ''); return d ? 'https://wa.me/' + (d.length === 9 ? '995' + d : d) : ''; };
@@ -262,14 +262,9 @@
     const dots = $('pvDots');
     if (dots) dots.innerHTML = list.slice(0, 12).map((p, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('');
     if (art && !art.innerHTML) fillArt();
-    const cur = !state.pot ? 'pot' : !state.plant ? 'plant' : !state.pkg ? 'pkg' : 'extra';
-    document.querySelectorAll('#howto li').forEach(li => {
-      const s2 = li.dataset.step;
-      li.classList.toggle('done', (s2 === 'plant' && !!state.plant) || (s2 === 'pot' && !!state.pot) || (s2 === 'pkg' && !!state.pkg) || (s2 === 'extra' && !!(state.extras && state.extras.length)));
-      li.classList.toggle('cur', s2 === cur);
-    });
   }
-  document.querySelectorAll('#howto li').forEach(li => li.addEventListener('click', () => showTab(li.dataset.step)));
+  document.querySelectorAll('#howto li').forEach(li => li.addEventListener('click', () => { if (li.dataset.step === 'cart') { const a = $('addBtn'); if (a) { a.classList.remove('nudge'); void a.offsetWidth; a.classList.add('nudge'); a.focus(); } } else showTab(li.dataset.step); }));
+  const dlf = $('dlFree'); if (dlf) dlf.textContent = SITE.freeFrom;
   const hg = $('howtoGame'); if (hg) { const go = () => showTab('game'); hg.addEventListener('click', go); hg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); }
   const _rp = renderPreview;
   renderPreview = function (a) { _rp(a); syncSide(); };
