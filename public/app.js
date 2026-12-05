@@ -454,6 +454,19 @@ async function expandViewer() {
 async function collapseViewer() {
   const v = $('viewer'), box = v.closest('.specimen');
   if (!viewerPh) return;
+  if (vaseFx) {
+    /* დესკტოპი: დიდი შედეგი ადგილზე ქრება და პრევიუში ნაზად ჩნდება — არსად არ დაფრინავს */
+    v.style.setProperty('transition', 'opacity .4s ease, transform .4s ease', 'important');
+    v.style.setProperty('opacity', '0', 'important'); v.style.setProperty('transform', 'scale(.97)', 'important');
+    const f = vaseFx; vaseFx = null; f.classList.remove('on'); document.body.classList.remove('vase-spin');
+    await sleep(420);
+    v.classList.remove('grow'); v.removeAttribute('style'); viewerPh.remove(); viewerPh = null;
+    v.style.opacity = '0'; v.style.transform = 'scale(.97)'; void v.offsetWidth;
+    v.style.transition = 'opacity .45s ease, transform .45s cubic-bezier(.2,.8,.2,1)'; v.style.opacity = '1'; v.style.transform = 'none';
+    setTimeout(() => f.remove(), 450);
+    await sleep(470); v.removeAttribute('style');
+    return;
+  }
   const pr = viewerPh.getBoundingClientRect(), br = box.getBoundingClientRect();
   const back = { left: (pr.left - br.left) + 'px', top: (pr.top - br.top) + 'px', width: pr.width + 'px', height: pr.height + 'px' };
   for (const k in back) v.style.setProperty(k, back[k], vaseFx ? 'important' : '');
