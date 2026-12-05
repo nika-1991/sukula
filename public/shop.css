@@ -1995,3 +1995,142 @@ button.of-card{cursor:pointer}
   .note-box{color:rgba(255,255,255,.88)}.note-box em{color:rgba(255,255,255,.6)}
 }
 @media (max-width:1023px){main>.builder{min-width:0;max-width:100%;width:100%}main{min-width:0}}
+
+/* ══════════ რეფერენსის კომპოზიცია: მუქი მწვანე ორგანული ფორმა მარცხნივ ══════════ */
+.gblob{display:none}
+@media (min-width:1024px){
+  .gblob{display:block;position:absolute;z-index:0;left:0;top:0;width:calc(clamp(24px,3vw,56px) + clamp(380px,30vw,520px) + 70px);height:min(820px,calc(100vh - 20px));
+    background:radial-gradient(ellipse 80% 70% at 35% 35%,#1F6045 0%,#164A33 50%,#123D2B 100%);
+    border-radius:0 0 46% 0/0 0 24% 0;clip-path:path('M0 0 H 999 V 999 H 0 Z');pointer-events:none}
+  .gblob::after{content:"";position:absolute;right:-60px;top:0;width:180px;height:62%;background:inherit;border-radius:0 0 60% 40%/0 0 30% 70%}
+  .gblob{-webkit-mask:none;mask:none;border-bottom-right-radius:58% 38%}
+  header,main,footer{position:relative;z-index:1}
+  /* პრევიუ — ჩარჩოს გარეშე, პირდაპირ ფორმაზე */
+  .specimen{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0 6px!important}
+  .viewer{background:transparent!important;box-shadow:none!important}
+  .viewer::before{display:none!important}
+  .viewer:not(.grow){border-radius:0!important}
+  .viewer.grow{background:#164A33!important;border-radius:24px!important}
+  #previewWrap{height:76%!important;width:84%!important;margin-bottom:13%!important}
+  .viewer::after{width:64%!important;height:19%!important;opacity:.97}
+  .viewer.empty .welcome .w-h{color:#fff!important}.viewer.empty .welcome .w-sub{color:rgba(255,255,255,.75)!important}
+  .viewer.empty #previewWrap{margin-bottom:0!important}
+  .pv-stock{top:6px!important;bottom:auto!important;left:6px!important}
+  .pv-360{top:0!important;bottom:auto!important;right:6px!important;background:transparent!important;color:#fff!important;box-shadow:none!important;width:64px!important;height:64px!important}
+  .pv-360 b{font-size:18px!important}
+  .pv-360 svg{width:42px!important;height:12px!important}
+  .pv-nav{background:rgba(255,255,255,.16)!important;color:#fff!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:none!important}
+  .pv-nav:hover{background:rgba(255,255,255,.28)!important}
+  .pv-dots i{background:rgba(255,255,255,.4)!important;box-shadow:none!important}.pv-dots i.on{background:#fff!important}
+  .pv-info h3{color:#fff!important}.pv-info p{color:rgba(232,242,235,.78)!important}
+  .perks{display:none!important}
+  /* ფასის ბარათი — ნახევრად გამჭვირვალე, ქვემოთ */
+  .buy{background:rgba(255,254,250,.9)!important;border-radius:26px!important;padding:12px 12px 12px 22px!important;margin-top:6px!important;box-shadow:0 18px 36px -18px rgba(0,0,0,.45)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .old-total{order:2}
+  .price-wrap{display:flex!important;flex-direction:row-reverse!important;align-items:baseline;gap:10px}
+  .price-wrap .old-total{font-size:17px;margin:0}
+  .pqty{background:#F4F1EA!important;box-shadow:none!important}
+  /* მარჯვენა მხარე: კონფიგურატორი + ცალკე ინსტრუქცია, ქვემოთ ბანერი და სერვისები */
+  .picker{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;column-gap:18px!important}
+  .picker>.tabs,.picker>.tab-panels{background:rgba(255,254,250,.78);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  .picker>.tabs{margin:0!important;padding:16px 16px 12px!important;border-radius:28px 28px 0 0!important;border:1px solid rgba(255,255,255,.9);border-bottom:0}
+  .picker>.tab-panels{padding:2px 16px 16px!important;border-radius:0 0 28px 28px!important;border:1px solid rgba(255,255,255,.9);border-top:0;box-shadow:0 30px 60px -40px rgba(60,50,40,.5)}
+  .howto{align-self:stretch!important;margin-bottom:0;background:rgba(255,248,248,.85)!important;border-color:#F6E3E6!important;max-height:440px}
+  .howto li b{background:#fff!important;box-shadow:0 0 0 2px #F2C7CE;color:#C76A7A!important}
+  .howto li.cur b{background:var(--g1)!important;color:#fff!important;box-shadow:none}
+  .services{grid-template-columns:repeat(4,minmax(0,1fr));gap:0!important;margin-top:12px!important;padding:10px 6px;border-radius:22px;background:rgba(255,254,250,.86);border:1px solid #EEE8DC;flex:none}
+  .services>div{background:transparent!important;border:0!important;box-shadow:none!important;padding:6px 12px!important;border-radius:0!important}
+  .services>div+div{border-left:1px solid #ECE6DA!important}
+  .services svg{width:34px!important;height:34px!important;padding:7px!important}
+  .services small{display:none}
+  .promo{margin-top:14px!important}
+  .picker[data-tab=game] .services{display:none}
+}
+@media (min-width:1024px){
+  .gblob{background:none!important;border-radius:0!important;width:calc(clamp(24px,3vw,56px) + clamp(380px,30vw,520px) + 60px)!important}
+  .gblob::after{display:none!important}
+  .gblob::before{content:"";position:absolute;inset:0;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.35' r='.8'%3E%3Cstop offset='0' stop-color='%23226A4C'/%3E%3Cstop offset='.55' stop-color='%23164A33'/%3E%3Cstop offset='1' stop-color='%23113A28'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M0 0H62C57 7 63 14 80 19C99 25 101 52 97 72C93 92 75 99 46 100H0Z' fill='url(%23g)'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+}
+@media (min-width:1024px){.pv-360{top:72px!important;right:2px!important}}
+
+/* ══════════ სურათის ფერები და მოხაზულობა: მუქი ლურჯი + ვარდისფერი + ნაზი ფონი ══════════ */
+@media (min-width:1024px){
+  :root{--nv:#1F2D4D;--nv2:#2A3B60;--pk:#E2557F;--pk2:#C9406B;--pkl:#F6D3DB;--blsh:#FBF1F1}
+  body{background:radial-gradient(ellipse 70% 60% at 60% 30%,#FFF9F8 0%,#FBEFEF 55%,#F6E4E5 100%) fixed!important;background-color:var(--blsh)!important;color:#1E2433}
+  .bl1{background:#F5B9C6!important;opacity:.5!important}.bl2{background:#F8DDE2!important;opacity:.6!important}
+  .dl{opacity:.35!important}
+  /* ფორმა — სურათივით: ზემოთ ვიწრო, შუაში დიდი ამობურცვა, ქვემოთ მრგვალი */
+  .gblob{width:calc(clamp(24px,3vw,56px) + clamp(380px,30vw,520px) + 90px)!important;height:min(800px,calc(100vh - 30px))!important}
+  .gblob::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.4' cy='.4' r='.75'%3E%3Cstop offset='0' stop-color='%232B3C62'/%3E%3Cstop offset='.6' stop-color='%23213152'/%3E%3Cstop offset='1' stop-color='%231B2744'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M0 0H70C63 5 68 11 83 17C98 24 100 48 99 68C98 87 93 95 79 97.5C58 100 30 96 0 99Z' fill='url(%23g)'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat!important}
+  /* თავი */
+  .snav-i .tl{color:#1E2433}
+  .snav-i.on .tl::after{background:var(--pk)!important;width:26px!important;height:2.5px!important}
+  .hic-user{background:var(--nv)!important}
+  .hcnt,.cart-cnt{background:var(--pk)!important}
+  /* პრევიუ */
+  .viewer.grow{background:var(--nv)!important}
+  .viewer::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23E9D3D4'/%3E%3Cstop offset='.4' stop-color='%23FBF0F0'/%3E%3Cstop offset='.75' stop-color='%23F3E1E2'/%3E%3Cstop offset='1' stop-color='%23DFC5C7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 16h200v64H0z' fill='url(%23a)'/%3E%3Cellipse cx='100' cy='16' rx='100' ry='16' fill='%23FCF3F3' stroke='%23EAD6D7'/%3E%3C/svg%3E") center/100% 100% no-repeat!important}
+  .pv-stock{background:rgba(255,255,255,.18)!important;color:#fff!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:none!important}
+  .pv-stock::before{background:#4CD38A!important}
+  .buy{background:rgba(255,250,250,.82)!important;border:1px solid rgba(255,255,255,.95)}
+  .price-wrap .num{color:#1E2433!important}
+  .add-btn{background:linear-gradient(135deg,#E8638C,var(--pk) 50%,var(--pk2))!important;box-shadow:0 14px 26px -12px rgba(226,85,127,.75)!important}
+  .add-btn:hover{filter:brightness(1.05)}
+  .fav-btn{background:#fff!important;box-shadow:inset 0 0 0 1px #F0DCDF!important}
+  .fav-btn.on{color:var(--pk)!important}.fav-btn.on svg path{fill:var(--pk)!important}
+  .pqty{background:#FBF1F1!important}
+  /* კონფიგურატორი */
+  .picker>.tabs,.picker>.tab-panels{background:rgba(255,250,250,.72)!important;border-color:rgba(255,255,255,.95)!important}
+  .tab,.tab-game{background:#FBEFEF!important;box-shadow:inset 0 0 0 1px #F3DFE1!important;color:#1E2433!important}
+  .tab:hover{background:#F8E6E8!important}
+  .tab.on,.tab-game.on{background:var(--nv)!important;color:#fff!important;box-shadow:0 10px 20px -10px rgba(31,45,77,.7)!important}
+  .tab .tcount{background:var(--pk)!important}
+  .gcard,.panel-game .reel .opt{background:#FFFCFC!important;border:1px solid #F5E6E7!important;border-radius:20px!important}
+  .gcard .opt-thumb,.panel-game .reel .opt .opt-thumb{background:#FBF2F2!important;border-radius:14px!important}
+  .gcard:hover{box-shadow:0 18px 28px -18px rgba(150,60,80,.4)!important}
+  .gcard.sel,.panel-game .reel .opt.sel{background:#FFF4F6!important;border-color:var(--pk)!important;box-shadow:0 0 0 2px var(--pk),0 16px 26px -16px rgba(226,85,127,.45)!important}
+  .gcard .check-mark,.panel-game .reel .opt .check-mark{background:var(--pk)!important;color:#fff!important}
+  .gcard .opt-price b.new{color:var(--pk2)!important}
+  .xcard .opt-price{color:var(--pk2)!important}
+  .note-box textarea:focus{outline-color:rgba(226,85,127,.35)!important;border-color:var(--pk)!important}
+  /* ინსტრუქცია — ვარდისფერი პანელი */
+  .howto{background:linear-gradient(180deg,#FDF2F4,#FBE7EB)!important;border:1px solid #F7DDE2!important}
+  .howto h4 svg{color:var(--pk2)!important}
+  .howto li b{background:#fff!important;color:var(--pk2)!important;box-shadow:0 0 0 2px #F2B9C6!important}
+  .howto li.cur{background:rgba(255,255,255,.7)!important}
+  .howto li.cur b{background:var(--pk)!important;color:#fff!important;box-shadow:none!important}
+  .howto li.done b{background:var(--pkl)!important;color:var(--pk2)!important;box-shadow:none!important}
+  .howto-art{stroke:#E7AEBB}
+  /* ბანერი — მუქი ლურჯი, ვარდისფერი საჩუქარი */
+  .promo{background:linear-gradient(100deg,var(--nv) 0%,var(--nv2) 55%,#3A4A70 100%)!important;box-shadow:0 18px 32px -18px rgba(31,45,77,.7)!important}
+  .promo-txt h4{color:#fff}.promo-txt h4 span{color:#F4A9BC!important}
+  .promo-btn{border-color:rgba(255,255,255,.55)!important}
+  /* სერვისები */
+  .services{background:rgba(255,250,250,.85)!important;border-color:#F3E3E5!important}
+  .services>div+div{border-left-color:#F1DFE1!important}
+  .services svg{background:transparent!important;color:var(--nv)!important;padding:4px!important}
+  .services b{color:#1E2433!important}
+  /* ღილაკები/ფანჯრები */
+  .chat-fab{background:var(--nv)!important}
+  .edge{background:rgba(255,250,250,.95)!important;border-color:#F3E3E5!important}
+  .edge-tab{background:#FBEFEF!important}
+  .info-head{background:linear-gradient(135deg,var(--nv),var(--nv2))!important}
+  .inf-btn{background:var(--nv)}
+  .pt{background:linear-gradient(135deg,#F8C2CF,#EC8BA5)!important;opacity:.85!important}
+}
+@media (min-width:1024px){.gblob{height:calc(var(--blob-h,860px))!important}}
+@media (min-width:1024px){
+  .picker>.tabs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
+  .picker>.tabs::-webkit-scrollbar{display:none}
+}
+@media (min-width:1024px) and (max-width:1499px){
+  .tab,.tab-game{padding:9px 13px!important;font-size:13.5px!important;gap:6px!important}
+  .tab::before{width:16px;height:16px}
+  .promo{height:104px!important}
+  .promo-txt h4{font-size:17px!important}
+  .promo-gift{width:86px!important;height:74px!important}
+  .promo-art{width:100px!important}
+  .howto{width:auto}
+  .picker{grid-template-columns:minmax(0,1fr) 190px!important}
+}

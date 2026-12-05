@@ -299,4 +299,8 @@
   /* მისალოცი ტექსტი */
   const ni = $('noteIn'); if (ni) ni.addEventListener('input', () => { state.note = ni.value.slice(0, 300); });
   syncFav();
+  // ფორმის სიმაღლე: ფასის ბარათის შუამდე
+  const fitBlob = () => { const b = document.querySelector('.buy'), g = document.querySelector('.gblob'); if (!b || !g || innerWidth < 1024) return;
+    const r = b.getBoundingClientRect(); document.documentElement.style.setProperty('--blob-h', Math.round(r.top + scrollY + r.height * 0.5) + 'px'); };
+  addEventListener('resize', fitBlob); setTimeout(fitBlob, 50); setTimeout(fitBlob, 600);
 })();
