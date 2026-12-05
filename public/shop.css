@@ -2466,3 +2466,41 @@ button.of-card{cursor:pointer}
 /* იღბლის ტაბზეც იგივე სვეტები — „როგორ შევქმნათ“ არ გაიწელოს */
 @media (min-width:1024px){ .picker[data-tab=game]{grid-template-columns:minmax(0,1fr) 210px!important} }
 @media (min-width:1024px) and (max-width:1499px){ .picker[data-tab=game]{grid-template-columns:minmax(0,1fr) 190px!important} }
+/* იღბალი: მთელი ლარნაკი იბუნდება, 3-2-1 და შედეგი მთელ ლარნაკზე */
+@media (min-width:1024px){
+  .vase-fx{position:absolute;z-index:19;pointer-events:none;opacity:0;transition:opacity .45s ease;
+    background:rgba(20,30,52,.55);-webkit-backdrop-filter:blur(14px) saturate(.8);backdrop-filter:blur(14px) saturate(.8);
+    -webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+  .vase-fx.on{opacity:1}
+  body.vase-spin .spec-body>.viewer.grow{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important}
+  body.vase-spin .viewer.grow #previewWrap{width:88%;height:92%}
+  body.vase-spin .viewer.counting #previewWrap{opacity:.25}
+  body.vase-spin .viewer.grow .cd-num{font-size:150px;color:#fff;text-shadow:0 10px 40px rgba(224,69,123,.55)}
+  body.vase-spin .viewer.grow .cd-msg{font-size:20px;color:#FFD3E2}
+  body.vase-spin .viewer.grow .welcome .w-h{color:#fff}
+  body.vase-spin .viewer.grow .welcome .w-sub{color:#E6E9F2}
+}
+/* მარჯვენა პანელი თეთრ ფონზე, რომ გამოიკვეთოს */
+@media (min-width:1024px){
+  .picker{background:#fff!important;border:1px solid #F1E3E6!important;box-shadow:0 22px 50px -30px rgba(36,52,78,.35)!important}
+  .picker .opt{background:#FFFBFB!important;border-color:#F3E6E8!important}
+}
+/* ღილაკები ეკრანის მარჯვენა კიდეზე, ვერტიკალურად */
+@media (min-width:1024px){
+  .vbar{left:auto!important;right:0!important;bottom:auto!important;top:50%!important;transform:translateY(-50%);flex-direction:column!important;align-items:flex-end!important;gap:6px!important}
+  .vb-i{flex-direction:row-reverse;height:54px!important;min-width:0!important;width:auto;padding:0 13px!important;border-radius:14px 0 0 14px!important;
+    box-shadow:-6px 0 20px -6px rgba(30,44,71,.45),inset 1px 0 0 rgba(255,255,255,.12)!important;
+    transition:padding .35s cubic-bezier(.2,.8,.2,1),background .3s,box-shadow .3s!important}
+  .vb-i::before{left:0;top:50%;width:3px!important;height:0;border-radius:0 3px 3px 0;transform:translateY(-50%);transition:height .4s cubic-bezier(.2,.8,.2,1)}
+  .vb-i:hover,.vb-i:focus-visible{height:54px!important;padding:0 16px 0 18px!important}
+  .vb-i:hover::before,.vb-i:focus-visible::before{width:3px!important;height:calc(100% - 20px)}
+  .vb-i:hover span,.vb-i:focus-visible span{margin-left:0!important;margin-right:12px;transform:none}
+  .vb-i span{transform:translateX(8px)}
+  .chat-pop{bottom:auto!important;top:50%!important;right:72px!important;transform:translateY(-50%)}
+}
+@media (min-width:1024px){
+  body.vase-spin .specimen,body.vase-spin .spec-body,body.vase-spin .stage{overflow:visible!important;contain:none!important}
+  .vb-i{padding:0 10px!important;height:50px!important}
+  .vb-i svg,.vb-i:first-child svg{width:22px!important;height:22px!important}
+  .vb-i:hover,.vb-i:focus-visible{height:50px!important;padding:0 14px 0 18px!important}
+}

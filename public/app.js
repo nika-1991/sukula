@@ -413,8 +413,32 @@ function countdown(total) {
 /* ---------- თამაშისას პრევიუს ფანჯარა იზრდება მთელ ზედა ბლოკზე, მერე ბრუნდება ---------- */
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let viewerPh = null;
+let vaseFx = null;
 async function expandViewer() {
   const v = $('viewer'), box = $('specimen') || v.closest('.specimen');
+  const gb = innerWidth >= 1024 && document.querySelector('.gblob');
+  if (gb) {
+    /* დესკტოპი: მთელი ლარნაკი იბუნდება, რიცხვები და შედეგი მთელ ლარნაკზე */
+    const gr = gb.getBoundingClientRect(), br0 = box.getBoundingClientRect();
+    const mask = getComputedStyle(gb, '::before').backgroundImage;
+    vaseFx = document.createElement('div'); vaseFx.className = 'vase-fx';
+    Object.assign(vaseFx.style, { left: (gr.left - br0.left) + 'px', top: (gr.top - br0.top) + 'px', width: gr.width + 'px', height: gr.height + 'px' });
+    if (mask && mask !== 'none') { vaseFx.style.webkitMaskImage = mask; vaseFx.style.maskImage = mask; }
+    box.appendChild(vaseFx); void vaseFx.offsetWidth; vaseFx.classList.add('on');
+    document.body.classList.add('vase-spin');
+    const vr = v.getBoundingClientRect();
+    viewerPh = document.createElement('div'); viewerPh.className = 'viewer-ph';
+    viewerPh.style.width = vr.width + 'px'; viewerPh.style.height = vr.height + 'px';
+    v.parentNode.insertBefore(viewerPh, v);
+    Object.assign(v.style, { position: 'absolute', zIndex: 20, margin: 0,
+      left: (vr.left - br0.left) + 'px', top: (vr.top - br0.top) + 'px', width: vr.width + 'px', height: vr.height + 'px' });
+    void v.offsetWidth; v.classList.add('grow');
+    const tg = { left: (gr.left - br0.left + gr.width * .04) + 'px', top: (gr.top - br0.top + gr.height * .1) + 'px',
+      width: (gr.width * .84) + 'px', height: (gr.height * .78) + 'px', 'max-width': 'none', 'max-height': 'none' };
+    for (const k in tg) v.style.setProperty(k, tg[k], 'important');
+    await sleep(480);
+    return;
+  }
   const vr = v.getBoundingClientRect(), br = box.getBoundingClientRect();
   viewerPh = document.createElement('div');
   viewerPh.className = 'viewer-ph';
@@ -431,11 +455,13 @@ async function collapseViewer() {
   const v = $('viewer'), box = v.closest('.specimen');
   if (!viewerPh) return;
   const pr = viewerPh.getBoundingClientRect(), br = box.getBoundingClientRect();
-  Object.assign(v.style, { left: (pr.left - br.left) + 'px', top: (pr.top - br.top) + 'px', width: pr.width + 'px', height: pr.height + 'px' });
+  const back = { left: (pr.left - br.left) + 'px', top: (pr.top - br.top) + 'px', width: pr.width + 'px', height: pr.height + 'px' };
+  for (const k in back) v.style.setProperty(k, back[k], vaseFx ? 'important' : '');
   await sleep(480);
   v.classList.remove('grow');
   v.removeAttribute('style');
   viewerPh.remove(); viewerPh = null;
+  if (vaseFx) { const f = vaseFx; vaseFx = null; f.classList.remove('on'); document.body.classList.remove('vase-spin'); setTimeout(() => f.remove(), 450); }
 }
 
 $('spinBtn').addEventListener('click', async () => {
