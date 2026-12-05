@@ -2439,3 +2439,10 @@ button.of-card{cursor:pointer}
   .vb-i .vb-2l b{display:block;font-size:13.5px;font-weight:700;color:#1E2433}
   .vb-i:hover .vb-2l,.vb-i:focus-visible .vb-2l{max-width:200px}
 }
+/* იქონები ეკრანის ქვედა ჩარჩოზე მიბჯენილი, ოთხკუთხა */
+@media (min-width:1024px){
+  .vbar{bottom:0!important;gap:6px!important;align-items:flex-end}
+  .vb-i{height:60px!important;border-radius:12px 12px 0 0!important;border-bottom:0!important;padding:0 18px!important;box-shadow:0 -4px 18px rgba(30,44,71,.10)!important}
+  .vb-i:hover,.vb-i:focus-visible{transform:none!important;height:68px!important;box-shadow:0 -8px 24px rgba(30,44,71,.16)!important}
+  .vb-i{transition:height .35s cubic-bezier(.2,.8,.2,1),background .3s,box-shadow .3s!important}
+}
