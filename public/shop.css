@@ -2504,3 +2504,13 @@ button.of-card{cursor:pointer}
   .vb-i svg,.vb-i:first-child svg{width:22px!important;height:22px!important}
   .vb-i:hover,.vb-i:focus-visible{height:50px!important;padding:0 14px 0 18px!important}
 }
+/* პანელი, „როგორ შევქმნათ“ და ბანერი — ცალ-ცალკე ჩარჩოებში */
+@media (min-width:1024px){
+  .picker{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important;row-gap:16px!important;column-gap:16px!important}
+  .picker::before{content:"";grid-column:1;grid-row:1/3;z-index:0;background:#fff;border:1px solid #F1E3E6;border-radius:22px;box-shadow:0 22px 50px -30px rgba(36,52,78,.35);pointer-events:none}
+  .picker>.tabs,.picker>.tab-panels{position:relative;z-index:1;grid-column:1}
+  .picker>.tabs{grid-row:1;padding:16px 16px 4px!important}
+  .picker>.tab-panels{grid-row:2;margin-top:-16px;padding:12px 16px 16px!important}
+  .picker>.howto{border-radius:22px!important;box-shadow:0 22px 50px -30px rgba(36,52,78,.3)!important}
+}
+@media (min-width:1024px){ .spec-body>.buy,.specimen .buy{width:calc(var(--blob-w,600px)*.6)!important;max-width:calc(var(--blob-w,600px)*.6)!important} }
