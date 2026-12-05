@@ -301,8 +301,12 @@
   const ni = $('noteIn'); if (ni) ni.addEventListener('input', () => { state.note = ni.value.slice(0, 300); });
   syncFav();
   // ფორმის სიმაღლე: ფასის ბარათის შუამდე
-  const fitBlob = () => { const b = document.querySelector('.buy'), g = document.querySelector('.gblob'); if (!b || !g || innerWidth < 1024) return;
-    const r = b.getBoundingClientRect(), R = document.documentElement.style;
-    R.setProperty('--blob-h', Math.round(r.bottom + scrollY + 16) + 'px'); const pk = document.querySelector('.picker'); const sn = document.querySelector('.snav'); if (pk && sn) { const ml = parseFloat(getComputedStyle(sn).marginLeft) || 0; R.setProperty('--nav-ml', Math.max(0, Math.round(ml + pk.getBoundingClientRect().left - sn.getBoundingClientRect().left)) + 'px'); } R.setProperty('--blob-w', Math.round(pk ? pk.getBoundingClientRect().left - 14 : r.right + 40) + 'px'); };
+  // ლარნაკი: სიმაღლე = სიგანე × 1.22 (როგორც ნიმუშზე), კონტენტი ამ სიმაღლეში ეტევა
+  const fitBlob = () => { const g = document.querySelector('.gblob'), sp = document.querySelector('.specimen'), pk = document.querySelector('.picker'); if (!g || !sp || !pk || innerWidth < 1024) return;
+    const R = document.documentElement.style, sn = document.querySelector('.snav');
+    if (sn) { const ml = parseFloat(getComputedStyle(sn).marginLeft) || 0; R.setProperty('--nav-ml', Math.max(0, Math.round(ml + pk.getBoundingClientRect().left - sn.getBoundingClientRect().left)) + 'px'); }
+    const w = Math.round(pk.getBoundingClientRect().left - 14), top = sp.getBoundingClientRect().top + scrollY;
+    const h = Math.max(Math.round(Math.min(w * 1.42, innerHeight - 40)), Math.round(top + 470));
+    R.setProperty('--blob-w', w + 'px'); R.setProperty('--blob-h', h + 'px'); R.setProperty('--spec-h', Math.round(h - top - 26) + 'px'); };
   addEventListener('resize', fitBlob); setTimeout(fitBlob, 50); setTimeout(fitBlob, 600);
 })();
