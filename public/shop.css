@@ -2181,3 +2181,9 @@ button.of-card{cursor:pointer}
   .edge-fb::before{display:none}
   .edge-ph{width:44px!important;height:48px!important}
 }
+
+/* ლურჯი ფორმა — ზუსტად სურათის კონტურით (ავტომატურად ამოღებული და გაგლუვებული) */
+@media (min-width:1024px){
+  .gblob{width:var(--blob-w,620px)!important;height:var(--blob-h,760px)!important}
+  .gblob::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 625 753' preserveAspectRatio='none'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.42' cy='.42' r='.72'%3E%3Cstop offset='0' stop-color='%232C3E5C'/%3E%3Cstop offset='.6' stop-color='%2324344E'/%3E%3Cstop offset='1' stop-color='%231C2A42'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M0 0L434 0C505.2 3.7 425.7 13.3 427 22C428.3 30.7 433.5 42.3 442 52C450.5 61.7 463.5 71.8 478 80C492.5 88.2 514.0 93.7 529 101C544.0 108.3 556.7 114.2 568 124C579.3 133.8 589.2 147.3 597 160C604.8 172.7 611.0 186.3 615 200C619.0 213.7 619.7 225.3 621 242C622.3 258.7 622.8 277.0 623 300C623.2 323.0 622.8 356.7 622 380C621.2 403.3 619.8 423.0 618 440C616.2 457.0 613.7 468.3 611 482C608.3 495.7 605.5 506.5 602 522C598.5 537.5 594.2 557.0 590 575C585.8 593.0 582.7 611.2 577 630C571.3 648.8 565.8 671.0 556 688C546.2 705.0 534.7 721.5 518 732C501.3 742.5 492.3 747.7 456 751C419.7 754.3 359.3 752.0 300 752C240.7 752.0 141.7 752.5 100 751C58.3 749.5 63.0 746.5 50 743C37.0 739.5 30.3 735.3 22 730C13.7 724.7 3.7 714.2 0 711Z' fill='url(%23g)'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat!important}
+}

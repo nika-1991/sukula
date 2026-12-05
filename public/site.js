@@ -301,6 +301,7 @@
   syncFav();
   // ფორმის სიმაღლე: ფასის ბარათის შუამდე
   const fitBlob = () => { const b = document.querySelector('.buy'), g = document.querySelector('.gblob'); if (!b || !g || innerWidth < 1024) return;
-    const r = b.getBoundingClientRect(); document.documentElement.style.setProperty('--blob-h', Math.round(r.top + scrollY + r.height * 0.5) + 'px'); };
+    const r = b.getBoundingClientRect(), R = document.documentElement.style;
+    R.setProperty('--blob-h', Math.round(r.bottom + scrollY + 12) + 'px'); R.setProperty('--blob-w', Math.round(r.right + 28) + 'px'); };
   addEventListener('resize', fitBlob); setTimeout(fitBlob, 50); setTimeout(fitBlob, 600);
 })();
