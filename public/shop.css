@@ -2552,3 +2552,10 @@ button.of-card{cursor:pointer}
   .spec-row>.readout .v{color:#fff!important}
   .spec-row>.readout .ico{background:rgba(255,255,255,.12)!important;color:#FFD3E2!important;box-shadow:none!important;border:0!important}
 }
+/* ნოუთი — უფრო მშვიდი, მწვანეშერეული */
+@media (min-width:1024px){
+  .spec-row>.pv-info{background:#E8EFE4!important;box-shadow:0 12px 24px -16px rgba(0,0,0,.55)!important}
+  .spec-row>.pv-info::before{background:rgba(125,168,140,.55)!important}
+  .spec-row>.pv-info h3{color:#1D3A33!important}
+  .spec-row>.pv-info p{color:#4C5F58!important}
+}

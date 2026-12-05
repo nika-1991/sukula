@@ -455,16 +455,32 @@ async function collapseViewer() {
   const v = $('viewer'), box = v.closest('.specimen');
   if (!viewerPh) return;
   if (vaseFx) {
-    /* დესკტოპი: დიდი შედეგი ადგილზე ქრება და პრევიუში ნაზად ჩნდება — არსად არ დაფრინავს */
-    v.style.setProperty('transition', 'opacity .4s ease, transform .4s ease', 'important');
-    v.style.setProperty('opacity', '0', 'important'); v.style.setProperty('transform', 'scale(.97)', 'important');
-    const f = vaseFx; vaseFx = null; f.classList.remove('on'); document.body.classList.remove('vase-spin');
-    await sleep(420);
+    /* დესკტოპი: დიდი შედეგი მიფრინავს ზუსტად იქ, სადაც პრევიუში დარჩება */
+    const drawn = el => { const r = el.getBoundingClientRect(); let aw = r.width, ah = r.height;
+      const vb = el.viewBox && el.viewBox.baseVal; if (vb && vb.width) { const s = Math.min(r.width / vb.width, r.height / vb.height); aw = vb.width * s; ah = vb.height * s; }
+      return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: aw }; };
+    const bigArt = $('previewWrap').firstElementChild;
+    let fly = null, from = null;
+    if (bigArt) {
+      const r = bigArt.getBoundingClientRect(); from = drawn(bigArt);
+      fly = bigArt.cloneNode(true); fly.classList.remove('pop');
+      Object.assign(fly.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: 0, zIndex: 60, pointerEvents: 'none', transformOrigin: '50% 50%' });
+      document.body.appendChild(fly);
+    }
+    const f = vaseFx; vaseFx = null;
     v.classList.remove('grow'); v.removeAttribute('style'); viewerPh.remove(); viewerPh = null;
-    v.style.opacity = '0'; v.style.transform = 'scale(.97)'; void v.offsetWidth;
-    v.style.transition = 'opacity .45s ease, transform .45s cubic-bezier(.2,.8,.2,1)'; v.style.opacity = '1'; v.style.transform = 'none';
-    setTimeout(() => f.remove(), 450);
-    await sleep(470); v.removeAttribute('style');
+    document.body.classList.remove('vase-spin');
+    renderPreview(false);
+    const small = $('previewWrap').firstElementChild;
+    f.classList.remove('on'); setTimeout(() => f.remove(), 650);
+    if (fly && small) {
+      small.style.visibility = 'hidden';
+      const to = drawn(small), k = to.w / from.w;
+      fly.animate([{ transform: 'none' }, { transform: `translate(${to.cx - from.cx}px, ${to.cy - from.cy}px) scale(${k})` }],
+        { duration: 650, easing: 'cubic-bezier(.45,.05,.2,1)', fill: 'forwards' });
+      await sleep(660);
+      small.style.visibility = ''; fly.remove();
+    } else if (fly) fly.remove();
     return;
   }
   const pr = viewerPh.getBoundingClientRect(), br = box.getBoundingClientRect();
