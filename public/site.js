@@ -3,7 +3,7 @@
 (function () {
   const $ = id => document.getElementById(id);
   let SITE = { phone: '', whatsapp: '', messenger: '', email: '', address: 'თბილისი', hours: '', about: 'სუკულა — პატარა ყვავილების სტუდია თბილისში. ვაგროვებთ სუკულენტებს, კაქტუსებს და სეზონურ ყვავილებს, ვარჩევთ ქოთანს და ვფუთავთ ისე, რომ საჩუქარი მზად იყოს.', freeFrom: 80 };
-  fetch('/api/site').then(r => r.ok ? r.json() : null).then(d => { if (d) { SITE = d; syncChat(); const f = document.getElementById('dlFree'); if (f && d.freeFrom) f.textContent = d.freeFrom; syncBanner(); } }).catch(() => {});
+  fetch('/api/site').then(r => r.ok ? r.json() : null).then(d => { if (d) { SITE = d; syncChat(); const f = document.getElementById('dlFree'); if (f && d.freeFrom) f.textContent = d.freeFrom; document.querySelectorAll('.vbFree').forEach(x => { if (d.freeFrom) x.textContent = d.freeFrom; }); syncBanner(); } }).catch(() => {});
 
   const digits = v => String(v || '').replace(/[^\d+]/g, '');
   const waLink = () => { const d = digits(SITE.whatsapp || SITE.phone).replace(/^\+/, ''); return d ? 'https://wa.me/' + (d.length === 9 ? '995' + d : d) : ''; };
@@ -39,6 +39,14 @@
     const pic = $('bnPic');
     if (SITE.bnImg && /^(https?:\/\/|\/)/i.test(SITE.bnImg)) { pic.innerHTML = ''; const im = new Image(); im.alt = ''; im.src = SITE.bnImg; im.onerror = () => { im.remove(); }; pic.appendChild(im); }
   }
+  // ბანერზე — თამაშების ფრაგმენტები (იგივე სურათები, რაც თამაშის ბარათებზე)
+  function fillBannerArt() { const pic = $('bnPic'); if (!pic || pic.querySelector('img')) return;
+    pic.innerHTML = ['catch', 'memory', 'pipes'].map((g, i) => { const s = document.querySelector(`.gi-card[data-for="${g}"] .gi-frag`); if (!s) return '';
+      let h = s.outerHTML; (h.match(/id="([^"]+)"/g) || []).forEach(m => { const id = m.slice(4, -1); h = h.split(`id="${id}"`).join(`id="bn${i}${id}"`).split(`url(#${id})`).join(`url(#bn${i}${id})`); });
+      return `<span class="bn-frag bf${i}">${h.replace('role="img"', 'aria-hidden="true"')}</span>`; }).join(''); }
+  fillBannerArt();
+  { const vb = $('vbar'); if (vb) vb.addEventListener('click', e => { const b = e.target.closest('[data-vb]'); if (!b) return;
+    const k = b.dataset.vb; if (k === 'chat') $('chatFab').click(); else { const x = document.querySelector(`.edge [data-info="${k}"]`); if (x) x.click(); } }); }
   { const b = $('bnBtn'); if (b) b.addEventListener('click', () => {
     const l = (SITE.bnLink || 'game');
     if (/^https?:\/\//i.test(l)) { window.open(l, '_blank', 'noopener'); return; }

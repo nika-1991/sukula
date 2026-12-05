@@ -2373,3 +2373,48 @@ button.of-card{cursor:pointer}
   .promo.bn .bn-pic{background:radial-gradient(circle at 88% 18%,#F6B3C4 0 14%,transparent 15%),radial-gradient(circle at 96% 70%,#F6BFCB 0 9%,transparent 10%),linear-gradient(120deg,#FDF0F3,#F8DCE3)}
   .promo.bn .bn-pic>svg{inset:8px 0!important;height:calc(100% - 16px)!important}
 }
+
+/* ლარნაკის ქვეშ: მიწოდება და კავშირი — მხოლოდ იქონები, მიტანისას იშლება */
+.vbar{display:none}
+@media (min-width:1024px){
+  body>.services.delivery,.edge,.chat-fab{display:none!important}
+  .vbar{display:flex;gap:10px;position:absolute;z-index:3;left:var(--logo-x,40px);top:calc(var(--blob-h,800px) + 16px)}
+  .vb-i{display:inline-flex;align-items:center;height:46px;padding:0 12px;gap:0;border-radius:999px;border:1px solid #F1DFE2;background:rgba(255,252,252,.92);
+    color:var(--nv);cursor:pointer;font:inherit;font-size:13.5px;box-shadow:0 10px 22px -16px rgba(36,52,78,.55);transition:background .2s,box-shadow .2s;outline:none}
+  .vb-i svg{width:21px;height:21px;flex:none}
+  .vb-i span{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .35s ease,opacity .25s,margin .35s}
+  .vb-i:hover,.vb-i:focus-visible{background:#fff;box-shadow:0 12px 26px -14px rgba(36,52,78,.6)}
+  .vb-i:hover span,.vb-i:focus-visible span{max-width:340px;opacity:1;margin-left:9px}
+  .vb-i:hover svg,.vb-i:focus-visible svg{color:var(--pk)}
+  .vb-i em{font-style:normal}
+  .chat-pop{right:auto!important;left:var(--logo-x,40px)!important;bottom:auto!important;top:calc(var(--blob-h,800px) - 380px)!important}
+}
+
+/* ბანერი v2 — პანელების ღია სტილი, თამაშების ფრაგმენტებით */
+@media (min-width:1024px){
+  .picker>.promo.bn{background:linear-gradient(100deg,#FFF8F8 0%,#FCEDEF 60%,#F9E1E6 100%)!important;border:1px solid #F3E3E5!important;box-shadow:0 14px 30px -24px rgba(36,52,78,.45)!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .promo.bn .promo-txt{gap:8px}
+  .promo.bn .bn-kick{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-size:12px;font-weight:700;color:var(--pk2);background:#FCE3EA;border-radius:999px;padding:4px 10px}
+  .promo.bn .bn-kick svg{width:12px;height:12px}
+  .promo.bn h4{color:#1E2433!important}
+  .promo.bn .promo-btn{color:#fff!important;background:var(--pk)!important;border-radius:999px!important;padding:8px 16px!important;font-size:13.5px!important;opacity:1!important;box-shadow:0 10px 20px -12px rgba(222,77,126,.8)}
+  .promo.bn .promo-btn:hover{background:var(--pk2)!important;text-decoration:none!important}
+  .promo.bn .bn-pic{background:none!important}
+  .promo.bn .bn-pic::before{display:none!important}
+  .promo.bn .bn-frag{position:absolute;top:50%;width:min(42%,190px);aspect-ratio:2/1;border-radius:14px;overflow:hidden;box-shadow:0 14px 24px -14px rgba(36,52,78,.55);border:3px solid #fff;transition:transform .3s}
+  .promo.bn .bn-frag svg{display:block;width:100%;height:100%}
+  .promo.bn .bf0{right:52%;transform:translateY(-50%) rotate(-7deg)}
+  .promo.bn .bf1{right:26%;transform:translateY(-58%) rotate(3deg);z-index:2}
+  .promo.bn .bf2{right:3%;transform:translateY(-46%) rotate(8deg)}
+  .promo.bn:hover .bf0{transform:translateY(-54%) rotate(-9deg)}
+  .promo.bn:hover .bf2{transform:translateY(-50%) rotate(10deg)}
+}
+@media (min-width:1024px){
+  .picker>.promo.bn{height:clamp(140px,19vh,172px)!important}
+  .promo.bn h4{font-size:clamp(16px,1.3vw,22px)!important}
+  .vbar{z-index:6}
+}
+@media (min-width:1024px){
+  .chat-pop{top:calc(var(--blob-h,800px) - 150px)!important}
+  .chat-pop a,.chat-pop button:not([aria-label]){background:var(--nv)!important}
+}
