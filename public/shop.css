@@ -2344,3 +2344,10 @@ button.of-card{cursor:pointer}
   .spec-body>.viewer .welcome .w-h{color:var(--nv)!important}
   .spec-body>.viewer .welcome .w-sub{color:#5E6478!important}
 }
+@media (min-width:1024px){
+  .picker>.tabs .tab-game{order:0}
+  .picker>.tabs .tab[data-tab=plant]{order:1}
+  .picker>.tabs .tab[data-tab=pot]{order:2}
+  .picker>.tabs .tab[data-tab=pkg]{order:3}
+  .picker>.tabs .tab[data-tab=extra]{order:4}
+}

@@ -198,7 +198,7 @@ function showTab(name) {
   try { localStorage.setItem('sukula_tab', name); } catch (e) {}
 }
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));
-try { const t = localStorage.getItem('sukula_tab'); showTab(t && document.querySelector(`.tab[data-tab="${t}"]`) ? t : 'pot'); } catch (e) { showTab('pot'); }
+try { const t = localStorage.getItem('sukula_tab'); showTab(t && document.querySelector(`.tab[data-tab="${t}"]`) ? t : (innerWidth >= 1024 ? 'plant' : 'pot')); } catch (e) { showTab(innerWidth >= 1024 ? 'plant' : 'pot'); }
 
 // სვეტის სიმაღლე ტელეფონზე ეკრანს ერგება: შუა ბარათი ზუსტად ცენტრში რომ მოხვდეს
 function sizeReels() {
@@ -365,18 +365,18 @@ function spinReel(type, delay) {
 /* ---------- უკუთვლა პრევიუზე ტრიალის დროს ---------- */
 const WELCOME = {
   ka: [
-    ['აბა, დავიწყოთ! 🌱', 'აირჩიე ქოთანი, მერე ყვავილები — დანარჩენს ჩვენ მივხედავთ 😉'],
+    ['აბა, დავიწყოთ! 🌱', 'აირჩიე ყვავილები, მერე ქოთანი — დანარჩენს ჩვენ მივხედავთ 😉'],
     ['მცენარე მარტოობას ვერ იტანს 🥺', 'აარჩიე ყვავილი და მოუძებნე საყვარელი ქოთანი 🪴'],
     ['აქ ჯერ ცარიელია… 👀', 'ქოთანი ელოდება თავის მცენარეს, ნუ ალოდინებ 💜'],
     ['მწვანე თითების დრო დადგა 🌿', 'აირჩიე ყვავილი, ქოთანი და გააჩინე სილამაზე ✨'],
-    ['ვერ წყვეტ? 🤔', 'სცადე ♥ თამაში — ბედი აგირჩევს 🎲']
+    ['ვერ წყვეტ? 🤔', 'სცადე ♥ იღბალი — ბედი აგირჩევს 🎲']
   ],
   en: [
-    ["Let's begin! 🌱", 'Pick a pot, then flowers — we handle the rest 😉'],
+    ["Let's begin! 🌱", 'Pick flowers, then a pot — we handle the rest 😉'],
     ['Plants hate being alone 🥺', 'Choose a flower and find it a lovely pot 🪴'],
     ['Nothing here yet… 👀', 'A pot is waiting for its plant — don\'t keep it waiting 💜'],
     ['Green-finger time 🌿', 'Pick a flower and a pot and make some beauty ✨'],
-    ["Can't decide? 🤔", 'Try ♥ Game — let fate choose 🎲']
+    ["Can't decide? 🤔", 'Try ♥ Luck — let fate choose 🎲']
   ]
 };
 const NEED = {

@@ -248,7 +248,7 @@
     // სახელი და აღწერა
     $('pvName').textContent = pl ? pl.name + (po ? ' — ' + po.name : '') : po ? po.name : 'შექმენი შენი კომპოზიცია';
     $('pvDesc').textContent = pl ? (((pl.attrs || {}).quiz || {}).desc || 'ცოცხალი, ჯანსაღი და ლამაზად შეფუთული.') + (ex.length ? ' + ' + ex.map(x => x.name).join(', ') : '')
-      : po ? 'ახლა შეარჩიე ყვავილები 🌸' : 'აირჩიე ქოთანი, ყვავილები და შეფუთვა — ჩვენ ლამაზად შევკრავთ.';
+      : po ? 'ახლა შეარჩიე ყვავილები 🌸' : 'აირჩიე ყვავილები, ქოთანი და შეფუთვა — ჩვენ ლამაზად შევკრავთ.';
     // ძველი ფასი (თუ რამეზე ფასდაკლებაა)
     const old = [pl, po, pk, ...ex].filter(Boolean).reduce((a, x) => a + (x.oldPrice || x.price), 0);
     const nowP = curPrice();
@@ -280,7 +280,7 @@
   $('favBtn').addEventListener('click', () => open('favs'));
   /* რჩეულებში დამატება */
   $('pvFav').addEventListener('click', () => {
-    if (!(state.plant && state.pot && state.pkg)) { toast('ჯერ შეარჩიე ქოთანი და ყვავილები'); return; }
+    if (!(state.plant && state.pot && state.pkg)) { toast('ჯერ შეარჩიე ყვავილები და ქოთანი'); return; }
     const k = favKey(state), L = favList(), i = L.findIndex(f => favKey(f) === k);
     if (i >= 0) { L.splice(i, 1); toast('რჩეულებიდან ამოიშალა'); } else { L.unshift({ plant: state.plant, pot: state.pot, pkg: state.pkg }); toast('დაემატა რჩეულებში ♡'); }
     saveFavs(L);
