@@ -2463,3 +2463,6 @@ button.of-card{cursor:pointer}
   .vb-i:hover::before,.vb-i:focus-visible::before{width:calc(100% - 28px)}
   .vb-i:hover svg,.vb-i:focus-visible svg{color:#FFB3CB!important;transform:none!important}
 }
+/* იღბლის ტაბზეც იგივე სვეტები — „როგორ შევქმნათ“ არ გაიწელოს */
+@media (min-width:1024px){ .picker[data-tab=game]{grid-template-columns:minmax(0,1fr) 210px!important} }
+@media (min-width:1024px) and (max-width:1499px){ .picker[data-tab=game]{grid-template-columns:minmax(0,1fr) 190px!important} }
