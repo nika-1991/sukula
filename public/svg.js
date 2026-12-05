@@ -328,7 +328,7 @@
     return `<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">`
       +pkgBack(shape)
       +potSVG(pot,ns)
-      +(PLANTS[(plant&&plant.shape)]||PLANTS.echeveria)(ns)
+      +(plant===null?'':(PLANTS[(plant&&plant.shape)]||PLANTS.echeveria)(ns))
       +pkgFront(shape)
       +`</svg>`;
   }
@@ -348,6 +348,19 @@
     return `<svg viewBox="20 96 160 142" xmlns="http://www.w3.org/2000/svg">${pkgBack(shape)+potSVG({color:'#AA6030'},ns)+pkgFront(shape)}</svg>`;
   }
 
-  window.FesviSVG={compose,plantThumb,potThumb,pkgThumb,
+  // დამატებების ნახატები
+  function extraThumb(p){
+    const sh=(p&&p.shape)||'card';
+    const A={
+      card:'<rect x="44" y="40" width="112" height="76" rx="6" fill="#FFFDF8" stroke="#E4D9C6" stroke-width="2" transform="rotate(-6 100 78)"/><path d="M60 52h58M60 64h40" stroke="#C9B8A0" stroke-width="3" stroke-linecap="round" transform="rotate(-6 100 78)"/><path d="M124 92c-6-8-18-4-14 5 3 6 14 12 14 12s11-6 14-12c4-9-8-13-14-5z" fill="#E9A2AE" transform="rotate(-6 100 78)"/>',
+      choco:'<rect x="40" y="56" width="120" height="58" rx="8" fill="#5A3826"/><rect x="40" y="48" width="120" height="16" rx="6" fill="#6E4630"/><g fill="#7A4E35">'+[0,1,2,3].map(i=>'<rect x="'+(50+i*27)+'" y="70" width="20" height="16" rx="4"/><rect x="'+(50+i*27)+'" y="92" width="20" height="16" rx="4"/>').join('')+'</g><path d="M92 48h16v66H92z" fill="#E9A2AE"/>',
+      candle:'<path d="M70 62h60v54a6 6 0 0 1-6 6H76a6 6 0 0 1-6-6z" fill="#F4EEE3" stroke="#E2D6C3" stroke-width="2"/><ellipse cx="100" cy="62" rx="30" ry="7" fill="#FBF7F0" stroke="#E2D6C3" stroke-width="2"/><rect x="78" y="80" width="44" height="22" rx="3" fill="#A9BCA6"/><path d="M100 56V46" stroke="#5A4A3A" stroke-width="2"/><path d="M100 46c-6-8-1-16 0-20 2 6 8 11 0 20z" fill="#F2B544"/>',
+      balloon:'<path d="M100 110c-30-18-46-34-46-54a22 22 0 0 1 46-8 22 22 0 0 1 46 8c0 20-16 36-46 54z" fill="#E9A2AE"/><path d="M76 48c4-8 12-10 18-8" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/><path d="M100 110q-6 14 4 26" stroke="#A9BCA6" stroke-width="2" fill="none"/>',
+      teddy:'<circle cx="100" cy="66" r="24" fill="#C79A6E"/><circle cx="80" cy="46" r="9" fill="#C79A6E"/><circle cx="120" cy="46" r="9" fill="#C79A6E"/><ellipse cx="100" cy="104" rx="30" ry="24" fill="#C79A6E"/><circle cx="92" cy="62" r="3" fill="#3B2A1E"/><circle cx="108" cy="62" r="3" fill="#3B2A1E"/><ellipse cx="100" cy="72" rx="7" ry="5" fill="#E8CBA8"/>'
+    };
+    return '<svg viewBox="20 24 160 120" xmlns="http://www.w3.org/2000/svg">'+(A[sh]||A.card)+'</svg>';
+  }
+
+  window.FesviSVG={compose,extraThumb,EXTRA_SHAPES:['card','choco','candle','balloon','teddy'],plantThumb,potThumb,pkgThumb,
     PLANT_SHAPES:Object.keys(PLANTS),PKG_SHAPES:['plain','kraft','premium']};
 })();

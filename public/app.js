@@ -3,9 +3,9 @@ const GEL = n => '₾' + n;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-let DATA = { plant: [], pot: [], pkg: [] };
-let SOLD = { plant: [], pot: [], pkg: [] };   // მარაგში არაა, მაგრამ ჩანს (მკრთლად)
-const state = { plant: null, pot: null, pkg: null };
+let DATA = { plant: [], pot: [], pkg: [], extra: [] };
+let SOLD = { plant: [], pot: [], pkg: [], extra: [] };   // მარაგში არაა, მაგრამ ჩანს (მკრთლად)
+const state = { plant: null, pot: null, pkg: null, extras: [], note: '' };
 let lang = 'ka';
 let cart = [];
 
@@ -30,7 +30,7 @@ const T = {
     keepOn: 'გააგრძელე', noProducts: 'პროდუქტები არ არის. დაამატე ადმინ-პანელში.',
     loadFail: 'პროდუქტები ვერ ჩაიტვირთა',
     delivery: '↳ <b>უფასო მიწოდება</b>&nbsp;₾80-დან', contact: 'კონტაქტი',
-    plantS: 'მცენარე', potS: 'ქოთანი', pkgS: 'შეფუთვა', spin: 'შემთხვევით', game: 'თამაში', gameSlot: '🎰 იღბლის სლოტი', gameQuiz: '🌸 რომელი ყვავილია შესაფერისი?', gameQuizShort: 'რომელი ყვავილია შესაფერისი?', gameSoon: 'მალე', gameMemory: 'იპოვე წყვილები', gameCatch: 'დაიჭირე ყვავილები', gamePipes: 'გადაარჩინე ყვავილი', livePrev: 'ცოცხალი პრევიუ', soldOut: 'მარაგში არაა', navAbout: 'ჩვენს შესახებ', navHome: 'მთავარი', navContact: 'კონტაქტი', navDisc: 'ფასდაკლებები', navOffers: 'შეთავაზებები', feedback: 'უკუკავშირი',
+    plantS: 'ყვავილები', potS: 'ქოთანი', pkgS: 'შეფუთვა', extraS: 'დამატებები', navCat: 'კატალოგი', spin: 'შემთხვევით', game: 'თამაში', gameSlot: '🎰 იღბლის სლოტი', gameQuiz: '🌸 რომელი ყვავილია შესაფერისი?', gameQuizShort: 'რომელი ყვავილია შესაფერისი?', gameSoon: 'მალე', gameMemory: 'იპოვე წყვილები', gameCatch: 'დაიჭირე ყვავილები', gamePipes: 'გადაარჩინე ყვავილი', livePrev: 'ცოცხალი პრევიუ', soldOut: 'მარაგში არაა', navAbout: 'ჩვენ შესახებ', navHome: 'მთავარი', navContact: 'კონტაქტი', navDisc: 'აქციები', navOffers: 'შეთავაზებები', feedback: 'უკუკავშირი',
     sumLabel: 'სულ', mH_lbl: 'სიმაღლე', mL_lbl: 'განათება', mW_lbl: 'მორწყვა', livePrev: 'ცოცხალი პრევიუ'
   },
   en: {
@@ -47,7 +47,7 @@ const T = {
     keepOn: 'Continue', noProducts: 'No products yet. Add them in the admin panel.',
     loadFail: 'Could not load products',
     delivery: '↳ <b>Free delivery</b>&nbsp;from ₾80', contact: 'Contact',
-    plantS: 'Plant', potS: 'Pot', pkgS: 'Wrap', spin: 'Random', game: 'Game', gameSlot: '🎰 Lucky slot', gameQuiz: '🌸 Which flower suits best?', gameQuizShort: 'Which flower suits best?', gameSoon: 'Soon', gameMemory: 'Find the pairs', gameCatch: 'Catch the flowers', gamePipes: 'Save the flower', livePrev: 'Live preview', soldOut: 'Out of stock', navAbout: 'About us', navHome: 'Home', navContact: 'Contact', navDisc: 'Discounts', navOffers: 'Offers', feedback: 'Feedback',
+    plantS: 'Flowers', potS: 'Pot', pkgS: 'Wrap', extraS: 'Add-ons', navCat: 'Catalog', spin: 'Random', game: 'Game', gameSlot: '🎰 Lucky slot', gameQuiz: '🌸 Which flower suits best?', gameQuizShort: 'Which flower suits best?', gameSoon: 'Soon', gameMemory: 'Find the pairs', gameCatch: 'Catch the flowers', gamePipes: 'Save the flower', livePrev: 'Live preview', soldOut: 'Out of stock', navAbout: 'About us', navHome: 'Home', navContact: 'Contact', navDisc: 'Sale', navOffers: 'Offers', feedback: 'Feedback',
     sumLabel: 'Total', mH_lbl: 'Height', mL_lbl: 'Light', mW_lbl: 'Water', livePrev: 'Live Preview'
   }
 };
@@ -81,7 +81,8 @@ async function init() {
     const res = await fetch('/api/products');
     if (!res.ok) throw new Error();
     DATA = await res.json();
-    SOLD = Object.assign({ plant: [], pot: [], pkg: [] }, DATA.soldout || {}); delete DATA.soldout;
+    SOLD = Object.assign({ plant: [], pot: [], pkg: [], extra: [] }, DATA.soldout || {}); delete DATA.soldout;
+    DATA.extra = DATA.extra || [];
   } catch (e) {
     toast(T[lang].loadFail);
   }
@@ -129,6 +130,7 @@ function buildOpts() {
     Sfx.tap();
   }));
   buildGrids();
+  buildExtras();
   requestAnimationFrame(sizeReels);
 }
 
@@ -160,6 +162,27 @@ function buildGrids() {
   });
   syncGrids();
 }
+/* ---------- დამატებები: რამდენიმეს არჩევა შეიძლება ---------- */
+function buildExtras() {
+  const g = $('extraGrid'); if (!g) return;
+  g.innerHTML = (DATA.extra || []).map(p => `
+    <button class="opt gcard xcard" data-xid="${p.id}" type="button">
+      <div class="opt-thumb">${p.image ? imgTag(p) : FesviSVG.extraThumb(p)}</div>
+      <div class="opt-txt"><div class="opt-name">${esc(pName(p))}</div><div class="opt-price">+ ${priceHTML(p)}</div></div>
+      <div class="check-mark">✓</div>${p.discount > 0 ? `<span class="disc-tag">−${p.discount}%</span>` : ''}
+    </button>`).join('') || `<p class="muted-x">${lang === 'en' ? 'No add-ons yet' : 'დამატებები ჯერ არ არის'}</p>`;
+  g.querySelectorAll('[data-xid]').forEach(el => el.addEventListener('click', () => {
+    const id = Number(el.dataset.xid), i = state.extras.indexOf(id);
+    if (i >= 0) state.extras.splice(i, 1); else state.extras.push(id);
+    Sfx.tap(); syncExtras(); renderPreview(false);
+  }));
+  syncExtras();
+}
+function syncExtras() {
+  document.querySelectorAll('[data-xid]').forEach(el => el.classList.toggle('sel', state.extras.includes(Number(el.dataset.xid))));
+  const n = state.extras.length, b = document.querySelector('.tab[data-tab="extra"] .tcount');
+  if (b) { b.textContent = n; b.hidden = !n; }
+}
 function syncGrids() {
   document.querySelectorAll('.gcard').forEach(el =>
     el.classList.toggle('sel', state[el.dataset.type] === Number(el.dataset.id)));
@@ -175,7 +198,7 @@ function showTab(name) {
   try { localStorage.setItem('sukula_tab', name); } catch (e) {}
 }
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));
-try { const t = localStorage.getItem('sukula_tab'); if (t) showTab(t); } catch (e) {}
+try { const t = localStorage.getItem('sukula_tab'); showTab(t && document.querySelector(`.tab[data-tab="${t}"]`) ? t : 'pot'); } catch (e) { showTab('pot'); }
 
 // სვეტის სიმაღლე ტელეფონზე ეკრანს ერგება: შუა ბარათი ზუსტად ცენტრში რომ მოხვდეს
 function sizeReels() {
@@ -342,14 +365,14 @@ function spinReel(type, delay) {
 /* ---------- უკუთვლა პრევიუზე ტრიალის დროს ---------- */
 const WELCOME = {
   ka: [
-    ['აბა, დავიწყოთ! 🌱', 'აირჩიე მცენარე, მერე ქოთანი — დანარჩენს ჩვენ მივხედავთ 😉'],
+    ['აბა, დავიწყოთ! 🌱', 'აირჩიე ქოთანი, მერე ყვავილები — დანარჩენს ჩვენ მივხედავთ 😉'],
     ['მცენარე მარტოობას ვერ იტანს 🥺', 'აარჩიე ყვავილი და მოუძებნე საყვარელი ქოთანი 🪴'],
     ['აქ ჯერ ცარიელია… 👀', 'ქოთანი ელოდება თავის მცენარეს, ნუ ალოდინებ 💜'],
     ['მწვანე თითების დრო დადგა 🌿', 'აირჩიე ყვავილი, ქოთანი და გააჩინე სილამაზე ✨'],
     ['ვერ წყვეტ? 🤔', 'სცადე ♥ თამაში — ბედი აგირჩევს 🎲']
   ],
   en: [
-    ["Let's begin! 🌱", 'Pick a plant, then a pot — we handle the rest 😉'],
+    ["Let's begin! 🌱", 'Pick a pot, then flowers — we handle the rest 😉'],
     ['Plants hate being alone 🥺', 'Choose a flower and find it a lovely pot 🪴'],
     ['Nothing here yet… 👀', 'A pot is waiting for its plant — don\'t keep it waiting 💜'],
     ['Green-finger time 🌿', 'Pick a flower and a pot and make some beauty ✨'],
@@ -357,7 +380,7 @@ const WELCOME = {
   ]
 };
 const NEED = {
-  ka: { plant: 'ჯერ მცენარე აირჩიე 🌱', pot: 'ახლა ქოთანი აირჩიე 🪴', pickPlant: 'აირჩიე მცენარე 🌱', pickPot: 'აირჩიე ქოთანი 🪴', title: 'შენი კომპოზიცია ✨' },
+  ka: { plant: 'შეარჩიე ყვავილები 🌸', pot: 'ახლა ქოთანი აირჩიე 🪴', pickPlant: 'აირჩიე მცენარე 🌱', pickPot: 'აირჩიე ქოთანი 🪴', title: 'შენი კომპოზიცია ✨' },
   en: { plant: 'Pick a plant first 🌱', pot: 'Now choose a pot 🪴', pickPlant: 'Pick a plant 🌱', pickPot: 'Pick a pot 🪴', title: 'Your arrangement ✨' }
 };
 let welcomeIdx = Math.floor(Math.random() * 5);
@@ -442,7 +465,8 @@ $('spinBtn').addEventListener('click', async () => {
 
 
 function cur() { return { plant: byId('plant', state.plant), pot: byId('pot', state.pot), pkg: byId('pkg', state.pkg) }; }
-function curPrice() { const c = cur(); return (c.plant?.price || 0) + (c.pot?.price || 0) + (c.pkg?.price || 0); }
+const curExtras = () => state.extras.map(id => (DATA.extra || []).find(x => x.id === id)).filter(Boolean);
+function curPrice() { const c = cur(); return Math.round(((c.plant?.price || 0) + (c.pot?.price || 0) + (c.pkg?.price || 0) + curExtras().reduce((a, x) => a + x.price, 0)) * 100) / 100; }
 const complete = c => c.plant && c.pot && c.pkg;
 
 function renderPreview(anim) {
@@ -455,7 +479,15 @@ function renderPreview(anim) {
     return;
   }
   $('addBtn').disabled = false;
-  $('viewer').classList.toggle('empty', !c.plant);
+  $('viewer').classList.toggle('empty', !c.plant && !c.pot);
+  if (!c.plant && c.pot) {
+    $('viewer').classList.remove('photo');
+    $('previewWrap').innerHTML = FesviSVG.compose(null, c.pot, c.pkg);
+    if (anim) { const s = $('previewWrap').firstElementChild; s.classList.add('pop'); }
+    $('mH').textContent = '—'; $('mL').textContent = '—'; $('mW').textContent = '—';
+    $('total').textContent = GEL(curPrice());
+    return;
+  }
   if (!c.plant) {
     const [h, sub] = (WELCOME[lang] || WELCOME.ka)[welcomeIdx % 5];
     $('viewer').classList.remove('photo');
@@ -485,25 +517,26 @@ function addToCart() {
   const c = cur();
   if (!complete(c)) {
     const N = NEED[lang] || NEED.ka;
-    const miss = !c.plant ? 'plant' : 'pot';
+    const miss = !c.pot ? 'pot' : 'plant';
     toast(N[miss]); Sfx.tap();
     showTab(miss);
     return;
   }
   const n = Math.max(1, Math.min(99, parseInt(($('qVal') || {}).textContent, 10) || 1));
-  addComboToCart(c.plant, c.pot, c.pkg, n);
+  addComboToCart(c.plant, c.pot, c.pkg, n, curExtras(), state.note);
+  state.extras = []; state.note = ''; if ($('noteIn')) $('noteIn').value = ''; syncExtras(); renderPreview(false);
   if ($('qVal')) $('qVal').textContent = '1';
 }
 // ერთი კომბინაცია (მცენარე + ქოთანი + შეფუთვა) კალათაში — იყენებს თამაშიც
-function addComboToCart(plant, pot, pkg, n = 1) {
-  const price = plant.price + pot.price + pkg.price;
-  const key = `${plant.id}|${pot.id}|${pkg.id}`;
+function addComboToCart(plant, pot, pkg, n = 1, extras = [], note = '') {
+  const price = Math.round((plant.price + pot.price + pkg.price + extras.reduce((a, x) => a + x.price, 0)) * 100) / 100;
+  const key = `${plant.id}|${pot.id}|${pkg.id}|${extras.map(x => x.id).sort().join(',')}|${note}`;
   const ex = cart.find(i => i.key === key);
   if (ex) ex.qty += n;
   else cart.push({
     key, plantId: plant.id, potId: pot.id, pkgId: pkg.id,
     plant: plant.name, pot: pot.name, pkg: pkg.name,
-    price, qty: n,
+    price, qty: n, extras: extras.map(x => x.id), extraNames: extras.map(x => x.name), note: note || undefined,
     svg: plant.image ? imgTag(plant) : FesviSVG.compose(plant, pot, pkg)
   });
   save(); renderCart(); bumpCnt();
@@ -528,7 +561,7 @@ function renderCart() {
       <div class="citem-thumb">${c.svg}</div>
       <div style="flex:1">
         <div class="citem-name">${esc(itemName('plant', c.plantId, c.plant))}</div>
-        <div class="citem-detail">${esc(itemName('pot', c.potId, c.pot))} · ${esc(itemName('pkg', c.pkgId, c.pkg))}</div>
+        <div class="citem-detail">${esc(itemName('pot', c.potId, c.pot))} · ${esc(itemName('pkg', c.pkgId, c.pkg))}${c.extraNames && c.extraNames.length ? ' + ' + esc(c.extraNames.join(', ')) : ''}</div>${c.note ? `<div class="citem-note">✉️ „${esc(c.note)}“</div>` : ''}
         <div class="citem-row">
           <div class="qty">
             <button data-act="dec" data-i="${i}">−</button>
@@ -608,7 +641,7 @@ async function placeOrder() {
   const btn = $('placeOrder'); btn.disabled = true; btn.textContent = T[lang].sending;
   const payload = {
     customer: { name, phone: $('cPhone').value.trim(), email: $('cEmail').value.trim(), address: $('cAddr').value.trim() },
-    items: cart.map(c => ({ plantId: c.plantId, potId: c.potId, pkgId: c.pkgId, qty: c.qty })),
+    items: cart.map(c => ({ plantId: c.plantId, potId: c.potId, pkgId: c.pkgId, qty: c.qty, extras: c.extras || [], note: c.note || '' })),
     coupon: coupon || undefined
   };
   try {

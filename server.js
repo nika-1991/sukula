@@ -136,13 +136,13 @@ app.get('/api/products', (req, res) => {
     `SELECT ${PRODUCT_COLS} FROM products
      WHERE active = 1 AND ${IN_STOCK} ORDER BY type, sort, id`
   ).all();
-  const out = { plant: [], pot: [], pkg: [] };
+  const out = { plant: [], pot: [], pkg: [], extra: [] };
   for (const r of rows) {
     shapeProduct(r); publicPrice(r);
     if (out[r.type]) out[r.type].push(r);
   }
   // მარაგში არ არის, მაგრამ ადმინმა „ჩანს“ დატოვა — მაღაზიაში მკრთლად ჩანს და ვერ აირჩევა
-  out.soldout = { plant: [], pot: [], pkg: [] };
+  out.soldout = { plant: [], pot: [], pkg: [], extra: [] };
   for (const r of db.prepare(`SELECT ${PRODUCT_COLS} FROM products WHERE active = 1 AND stock IS NOT NULL AND stock <= 0 ORDER BY type, sort, id`).all()) {
     shapeProduct(r); publicPrice(r);
     if (out.soldout[r.type]) out.soldout[r.type].push(r);
@@ -183,17 +183,23 @@ app.post('/api/orders', async (req, res) => {
       if (!plant || !pot || !pkg)
         return res.status(400).json({ error: 'ნივთი ვეღარ მოიძებნა' });
       const qty = Math.max(1, parseInt(it.qty, 10) || 1);
-      for (const p of [plant, pot, pkg]) {
+      // დამატებები (არასავალდებულო) და მისალოცი ტექსტი
+      const extraIds = [...new Set((Array.isArray(it.extras) ? it.extras : []).map(Number).filter(Boolean))].slice(0, 10);
+      const extras = extraIds.map(id => db.prepare("SELECT * FROM products WHERE id = ? AND active = 1 AND type = 'extra'").get(id));
+      if (extras.some(x => !x)) return res.status(400).json({ error: 'დამატება ვეღარ მოიძებნა' });
+      const note = String(it.note || '').trim().slice(0, 300);
+      for (const p of [plant, pot, pkg, ...extras]) {
         need[p.id] = (need[p.id] || 0) + qty;
         if (p.stock !== null && p.stock < need[p.id])
           return res.status(400).json({ error: `მარაგში საკმარისი აღარ არის: ${p.name}` });
       }
-      const unit = Math.round((finalPrice(plant) + finalPrice(pot) + finalPrice(pkg)) * 100) / 100;
+      const unit = Math.round((finalPrice(plant) + finalPrice(pot) + finalPrice(pkg) + extras.reduce((a, x) => a + finalPrice(x), 0)) * 100) / 100;
       const lineTotal = Math.round(unit * qty * 100) / 100;
       total += lineTotal;
       lines.push({
         plant: plant.name, pot: pot.name, pkg: pkg.name,
-        label: `${plant.name} · ${pot.name} · ${pkg.name}`,
+        extras: extras.map(x => x.name), note: note || undefined,
+        label: `${plant.name} · ${pot.name} · ${pkg.name}` + (extras.length ? ' + ' + extras.map(x => x.name).join(', ') : '') + (note ? ` — „${note}“` : ''),
         unit, qty, lineTotal
       });
     }
@@ -280,7 +286,7 @@ app.get('/api/admin/products', requireAdmin, (req, res) => {
 
 app.post('/api/admin/products', requireAdmin, (req, res) => {
   const b = req.body;
-  if (!['plant', 'pot', 'pkg'].includes(b.type))
+  if (!['plant', 'pot', 'pkg', 'extra'].includes(b.type))
     return res.status(400).json({ error: 'ტიპი არასწორია' });
   if (!b.name || !String(b.name).trim())
     return res.status(400).json({ error: 'სახელი სავალდებულოა' });

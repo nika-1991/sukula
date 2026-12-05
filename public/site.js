@@ -10,11 +10,11 @@
   const msLink = () => { const m = String(SITE.messenger || '').trim(); return !m ? '' : /^https?:/.test(m) ? m : 'https://m.me/' + m.replace(/^@/, ''); };
 
   /* ---------- ფანჯარა ---------- */
-  const TITLES = { about: 'ჩვენს შესახებ', discounts: 'ფასდაკლებები', offers: 'შეთავაზებები', feedback: 'უკუკავშირი', contact: 'კონტაქტი' };
+  const TITLES = { about: 'ჩვენ შესახებ', discounts: 'აქციები', offers: 'შეთავაზებები', feedback: 'უკუკავშირი', contact: 'კონტაქტი', catalog: 'კატალოგი', search: 'ძებნა', favs: 'რჩეულები', user: 'ჩემი კაბინეტი' };
   function open(kind) {
     closeChat();
     $('infoTitle').textContent = TITLES[kind];
-    $('infoBody').innerHTML = ({ about, discounts, offers, feedback, contact })[kind]();
+    $('infoBody').innerHTML = ({ about, discounts, offers, feedback, contact, catalog, search, favs, user })[kind]();
     $('infoModal').dataset.kind = kind;
     $('infoModal').classList.add('open');
     document.querySelectorAll('.snav-i').forEach(b => b.classList.toggle('on', b.dataset.info === kind));
@@ -40,17 +40,11 @@
         <li><b>🎁</b><span><b>თამაშები</b> და ფასდაკლების კუპონები</span></li>
       </ul>`;
   }
-  const all = () => ['plant', 'pot', 'pkg'].flatMap(t => (DATA[t] || []).map(p => Object.assign({ _t: t }, p)));
+  const all = () => ['pot', 'plant', 'pkg', 'extra'].flatMap(t => (DATA[t] || []).map(p => Object.assign({ _t: t }, p)));
   function discounts() {
     const list = all().filter(p => p.discount > 0 && p.oldPrice).sort((a, b) => b.discount - a.discount);
     if (!list.length) return `<div class="inf-empty"><b>🌿</b><p>ამჟამად ფასდაკლებული პროდუქტი არ არის.<br>თამაშებში ფასდაკლების კუპონის მოგება შეგიძლია!</p><button type="button" class="inf-btn" data-go-game>თამაშები →</button></div>`;
-    return `<div class="dsc-grid">${list.map(p => `
-      <button type="button" class="dsc" data-pick="${p._t}:${p.id}">
-        <span class="dsc-tag">−${p.discount}%</span>
-        <span class="dsc-img">${p.image ? `<img src="${esc(p.image)}" alt="">` : (p._t === 'plant' ? FesviSVG.plantThumb(p) : p._t === 'pot' ? FesviSVG.potThumb(p) : FesviSVG.pkgThumb(p))}</span>
-        <span class="dsc-n">${esc(p.name)}</span>
-        <span class="dsc-p"><s>${GEL(p.oldPrice)}</s> <b>${GEL(p.price)}</b></span>
-      </button>`).join('')}</div>`;
+    return `<div class="dsc-grid">${list.map(itemCard).join('')}</div>`;
   }
   function offers() {
     const G = [
@@ -66,6 +60,37 @@
       </div>
       <h4 class="of-h">ითამაშე და მოიგე კუპონი</h4>
       <div class="of-games">${G.map(([h, ic, t, d]) => `<a class="of-g" href="${h}"${h === '#quiz' ? ' data-quiz' : ''}><b>${ic}</b><span><strong>${t}</strong><small>${d}</small></span><i>→</i></a>`).join('')}</div>`;
+  }
+  const TYPE_KA = { pot: 'ქოთნები', plant: 'ყვავილები', pkg: 'შეფუთვა', extra: 'დამატებები' };
+  const thumbOf = p => p.image ? `<img src="${esc(p.image)}" alt="">` : p._t === 'plant' ? FesviSVG.plantThumb(p) : p._t === 'pot' ? FesviSVG.potThumb(p) : p._t === 'pkg' ? FesviSVG.pkgThumb(p) : FesviSVG.extraThumb(p);
+  const priceOf = p => p.oldPrice ? `<s>${GEL(p.oldPrice)}</s> <b>${GEL(p.price)}</b>` : `<b class="np">${p.price ? GEL(p.price) : 'უფასო'}</b>`;
+  const itemCard = p => `<button type="button" class="dsc" data-pick="${p._t}:${p.id}">${p.discount > 0 ? `<span class="dsc-tag">−${p.discount}%</span>` : ''}<span class="dsc-img">${thumbOf(p)}</span><span class="dsc-n">${esc(p.name)}</span><span class="dsc-p">${priceOf(p)}</span></button>`;
+  function catalog() {
+    return ['pot', 'plant', 'pkg', 'extra'].map(t => {
+      const L = all().filter(p => p._t === t); if (!L.length) return '';
+      return `<h4 class="cat-h">${TYPE_KA[t]} <small>${L.length}</small></h4><div class="dsc-grid">${L.map(itemCard).join('')}</div>`;
+    }).join('');
+  }
+  function search() {
+    return `<label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="srchIn" placeholder="მოძებნე: ვარდი, კერამიკა, ბარათი…" autocomplete="off"></label><div id="srchOut" class="srch-out"></div>`;
+  }
+  // რჩეულები: კომპოზიციები ბრაუზერში
+  const FK = 'sukula_favs';
+  const favList = () => { try { return JSON.parse(localStorage.getItem(FK) || '[]'); } catch (e) { return []; } };
+  const saveFavs = L => { try { localStorage.setItem(FK, JSON.stringify(L.slice(0, 30))); } catch (e) {} syncFav(); };
+  const favKey = o => `${o.plant}|${o.pot}|${o.pkg}`;
+  function favsHTML() {
+    const L = favList().map(f => ({ f, plant: DATA.plant.find(x => x.id === f.plant), pot: DATA.pot.find(x => x.id === f.pot), pkg: DATA.pkg.find(x => x.id === f.pkg) })).filter(x => x.plant && x.pot && x.pkg);
+    if (!L.length) return '<div class="inf-empty"><b>♡</b><p>რჩეულები ჯერ ცარიელია.<br>შექმენი კომპოზიცია და დააჭირე ♡ ღილაკს.</p></div>';
+    return `<div class="fav-list">${L.map(x => `<div class="fav-it"><span class="fav-img">${FesviSVG.compose(x.plant, x.pot, x.pkg)}</span>
+      <span class="fav-t"><b>${esc(x.plant.name)}</b><small>${esc(x.pot.name)} · ${esc(x.pkg.name)}</small><em>${GEL(Math.round((x.plant.price + x.pot.price + x.pkg.price) * 100) / 100)}</em></span>
+      <span class="fav-a"><button type="button" class="inf-btn sm" data-fopen="${esc(favKey(x.f))}">ნახვა</button><button type="button" class="fav-x" data-fdel="${esc(favKey(x.f))}" aria-label="წაშლა">×</button></span></div>`).join('')}</div>`;
+  }
+  function favs() { return favsHTML(); }
+  function user() {
+    return `<div class="usr"><div class="usr-av">🌿</div><p class="fb-sub">აქ ინახება შენი სათამაშო კუპონები. ანგარიშის გახსნა არ არის საჭირო — კუპონები ამ მოწყობილობაზეა მიბმული.</p></div>
+      <h4 class="cat-h">ჩემი კუპონები</h4><div id="myCpn" class="cpn-list"><p class="fb-sub">იტვირთება…</p></div>
+      <div class="ct-btns"><button type="button" class="inf-btn" data-open="offers">ითამაშე და მოიგე →</button><button type="button" class="inf-btn ghost" data-open="favs">♡ რჩეულები</button></div>`;
   }
   function feedback() {
     return `<form class="fb" id="fbForm" novalidate>
@@ -91,14 +116,43 @@
   }
 
   /* ---------- მოქმედებები ფანჯარაში ---------- */
+  function pick(t, id) {
+    close(); showTab(t);
+    if (t === 'extra') { if (!state.extras.includes(id)) state.extras.push(id); syncExtras(); renderPreview(false); }
+    else { select(t, id); try { centerSelected(t); markCenter(reelOf(t)); } catch (e) {} }
+    scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  const bindPick = () => document.querySelectorAll('#infoBody [data-pick]').forEach(b => b.addEventListener('click', () => { const [t, id] = b.dataset.pick.split(':'); pick(t, Number(id)); }));
   const bind = {
-    discounts() {
-      document.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
-        const [t, id] = b.dataset.pick.split(':');
-        close(); showTab(t); select(t, Number(id));
-        try { centerSelected(t); markCenter(reelOf(t)); } catch (e) {}
+    catalog: bindPick,
+    search() {
+      const inp = $('srchIn'), out = $('srchOut');
+      const go = () => {
+        const q = inp.value.trim().toLowerCase();
+        const L = !q ? [] : all().filter(p => [p.name, (p.attrs || {}).cat, TYPE_KA[p._t]].some(v => String(v || '').toLowerCase().includes(q)));
+        out.innerHTML = !q ? '<p class="fb-sub">დაიწყე წერა…</p>' : L.length ? `<div class="dsc-grid">${L.map(itemCard).join('')}</div>` : '<p class="fb-sub">ვერაფერი მოიძებნა 🌿</p>';
+        bindPick();
+      };
+      inp.addEventListener('input', go); go(); setTimeout(() => inp.focus(), 50);
+    },
+    favs() {
+      document.querySelectorAll('[data-fdel]').forEach(b => b.addEventListener('click', () => { saveFavs(favList().filter(f => favKey(f) !== b.dataset.fdel)); $('infoBody').innerHTML = favsHTML(); bind.favs(); }));
+      document.querySelectorAll('[data-fopen]').forEach(b => b.addEventListener('click', () => {
+        const [pl, po, pk] = b.dataset.fopen.split('|').map(Number);
+        close(); select('pot', po); select('plant', pl); select('pkg', pk);
+        try { ['pot', 'plant', 'pkg'].forEach(t => { centerSelected(t); markCenter(reelOf(t)); }); } catch (e) {}
         scrollTo({ top: 0, behavior: 'smooth' });
       }));
+    },
+    user() {
+      document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => open(b.dataset.open)));
+      fetch('/api/memory/my-coupons').then(r => r.json()).then(d => {
+        const L = (d && d.coupons) || [];
+        $('myCpn').innerHTML = L.length ? L.map(c => `<div class="cpn-it"><b>${c.percent}%</b><span><code>${esc(c.code)}</code><small>მოქმედებს ${esc(String(c.expires_at || '').slice(0, 10))}-მდე · ₾${esc(c.min_order)}-დან</small></span></div>`).join('') : '<p class="fb-sub">კუპონები ჯერ არ გაქვს — ითამაშე და მოიგე! 🎁</p>';
+      }).catch(() => { $('myCpn').innerHTML = '<p class="fb-sub">ვერ ჩაიტვირთა.</p>'; });
+    },
+    discounts() {
+      bindPick();
       const g = document.querySelector('[data-go-game]'); if (g) g.addEventListener('click', () => { close(); showTab('game'); });
     },
     offers() {
@@ -182,21 +236,67 @@
   const art = $('promoArt');
   const fillArt = () => { const p = (DATA.plant || []).find(x => x.shape === 'peony') || (DATA.plant || [])[0], pot = (DATA.pot || []).find(x => x.shape === 'vase') || (DATA.pot || [])[0];
     if (art && p && pot) art.innerHTML = FesviSVG.compose(p, pot, (DATA.pkg || [])[0]); };
-  function syncExtras() {
+  function syncFav() {
+    const n = favList().length; $('favCount').textContent = n; $('favCount').hidden = !n;
+    const k = favKey(state), on = !!(state.plant && state.pot && state.pkg) && favList().some(f => favKey(f) === k);
+    $('pvFav').classList.toggle('on', on); $('pvFav').setAttribute('aria-pressed', String(on));
+  }
+  function syncSide() {
     const list = DATA.plant || [], i = list.findIndex(p => p.id === state.plant);
+    const pl = DATA.plant.find(x => x.id === state.plant), po = DATA.pot.find(x => x.id === state.pot), pk = DATA.pkg.find(x => x.id === state.pkg);
+    const ex = curExtras();
+    // სახელი და აღწერა
+    $('pvName').textContent = pl ? pl.name + (po ? ' — ' + po.name : '') : po ? po.name : 'შექმენი შენი კომპოზიცია';
+    $('pvDesc').textContent = pl ? (((pl.attrs || {}).quiz || {}).desc || 'ცოცხალი, ჯანსაღი და ლამაზად შეფუთული.') + (ex.length ? ' + ' + ex.map(x => x.name).join(', ') : '')
+      : po ? 'ახლა შეარჩიე ყვავილები 🌸' : 'აირჩიე ქოთანი, ყვავილები და შეფუთვა — ჩვენ ლამაზად შევკრავთ.';
+    // ძველი ფასი (თუ რამეზე ფასდაკლებაა)
+    const old = [pl, po, pk, ...ex].filter(Boolean).reduce((a, x) => a + (x.oldPrice || x.price), 0);
+    const nowP = curPrice();
+    $('oldTotal').hidden = !(old > nowP + 0.001); $('oldTotal').textContent = GEL(Math.round(old * 100) / 100);
+    // მარაგის ნიშანი
+    const st = [pl, po, pk].filter(Boolean).map(x => x.stock).filter(v => v !== null && v !== undefined);
+    const min = st.length ? Math.min(...st) : null;
+    $('pvStock').textContent = !pl && !po ? '' : min !== null && min <= 3 ? `ბოლო ${min} ცალი` : 'ხელმისაწვდომია';
+    $('pvStock').className = 'pv-stock' + (!pl && !po ? ' off' : min !== null && min <= 3 ? ' low' : '');
+    syncFav();
     const dots = $('pvDots');
     if (dots) dots.innerHTML = list.slice(0, 12).map((p, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('');
     if (art && !art.innerHTML) fillArt();
-    const cur = !state.plant ? 'plant' : !state.pot ? 'pot' : 'pkg';
+    const cur = !state.pot ? 'pot' : !state.plant ? 'plant' : 'extra';
     document.querySelectorAll('#howto li').forEach(li => {
-      const st = li.dataset.step;
-      li.classList.toggle('done', (st === 'plant' && state.plant) || (st === 'pot' && state.pot));
-      li.classList.toggle('cur', st === cur);
+      const s2 = li.dataset.step;
+      li.classList.toggle('done', (s2 === 'plant' && !!state.plant) || (s2 === 'pot' && !!state.pot));
+      li.classList.toggle('cur', s2 === cur);
     });
   }
-  document.querySelectorAll('#howto li').forEach(li => li.addEventListener('click', () => showTab(li.dataset.step)));
+  document.querySelectorAll('#howto li').forEach(li => li.addEventListener('click', () => showTab(li.dataset.step === 'extra' ? (state.pkg ? 'extra' : 'pkg') : li.dataset.step)));
   const _rp = renderPreview;
-  renderPreview = function (a) { _rp(a); syncExtras(); };
-  syncExtras();
+  renderPreview = function (a) { _rp(a); syncSide(); };
+  syncSide();
   fillArt(); if (art && !art.innerHTML) setTimeout(fillArt, 800);
+
+  /* ---------- თავის ღილაკები ---------- */
+  const ub = $('userBtn');
+  ub.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></svg>';
+  $('openCart').after(ub); ub.hidden = false;
+  ub.addEventListener('click', () => open('user'));
+  $('searchBtn').addEventListener('click', () => open('search'));
+  $('favBtn').addEventListener('click', () => open('favs'));
+  /* რჩეულებში დამატება */
+  $('pvFav').addEventListener('click', () => {
+    if (!(state.plant && state.pot && state.pkg)) { toast('ჯერ შეარჩიე ქოთანი და ყვავილები'); return; }
+    const k = favKey(state), L = favList(), i = L.findIndex(f => favKey(f) === k);
+    if (i >= 0) { L.splice(i, 1); toast('რჩეულებიდან ამოიშალა'); } else { L.unshift({ plant: state.plant, pot: state.pot, pkg: state.pkg }); toast('დაემატა რჩეულებში ♡'); }
+    saveFavs(L);
+    const b = $('pvFav'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+    try { Sfx.pop(3); } catch (e) {}
+  });
+  /* 360° — კომპოზიციის შემობრუნება */
+  $('pv360').addEventListener('click', () => {
+    const w = $('previewWrap'); w.classList.remove('spin360'); void w.offsetWidth; w.classList.add('spin360');
+    try { Sfx.whoosh(); } catch (e) {}
+  });
+  /* მისალოცი ტექსტი */
+  const ni = $('noteIn'); if (ni) ni.addEventListener('input', () => { state.note = ni.value.slice(0, 300); });
+  syncFav();
 })();

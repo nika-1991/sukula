@@ -121,8 +121,15 @@ migrateOnce('product_cat_v1', () => {
   }
 });
 
+// დამატებები (ბარათი, შოკოლადი, სანთელი, ბუშტი) — ერთხელ ემატება
+migrateOnce('add_extras_v1', () => {
+  const ins = db.prepare("INSERT INTO products (type,name,price,shape,attrs,active,sort) VALUES ('extra',?,?,?,?,1,?)");
+  [['მისალოცი ბარათი', 3, 'card', 'ბარათი'], ['შოკოლადის ყუთი', 9, 'choco', 'ტკბილეული'], ['არომატული სანთელი', 12, 'candle', 'სანთელი'], ['გულის ფორმის ბუშტი', 5, 'balloon', 'ბუშტი']]
+    .forEach(([n, pr, sh, cat], i) => ins.run(n, pr, sh, JSON.stringify({ cat }), i + 1));
+});
+
 // პროდუქტის კოდი: მცენარე 1001…, ქოთანი 2001…, შეფუთვა 3001… (ცარიელებს ერთხელ ვანიჭებთ, ყოველ გაშვებაზე ვამოწმებთ)
-const CODE_BASE = { plant: 1000, pot: 2000, pkg: 3000 };
+const CODE_BASE = { plant: 1000, pot: 2000, pkg: 3000, extra: 4000 };
 function nextCode(type) {
   const m = db.prepare('SELECT MAX(code) m FROM products WHERE type = ?').get(type).m;
   return Math.max(m || 0, CODE_BASE[type] || 9000) + 1;

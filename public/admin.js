@@ -47,6 +47,7 @@ function thumbFor(p) {
   if (p.image) return `<img src="${esc(p.image)}" alt="">`;
   if (p.type === 'plant') return FesviSVG.plantThumb(p);
   if (p.type === 'pot') return FesviSVG.potThumb(p);
+  if (p.type === 'extra') return FesviSVG.extraThumb(p);
   return FesviSVG.pkgThumb(p);
 }
 const COL_LABEL = { plant: '🌱 მცენარე', pot: '🪴 ქოთანი', pkg: '🎁 შეფუთვა' };
@@ -62,9 +63,9 @@ function stockBadge(p) {
   return `<span class="stk ${p.stock <= 0 ? 'zero' : p.stock <= LOW ? 'low' : ''}">${p.stock}</span>`;
 }
 let PRODUCTS = [];
-const TYPE_ONE = { plant: 'მცენარე', pot: 'ქოთანი', pkg: 'შეფუთვა' };
-const TYPE_ORDER = { plant: 0, pot: 1, pkg: 2 };
-const CAT_SUGGEST = { plant: ['სუკულენტი', 'კაქტუსი', 'თაიგული', 'ოთახის მცენარე', 'ყვავილი'], pot: ['კერამიკა', 'პლასტმასი', 'თიხა', 'ბეტონი', 'მინა', 'ქაღალდი', 'ლითონი'], pkg: ['უბრალო', 'ქრაფტი', 'სასაჩუქრე ყუთი'] };
+const TYPE_ONE = { plant: 'მცენარე', pot: 'ქოთანი', pkg: 'შეფუთვა', extra: 'დამატება' };
+const TYPE_ORDER = { plant: 0, pot: 1, pkg: 2, extra: 3 };
+const CAT_SUGGEST = { plant: ['სუკულენტი', 'კაქტუსი', 'თაიგული', 'ოთახის მცენარე', 'ყვავილი'], pot: ['კერამიკა', 'პლასტმასი', 'თიხა', 'ბეტონი', 'მინა', 'ქაღალდი', 'ლითონი'], pkg: ['უბრალო', 'ქრაფტი', 'სასაჩუქრე ყუთი'], extra: ['ბარათი', 'ტკბილეული', 'სანთელი', 'ბუშტი', 'სათამაშო'] };
 let LOW = 3;   // „მცირე მარაგის“ ზღვარი (ადმინი ცვლის)
 const stockState = p => p.stock === null || p.stock === undefined ? 'inf' : p.stock <= 0 ? 'zero' : p.stock <= LOW ? 'low' : 'ok';
 const A = p => p.attrs || {};
@@ -289,7 +290,7 @@ function rbItem(key, val, label, icon, count) {
 }
 function renderRibbon() {
   const n = f => PRODUCTS.filter(f).length;
-  $('rbType').innerHTML = rbItem('type', '', 'ყველა', IC.all) + ['plant', 'pot', 'pkg'].map(t => rbItem('type', TYPE_ONE[t], TYPE_ONE[t], IC[t], n(p => p.type === t))).join('');
+  $('rbType').innerHTML = rbItem('type', '', 'ყველა', IC.all) + ['plant', 'pot', 'pkg', 'extra'].map(t => rbItem('type', TYPE_ONE[t], TYPE_ONE[t], IC[t] || IC.all, n(p => p.type === t))).join('');
   $('rbVis').innerHTML = rbItem('vis', '', 'ყველა', IC.all) + rbItem('vis', '1', 'ჩანს', IC.eye, n(p => p.active)) + rbItem('vis', '0', 'დამალული', IC.eyeOff, n(p => !p.active));
   const dot = c => `<i class="dot" style="background:${c}"></i>`;
   $('rbStock').innerHTML = rbItem('stock', '', 'ყველა', IC.all)
@@ -404,6 +405,7 @@ function syncGroups() {
   $('grpPlant').style.display = t === 'plant' ? 'block' : 'none';
   $('grpPot').style.display = t === 'pot' ? 'block' : 'none';
   $('grpPkg').style.display = t === 'pkg' ? 'block' : 'none';
+  $('grpExtra').style.display = t === 'extra' ? 'block' : 'none';
   $('grpQuizPlant').style.display = t === 'plant' ? 'block' : 'none';
   updateModalPreview();
 }
@@ -412,6 +414,7 @@ function updateModalPreview() {
   let svg = '';
   if (t === 'plant') svg = FesviSVG.plantThumb({ shape: $('fShapePlant').value });
   else if (t === 'pot') svg = FesviSVG.potThumb({ shape: $('fPotShape').value, color: $('fColor').value });
+  else if (t === 'extra') svg = FesviSVG.extraThumb({ shape: $('fShapeExtra').value });
   else svg = FesviSVG.pkgThumb({ shape: $('fShapePkg').value });
   if (imgState.remove) imgState.url = null;
   const src = imgState.data || imgState.url;
@@ -451,6 +454,7 @@ $('fImageRemove').addEventListener('click', () => { imgState = { url: null, data
 $('fType').addEventListener('change', syncGroups);
 $('fShapePlant').addEventListener('change', updateModalPreview);
 $('fShapePkg').addEventListener('change', updateModalPreview);
+$('fShapeExtra').addEventListener('change', updateModalPreview);
 $('fColor').addEventListener('input', updateModalPreview);
 $('fPotShape').addEventListener('change', updateModalPreview);
 
@@ -477,6 +481,8 @@ function openEdit(p) {
     $('fColor').value = p.color || '#C77B53';
     $('fPotShape').value = p.shape === 'vase' ? 'vase' : 'pot';
     $('fPotSize').value = (p.attrs && p.attrs.size) || '';
+  } else if (p.type === 'extra') {
+    $('fShapeExtra').value = p.shape || 'card';
   } else {
     $('fShapePkg').value = p.shape || 'plain';
   }
@@ -502,6 +508,7 @@ $('saveProduct').addEventListener('click', async () => {
   if (!body.name) { $('modalErr').textContent = 'სახელი სავალდებულოა'; $('modalErr').style.display = 'block'; return; }
   if (type === 'plant') { body.shape = $('fShapePlant').value; body.attrs = { h: $('fH').value.trim(), light: $('fLight').value.trim(), water: $('fWater').value.trim() }; }
   else if (type === 'pot') { body.shape = $('fPotShape').value; body.color = $('fColor').value; body.attrs = { size: $('fPotSize').value.trim() }; }
+  else if (type === 'extra') { body.shape = $('fShapeExtra').value; }
   else { body.shape = $('fShapePkg').value; }
   body.stock = $('fStock').value === '' ? null : Number($('fStock').value);
   body.attrs.cat = $('fCat').value.trim();
