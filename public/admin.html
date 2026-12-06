@@ -162,11 +162,11 @@
         <form id="cgForm" class="gm-form" onsubmit="return false">
           <label class="gm-check"><input type="checkbox" name="enabled"> თამაში ჩართულია</label>
           <label>დრო (წამი)<input type="number" name="seconds" min="15" max="120"></label>
-          <fieldset><legend>ფასდაკლება: ქულა ზღვარს ზემოთ</legend>
-            <label>ზღვარი (ქულა)<input type="number" name="target" min="10"></label>
+          <fieldset><legend>ფასდაკლება</legend>
+            <span class="muted-note">ყვავილის თავებზე წერია ფასდაკლება: თეთრი 0.1%, წითელი 0.3%, ოქროსფერი 0.5%, სუკულა 1%, ეკალი −1%. მოთამაშე იღებს დაგროვებულ ჯამს. კუპონი გაიცემა, როცა ჯამი მეტია, ვიდრე მოთამაშეს აქამდე მიუღია.</span>
             <label>უსაფრთხოების ზედა ზღვარი (%)<input type="number" name="maxPercent" min="1" max="90"></label>
             <label class="gm-check"><input type="checkbox" name="monthGift"> თვის საერთო რეკორდი = 1 დამატებითი ყვავილი უფასოდ</label>
-            <span class="muted-note">ზღვარს ზემოთ ყოველი ქულა = 1% ფასდაკლება. მაგ. ზღვარი 100 და ქულა 117 → 17%. თამაში ბოლოს ძალიან რთულდება, ამიტომ მაღალი ქულა იშვიათია. თვის რეკორდის საჩუქარი შეკვეთაში ცალკე ხაზად ჩანს. კუპონი გაიცემა, როცა % მეტია, ვიდრე მოთამაშეს აქამდე მიუღია.</span>
+            <label>თვის რეკორდისთვის მინიმუმ (%)<input type="number" name="monthMin" min="0" max="90" step="0.1"></label>
           </fieldset>
           <fieldset><legend>კუპონები</legend>
             <label>მოქმედების ვადა (საათი)<input type="number" name="couponHours" min="1"></label>

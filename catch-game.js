@@ -9,8 +9,9 @@ const K = require('./public/catch-core.js');
 const DEFAULT_CFG = {
   enabled: true,
   seconds: 45,
-  // 100-ს ზემოთ ყოველი ქულა = 1% ფასდაკლება (მაქსიმუმ maxPercent)
-  target: 100, maxPercent: 90,      // ზღვარი პრაქტიკულად არ არის — თამაში ბოლოს ძალიან რთულდება
+  // ქულა = დაგროვებული ფასდაკლება (0.1%-ის ერთეულებში); maxPercent მხოლოდ უსაფრთხოებისთვის
+  maxPercent: 90,
+  monthMin: 5,                       // თვის რეკორდის საჩუქარი — მინიმუმ ამდენი % უნდა დააგროვოს
   monthGift: true,                   // თვის საერთო რეკორდი = 1 დამატებითი ყვავილი უფასოდ
   tiers: [],
   couponHours: 48,
@@ -54,14 +55,14 @@ module.exports = function mountCatch(app, db, h) {
   const dayBest = (day, exclude) => db.prepare("SELECT MAX(score) s FROM catch_results WHERE day = ? AND status = 'ok' AND run_id != ?").get(day, exclude || '').s || 0;
   const monthBest = (day, exclude) => db.prepare("SELECT MAX(score) s FROM catch_results WHERE substr(day,1,7) = ? AND status = 'ok' AND run_id != ?").get(day.slice(0, 7), exclude || '').s || 0;
   const allBest = exclude => db.prepare("SELECT MAX(score) s FROM catch_results WHERE status = 'ok' AND run_id != ?").get(exclude || '').s || 0;
-  const percentOf = (c, score) => Math.min(c.maxPercent, Math.max(0, Math.round(score) - c.target));
+  const percentOf = (c, score) => Math.min(c.maxPercent, K.discountOf(score));
 
   app.get('/catch', (req, res) => res.sendFile(path.join(__dirname, 'public', 'catch.html')));
 
   app.get('/api/catch/home', (req, res) => {
     const c = cfg(), p = player(req, res), day = today();
     res.json({
-      enabled: c.enabled, seconds: c.seconds, target: c.target, maxPercent: c.maxPercent, points: K.C.POINTS,
+      enabled: c.enabled, seconds: c.seconds, monthMin: c.monthMin, points: K.C.POINTS,
       couponHours: c.couponHours, minOrder: c.minOrder, maxDiscount: c.maxDiscount,
       record: best(p.id), todayBest: dayBest(day), monthBest: monthBest(day), monthGift: c.monthGift, allBest: allBest(), name: p.name || ''
     });
@@ -132,8 +133,8 @@ module.exports = function mountCatch(app, db, h) {
     // კუპონი: მხოლოდ ახალი პირადი რეკორდი, რომელიც უფრო მაღალ ზღვარს აღწევს, ვიდრე აქამდე მიღებული
     let coupon = null;
     const pct = suspicious ? 0 : percentOf(c, j.score);
-    // თვის საერთო რეკორდი (მინიმუმ ზღვრის ქულით) → 1 დამატებითი ყვავილი უფასოდ
-    const isMonthRecord = !suspicious && c.monthGift && j.score >= c.target && j.score > prevMonth;
+    // თვის საერთო რეკორდი (მინიმუმ monthMin %) → 1 დამატებითი ყვავილი უფასოდ
+    const isMonthRecord = !suspicious && c.monthGift && j.score >= c.monthMin * 10 && j.score > prevMonth;
     const had = db.prepare("SELECT MAX(percent) m FROM coupons WHERE player_id = ? AND kind = 'catch'").get(p.id).m || 0;
     const usePct = pct > had ? pct : 0;
     if (usePct > 0 || isMonthRecord) {
@@ -142,7 +143,7 @@ module.exports = function mountCatch(app, db, h) {
         .run(code, p.id, run.id, 'catch', usePct, new Date().toISOString(), c.minOrder, c.maxDiscount, isMonthRecord ? 1 : 0);
       coupon = { kind: 'catch', percent: usePct, gift: isMonthRecord, needsPhone: true, minOrder: c.minOrder, maxDiscount: c.maxDiscount, hours: c.couponHours };
     }
-    const next = j.score <= c.target ? { score: c.target + 1, percent: 1 } : null;
+    const next = null;
     res.json({
       score: j.score, caught: j.caught, thorns: j.thorns, total: j.total, got: j.got, bonus: j.bonus, clocks: j.clocks,
       prevBest, record: Math.max(prevBest, suspicious ? 0 : j.score), isRecord,
@@ -160,7 +161,7 @@ module.exports = function mountCatch(app, db, h) {
     const num = (v, d, lo, hi) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
     c.enabled = b.enabled !== false;
     c.seconds = Math.round(num(b.seconds, c.seconds, 15, 120));
-    c.target = Math.round(num(b.target, c.target, 10, 10000));
+    c.monthMin = Math.round(num(b.monthMin, c.monthMin, 0, 90) * 10) / 10;
     c.maxPercent = Math.round(num(b.maxPercent, c.maxPercent, 1, 90));
     if (b.monthGift !== undefined) c.monthGift = !!b.monthGift;
     if (Array.isArray(b.tiers)) {

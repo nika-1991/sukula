@@ -2741,3 +2741,4 @@ button.of-card{cursor:pointer}
 }
 .gi-bn .gb-stage{height:auto!important;aspect-ratio:300/170;max-height:56%}
 .gi-bn .gb-note small{display:block;margin-top:4px;font-size:.88em;font-weight:700;color:#1D6B4F}
+.gi-bn .gb-note b{white-space:nowrap}
