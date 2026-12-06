@@ -2376,6 +2376,7 @@ button.of-card{cursor:pointer}
 
 /* ლარნაკის ქვეშ: მიწოდება და კავშირი — მხოლოდ იქონები, მიტანისას იშლება */
 .vbar{display:none}
+.vb-ct{display:none!important}
 @media (min-width:1024px){
   body>.services.delivery,.edge,.chat-fab{display:none!important}
   .vbar{display:flex;gap:10px;position:absolute;z-index:3;left:var(--logo-x,40px);top:calc(var(--blob-h,800px) + 16px)}
@@ -2820,6 +2821,20 @@ button.of-card{cursor:pointer}
   .vb-i .vb-2l{font-weight:500;font-size:12.5px;color:rgba(255,255,255,.85)}
   .vb-i .vb-2l b{display:block;font-size:14px;font-weight:800;color:#fff;margin:0 0 2px}
   .vb-i em{font-style:normal;color:#FFD24A;font-weight:800}
+  .vbar [data-vb="contact"]{display:none!important}
+  .vb-ct{display:inline-flex!important}
+  .vb-i .vb-menu{display:flex;gap:6px;padding:10px;max-width:none;width:max-content}
+  .vb-i .vb-menu::after{content:none}
+  .vm{display:flex;flex-direction:column;align-items:center;gap:5px;width:66px;padding:4px 0;color:#fff;text-decoration:none;font-size:11.5px;font-weight:600}
+  .vm[hidden]{display:none}
+  .vm-ic{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;font-style:normal}
+  .vm-ic svg{width:22px;height:22px}
+  .vm-chat{background:#2E8B57}.vm-tel{background:#3B6FD8}.vm-wa{background:#25D366}.vm-ms{background:linear-gradient(135deg,#0099FF,#A033FF)}
+  /* ქვედა ჩანართები გვერდის ბოლოს არაფერს ფარავს */
+  body{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px))}
+  /* არჩევის ჩანართები: დამატებები არა, იღბალი პირველი */
+  .tabs [data-tab="extra"]{display:none!important}
+  .tabs .tab-game{order:-1}
 }
 
 /* კალათის ჯამები */

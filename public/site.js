@@ -3,11 +3,16 @@
 (function () {
   const $ = id => document.getElementById(id);
   let SITE = { phone: '', whatsapp: '', messenger: '', email: '', address: 'თბილისი', hours: '', about: 'სუკულა — პატარა ყვავილების სტუდია თბილისში. ვაგროვებთ სუკულენტებს, კაქტუსებს და სეზონურ ყვავილებს, ვარჩევთ ქოთანს და ვფუთავთ ისე, რომ საჩუქარი მზად იყოს.', freeFrom: 80 };
-  fetch('/api/site').then(r => r.ok ? r.json() : null).then(d => { if (d) { SITE = d; window.SITE_GAMES = d.games; if (window.applyGames) window.applyGames(d.games); syncChat(); const f = document.getElementById('dlFree'); if (f && d.freeFrom) f.textContent = d.freeFrom; document.querySelectorAll('.vbFree').forEach(x => { if (d.freeFrom) x.textContent = d.freeFrom; }); syncBanner(); } }).catch(() => {});
+  fetch('/api/site').then(r => r.ok ? r.json() : null).then(d => { if (d) { SITE = d; window.SITE_GAMES = d.games; if (window.applyGames) window.applyGames(d.games); syncChat(); syncVm(); const f = document.getElementById('dlFree'); if (f && d.freeFrom) f.textContent = d.freeFrom; document.querySelectorAll('.vbFree').forEach(x => { if (d.freeFrom) x.textContent = d.freeFrom; }); syncBanner(); } }).catch(() => {});
 
   const digits = v => String(v || '').replace(/[^\d+]/g, '');
   const waLink = () => { const d = digits(SITE.whatsapp || SITE.phone).replace(/^\+/, ''); return d ? 'https://wa.me/' + (d.length === 9 ? '995' + d : d) : ''; };
   const msLink = () => { const m = String(SITE.messenger || '').trim(); return !m ? '' : /^https?:/.test(m) ? m : 'https://m.me/' + m.replace(/^@/, ''); };
+
+  function syncVm() {
+    const tel = digits(SITE.phone), set = (k, h) => { const a = document.querySelector(`[data-vm="${k}"]`); if (a) { a.href = h || '#'; } };
+    set('tel', tel ? 'tel:' + tel : ''); set('wa', waLink()); set('ms', msLink());
+  }
 
   /* ---------- ფანჯარა ---------- */
   const TITLES = { about: 'ჩვენ შესახებ', discounts: 'აქციები', offers: 'შეთავაზებები', feedback: 'უკუკავშირი', contact: 'კონტაქტი', catalog: 'კატალოგი', search: 'ძებნა', favs: 'რჩეულები', user: 'ჩემი კაბინეტი' };
@@ -42,7 +47,19 @@
   { const vb = $('vbar'); if (vb) vb.addEventListener('click', e => {
     // ტელეფონზე: პირველი შეხება შლის წარწერას, მეორე — ხსნის
     const it = e.target.closest('.vb-i');
-    if (it && innerWidth < 1024 && !it.classList.contains('open')) { vb.querySelectorAll('.vb-i.open').forEach(x => x.classList.remove('open')); it.classList.add('open'); e.stopPropagation(); return; }
+    // კონტაქტის მენიუ: ჩატი / დარეკვა / WhatsApp / Messenger — პანელზე არ გადადის
+    const vm = e.target.closest('[data-vm]');
+    if (vm) {
+      const k = vm.dataset.vm;
+      it.classList.remove('open');
+      if (k === 'chat') { e.preventDefault(); $('chatFab').click(); }
+      else if (vm.getAttribute('href') === '#') { e.preventDefault(); const x = document.querySelector('.edge [data-info="contact"]'); if (x) x.click(); }
+      return;
+    }
+    if (it && it.classList.contains('vb-ct')) { const o = !it.classList.contains('open'); vb.querySelectorAll('.vb-i.open').forEach(x => x.classList.remove('open')); it.classList.toggle('open', o); e.stopPropagation(); return; }
+    if (it && it.classList.contains('vb-fb')) { vb.querySelectorAll('.vb-i.open').forEach(x => x.classList.remove('open')); }
+    else if (it && innerWidth < 1024 && it.classList.contains('open') && !it.dataset.vb) { it.classList.remove('open'); e.stopPropagation(); return; }
+    else if (it && innerWidth < 1024 && !it.classList.contains('open')) { vb.querySelectorAll('.vb-i.open').forEach(x => x.classList.remove('open')); it.classList.add('open'); e.stopPropagation(); return; }
     const b = e.target.closest('[data-vb]'); if (!b) return;
     const k = b.dataset.vb; if (k === 'chat') $('chatFab').click(); else { const x = document.querySelector(`.edge [data-info="${k}"]`); if (x) x.click(); } }); }
   /* ბანერი მთლიანად ბმულია — ნებისმიერ ადგილას დაჭერა = ღილაკი */
