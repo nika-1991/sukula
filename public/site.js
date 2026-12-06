@@ -331,7 +331,7 @@
     if (sn) { const ml = parseFloat(getComputedStyle(sn).marginLeft) || 0; R.setProperty('--nav-ml', Math.max(0, Math.round(ml + pk.getBoundingClientRect().left - sn.getBoundingClientRect().left)) + 'px'); }
     const w = Math.round(pk.getBoundingClientRect().left - 14), top = sp.getBoundingClientRect().top + scrollY;
     const h = Math.max(innerHeight, Math.round(top + 440));
-    R.setProperty('--blob-w', w + 'px'); R.setProperty('--blob-h', h + 'px'); R.setProperty('--spec-h', Math.round(h - top - 34) + 'px');
+    R.setProperty('--blob-w', w + 'px'); R.setProperty('--blob-h', h + 'px'); R.setProperty('--spec-h', Math.round(h * 727 / 760 - top - 26) + 'px');
     const lg = document.getElementById('logoImg'), st = document.querySelector('.stage');
     if (lg) R.setProperty('--logo-x', Math.round(lg.getBoundingClientRect().left + scrollX) + 'px');
     if (lg && st) R.setProperty('--spec-pl', Math.max(0, Math.round(lg.getBoundingClientRect().left - st.getBoundingClientRect().left)) + 'px'); };

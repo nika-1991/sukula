@@ -2657,3 +2657,9 @@ button.of-card{cursor:pointer}
   html,body{height:100%;overflow:hidden!important}
 }
 @media (min-width:1024px){ .spec-body>.buy,.specimen .buy{width:calc(var(--blob-w,600px)*.55)!important;max-width:calc(var(--blob-w,600px)*.55)!important} }
+/* price/cart row sits above the vase foot: stage shrinks to fit */
+@media (min-width:1024px){
+  .specimen .spec-body{min-height:0!important;overflow:visible}
+  .specimen .stage{flex:1 1 auto!important;min-height:0!important;height:auto!important}
+  .specimen #previewWrap{flex:1 1 auto;min-height:0!important}
+}
