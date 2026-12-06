@@ -619,7 +619,7 @@ async function loadGameCoupons() {
 }
 document.querySelector('.tab[data-tab="game"]').addEventListener('click', loadGame);
 
-/* ---------- თამაში „დაიჭირე ყვავილები!“ ---------- */
+/* ---------- თამაში „დაიჭირე ფასდაკლება!“ ---------- */
 async function loadCatch() {
   try {
     const [cfg, st] = await Promise.all([api('/api/admin/catch/config'), api('/api/admin/catch/stats')]);

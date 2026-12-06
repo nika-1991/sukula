@@ -1,4 +1,4 @@
-/* „დაიჭირე ყვავილები!“ — Canvas თამაში.
+/* „დაიჭირე ფასდაკლება!“ — Canvas თამაში.
    ყვავილების რიგი მოდის სერვერის seed-დან (catch-core.js), კალათის მოძრაობა იწერება
    და ბოლოს სერვერს ეგზავნება — ქულას სერვერი თავად ითვლის იგივე წესებით. */
 (function () {
@@ -775,7 +775,7 @@
       if (G.state === 'end') alpha = Math.min(alpha, 1 - (now - G.endT) / 600);
       if (alpha <= 0) { L.gone = true; continue; }
       if (f.type === 'logo' && !L.landT) logoRays(x, y, now, alpha);
-      drawSprite(f.kind, R, x, y, L.landT ? 1.3 : rot, f.type === 'logo' ? 1.35 : 1, alpha);
+      drawSprite(f.kind, f.type === 'logo' ? R * 1.75 : R, x, y, L.landT ? 1.3 : rot, 1, alpha);
       if (!L.landT && !L.caught && f.type !== 'logo') ptsBadge(f.type, x, y + R * (f.type === 'thorn' ? 0.95 : f.type === 'time' ? 1.35 : 1.15), alpha, f.bonus);
     }
     G.live = G.live.filter(L => !L.gone);
