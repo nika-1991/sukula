@@ -646,30 +646,27 @@
   }
 
   /* ბოლო 10 წამი: თამაში ჩერდება, ეკრანი იბინდება, დამცინავი სმაილი + ფრაზა, მერე „ეკლების წვიმა“ */
-  const FACES = {
-    smirk: '<defs><radialGradient id="tnG" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#FFE97A"/><stop offset=".7" stop-color="#FFC53D"/><stop offset="1" stop-color="#F29D0B"/></radialGradient></defs><circle cx="60" cy="60" r="52" fill="url(#tnG)" stroke="#D98200" stroke-width="2"/><path d="M30 40q10-9 22-3" stroke="#4A2606" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M70 34q11-4 20 6" stroke="#4A2606" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M33 54q8-6 16 0" stroke="#4A2606" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="80" cy="54" rx="7" ry="8.5" fill="#4A2606"/><circle cx="82.5" cy="51" r="2.6" fill="#fff"/><path d="M36 76q22 20 50-4" stroke="#4A2606" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M66 82q8 18 18 4q-6-6-18-4z" fill="#F2557A" stroke="#4A2606" stroke-width="3" stroke-linejoin="round"/><ellipse cx="26" cy="68" rx="8" ry="5" fill="#FF8A7A" opacity=".55"/><ellipse cx="94" cy="68" rx="8" ry="5" fill="#FF8A7A" opacity=".55"/>',
-    tired: '<defs><radialGradient id="tnG" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#FFE97A"/><stop offset=".7" stop-color="#FFC53D"/><stop offset="1" stop-color="#F29D0B"/></radialGradient></defs><circle cx="60" cy="60" r="52" fill="url(#tnG)" stroke="#D98200" stroke-width="2"/><path d="M28 44l18 5M92 44l-18 5" stroke="#4A2606" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M30 58q8 6 16 0M74 58q8 6 16 0" stroke="#4A2606" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="86" rx="12" ry="10" fill="#7A2E10" stroke="#4A2606" stroke-width="4"/><path d="M52 90q8-5 16 0" stroke="#F2557A" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M98 22q-9 14 0 20q9-6 0-20z" fill="#7CC8F5" stroke="#3E8FC4" stroke-width="2"/><path d="M14 52q4-6 8 0" stroke="#7CC8F5" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M22 96c6-2 10 0 12 4M8 86c4 0 7 2 8 5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>',
-    angry: '<defs><radialGradient id="tnA" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#FFB07A"/><stop offset=".65" stop-color="#F25C3B"/><stop offset="1" stop-color="#C62828"/></radialGradient></defs><circle cx="60" cy="60" r="52" fill="url(#tnA)" stroke="#9C1C1C" stroke-width="2"/><path d="M28 38l22 12M92 38l-22 12" stroke="#4A0E0E" stroke-width="5" fill="none" stroke-linecap="round" stroke-width="6"/><ellipse cx="42" cy="60" rx="6" ry="6.5" fill="#4A0E0E"/><ellipse cx="78" cy="60" rx="6" ry="6.5" fill="#4A0E0E"/><circle cx="43.5" cy="58" r="1.8" fill="#fff"/><circle cx="79.5" cy="58" r="1.8" fill="#fff"/><path d="M38 92q22-18 44 0" stroke="#4A0E0E" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M86 14q6 4 2 9t2 9M100 20q6 4 2 9t2 9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path d="M84 66l6 6M90 66l-6 6M87 62v14M80 69h14" stroke="#7A1010" stroke-width="2.6" stroke-linecap="round" opacity=".6"/>',
-    devil: '<defs><radialGradient id="tnG" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#FFE97A"/><stop offset=".7" stop-color="#FFC53D"/><stop offset="1" stop-color="#F29D0B"/></radialGradient></defs><circle cx="60" cy="60" r="52" fill="url(#tnG)" stroke="#D98200" stroke-width="2"/><path d="M22 22l8 22 14-12zM98 22l-8 22-14-12z" fill="#E53950" stroke="#9C1C2E" stroke-width="2" stroke-linejoin="round"/><path d="M30 42l20 8M90 42l-20 8" stroke="#4A2606" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="42" cy="58" rx="6" ry="7" fill="#4A2606"/><ellipse cx="78" cy="58" rx="6" ry="7" fill="#4A2606"/><circle cx="44" cy="55.5" r="2" fill="#fff"/><circle cx="80" cy="55.5" r="2" fill="#fff"/><path d="M30 74q30 30 60 0z" fill="#fff" stroke="#4A2606" stroke-width="4" stroke-linejoin="round"/><path d="M38 78h44" stroke="#4A2606" stroke-width="2"/>'
-  };
+  // ავატარები (დამცინავი, დაღლილი, გაბრაზებული, ეშმაკუნა) — წინასწარ ვტვირთავთ, რომ პაუზაზე მყისვე გამოჩნდეს
+  const FACES = {};
+  for (const k of ['smirk', 'tired', 'angry', 'devil']) { const im = new Image(); im.src = `taunt-${k}.png`; FACES[k] = im.src; }
   const TAUNTS = [
-    ['smirk', 'ახლა ეკლებს გამოვუშვებ! რა გეგონა, გაგვაკოტრებდი?'],
-    ['smirk', 'ამდენი ფასდაკლება? არა, ძვირფასო — ეკლები!'],
-    ['smirk', 'კარგი იყო, ხომ? ახლა ნახე ეკლების წვიმა!'],
+    ['smirk', 'რა გეგონა, გაგვაკოტრებდი? ახლა ეკლების ჯერია!'],
+    ['smirk', 'ამდენი ფასდაკლება? ოცნებაც კი არ გაბედო!'],
+    ['smirk', 'კარგად აგროვებდი… ახლა ყველაფერს უკან დაგვიბრუნებ!'],
     ['tired', 'მოიცა, ამომასუნთქე… ახლა ნახე, რას გიზამ!'],
-    ['tired', 'უჰ, გამაწვალე… კარგი, ახლა ეკლების ჯერია!'],
-    ['tired', 'სულ ამომხადე! ცოტა დავისვენებ და… ეკლები!'],
-    ['angry', 'ეკლები, ჩქარა!'],
-    ['angry', 'ეს რა ამბავია?! ეკლებო, ჩქარა!'],
-    ['angry', 'გეყოფა! ახლა ეკლებთან გექნება საქმე!'],
+    ['tired', 'უჰ, გამაწვალე! სამაგიეროდ, ეკლებს გამოგიგზავნი!'],
+    ['tired', 'სული ამომხადე… მაგრამ ბოლო სიტყვა მაინც ჩემია!'],
+    ['angry', 'ეკლებო, ჩქარა! ეს რა ამბავია?!'],
+    ['angry', 'ვინ მოგცა ამდენის აკრეფის უფლება?! ეკლებო, წინ!'],
+    ['angry', 'გეყოფა! ახლა ეკლები გაგისწორდებიან!'],
     ['devil', 'ეგრე იოლად ვერ გაგვძარცვავ! ეკლებო, წინ!'],
-    ['devil', 'ფიქრობდი, ასე გაგრძელდებოდა? ჰაჰა, ეკლები მოდის!'],
-    ['devil', 'ბიზნესი ბიზნესია — ფასდაკლების უკან დაბრუნების დროა!']
+    ['devil', 'ფიქრობდი, ასე გაგრძელდებოდა? ჰაჰა, ნამდვილი თამაში ახლა იწყება!'],
+    ['devil', 'ფასდაკლება გინდა? კი, ბატონო… ოღონდ ეკლებთან ერთად!']
   ];
   function taunt(now) {
     G.taunted = true; G.state = 'pause';
     const el = $('taunt'), i = Math.floor(Math.random() * TAUNTS.length);
-    if (el) { el.querySelector('.tn-face').innerHTML = FACES[TAUNTS[i][0]]; el.querySelector('.tn-txt').textContent = TAUNTS[i][1]; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
+    if (el) { el.querySelector('.tn-face').src = FACES[TAUNTS[i][0]]; el.querySelector('.tn-txt').textContent = TAUNTS[i][1]; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
     Sfx.whoosh();
     const ms = 3600;
     setTimeout(() => {

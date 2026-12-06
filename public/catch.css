@@ -148,3 +148,5 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
 .cg-taunt.on .tn-bar::after{animation:tnBar 3.6s linear forwards}
 @keyframes tnBar{to{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.cg-taunt.on .tn-face{animation:none}}
+
+.tn-face{width:min(46vw,190px);aspect-ratio:1;border-radius:50%;object-fit:cover}
