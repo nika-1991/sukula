@@ -2835,10 +2835,10 @@ button.of-card{cursor:pointer}
   footer.wrap{display:none!important}
   .chat-fab{display:none!important}
   /* რჩეულებში დამატება — გული კალათის ღილაკის მარცხნივ */
-  .buy .fav-btn{display:grid!important;place-items:center;width:42px!important;height:42px!important;flex:none;margin-left:auto!important;border-radius:50%;border:1px solid rgba(255,255,255,.2)!important;background:rgba(255,255,255,.1)!important;color:#fff!important;cursor:pointer}
-  .buy .fav-btn svg{width:21px;height:21px}
-  .buy .fav-btn.on svg path{fill:#FF6B8A;stroke:#FF6B8A}
-  .buy .fav-btn + .add-btn{margin-left:8px!important}
+  .buy .fav-btn{display:grid!important;place-items:center;width:34px!important;height:34px!important;flex:none;margin-left:auto!important;border-radius:12px!important;border:0!important;background:#fff!important;color:#4A2B85!important;box-shadow:0 8px 20px -8px rgba(0,0,0,.5)!important;cursor:pointer}
+  .buy .fav-btn svg{width:19px;height:19px}
+  .buy .fav-btn.on svg path{fill:#E0457B;stroke:#E0457B}
+  .buy .fav-btn + .add-btn{margin-left:-4px!important}
   /* ხმა და ენა — ცალკე ჯგუფი, სხვა ფერით */
   header .sound-btn,header .lang-btn{background:rgba(255,255,255,.12)!important;color:#E8F5EC!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:none!important}
   header .lang-btn{margin-right:14px!important}
