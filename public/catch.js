@@ -756,21 +756,18 @@
     const cp = d.coupon || d.kept, pctTxt = v => String(v).replace('.', ',') + '%';
     const mins = cp ? Math.max(1, Math.round((new Date(cp.expires) - Date.now()) / 60000)) : 0;
     const big = cp ? cp.percent : (d.pct || 0);
-    const parts = [];
-    parts.push(`<div class="rb-hd"><span class="a">შენი</span> ფასდაკლება</div>`);
-    parts.push(`<div class="rb-pct${d.isRecord || d.coupon ? ' rec' : ''}">${pctTxt(big)}</div>`);
-    if (cp && cp.gift) parts.push(`<div class="rb-gift">+ 🌸 1 ყვავილი საჩუქრად</div>`);
-    const chips = [];
-    if (d.isMonthRecord) chips.push('🏆 თვის რეკორდი!');
-    else if (d.isRecord) chips.push('⭐ პირადი რეკორდი');
-    if (d.kept && !d.coupon && d.pct > 0) chips.push(`ეს თამაში: ${PCT(d.score)}`);
-    if (chips.length) parts.push(`<div class="rb-chips">${chips.map(c => `<span>${c}</span>`).join('')}</div>`);
+    const parts = [], pv = pctTxt(big).replace('%', '<small>%</small>');
+    parts.push(`<div class="rb-top"><div class="rb-hd">შენი<br>ფასდაკლება:</div><div class="rb-pct${d.isRecord || d.coupon ? ' rec' : ''}">${pv}</div></div>`);
+    const why = [];
+    if (d.isMonthRecord) why.push('🏆 თვის რეკორდი!');
+    else if (d.isRecord) why.push('⭐ პირადი რეკორდი!');
+    if (cp && cp.gift) why.push('🌸 1 ყვავილი საჩუქრად');
+    if (d.kept && !d.coupon && d.pct > 0) why.push(`ეს თამაში: ${PCT(d.score)}`);
+    if (why.length) parts.push(`<div class="rb-why">${why.map(w => `<span>${w}</span>`).join('<i>+</i>')}</div>`);
     if (d.review) parts.push('<p class="rb-note">🔍 შედეგი შემოწმებაზეა</p>');
-    if (cp) {
-      parts.push(`<div class="rb-meta"><span>⏱ ${mins} წთ</span><span>🛒 ₾${cp.minOrder}-დან</span><span>მაქს. ₾${cp.maxDiscount}</span></div>`);
-      parts.push(`<a class="rb-cta" href="/?coupon=1">გამოიყენე ახლავე <span aria-hidden="true">→</span></a>`);
-    }
-    parts.push(`<button class="rb-again" type="button" id="againBtn">↻ კიდევ ვცადო</button>`);
+    if (cp) parts.push(`<div class="rb-meta"><span>⏱ ${mins} წთ</span><b>•</b><span>🛒 ₾${cp.minOrder}-დან</span><b>•</b><span>მაქს. ₾${cp.maxDiscount}</span></div>`);
+    parts.push(`<div class="rb-btns"><button class="rb-again" type="button" id="againBtn">↻ კიდევ ვცადო</button>${cp ? '<a class="rb-cta" href="/?coupon=1">გამოყენება <span aria-hidden="true">→</span></a>' : '<a class="rb-cta" href="/">მაღაზია <span aria-hidden="true">→</span></a>'}</div>`);
+    parts.push(`<p class="rb-foot">${cp ? 'კალათაში ავტომატურად ჩაითვლება' : 'დააგროვე მეტი და მოიგე ფასდაკლება'}</p>`);
     $('result').innerHTML = parts.join('');
     $('result').className = 'cg-card rb-card';
     $('ovResult').classList.add('on');
