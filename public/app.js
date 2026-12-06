@@ -721,19 +721,39 @@ function renderCheckout() {
 // სათამაშო კუპონი: ერთ შეკვეთაზე მხოლოდ ერთი; „დაიჭირე ფასდაკლების“ კუპონი ამ მოწყობილობაზეა მიბმული
 let coupon = null;
 // საჩუქრის სკივრი: ყვავილი + ქოთანი + შეფუთვა (სერვერი ირჩევს მარაგით ყველაზე მეტი 3-დან შემთხვევით)
-const CHEST = `<svg class="chest" viewBox="0 0 120 100" aria-hidden="true">
-  <defs><linearGradient id="chW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B66A34"/><stop offset="1" stop-color="#7A3F1C"/></linearGradient>
-  <linearGradient id="chG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE38A"/><stop offset="1" stop-color="#E0A21E"/></linearGradient>
-  <radialGradient id="chL" cx=".5" cy=".6" r=".5"><stop offset="0" stop-color="#FFF6C8"/><stop offset="1" stop-color="#FFF6C8" stop-opacity="0"/></radialGradient></defs>
-  <ellipse class="ch-glow" cx="60" cy="48" rx="56" ry="40" fill="url(#chL)"/>
-  <rect x="14" y="50" width="92" height="42" rx="6" fill="url(#chW)"/>
-  <rect x="14" y="50" width="92" height="8" fill="#5E2F14" opacity=".35"/>
-  <rect x="26" y="50" width="8" height="42" fill="url(#chG)"/><rect x="86" y="50" width="8" height="42" fill="url(#chG)"/>
-  <rect x="14" y="86" width="92" height="6" rx="3" fill="url(#chG)"/>
-  <g class="ch-lid"><path d="M14 52 V40 Q14 18 60 18 Q106 18 106 40 V52 Z" fill="url(#chW)"/>
-    <path d="M26 52 V26 Q30 21 34 20 V52Z M86 20 Q90 21 94 26 V52 H86Z" fill="url(#chG)"/>
-    <rect x="12" y="48" width="96" height="7" rx="3" fill="url(#chG)"/></g>
-  <rect x="52" y="46" width="16" height="18" rx="3" fill="url(#chG)" stroke="#A86F0E" stroke-width="1.2"/><circle cx="60" cy="54" r="2.6" fill="#7A3F1C"/><rect x="59" y="55" width="2" height="5" fill="#7A3F1C"/>
+const CHEST = `<svg class="chest" viewBox="0 0 120 120" aria-hidden="true">
+  <defs>
+    <linearGradient id="gbP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B455F0"/><stop offset=".55" stop-color="#8A2BC8"/><stop offset="1" stop-color="#5A1690"/></linearGradient>
+    <linearGradient id="gbL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C46BFA"/><stop offset="1" stop-color="#8B2FCB"/></linearGradient>
+    <linearGradient id="gbY" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF08A"/><stop offset=".5" stop-color="#FFD02A"/><stop offset="1" stop-color="#F29A0C"/></linearGradient>
+    <linearGradient id="gbY2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE45C"/><stop offset="1" stop-color="#F5A913"/></linearGradient>
+    <radialGradient id="gbR" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF7C2"/><stop offset=".6" stop-color="#FFE27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFE27A" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g class="gb-rays"><circle cx="60" cy="58" r="54" fill="url(#gbR)"/>
+    <g fill="#FFE27A" opacity=".75">${[0,30,60,90,120,150,180,210,240,270,300,330].map(a => `<path d="M60 58 L57 6 L63 6Z" transform="rotate(${a} 60 58)"/>`).join('')}</g></g>
+  <ellipse cx="60" cy="111" rx="36" ry="5" fill="#3B0F5E" opacity=".18"/>
+  <g class="gb-body">
+    <path d="M22 60 H98 V100 Q98 108 90 108 H30 Q22 108 22 100Z" fill="url(#gbP)"/>
+    <path d="M74 60 H98 V100 Q98 108 90 108 H74Z" fill="#3E0A68" opacity=".22"/>
+    <path d="M26 64 Q26 98 30 102" stroke="#fff" stroke-opacity=".25" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <rect x="53" y="60" width="14" height="48" fill="url(#gbY2)"/><rect x="53" y="60" width="4" height="48" fill="#FFF6B0" opacity=".7"/>
+  </g>
+  <g class="gb-lid">
+    <rect x="16" y="46" width="88" height="18" rx="6" fill="url(#gbL)"/>
+    <rect x="16" y="58" width="88" height="6" rx="3" fill="#5A1690" opacity=".35"/>
+    <rect x="22" y="49" width="40" height="3" rx="1.5" fill="#fff" opacity=".3"/>
+    <rect x="52" y="46" width="16" height="18" fill="url(#gbY2)"/><rect x="52" y="46" width="5" height="18" fill="#FFF6B0" opacity=".7"/>
+    <g transform="translate(60 47) scale(1.45) translate(-60 -47)">
+    <path d="M57 47 C52 54 48 60 44 64 L50 64 L53 59 L56 64 L58 50Z" fill="#E8930C"/><path d="M63 47 C68 54 72 60 76 64 L70 64 L67 59 L64 64 L62 50Z" fill="#E8930C"/>
+    <path d="M58 46 C40 22 18 30 26 42 C30 48 46 48 58 46Z" fill="url(#gbY)"/>
+    <path d="M62 46 C80 22 102 30 94 42 C90 48 74 48 62 46Z" fill="url(#gbY)"/>
+    <path d="M56 45 C44 32 32 32 32 38" stroke="#C97A06" stroke-width="2" fill="none" opacity=".5"/>
+    <path d="M64 45 C76 32 88 32 88 38" stroke="#C97A06" stroke-width="2" fill="none" opacity=".5"/>
+    <path d="M30 36 C34 31 40 30 44 32" stroke="#FFFBD6" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".9"/>
+    <path d="M76 32 C82 30 88 31 91 35" stroke="#FFFBD6" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".9"/>
+    <ellipse cx="60" cy="44" rx="9" ry="7.5" fill="url(#gbY)"/><ellipse cx="57.5" cy="41.5" rx="3.5" ry="2.2" fill="#FFFBD6" opacity=".9"/></g>
+  </g>
+  <g class="gb-spk" fill="#FFD84A"><path d="M14 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M104 16l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/><path d="M108 70l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z"/></g>
 </svg>`;
 function giftPick() {
   const c = window.SK_COUPON; if (!c || !c.gift || !c.gift_pick) return null;
@@ -750,7 +770,7 @@ function giftPicker(body) {
   const box = document.createElement('div'); box.className = 'gift-chest' + (P ? ' open done' : '');
   box.innerHTML = P
     ? `<div class="gc-art">${giftArt(P)}</div><div class="gc-txt"><b>🎁 ${en ? 'Your gift' : 'შენი საჩუქარი'}</b><span>${giftNames(P)}</span></div><i class="gc-free">${en ? 'free' : 'უფასოდ'}</i>`
-    : `<button type="button" class="gc-btn">${CHEST}<span class="gc-txt"><b>${en ? 'Gift chest' : 'საჩუქრის სკივრი'}</b><span>${en ? 'Tap to open' : 'დააჭირე და გახსენი'}</span></span></button>`;
+    : `<button type="button" class="gc-btn">${CHEST}<span class="gc-txt"><small>${en ? 'Catch Sale bonus' : 'Catch Sale-ის ბონუსი'}</small><b>${en ? 'A gift is waiting!' : 'საჩუქარი გელოდება!'}</b><span>${en ? 'Flower + pot + wrap' : 'ყვავილი + ქოთანი + შეფუთვა'}</span><em class="gc-cta">${en ? 'Open' : 'გახსენი'} 🎁</em></span></button>`;
   body.appendChild(box);
   const btn = box.querySelector('.gc-btn'); if (!btn) return;
   btn.addEventListener('click', async () => {
