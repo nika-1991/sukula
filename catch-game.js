@@ -8,12 +8,15 @@ const K = require('./public/catch-core.js');
 
 const DEFAULT_CFG = {
   enabled: true,
-  seconds: 30,
-  tiers: [{ score: 20, percent: 3 }, { score: 30, percent: 5 }, { score: 45, percent: 10 }],
+  seconds: 45,
+  // 100-ს ზემოთ ყოველი ქულა = 1% ფასდაკლება (მაქსიმუმ maxPercent)
+  target: 100, maxPercent: 90,      // ზღვარი პრაქტიკულად არ არის — თამაში ბოლოს ძალიან რთულდება
+  monthGift: true,                   // თვის საერთო რეკორდი = 1 დამატებითი ყვავილი უფასოდ
+  tiers: [],
   couponHours: 48,
   minOrder: 30,
   maxDiscount: 30,
-  odds: { thorn: 0.1, gold: 0.05, rare: 0.15, logo: 0.035, time: 0.07 },
+  odds: {},
   maxRunsPerHour: 60
 };
 
@@ -33,6 +36,8 @@ module.exports = function mountCatch(app, db, h) {
   );
   CREATE INDEX IF NOT EXISTS catch_results_day ON catch_results(day, score DESC);
   CREATE INDEX IF NOT EXISTS catch_results_player ON catch_results(player_id, score DESC);`);
+  // კუპონს შეიძლება საჩუქარიც ახლდეს (1 დამატებითი ყვავილი)
+  try { if (!db.prepare('PRAGMA table_info(coupons)').all().some(c => c.name === 'gift')) db.exec('ALTER TABLE coupons ADD COLUMN gift INTEGER NOT NULL DEFAULT 0'); } catch (e) {}
 
   function cfg() {
     const r = db.prepare("SELECT value FROM meta WHERE key = 'catch_cfg'").get();
@@ -47,17 +52,18 @@ module.exports = function mountCatch(app, db, h) {
 
   const best = (pid, exclude) => db.prepare("SELECT MAX(score) s FROM catch_results WHERE player_id = ? AND status = 'ok' AND run_id != ?").get(pid, exclude || '').s || 0;
   const dayBest = (day, exclude) => db.prepare("SELECT MAX(score) s FROM catch_results WHERE day = ? AND status = 'ok' AND run_id != ?").get(day, exclude || '').s || 0;
+  const monthBest = (day, exclude) => db.prepare("SELECT MAX(score) s FROM catch_results WHERE substr(day,1,7) = ? AND status = 'ok' AND run_id != ?").get(day.slice(0, 7), exclude || '').s || 0;
   const allBest = exclude => db.prepare("SELECT MAX(score) s FROM catch_results WHERE status = 'ok' AND run_id != ?").get(exclude || '').s || 0;
-  const tierOf = (c, score) => c.tiers.filter(t => score >= t.score && t.percent > 0).sort((a, b) => b.percent - a.percent)[0] || null;
+  const percentOf = (c, score) => Math.min(c.maxPercent, Math.max(0, Math.round(score) - c.target));
 
   app.get('/catch', (req, res) => res.sendFile(path.join(__dirname, 'public', 'catch.html')));
 
   app.get('/api/catch/home', (req, res) => {
     const c = cfg(), p = player(req, res), day = today();
     res.json({
-      enabled: c.enabled, seconds: c.seconds, tiers: c.tiers, points: K.C.POINTS,
+      enabled: c.enabled, seconds: c.seconds, target: c.target, maxPercent: c.maxPercent, points: K.C.POINTS,
       couponHours: c.couponHours, minOrder: c.minOrder, maxDiscount: c.maxDiscount,
-      record: best(p.id), todayBest: dayBest(day), allBest: allBest(), name: p.name || ''
+      record: best(p.id), todayBest: dayBest(day), monthBest: monthBest(day), monthGift: c.monthGift, allBest: allBest(), name: p.name || ''
     });
   });
 
@@ -116,7 +122,7 @@ module.exports = function mountCatch(app, db, h) {
     if (late) j.reasons.push('შედეგი ძალიან გვიან გამოიგზავნა');
     const suspicious = j.reasons.length ? 1 : 0;
     const day = today();
-    const prevBest = best(p.id, run.id), prevDay = dayBest(day, run.id), prevAll = allBest(run.id);
+    const prevBest = best(p.id, run.id), prevDay = dayBest(day, run.id), prevAll = allBest(run.id), prevMonth = monthBest(day, run.id);
     const name = cleanName(req.body.name) || p.name || 'სტუმარი';
     db.prepare(`INSERT INTO catch_results (run_id, player_id, name, day, score, caught, thorns, total, suspicious, reason, status, created_at)
       VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).run(run.id, p.id, name, day, j.score, j.caught, j.thorns, j.total, suspicious,
@@ -125,22 +131,24 @@ module.exports = function mountCatch(app, db, h) {
     const isRecord = !suspicious && j.score > 0 && j.score > prevBest;
     // კუპონი: მხოლოდ ახალი პირადი რეკორდი, რომელიც უფრო მაღალ ზღვარს აღწევს, ვიდრე აქამდე მიღებული
     let coupon = null;
-    const tier = tierOf(c, j.score);
-    if (isRecord && tier) {
-      const had = db.prepare("SELECT MAX(percent) m FROM coupons WHERE player_id = ? AND kind = 'catch'").get(p.id).m || 0;
-      if (tier.percent > had) {
-        const code = 'SK-' + crypto.randomBytes(4).toString('hex').toUpperCase();
-        db.prepare(`INSERT INTO coupons (code, player_id, run_id, kind, percent, created_at, min_order, max_discount) VALUES (?,?,?,?,?,?,?,?)`)
-          .run(code, p.id, run.id, 'catch', tier.percent, new Date().toISOString(), c.minOrder, c.maxDiscount);
-        coupon = { kind: 'catch', percent: tier.percent, needsPhone: true, minOrder: c.minOrder, maxDiscount: c.maxDiscount, hours: c.couponHours };
-      }
+    const pct = suspicious ? 0 : percentOf(c, j.score);
+    // თვის საერთო რეკორდი (მინიმუმ ზღვრის ქულით) → 1 დამატებითი ყვავილი უფასოდ
+    const isMonthRecord = !suspicious && c.monthGift && j.score >= c.target && j.score > prevMonth;
+    const had = db.prepare("SELECT MAX(percent) m FROM coupons WHERE player_id = ? AND kind = 'catch'").get(p.id).m || 0;
+    const usePct = pct > had ? pct : 0;
+    if (usePct > 0 || isMonthRecord) {
+      const code = 'SK-' + crypto.randomBytes(4).toString('hex').toUpperCase();
+      db.prepare(`INSERT INTO coupons (code, player_id, run_id, kind, percent, created_at, min_order, max_discount, gift) VALUES (?,?,?,?,?,?,?,?,?)`)
+        .run(code, p.id, run.id, 'catch', usePct, new Date().toISOString(), c.minOrder, c.maxDiscount, isMonthRecord ? 1 : 0);
+      coupon = { kind: 'catch', percent: usePct, gift: isMonthRecord, needsPhone: true, minOrder: c.minOrder, maxDiscount: c.maxDiscount, hours: c.couponHours };
     }
-    const next = c.tiers.filter(t => t.percent > 0 && t.score > j.score).sort((a, b) => a.score - b.score)[0] || null;
+    const next = j.score <= c.target ? { score: c.target + 1, percent: 1 } : null;
     res.json({
       score: j.score, caught: j.caught, thorns: j.thorns, total: j.total, got: j.got, bonus: j.bonus, clocks: j.clocks,
       prevBest, record: Math.max(prevBest, suspicious ? 0 : j.score), isRecord,
       todayBest: Math.max(prevDay, suspicious ? 0 : j.score), allBest: Math.max(prevAll, suspicious ? 0 : j.score),
       isDayRecord: !suspicious && j.score > prevDay && j.score > 0,
+      monthBest: Math.max(prevMonth, suspicious ? 0 : j.score), isMonthRecord, pct,
       review: !!suspicious, coupon, next, phone: p.phone ? '•••' + p.phone.slice(-3) : null
     });
   });
@@ -152,6 +160,9 @@ module.exports = function mountCatch(app, db, h) {
     const num = (v, d, lo, hi) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
     c.enabled = b.enabled !== false;
     c.seconds = Math.round(num(b.seconds, c.seconds, 15, 120));
+    c.target = Math.round(num(b.target, c.target, 10, 10000));
+    c.maxPercent = Math.round(num(b.maxPercent, c.maxPercent, 1, 90));
+    if (b.monthGift !== undefined) c.monthGift = !!b.monthGift;
     if (Array.isArray(b.tiers)) {
       c.tiers = b.tiers.slice(0, 6).map(t => ({ score: Math.round(num(t.score, 0, 1, 10000)), percent: Math.round(num(t.percent, 0, 0, 90)) }))
         .filter(t => t.score > 0).sort((a, b2) => a.score - b2.score);

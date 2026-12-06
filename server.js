@@ -212,7 +212,8 @@ app.post('/api/orders', async (req, res) => {
       if (cr.error) return res.status(400).json({ error: cr.error });
       discount = cr.discount; usedCoupon = cr.coupon.code;
       total = Math.round((subtotal - discount) * 100) / 100;
-      lines.push({ label: `🎁 ფასდაკლება ${cr.coupon.percent}% (${usedCoupon})`, unit: -discount, qty: 1, lineTotal: -discount });
+      if (cr.coupon.percent > 0) lines.push({ label: `🎁 ფასდაკლება ${cr.coupon.percent}% (${usedCoupon})`, unit: -discount, qty: 1, lineTotal: -discount });
+      if (cr.coupon.gift) lines.push({ label: `🌸 საჩუქარი: 1 დამატებითი ყვავილი უფასოდ (${usedCoupon})`, unit: 0, qty: 1, lineTotal: 0 });
     }
 
     const dec = db.prepare('UPDATE products SET stock = stock - ? WHERE id = ? AND stock IS NOT NULL');

@@ -296,6 +296,20 @@
     });
   }
 
+  // პატარა ნიშანი ყვავილზე: რამდენი ქულაა (+2 / +5 / +10 / −10)
+  const BADGE = { normal: ['#3E7A55'], rare: ['#D6336C'], logo: ['#E0578C'], gold: ['#D99A00'], thorn: ['#C0392B'] };
+  function ptsBadge(type, x, y, alpha) {
+    const b = BADGE[type]; if (!b) return;
+    const v = C.POINTS[type], txt = (v > 0 ? '+' : '−') + Math.abs(v);
+    const fs = Math.max(10, Math.round(R * 0.5));
+    ctx.save(); if (alpha < 1) ctx.globalAlpha = Math.max(0, alpha);
+    ctx.font = `800 ${fs}px "Noto Sans Georgian", system-ui, sans-serif`;
+    const w = Math.max(fs * 1.5, ctx.measureText(txt).width + fs * 0.7), h = fs * 1.35;
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2); ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = b[0]; ctx.stroke();
+    ctx.fillStyle = b[0]; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y + 0.5);
+    ctx.restore();
+  }
   function logoRays(x, y, now, alpha) {
     const n = 12, rIn = R * 1.6, rOut = R * 4, a0 = now / 1400;
     ctx.save(); ctx.translate(x, y); ctx.globalAlpha = 0.5 * (alpha ?? 1);
@@ -442,7 +456,7 @@
 
   /* ═════════════ თამაშის მდგომარეობა ═════════════ */
   const G = {
-    state: 'idle', run: null, seconds: 30, flowers: [], next: 0, live: [], t: 0, t0: 0,
+    state: 'idle', run: null, seconds: 45, flowers: [], next: 0, live: [], t: 0, t0: 0,
     x: 0.5, target: 0.5, keyL: false, keyR: false, samples: [], lastS: null,
     score: 0, caught: 0, combo: 0, pile: [], parts: [], floats: [], fallen: [], toHud: [], end: 30, bonus: 0,
     shake: 0, squash: 0, flash: 0, phaseShown: 0, lastSec: -1, endT: 0, endFrom: 0.5, home: null
@@ -608,7 +622,7 @@
     }
     if (f.type === 'thorn') {
       G.combo = 0; G.shake = 1; G.flash = 1;
-      floatText(px, rimY - R, '−3', '#D64545');
+      floatText(px, rimY - R, '−' + Math.abs(C.POINTS.thorn), '#D64545');
       burst(px, rimY, '#8A5A44', 10, false);
       Sfx.ouch();
       if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
@@ -620,7 +634,7 @@
     G.squash = 1;
     const slot = pileSlot(G.pile.length);
     G.pile.push({ kind: f.kind, slot, from: { x: px, y: py, rot: f.spin * G.t * 1.2 }, t: 0 });
-    floatText(px, rimY - R * 1.2, '+' + pts, f.type === 'logo' ? '#E0578C' : f.type === 'gold' ? '#E0A800' : f.type === 'rare' ? '#9D4EDD' : '#5E3B9E');
+    floatText(px, rimY - R * 1.2, '+' + pts, f.type === 'logo' ? '#E0578C' : f.type === 'gold' ? '#E0A800' : f.type === 'rare' ? '#D6336C' : '#3E7A55');
     if (f.type === 'logo') { banner('სუკულა! +10 🌟'); burst(px, rimY - R, '#FFD24A', 16, true); burst(px, rimY - R, '#C77DFF', 12, true); Sfx.reveal(); }
     burst(px, rimY - R * 0.2, COLORS[f.kind] || '#F48FB1', f.type === 'normal' ? 9 : 18, f.type !== 'normal');
     if (f.type === 'normal') Sfx.pop(Math.min(7, G.combo - 1)); else { Sfx.pop(Math.min(7, G.combo)); Sfx.sparkle(); }
@@ -654,7 +668,7 @@
     'ყვავილები ცოტა სწრაფები აღმოჩნდნენ 😄 კიდევ სცადე!',
     'კარგი ხელი გაქვს! შემდეგ ჯერზე კალათა უფრო სავსე იქნება 🌷',
     'ლამაზი თაიგული შეაგროვე! 💐',
-    'ეკლებს ერიდე და ოქროს ვარდებს დაედევნე ✨'
+    'ეკლებს შორის გაძვერი და სუკულას ლოგოს დაედევნე ✨'
   ];
   function renderResult(d) {
     const parts = [];
@@ -667,12 +681,15 @@
       ${d.bonus ? `<div><span>დამატებითი დრო</span><b>+${d.bonus} წმ ⏰</b></div>` : ''}
       <div><span>ჩემი რეკორდი</span><b>${d.record || '—'}</b></div>
       <div><span>დღის საუკეთესო</span><b>${d.todayBest || '—'}</b></div></div>`);
+    if (d.isMonthRecord) parts.push('<p class="r-rec">🏆 თვის საერთო რეკორდი! საჩუქრად 1 დამატებითი ყვავილი გეკუთვნის 🌸</p>');
+    const prizeTxt = cp => [cp.percent > 0 ? `<b>${cp.percent}%</b>-იანი ფასდაკლება` : '', cp.gift ? '<b>1 ყვავილი</b> საჩუქრად' : ''].filter(Boolean).join(' + ');
     if (d.coupon) parts.push(`<div class="r-coupon" id="couponBox">
-      <div class="h">🎁 შენ მოიგე <b>${d.coupon.percent}%</b>-იანი ფასდაკლება!</div>
+      <div class="h">🎁 შენ მოიგე ${prizeTxt(d.coupon)}!</div>
       <p>ჩაწერე ტელეფონის ნომერი — კუპონი მასზე მიიბმება. შეკვეთისას იგივე ნომერი გამოიყენე.</p>
       <div class="r-row"><input id="phoneIn" inputmode="tel" autocomplete="tel" placeholder="5xx xx xx xx"><button class="cg-btn sm" type="button" id="claimBtn">მიღება</button></div>
       <p class="r-small" style="margin-top:6px">მოქმედებს ${d.coupon.hours} საათი · ₾${d.coupon.minOrder}-დან · მაქს. ₾${d.coupon.maxDiscount}</p></div>`);
-    else if (d.next && !d.review) parts.push(`<p class="r-next">🎁 დააგროვე <b>${d.next.score}</b> ქულა და მიიღებ <b>${d.next.percent}%</b>-იან ფასდაკლებას!</p>`);
+    else if (d.next && !d.review) parts.push(`<p class="r-next">🎁 გადააჭარბე <b>${d.next.score - 1}</b> ქულას — ყოველი ზედმეტი ქულა = <b>1%</b> ფასდაკლება!</p>`);
+    else if (d.pct > 0 && !d.review) parts.push(`<p class="r-next">ეს თამაში <b>${d.pct}%</b>-ს უდრის — კუპონი მხოლოდ მაშინ გაიცემა, როცა წინაზე მეტს მოიგებ.</p>`);
     parts.push(`<div class="r-btns"><button class="cg-btn" type="button" id="againBtn">კიდევ ერთხელ ვითამაშოთ</button><a class="cg-btn ghost" href="/">მაღაზიაში დაბრუნება</a></div>`);
     $('result').innerHTML = parts.join('');
     $('ovResult').classList.add('on');
@@ -683,7 +700,7 @@
       try {
         const c = await api('/api/memory/claim', { run: G.run, phone: $('phoneIn').value });
         const until = new Date(c.expires).toLocaleString('ka-GE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-        $('couponBox').innerHTML = `<div class="h">🎁 შენი კუპონი — ${c.percent}%</div>
+        $('couponBox').innerHTML = `<div class="h">🎁 შენი კუპონი — ${[c.percent > 0 ? c.percent + '%' : '', c.gift ? '🌸 1 ყვავილი საჩუქრად' : ''].filter(Boolean).join(' + ')}</div>
           <div class="r-code"><code id="ccode">${esc(c.code)}</code><button class="cg-btn sm" type="button" id="copyBtn">კოპირება</button></div>
           <p class="r-small">მოქმედებს ${esc(until)}-მდე · ნომერი ${esc(c.phone)}. კალათაში შეკვეთისას კოდი ავტომატურად შემოგთავაზებთ.</p>`;
         try { localStorage.setItem('sk_coupon', c.code); } catch (e) {}
@@ -749,6 +766,7 @@
       if (alpha <= 0) { L.gone = true; continue; }
       if (f.type === 'logo' && !L.landT) logoRays(x, y, now, alpha);
       drawSprite(f.kind, R, x, y, L.landT ? 1.3 : rot, f.type === 'logo' ? 1.35 : 1, alpha);
+      if (!L.landT && !L.caught) ptsBadge(f.type, x + R * (f.type === 'logo' ? 1.05 : 0.78), y - R * (f.type === 'logo' ? 0.95 : 0.78), alpha);
     }
     G.live = G.live.filter(L => !L.gone);
 
@@ -844,8 +862,8 @@
       G.home = d; if (G.state === 'idle') G.seconds = d.seconds;
       $('stRecord').textContent = d.record || '—';
       $('stDay').textContent = d.todayBest || '—';
-      const tiers = (d.tiers || []).filter(t => t.percent > 0);
-      $('prizeLine').innerHTML = tiers.length ? '🎁 ახალი რეკორდი = ფასდაკლება: ' + tiers.map(t => `<b>${t.score}</b> ქულა → <b>${t.percent}%</b>`).join(' · ') : '';
+      const tg = d.target || 100;
+      $('prizeLine').innerHTML = `🎁 <b>${tg}</b>-ს რამდენი ქულითაც გადააჭარბებ — იმდენ <b>%</b>-იან ფასდაკლებას მიიღებ` + (d.monthGift ? `<br>🏆 თვის რეკორდი${d.monthBest ? ` (ახლა <b>${d.monthBest}</b>)` : ''} = <b>1 ყვავილი საჩუქრად</b>` : '');
       $('offMsg').hidden = d.enabled; $('startBtn').disabled = !d.enabled;
       if (G.state === 'idle') setTime(d.seconds, 1);
     } catch (e) { /* ქსელის გარეშე უბრალოდ ცარიელი რჩება */ }

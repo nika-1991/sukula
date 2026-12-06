@@ -178,7 +178,7 @@
       document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => open(b.dataset.open)));
       fetch('/api/memory/my-coupons').then(r => r.json()).then(d => {
         const L = (d && d.coupons) || [];
-        $('myCpn').innerHTML = L.length ? L.map(c => `<div class="cpn-it"><b>${c.percent}%</b><span><code>${esc(c.code)}</code><small>მოქმედებს ${esc(String(c.expires_at || '').slice(0, 10))}-მდე · ₾${esc(c.min_order)}-დან</small></span></div>`).join('') : '<p class="fb-sub">კუპონები ჯერ არ გაქვს — ითამაშე და მოიგე! 🎁</p>';
+        $('myCpn').innerHTML = L.length ? L.map(c => `<div class="cpn-it"><b>${c.percent > 0 ? c.percent + '%' : ''}${c.gift ? (c.percent > 0 ? '+' : '') + '🌸' : ''}</b><span><code>${esc(c.code)}</code><small>მოქმედებს ${esc(String(c.expires_at || '').slice(0, 10))}-მდე · ₾${esc(c.min_order)}-დან</small></span></div>`).join('') : '<p class="fb-sub">კუპონები ჯერ არ გაქვს — ითამაშე და მოიგე! 🎁</p>';
       }).catch(() => { $('myCpn').innerHTML = '<p class="fb-sub">ვერ ჩაიტვირთა.</p>'; });
     },
     discounts() {

@@ -2703,3 +2703,41 @@ button.of-card{cursor:pointer}
 .gw-item[hidden],.gi-card[hidden]{display:none!important}
 #bnBox{cursor:pointer}
 #bnBox:focus-visible{outline:3px solid #E5487F;outline-offset:3px}
+/* „დაიჭირე ყვავილები“ — ბანერის სტილის ბარათი (მუქი ფირუზისფერი, წერტილები, ბოკე) */
+.gi-card.gi-bn{align-items:stretch!important;justify-content:flex-start!important;text-align:left!important;gap:0!important;padding:22px 20px 18px!important;overflow:hidden;isolation:isolate;
+  background:linear-gradient(160deg,#0B2428 0%,#12393A 55%,#1A5350 100%)!important;border:0!important;border-radius:22px!important;box-shadow:0 18px 34px -20px rgba(0,0,0,.6)!important;color:#F4F7F2}
+.gi-card.gi-bn::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.45;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(255,255,255,.8) 0 1.1px,transparent 1.5px),radial-gradient(circle,rgba(255,255,255,.5) 0 .8px,transparent 1.2px);background-size:46px 46px,29px 29px;background-position:0 0,13px 17px}
+.gi-bn .gb-bokeh{position:absolute;inset:0;z-index:-1;pointer-events:none;filter:blur(14px);
+  background:radial-gradient(circle at 84% 14%,rgba(63,164,143,.55) 0 12%,transparent 24%),radial-gradient(circle at 70% 42%,rgba(255,79,123,.28) 0 9%,transparent 19%),radial-gradient(circle at 12% 70%,rgba(255,211,110,.18) 0 8%,transparent 18%),radial-gradient(circle at 94% 64%,rgba(120,200,180,.3) 0 7%,transparent 15%)}
+.gi-bn .gb-top{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.gi-bn .gb-hd{margin:0;font-weight:900;text-transform:uppercase;font-size:clamp(24px,2.3vw,34px)!important;line-height:1.02!important;letter-spacing:-.01em;color:#F4F7F2!important;max-width:none!important}
+.gi-bn .gb-hd span{display:block}.gi-bn .gb-hd .a{color:#FF4F7B}
+.gi-bn .gb-pill{display:inline-block;background:#FF4F7B;color:#fff;font-weight:800;font-size:12.5px;padding:5px 12px 6px;border-radius:999px;transform:rotate(-2deg);box-shadow:0 8px 18px -8px rgba(255,79,123,.85)}
+.gi-bn .gb-note{position:relative;z-index:2;align-self:flex-end;display:flex;gap:8px;align-items:flex-start;max-width:min(88%,270px);margin-top:12px;background:#fff;color:#1E2A22;border-radius:14px;padding:9px 12px;transform:rotate(-2.5deg);box-shadow:0 12px 24px -12px rgba(0,0,0,.55);font-size:12.5px;line-height:1.35}
+.gi-bn .gb-note svg{width:16px;height:16px;flex:none;margin-top:1px}
+.gi-bn .gb-note b{color:#FF4F7B;font-weight:900}.gi-bn .gb-note em{font-style:normal;font-weight:800;color:#C2185B}
+.gi-bn .gb-stage{position:absolute;left:0;right:0;bottom:0;height:54%;z-index:0;pointer-events:none}
+.gi-bn .gb-art{position:absolute;left:0;bottom:0;width:100%;height:100%}
+.gi-bn .gb-fall{animation:gbFall 3.2s ease-in-out infinite alternate}
+@keyframes gbFall{from{transform:translateY(-3px)}to{transform:translateY(5px)}}
+.gi-bn .gb-cta{position:absolute;left:20px;bottom:18px;z-index:2;display:inline-flex;align-items:center;gap:8px;background:#fff!important;color:#16241B!important;font-weight:800;font-size:14px;padding:10px 16px!important;border-radius:999px!important;box-shadow:0 10px 22px -12px rgba(0,0,0,.6)!important;border:0!important}
+.gi-bn .gb-cta svg{width:15px;height:15px}
+.gi-bn .gb-cta:hover{transform:translateY(-1px)}
+@media (max-width:760px){
+  .gi-card.gi-bn{padding:14px 12px 12px!important;border-radius:16px!important}
+  .gi-bn .gb-hd{font-size:20px!important}.gi-bn .gb-pill{font-size:10.5px;padding:4px 9px}
+  .gi-bn .gb-note{font-size:10.5px;padding:7px 9px;margin-top:8px}
+  .gi-bn .gb-cta{left:12px;bottom:10px;font-size:12px;padding:7px 12px!important}
+}
+@media (prefers-reduced-motion:reduce){.gi-bn .gb-fall{animation:none}}
+/* catch card scales with its own size */
+.gi-card.gi-bn{container-type:size}
+@container (min-width:300px){
+  .gi-bn .gb-hd{font-size:clamp(24px,9cqw,46px)!important}
+  .gi-bn .gb-pill{font-size:clamp(11px,2.9cqw,15px);padding:.4em 1em .45em}
+  .gi-bn .gb-note{font-size:clamp(11.5px,3.1cqw,15px);max-width:min(86%,340px);margin-top:clamp(10px,4cqh,40px)}
+  .gi-bn .gb-cta{font-size:clamp(12.5px,3.1cqw,15px)}
+}
+.gi-bn .gb-stage{height:auto!important;aspect-ratio:300/170;max-height:56%}
+.gi-bn .gb-note small{display:block;margin-top:4px;font-size:.88em;font-weight:700;color:#1D6B4F}

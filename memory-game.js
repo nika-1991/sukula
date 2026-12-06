@@ -323,7 +323,7 @@ module.exports = function mountMemory(app, db, opts) {
     if (!phone) return res.status(400).json({ error: 'ჩაწერე სწორი ტელეფონის ნომერი (9 ციფრი)' });
     const cp = db.prepare('SELECT * FROM coupons WHERE run_id = ? AND player_id = ?').get(String(req.body.run || ''), p.id);
     if (!cp) return res.status(404).json({ error: 'კუპონი ვერ მოიძებნა' });
-    if (cp.claimed) return res.json({ code: cp.code, percent: cp.percent, expires: cp.expires_at, phone: '•••' + cp.phone.slice(-3) });
+    if (cp.claimed) return res.json({ code: cp.code, percent: cp.percent, gift: !!cp.gift, expires: cp.expires_at, phone: '•••' + cp.phone.slice(-3) });
     if (p.phone && p.phone !== phone) return res.status(400).json({ error: 'ამ მოწყობილობაზე სხვა ნომერი უკვე მიბმულია' });
     const n = db.prepare("SELECT COUNT(*) c FROM coupons WHERE phone = ? AND claimed = 1 AND substr(created_at,1,10) >= ?").get(phone, today()).c;
     if (n >= 3) return res.status(429).json({ error: 'ამ ნომერზე დღევანდელი კუპონების ლიმიტი ამოიწურა' });
@@ -337,7 +337,7 @@ module.exports = function mountMemory(app, db, opts) {
     const expires = new Date(Date.now() + hours * 3600e3).toISOString();
     db.prepare('UPDATE coupons SET claimed = 1, phone = ?, expires_at = ? WHERE code = ?').run(phone, expires, cp.code);
     if (!p.phone) db.prepare('UPDATE memory_players SET phone = ? WHERE id = ?').run(phone, p.id);
-    res.json({ code: cp.code, percent: cp.percent, expires, phone: '•••' + phone.slice(-3) });
+    res.json({ code: cp.code, percent: cp.percent, gift: !!cp.gift, expires, phone: '•••' + phone.slice(-3) });
   });
 
   // მეტსახელის შეცვლა (დღევანდელ შედეგებზეც აისახება)
@@ -354,7 +354,7 @@ module.exports = function mountMemory(app, db, opts) {
   app.get('/api/memory/my-coupons', (req, res) => {
     const p = player(req, res, false);
     if (!p) return res.json({ coupons: [] });
-    const rows = db.prepare("SELECT code, percent, kind, expires_at, min_order, max_discount FROM coupons WHERE player_id = ? AND claimed = 1 AND used_order_id IS NULL AND expires_at > ? ORDER BY percent DESC").all(p.id, new Date().toISOString());
+    const rows = db.prepare("SELECT code, percent, kind, gift, expires_at, min_order, max_discount FROM coupons WHERE player_id = ? AND claimed = 1 AND used_order_id IS NULL AND expires_at > ? ORDER BY percent DESC").all(p.id, new Date().toISOString());
     res.json({ coupons: rows });
   });
 
@@ -366,13 +366,13 @@ module.exports = function mountMemory(app, db, opts) {
     if (cp.expires_at && cp.expires_at < new Date().toISOString()) return { error: 'კუპონს ვადა გაუვიდა' };
     if (cleanPhone(phone) !== cp.phone) return { error: 'კუპონი სხვა ტელეფონის ნომერზეა გაცემული' };
     if (subtotal < cp.min_order) return { error: `კუპონი მოქმედებს ₾${cp.min_order}-დან` };
-    const discount = Math.min(cp.max_discount, Math.round(subtotal * cp.percent) / 100);
+    const discount = cp.percent > 0 ? Math.min(cp.max_discount, Math.round(subtotal * cp.percent) / 100) : 0;
     return { coupon: cp, discount: Math.round(discount * 100) / 100 };
   }
   app.post('/api/coupon/check', (req, res) => {
     const r = checkCoupon(req.body.code, req.body.phone, Number(req.body.subtotal) || 0);
     if (r.error) return res.status(400).json({ error: r.error });
-    res.json({ code: r.coupon.code, percent: r.coupon.percent, discount: r.discount });
+    res.json({ code: r.coupon.code, percent: r.coupon.percent, discount: r.discount, gift: !!r.coupon.gift });
   });
 
   /* ---------- ადმინი ---------- */

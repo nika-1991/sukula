@@ -629,9 +629,7 @@ async function loadCatch() {
     ].map(([k, v]) => `<div class="gm-stat"><span>${k}</span><b>${v}</b></div>`).join('');
     const f = $('cgForm');
     f.enabled.checked = cfg.enabled; f.seconds.value = cfg.seconds;
-    const tiers = cfg.tiers.slice(); while (tiers.length < 3) tiers.push({ score: 0, percent: 0 });
-    $('cgTiers').innerHTML = tiers.map((t, i) => `<div class="gm-lv cg-tier"><b>${i + 1}</b>
-      <input type="number" name="t${i}.score" value="${t.score}" min="0"><input type="number" name="t${i}.percent" value="${t.percent}" min="0" max="90"></div>`).join('');
+    f.target.value = cfg.target ?? 100; f.maxPercent.value = cfg.maxPercent ?? 90; f.monthGift.checked = cfg.monthGift !== false;
     f.couponHours.value = cfg.couponHours; f.minOrder.value = cfg.minOrder; f.maxDiscount.value = cfg.maxDiscount;
   } catch (e) { if (e.message !== 'auth') toast(e.message); }
   loadCatchResults();
@@ -639,8 +637,7 @@ async function loadCatch() {
 }
 $('cgSave').addEventListener('click', async () => {
   const f = $('cgForm'), v = n => f[n].value;
-  const tiers = [...$('cgTiers').querySelectorAll('.cg-tier')].map((_, i) => ({ score: +v(`t${i}.score`), percent: +v(`t${i}.percent`) })).filter(t => t.score > 0);
-  const body = { enabled: f.enabled.checked, seconds: +v('seconds'), tiers, couponHours: +v('couponHours'), minOrder: +v('minOrder'), maxDiscount: +v('maxDiscount') };
+  const body = { enabled: f.enabled.checked, seconds: +v('seconds'), target: +v('target'), maxPercent: +v('maxPercent'), monthGift: f.monthGift.checked, couponHours: +v('couponHours'), minOrder: +v('minOrder'), maxDiscount: +v('maxDiscount') };
   try { await api('/api/admin/catch/config', { method: 'PUT', body: JSON.stringify(body) }); toast('შენახულია'); loadCatch(); }
   catch (e) { toast(e.message); }
 });

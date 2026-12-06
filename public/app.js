@@ -713,8 +713,8 @@ async function applyCoupon() {
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || 'კუპონი ვერ გამოიყენება');
     coupon = d.code;
-    msg.className = 'cpn-msg ok'; msg.textContent = `✓ ${d.percent}% ფასდაკლება გამოყენებულია`;
-    $('cpnLine').hidden = false; $('cpnAmt').textContent = '−' + GEL(d.discount);
+    msg.className = 'cpn-msg ok'; msg.textContent = '✓ ' + [d.percent > 0 ? `${d.percent}% ფასდაკლება` : '', d.gift ? '🌸 1 ყვავილი საჩუქრად' : ''].filter(Boolean).join(' + ') + ' — გამოყენებულია';
+    $('cpnLine').hidden = !(d.discount > 0); $('cpnAmt').textContent = '−' + GEL(d.discount);
     $('payTotal').textContent = GEL(Math.round((total - d.discount) * 100) / 100);
   } catch (e) { msg.className = 'cpn-msg err'; msg.textContent = e.message; }
 }
