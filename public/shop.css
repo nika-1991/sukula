@@ -2827,7 +2827,9 @@ button.of-card{cursor:pointer}
 .sum-r{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:#5E6472;padding:3px 0}
 .sum-r b{font-weight:700;color:#1E2433;white-space:nowrap}
 .sum-r i{font-style:normal;font-weight:700;font-size:12px;padding:1px 6px;border-radius:6px;background:#F3ECE6;color:#6B5E55;margin-left:4px}
-.sum-d b{color:#2E7D5B}
+.sum-d span{color:#E03B3B;font-weight:600}
+.sum-d i{background:#FFE5E2;color:#E03B3B}
+.sum-d b{color:#E03B3B}
 .sum-c span{display:inline-flex;align-items:center;gap:6px;color:#C2185B;font-weight:700}
 .sum-c i{background:#FDE3EA;color:#C2185B}
 .sum-c em{font-style:normal;font-size:12px}
