@@ -2807,14 +2807,14 @@ button.of-card{cursor:pointer}
   /* ქვედა ზოლი: უფასო მიწოდების წარწერის ნაცვლად — ღილაკები (შეხებით იშლება) */
   footer .strip-it,footer .f-links,.edge{display:none!important}
   /* მიწოდება / კონტაქტი / უკუკავშირი — პრევიუს მარჯვნივ, მწვანე ღილაკებად; წარწერა/მენიუ მარცხნივ იშლება */
-  .vbar{display:flex!important;flex-direction:column;gap:6px;position:absolute!important;z-index:20;top:0!important;right:6px!important;left:auto!important;bottom:auto!important;width:110px;transform:none!important}
+  .vbar{display:flex!important;flex-direction:column;gap:6px;position:absolute!important;z-index:20;top:0!important;right:-10px!important;left:auto!important;bottom:auto!important;width:auto;align-items:flex-end;transform:none!important}
   .vbar [data-vb="chat"],.vbar [data-vb="contact"]{display:none!important}
-  .vb-i{position:relative;display:flex!important;align-items:center;justify-content:flex-start;gap:6px;width:100%!important;height:40px!important;padding:0 8px!important;
-    border-radius:12px!important;border:1px solid rgba(255,255,255,.16)!important;background:linear-gradient(180deg,#2F7D57,#1D5A3D)!important;color:#fff!important;font:inherit;cursor:pointer;outline:none;
+  .vb-i{position:relative;display:flex!important;align-items:center;justify-content:flex-start;gap:6px;width:50px!important;height:46px!important;padding:0 0 0 14px!important;
+    border-radius:14px 0 0 14px!important;border-right:0!important;border:1px solid rgba(255,255,255,.16)!important;background:linear-gradient(180deg,#2F7D57,#1D5A3D)!important;color:#fff!important;font:inherit;cursor:pointer;outline:none;
     box-shadow:0 8px 16px -10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)!important;transition:background .25s,transform .2s;-webkit-tap-highlight-color:transparent}
-  .vb-i svg{width:19px!important;height:19px!important;flex:none;color:#C8F2D6}
+  .vb-i svg{width:21px!important;height:21px!important;flex:none;color:#C8F2D6}
   .vb-lb{font-size:12px;font-weight:700;white-space:nowrap;color:#fff;overflow:hidden;text-overflow:ellipsis}
-  .vb-i.open{background:linear-gradient(180deg,#3E9A6C,#256B49)!important;transform:translateX(-2px)}
+  .vb-i.open{background:linear-gradient(180deg,#3E9A6C,#256B49)!important;width:58px!important}
   .vb-i.open svg{color:#FFE27A}
   .vb-i span{position:absolute;right:calc(100% + 8px);top:0;left:auto;bottom:auto;max-width:min(270px,calc(100vw - 150px));width:max-content;padding:10px 14px;border-radius:12px;
     background:#123A2C;color:#fff;font-size:13.5px;font-weight:600;line-height:1.35;white-space:normal;text-align:left;
@@ -2935,7 +2935,7 @@ button.of-card{cursor:pointer}
 .cp-gift small{display:block;font-size:11.5px;font-weight:600;opacity:.75;margin-top:2px}
 
 @media (max-width:1023px){
-  .vb-lb{display:inline}
+  .vb-lb{display:none}
   .w-steps{flex-direction:column;gap:9px;width:100%;max-width:230px;margin:auto;text-align:left;color:#2B2350}
   .w-steps h5{margin:0 0 2px;font-size:15px;font-weight:800;color:#3A1F78;display:flex;align-items:center;gap:6px}
   .w-steps ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
