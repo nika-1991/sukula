@@ -2831,7 +2831,11 @@ button.of-card{cursor:pointer}
   .vm-ic svg{width:22px;height:22px}
   .vm-chat{background:#2E8B57}.vm-tel{background:#3B6FD8}.vm-wa{background:#25D366}.vm-ms{background:linear-gradient(135deg,#0099FF,#A033FF)}
   /* ქვედა ჩანართები გვერდის ბოლოს არაფერს ფარავს */
-  body{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px))}
+  body{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+  footer.wrap{display:none!important}
+  .chat-fab{display:none!important}
+  .vb-ct{width:auto!important;padding:0 14px env(safe-area-inset-bottom,0px)!important;gap:7px}
+  .vb-lb{font-size:13px;font-weight:700;white-space:nowrap}
   /* არჩევის ჩანართები: დამატებები არა, იღბალი პირველი */
   .tabs [data-tab="extra"]{display:none!important}
   .tabs .tab-game{order:-1}
