@@ -15,7 +15,7 @@
     // ქულა = ფასდაკლება პროცენტის მეათედებში: 1 = 0.1%
     POINTS: { normal: 1, rare: 3, gold: 5, logo: 10, thorn: -10, time: 0 },
     MAX_BONUS: 20,
-    GAP: 0.24,          // კედლის ღრიჭოს ნახევარი სიგანე
+    GAP: 0.21,          // კედლის ღრიჭოს ნახევარი სიგანე
     STORM: 10,          // ბოლო წამები: „ეკლების წვიმა“ (+ დამცინავი პაუზა ბრაუზერში)      // საათებით მაქსიმუმ რამდენი წამის დამატება შეიძლება
     TARGET: 0
   };
@@ -43,10 +43,10 @@
     if (t >= seconds - C.STORM) {               // „ეკლების წვიმა“: ბევრი ეკალი, ცოტა ქულა, საათი = სასჯელი (წვიმას აგრძელებს)
       const e = Math.min(1, (t - (seconds - C.STORM)) / C.STORM);
       return { n: 4, e: 1, gap: [0.34 - 0.04 * e, 0.46 - 0.06 * e], speed: [0.54 + 0.06 * e, 0.68 + 0.08 * e],
-        thorn: 0.28 + 0.06 * e, gold: 0.05, logo: 0.025, rare: 0.17, time: 0.1, flank: 0.6 };
+        thorn: 0.36 + 0.06 * e, gold: 0.05, logo: 0.025, rare: 0.15, time: 0.1, flank: 0.7 };
     }
-    if (k < 1 / 3) return { n: 1, gap: [0.46, 0.64], speed: [0.26, 0.34], thorn: 0.02, gold: 0.12, logo: 0.05, rare: 0.48, time: 0.01, flank: 0 };
-    if (k < 2 / 3) return { n: 2, gap: [0.4, 0.56], speed: [0.34, 0.44], thorn: 0.03, gold: 0.14, logo: 0.06, rare: 0.45, time: 0.01, flank: 0.03 };
+    if (k < 1 / 3) return { n: 1, gap: [0.42, 0.58], speed: [0.26, 0.34], thorn: 0.02, gold: 0.14, logo: 0.06, rare: 0.48, time: 0.01, flank: 0 };
+    if (k < 2 / 3) return { n: 2, gap: [0.36, 0.5], speed: [0.34, 0.44], thorn: 0.03, gold: 0.16, logo: 0.07, rare: 0.45, time: 0.01, flank: 0.03 };
     const e = Math.min(1, (t - seconds * 2 / 3) / Math.max(1, seconds / 3 - C.STORM));
     return { n: 3, e: 0.3 * e, gap: [0.42, 0.58], speed: [0.44 + 0.04 * e, 0.56 + 0.04 * e],
       thorn: 0.06 + 0.03 * e, gold: 0.12, logo: 0.06, rare: 0.4, time: 0.01, flank: 0.15 };
@@ -66,7 +66,7 @@
           if (Math.abs(wx - gap) < C.GAP) continue;
           out.push({ i: i++, t: wt, x: wx, speed: sp, type: 'thorn', kind: 'thorn', spin: r() * 2 - 1, phase: r() * Math.PI * 2 });
         }
-        wall = t + 1.6 + r() * 0.6;
+        wall = t + 1.0 + r() * 0.4;
       }
       const lk = ph.n >= 3 ? luck : 1, gold = ph.gold * lk, logo = ph.logo * lk;
       const roll = r(); let acc = 0;
