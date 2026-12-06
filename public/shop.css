@@ -2663,3 +2663,10 @@ button.of-card{cursor:pointer}
   .specimen .stage{flex:1 1 auto!important;min-height:0!important;height:auto!important}
   .specimen #previewWrap{flex:1 1 auto;min-height:0!important}
 }
+/* note card takes the tape's green; square corners; tape becomes translucent light */
+@media (min-width:1024px){
+  .spec-row>.pv-info{background:#8FB69B!important;border-radius:2px!important}
+  .spec-row>.pv-info::before{background:rgba(236,244,236,.55)!important;border-radius:1px!important}
+  .spec-row>.pv-info h3{color:#12302A!important}
+  .spec-row>.pv-info p{color:#1F4038!important}
+}
