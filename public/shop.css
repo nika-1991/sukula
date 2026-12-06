@@ -2756,3 +2756,6 @@ button.of-card{cursor:pointer}
 .gi-bn .gb-leg{padding:10px 12px}
 .gi-bn .gb-leg svg,.gi-bn .gb-leg img{width:clamp(26px,9cqw,42px);height:clamp(26px,9cqw,42px)}
 .gi-bn .gb-leg .lg img{width:clamp(40px,12cqw,60px)}
+
+/* everything on the arc — no legend box */
+.gi-bn .gb-stage{aspect-ratio:300/210!important;max-height:74%!important}

@@ -101,6 +101,33 @@
     g.beginPath(); for (let a = 0; a < 9; a += 0.25) { const d = r * 0.03 * a; g.lineTo(Math.cos(a) * d, Math.sin(a) * d); } g.stroke();
   }
 
+  // წითელი ყვავილი: გულისებრი ფურცლები ორ რიგად + ყვითელი მტვრიანები
+  function petal(g, len, w) {
+    g.beginPath(); g.moveTo(0, 0);
+    g.bezierCurveTo(-w, -len * 0.25, -w * 1.05, -len * 0.95, -w * 0.35, -len);
+    g.quadraticCurveTo(0, -len * 0.86, w * 0.35, -len);
+    g.bezierCurveTo(w * 1.05, -len * 0.95, w, -len * 0.25, 0, 0); g.closePath();
+  }
+  function redFlower(g, r) {
+    for (let i = 0; i < 5; i++) {
+      g.save(); g.rotate(i * TAU / 5);
+      const gr = g.createLinearGradient(0, 0, 0, -r); gr.addColorStop(0, '#9E0F28'); gr.addColorStop(0.45, '#E3263F'); gr.addColorStop(1, '#FF6F7F');
+      petal(g, r, r * 0.52); g.fillStyle = gr; g.fill();
+      g.strokeStyle = 'rgba(120,8,30,.55)'; g.lineWidth = Math.max(1, r * 0.04); g.stroke();
+      g.strokeStyle = 'rgba(255,190,200,.55)'; g.lineWidth = Math.max(.8, r * 0.03); g.lineCap = 'round';
+      g.beginPath(); g.moveTo(0, -r * 0.22); g.lineTo(0, -r * 0.8); g.moveTo(0, -r * 0.3); g.lineTo(-r * 0.2, -r * 0.72); g.moveTo(0, -r * 0.3); g.lineTo(r * 0.2, -r * 0.72); g.stroke();
+      g.restore();
+    }
+    for (let i = 0; i < 5; i++) {
+      g.save(); g.rotate(i * TAU / 5 + TAU / 10);
+      const gr = g.createLinearGradient(0, 0, 0, -r * 0.6); gr.addColorStop(0, '#B0122E'); gr.addColorStop(1, '#FF8D9B');
+      petal(g, r * 0.58, r * 0.3); g.fillStyle = gr; g.fill(); g.restore();
+    }
+    g.fillStyle = radial(g, r * 0.26, '#FFF2A8', '#E8A400'); g.beginPath(); g.arc(0, 0, r * 0.24, 0, TAU); g.fill();
+    g.fillStyle = '#8A5200';
+    for (let i = 0; i < 8; i++) { const a = i * TAU / 8; g.beginPath(); g.arc(Math.cos(a) * r * 0.15, Math.sin(a) * r * 0.15, r * 0.035, 0, TAU); g.fill(); }
+  }
+
   // სუკულას ლოგო (+10): ფერადი ნათება და ვარსკვლავები
   const logoImg = new Image();
   logoImg.onload = () => { spriteCache.clear(); drawLegend(); };
@@ -162,7 +189,7 @@
       ring(g, 14, r * 0.17, r * 0.6, r * 0.78, 0, '#FFFFFF', '#D9D0E6', 0.8);
       g.fillStyle = radial(g, r * 0.36, '#FFE27A', '#F2A900'); g.beginPath(); g.arc(0, 0, r * 0.36, 0, TAU); g.fill();
     },
-    hred(g, r) { roseHead(g, r * 1.3, ['#FF9AAE', '#E8354F', '#BE1830', '#8A0F22']); },
+    hred(g, r) { redFlower(g, r * 1.12); },
     hgold(g, r) {
       glow(g, r * 1.2, 'rgba(255,214,80,.8)');
       roseHead(g, r * 1.3, ['#FFF6C8', '#FFD24A', '#E8A800', '#B47F00']);
