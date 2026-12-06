@@ -2759,3 +2759,7 @@ button.of-card{cursor:pointer}
 
 /* everything on the arc — no legend box */
 .gi-bn .gb-stage{aspect-ratio:300/210!important;max-height:74%!important}
+
+.gi-bn .gb-gift{display:inline-flex;align-items:center;gap:.35em;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#FFE7A3;font-weight:800;font-size:clamp(11px,3cqw,14.5px);padding:.38em .9em .42em;border-radius:999px;backdrop-filter:blur(4px)}
+.gi-bn .gb-gift i{font-style:normal;font-size:1.15em}
+.gi-bn .gb-gift{white-space:nowrap;font-size:clamp(8.5px,3.3cqw,14.5px);max-width:100%}
