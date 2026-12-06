@@ -2807,14 +2807,14 @@ button.of-card{cursor:pointer}
   /* ქვედა ზოლი: უფასო მიწოდების წარწერის ნაცვლად — ღილაკები (შეხებით იშლება) */
   footer .strip-it,footer .f-links,.edge{display:none!important}
   /* მიწოდება / კონტაქტი / უკუკავშირი — პრევიუს მარჯვნივ, მწვანე ღილაკებად; წარწერა/მენიუ მარცხნივ იშლება */
-  .vbar{display:flex!important;flex-direction:column;gap:6px;position:absolute!important;z-index:20;top:0!important;right:-10px!important;left:auto!important;bottom:auto!important;width:auto;align-items:flex-end;transform:none!important}
+  .vbar{display:flex!important;flex-direction:column;gap:5px;position:absolute!important;z-index:20;right:-10px!important;left:auto!important;bottom:auto!important;width:auto;align-items:flex-end;transform:none!important}
   .vbar [data-vb="chat"],.vbar [data-vb="contact"]{display:none!important}
-  .vb-i{position:relative;display:flex!important;align-items:center;justify-content:flex-start;gap:6px;width:50px!important;height:46px!important;padding:0 0 0 14px!important;
+  .vb-i{position:relative;display:flex!important;align-items:center;justify-content:flex-start;gap:6px;width:40px!important;height:38px!important;padding:0 0 0 11px!important;
     border-radius:14px 0 0 14px!important;border-right:0!important;border:1px solid rgba(255,255,255,.16)!important;background:linear-gradient(180deg,#2F7D57,#1D5A3D)!important;color:#fff!important;font:inherit;cursor:pointer;outline:none;
     box-shadow:0 8px 16px -10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)!important;transition:background .25s,transform .2s;-webkit-tap-highlight-color:transparent}
-  .vb-i svg{width:21px!important;height:21px!important;flex:none;color:#C8F2D6}
+  .vb-i svg{width:18px!important;height:18px!important;flex:none;color:#C8F2D6}
   .vb-lb{font-size:12px;font-weight:700;white-space:nowrap;color:#fff;overflow:hidden;text-overflow:ellipsis}
-  .vb-i.open{background:linear-gradient(180deg,#3E9A6C,#256B49)!important;width:58px!important}
+  .vb-i.open{background:linear-gradient(180deg,#3E9A6C,#256B49)!important;width:46px!important}
   .vb-i.open svg{color:#FFE27A}
   .vb-i span{position:absolute;right:calc(100% + 8px);top:0;left:auto;bottom:auto;max-width:min(270px,calc(100vw - 150px));width:max-content;padding:10px 14px;border-radius:12px;
     background:#123A2C;color:#fff;font-size:13.5px;font-weight:600;line-height:1.35;white-space:normal;text-align:left;
@@ -2831,7 +2831,7 @@ button.of-card{cursor:pointer}
   .vm-ic svg{width:21px!important;height:21px!important;color:#fff!important}
   .vm-chat{background:#2E8B57}.vm-tel{background:#3B6FD8}.vm-wa{background:#25D366}.vm-ms{background:linear-gradient(135deg,#0099FF,#A033FF)}
   /* მეტრიკები ღილაკების ქვეშ, მარჯვენა სვეტის ბოლოში */
-  .spec-body .readout{align-self:end}
+  .spec-body .readout{align-self:start}
   footer.wrap{display:none!important}
   .chat-fab{display:none!important}
   /* რჩეულებში დამატება — გული კალათის ღილაკის მარცხნივ */

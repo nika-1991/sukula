@@ -11,8 +11,10 @@
 
   // ტელეფონზე ღილაკები პრევიუს მარჯვნივ (სპეციმენის შიგნით), დესკტოპზე — თავის ადგილას
   { const vb = $('vbar'), home = vb && vb.parentNode, nxt = vb && vb.nextSibling, spec = document.querySelector('.specimen');
-    const place = () => { if (!vb || !spec) return; const m = innerWidth < 1024; if (m && vb.parentNode !== spec) spec.appendChild(vb); else if (!m && vb.parentNode !== home) home.insertBefore(vb, nxt); };
-    place(); addEventListener('resize', place); }
+    const place = () => { if (!vb || !spec) return; const m = innerWidth < 1024; if (m && vb.parentNode !== spec) spec.appendChild(vb); else if (!m && vb.parentNode !== home) home.insertBefore(vb, nxt);
+      // პრევიუს ქვედა კიდეზე გასწორება (მეტრიკები ზემოთაა)
+      const vw = $('viewer'); vb.style.top = m && vw ? Math.max(0, vw.offsetTop + vw.offsetHeight - vb.offsetHeight) + 'px' : ''; };
+    place(); addEventListener('resize', place); addEventListener('load', place); }
   function syncVm() {
     const tel = digits(SITE.phone), set = (k, h) => { const a = document.querySelector(`[data-vm="${k}"]`); if (a) { a.href = h || '#'; } };
     set('tel', tel ? 'tel:' + tel : ''); set('wa', waLink()); set('ms', msLink());
