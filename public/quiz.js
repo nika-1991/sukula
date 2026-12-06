@@ -15,7 +15,25 @@
 
   /* ---------- თამაშების „საათის ბორბალი“: აქტიური შუაშია და დიდი ---------- */
   const wheel = el('gameWheel');
-  const items = [...wheel.querySelectorAll('.gw-item')];
+  let items = [...wheel.querySelectorAll('.gw-item')];
+  /* ადმინიდან: რომელი თამაშები ჩანს ბორბალში */
+  const GAME_ON = { quiz: true, slot: true, catch: true, memory: false, pipes: false };
+  window.applyGames = function (g) {
+    Object.assign(GAME_ON, g || {});
+    const all = [...wheel.querySelectorAll('.gw-item')];
+    all.forEach(it => { it.hidden = !GAME_ON[it.dataset.g]; });
+    items = all.filter(it => !it.hidden);
+    if (!items.length) { all.forEach(it => { it.hidden = false; }); items = all; }
+    document.querySelectorAll('.gi-card[data-for]').forEach(c => { c.hidden = !GAME_ON[c.dataset.for]; });
+    if (wheel.clientHeight) window.sizeWheel();
+  };
+  window.gameOn = g => !!GAME_ON[g];
+  /* ბანერიდან / ფასდაკლებებიდან: პირდაპირ იღბალზე, კონკრეტულ თამაშზე */
+  window.goGame = function (g) {
+    showTab('game');
+    const pick = () => items.find(i => i.dataset.g === g) || items.find(i => i.dataset.g === 'slot') || items[0];
+    requestAnimationFrame(() => requestAnimationFrame(() => { window.sizeWheel(); const it = pick(); if (it) { centerItemW(it, false); wheel._last = null; paintWheel(); } }));
+  };
   const centerOf = it => it.offsetTop + it.offsetHeight / 2;
   function nearestItem() {
     const mid = wheel.scrollTop + wheel.clientHeight / 2;
@@ -58,6 +76,7 @@
     e.preventDefault(); e.stopPropagation();
     Sfx.tap(); centerItemW(it, true);
   }, true);
+  window.applyGames(window.SITE_GAMES);
   requestAnimationFrame(() => window.sizeWheel());
 
   /* ---------- გახსნა / დახურვა ---------- */

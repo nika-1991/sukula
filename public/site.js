@@ -3,7 +3,7 @@
 (function () {
   const $ = id => document.getElementById(id);
   let SITE = { phone: '', whatsapp: '', messenger: '', email: '', address: 'თბილისი', hours: '', about: 'სუკულა — პატარა ყვავილების სტუდია თბილისში. ვაგროვებთ სუკულენტებს, კაქტუსებს და სეზონურ ყვავილებს, ვარჩევთ ქოთანს და ვფუთავთ ისე, რომ საჩუქარი მზად იყოს.', freeFrom: 80 };
-  fetch('/api/site').then(r => r.ok ? r.json() : null).then(d => { if (d) { SITE = d; syncChat(); const f = document.getElementById('dlFree'); if (f && d.freeFrom) f.textContent = d.freeFrom; document.querySelectorAll('.vbFree').forEach(x => { if (d.freeFrom) x.textContent = d.freeFrom; }); syncBanner(); } }).catch(() => {});
+  fetch('/api/site').then(r => r.ok ? r.json() : null).then(d => { if (d) { SITE = d; window.SITE_GAMES = d.games; if (window.applyGames) window.applyGames(d.games); syncChat(); const f = document.getElementById('dlFree'); if (f && d.freeFrom) f.textContent = d.freeFrom; document.querySelectorAll('.vbFree').forEach(x => { if (d.freeFrom) x.textContent = d.freeFrom; }); syncBanner(); } }).catch(() => {});
 
   const digits = v => String(v || '').replace(/[^\d+]/g, '');
   const waLink = () => { const d = digits(SITE.whatsapp || SITE.phone).replace(/^\+/, ''); return d ? 'https://wa.me/' + (d.length === 9 ? '995' + d : d) : ''; };
@@ -47,11 +47,16 @@
   fillBannerArt();
   { const vb = $('vbar'); if (vb) vb.addEventListener('click', e => { const b = e.target.closest('[data-vb]'); if (!b) return;
     const k = b.dataset.vb; if (k === 'chat') $('chatFab').click(); else { const x = document.querySelector(`.edge [data-info="${k}"]`); if (x) x.click(); } }); }
+  /* ბანერი მთლიანად ბმულია — ნებისმიერ ადგილას დაჭერა = ღილაკი */
+  { const box = $('bnBox'), b = $('bnBtn'); if (box && b) { box.setAttribute('role', 'link'); box.tabIndex = 0;
+    box.addEventListener('click', e => { if (!e.target.closest('#bnBtn')) b.click(); });
+    box.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === box) { e.preventDefault(); b.click(); } }); } }
   { const b = $('bnBtn'); if (b) b.addEventListener('click', () => {
     const l = (SITE.bnLink || 'game');
     if (/^https?:\/\//i.test(l)) { window.open(l, '_blank', 'noopener'); return; }
     if (l === 'discounts' || l === 'about') { const x = document.querySelector(`[data-info="${l}"]`); if (x) x.click(); return; }
-    showTab(['game', 'plant', 'pot', 'pkg'].includes(l) ? l : 'game');
+    if (l === 'game' || !['plant', 'pot', 'pkg'].includes(l)) { if (window.goGame) window.goGame('catch'); else showTab('game'); }
+    else showTab(l);
     const pk = document.querySelector('.picker'); if (pk) pk.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }); }
 
@@ -77,7 +82,7 @@
       ['/catch', '🧺', 'დაიჭირე ყვავილები', 'ახალი რეკორდი = 3–10% ფასდაკლება'],
       ['/pipes', '💧', 'გადაარჩინე ყვავილი', 'შეაგროვე ვარსკვლავები — 5–15%'],
       ['#quiz', '🌸', 'რომელი ყვავილია შესაფერისი?', '10 კითხვა და შენი ყვავილი']
-    ];
+    ].filter(([h]) => !window.gameOn || window.gameOn(h.replace(/^[/#]/, '')));
     const n = all().filter(p => p.discount > 0).length;
     return `<div class="of-row">
         <div class="of-card of-green"><b>🚚</b><div><h4>უფასო მიწოდება</h4><p>შეკვეთაზე ₾${esc(SITE.freeFrom)}-დან</p></div></div>
@@ -178,7 +183,7 @@
     },
     discounts() {
       bindPick();
-      const g = document.querySelector('[data-go-game]'); if (g) g.addEventListener('click', () => { close(); showTab('game'); });
+      const g = document.querySelector('[data-go-game]'); if (g) g.addEventListener('click', () => { close(); if (window.goGame) window.goGame('catch'); else showTab('game'); });
     },
     offers() {
       document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => open(b.dataset.open)));

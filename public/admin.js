@@ -691,6 +691,7 @@ async function loadSite() {
     const [c, f] = await Promise.all([api('/api/admin/site'), api('/api/admin/feedback')]);
     const form = $('siteForm');
     for (const k of ['phone', 'whatsapp', 'messenger', 'email', 'address', 'hours', 'freeFrom', 'about']) form[k].value = c[k] ?? '';
+    const gf = $('gmForm'), gs = c.games || {}; for (const g of ['memory', 'quiz', 'slot', 'catch', 'pipes']) gf[g].checked = !!gs[g];
     const bf = $('bnForm'); bf.bnOn.checked = c.bnOn !== false; bf.bnTitle.value = c.bnTitle || ''; bf.bnCta.value = c.bnCta || ''; bf.bnImg.value = c.bnImg || '';
     const internal = ['game', 'discounts', 'plant', 'about'].includes(c.bnLink || 'game');
     bf.bnLinkSel.value = internal ? (c.bnLink || 'game') : 'url'; bf.bnUrl.value = internal ? '' : (c.bnLink || '');
@@ -718,6 +719,12 @@ $('siteSave').addEventListener('click', async () => {
   const f = $('siteForm'), body = {};
   for (const k of ['phone', 'whatsapp', 'messenger', 'email', 'address', 'hours', 'freeFrom', 'about']) body[k] = f[k].value;
   try { await api('/api/admin/site', { method: 'PUT', body: JSON.stringify(body) }); toast('შენახულია'); } catch (e) { toast(e.message); }
+});
+$('gmSave').addEventListener('click', async () => {
+  const f = $('gmForm'), games = {};
+  for (const g of ['memory', 'quiz', 'slot', 'catch', 'pipes']) games[g] = f[g].checked;
+  if (!Object.values(games).some(Boolean)) { toast('ერთი თამაში მაინც უნდა იყოს ჩართული'); return; }
+  try { await api('/api/admin/site', { method: 'PUT', body: JSON.stringify({ games }) }); toast('თამაშები შენახულია'); } catch (e) { toast(e.message); }
 });
 $('bnSave').addEventListener('click', async () => {
   const f = $('bnForm'), sel = f.bnLinkSel.value;
