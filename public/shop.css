@@ -2863,19 +2863,32 @@ button.of-card{cursor:pointer}
 .hic-cpn .hcnt[hidden]{display:none}
 @media (min-width:1024px){.hic-cpn .hcnt{min-width:20px;height:20px;font-size:11px}}
 
-/* საჩუქრის ყვავილის არჩევა კალათაში */
-.gift-pick{margin:14px 0 4px;padding:12px 12px 10px;border-radius:16px;background:#FFF1F4;border:1px solid #FAD3DD}
-.gp-h{display:flex;align-items:center;gap:6px;font-size:14.5px;color:#7A1F3D}
-.gp-h span{margin-left:auto;font-size:11.5px;font-weight:800;color:#fff;background:#E53950;border-radius:999px;padding:2px 9px}
-.gp-row{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.gp-row::-webkit-scrollbar{display:none}
-.gp-it{flex:none;width:78px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;border-radius:12px;border:2px solid transparent;background:#fff;font:inherit;cursor:pointer}
-.gp-it.on{border-color:#E53950;box-shadow:0 6px 14px -8px rgba(229,57,80,.7)}
+/* საჩუქრის სკივრი კალათაში */
+.gift-chest{position:relative;margin:14px 0 4px;border-radius:16px;background:linear-gradient(135deg,#FFF6E0,#FFE9EF);border:1px solid #F6D9A8;overflow:hidden}
+.gc-btn{display:flex;align-items:center;gap:14px;width:100%;padding:10px 14px;background:none;border:0;font:inherit;text-align:left;cursor:pointer}
+.gift-chest .chest{width:84px;height:70px;flex:none;overflow:visible}
+.ch-lid{transform-box:fill-box;transform-origin:50% 100%;transition:transform .55s cubic-bezier(.3,1.5,.5,1)}
+.ch-glow{opacity:0;transition:opacity .5s}
+.gift-chest:not(.busy) .chest{animation:chBob 2.4s ease-in-out infinite}
+.gift-chest.shake .chest{animation:chShake .32s linear infinite}
+.gift-chest.open .ch-lid{transform:translateY(-14px) rotate(-24deg)}
+.gift-chest.open .ch-glow{opacity:1}
+@keyframes chBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes chShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.gc-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.gc-txt b{font-size:15.5px;color:#7A3F1C}
+.gc-txt span{font-size:13px;color:#8A5A3A}
+.gift-chest.done{display:flex;align-items:center;gap:12px;padding:10px 14px}
+.gc-art{width:70px;height:70px;flex:none;display:grid;place-items:center}
+.gc-art img,.gc-art svg{width:100%;height:100%;object-fit:contain}
+.gift-chest.done .gc-txt span{color:#5E3A26;font-weight:600}
+.gc-free{margin-left:auto;align-self:center;font-style:normal;font-size:11.5px;font-weight:800;color:#fff;background:#E53950;border-radius:999px;padding:3px 10px;flex:none}
+.gift-chest.reveal{animation:gcIn .6s cubic-bezier(.2,1.4,.4,1)}
+.gift-chest.reveal .gc-art{animation:gcPop .8s cubic-bezier(.2,1.6,.4,1)}
+@keyframes gcIn{from{opacity:.3;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes gcPop{0%{transform:scale(.2) translateY(20px);opacity:0}100%{transform:none;opacity:1}}
 .gp-th{width:52px;height:52px;display:grid;place-items:center;overflow:hidden;border-radius:10px}
 .gp-th img,.gp-th svg{width:100%;height:100%;object-fit:contain}
-.gp-n{font-size:11.5px;line-height:1.2;color:#3A3F4B;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gp-it.on .gp-n{color:#C2185B;font-weight:700}
-.gift-sel{display:flex;align-items:center;gap:10px;width:100%;margin:4px 0 12px;padding:8px 12px;border-radius:14px;background:#FFF1F4;border:1px solid #FAD3DD;font:inherit;font-size:14px;color:#7A1F3D;text-align:left;cursor:pointer}
-.gift-sel .gp-th{width:40px;height:40px;flex:none}
-.gift-sel u{margin-left:auto;color:#C2185B;font-size:13px}
+.gift-sel{display:flex;align-items:center;gap:10px;width:100%;margin:4px 0 12px;padding:8px 12px;border-radius:14px;background:linear-gradient(135deg,#FFF6E0,#FFE9EF);border:1px solid #F6D9A8;font-size:13.5px;color:#5E3A26}
+.gift-sel .gp-th{width:46px;height:46px;flex:none}
 .cp-gift small{display:block;font-size:11.5px;font-weight:600;opacity:.75;margin-top:2px}

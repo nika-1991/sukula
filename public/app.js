@@ -656,7 +656,7 @@ function totalsHTML(S) {
   if (S.other > 0.004) h += `<div class="sum-r sum-d"><span>${L.disc} <i>${pctTxt(S.other / S.orig * 100)}</i></span><b>−${GEL(S.other)}</b></div>`;
   if (S.cp && S.sub > 0) {
     const lbl = esc(S.cp.label || 'Catch Sale'), pc = S.cp.percent > 0 ? `<i>${pctTxt(S.cp.percent)}</i>` : '';
-    const gift = S.cp.gift ? ' <em>🌸+1</em>' : '';
+    const gift = S.cp.gift ? ' <em>🎁+1</em>' : '';
     h += S.ok
       ? `<div class="sum-r sum-c"><span><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M9 6v12" stroke-dasharray="2 2"/></svg>${lbl} ${pc}${gift}</span><b>${S.cd > 0 ? '−' + GEL(S.cd) : ''}</b></div>`
       : `<div class="sum-r sum-c off"><span><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/></svg>${lbl} ${pc}</span><b>${lang === 'en' ? L.from + ' ₾' + S.cp.min_order : '₾' + S.cp.min_order + L.from}</b></div>`;
@@ -720,26 +720,49 @@ function renderCheckout() {
 
 // სათამაშო კუპონი: ერთ შეკვეთაზე მხოლოდ ერთი; „დაიჭირე ფასდაკლების“ კუპონი ამ მოწყობილობაზეა მიბმული
 let coupon = null;
-// საჩუქრის ყვავილი: კუპონს თუ საჩუქარი აქვს, მყიდველი კალათაში ირჩევს
-const giftList = () => DATA.plant.filter(p => p.stock === null || p.stock === undefined || p.stock > 0);
-function giftId() {
-  const L = giftList(); if (!L.length) return null;
-  let id = null; try { id = +localStorage.getItem('sk_gift') || null; } catch (e) {}
-  return L.some(p => p.id === id) ? id : L[0].id;
+// საჩუქრის სკივრი: ყვავილი + ქოთანი + შეფუთვა (სერვერი ირჩევს მარაგით ყველაზე მეტი 3-დან შემთხვევით)
+const CHEST = `<svg class="chest" viewBox="0 0 120 100" aria-hidden="true">
+  <defs><linearGradient id="chW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B66A34"/><stop offset="1" stop-color="#7A3F1C"/></linearGradient>
+  <linearGradient id="chG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE38A"/><stop offset="1" stop-color="#E0A21E"/></linearGradient>
+  <radialGradient id="chL" cx=".5" cy=".6" r=".5"><stop offset="0" stop-color="#FFF6C8"/><stop offset="1" stop-color="#FFF6C8" stop-opacity="0"/></radialGradient></defs>
+  <ellipse class="ch-glow" cx="60" cy="48" rx="56" ry="40" fill="url(#chL)"/>
+  <rect x="14" y="50" width="92" height="42" rx="6" fill="url(#chW)"/>
+  <rect x="14" y="50" width="92" height="8" fill="#5E2F14" opacity=".35"/>
+  <rect x="26" y="50" width="8" height="42" fill="url(#chG)"/><rect x="86" y="50" width="8" height="42" fill="url(#chG)"/>
+  <rect x="14" y="86" width="92" height="6" rx="3" fill="url(#chG)"/>
+  <g class="ch-lid"><path d="M14 52 V40 Q14 18 60 18 Q106 18 106 40 V52 Z" fill="url(#chW)"/>
+    <path d="M26 52 V26 Q30 21 34 20 V52Z M86 20 Q90 21 94 26 V52 H86Z" fill="url(#chG)"/>
+    <rect x="12" y="48" width="96" height="7" rx="3" fill="url(#chG)"/></g>
+  <rect x="52" y="46" width="16" height="18" rx="3" fill="url(#chG)" stroke="#A86F0E" stroke-width="1.2"/><circle cx="60" cy="54" r="2.6" fill="#7A3F1C"/><rect x="59" y="55" width="2" height="5" fill="#7A3F1C"/>
+</svg>`;
+function giftPick() {
+  const c = window.SK_COUPON; if (!c || !c.gift || !c.gift_pick) return null;
+  let g = c.gift_pick; if (typeof g === 'string') { try { g = JSON.parse(g); } catch (e) { return null; } }
+  const P = { plant: byId('plant', g.plant), pot: byId('pot', g.pot), pkg: byId('pkg', g.pkg) };
+  return P.plant && P.pot && P.pkg ? P : null;
 }
+const giftArt = P => P.plant.image ? imgTag(P.plant) : FesviSVG.compose(P.plant, P.pot, P.pkg);
+const giftNames = P => [P.plant, P.pot, P.pkg].map(x => esc(pName(x))).join(' · ');
 function giftPicker(body) {
-  const S = cartSums(), L = giftList();
-  if (!S.cp || !S.cp.gift || !S.ok || !L.length) return;
-  const sel = giftId();
-  const box = document.createElement('div'); box.className = 'gift-pick';
-  box.innerHTML = `<div class="gp-h">🌸 <b>${lang === 'en' ? 'Your free flower' : 'აირჩიე საჩუქრის ყვავილი'}</b><span>${lang === 'en' ? 'free' : 'უფასოდ'}</span></div>
-    <div class="gp-row">${L.map(p => `<button type="button" class="gp-it${p.id === sel ? ' on' : ''}" data-id="${p.id}"><span class="gp-th">${thumb('plant', p)}</span><span class="gp-n">${esc(pName(p))}</span></button>`).join('')}</div>`;
+  const S = cartSums();
+  if (!S.cp || !S.cp.gift || !S.ok) return;
+  const P = giftPick(), en = lang === 'en';
+  const box = document.createElement('div'); box.className = 'gift-chest' + (P ? ' open done' : '');
+  box.innerHTML = P
+    ? `<div class="gc-art">${giftArt(P)}</div><div class="gc-txt"><b>🎁 ${en ? 'Your gift' : 'შენი საჩუქარი'}</b><span>${giftNames(P)}</span></div><i class="gc-free">${en ? 'free' : 'უფასოდ'}</i>`
+    : `<button type="button" class="gc-btn">${CHEST}<span class="gc-txt"><b>${en ? 'Gift chest' : 'საჩუქრის სკივრი'}</b><span>${en ? 'Tap to open' : 'დააჭირე და გახსენი'}</span></span></button>`;
   body.appendChild(box);
-  box.querySelectorAll('.gp-it').forEach(b => b.addEventListener('click', () => {
-    try { localStorage.setItem('sk_gift', b.dataset.id); } catch (e) {}
-    box.querySelectorAll('.gp-it').forEach(x => x.classList.toggle('on', x === b)); Sfx.tap && Sfx.tap();
-  }));
-  const on = box.querySelector('.gp-it.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+  const btn = box.querySelector('.gc-btn'); if (!btn) return;
+  btn.addEventListener('click', async () => {
+    if (box.classList.contains('busy')) return; box.classList.add('busy', 'shake');
+    try {
+      const [d] = await Promise.all([fetch('/api/coupon/gift-open', { method: 'POST' }).then(r => r.json()), new Promise(r => setTimeout(r, 650))]);
+      if (!d.plant) throw new Error(d.error);
+      window.SK_COUPON.gift_pick = d;
+      box.classList.remove('shake'); box.classList.add('open'); Sfx.chime && Sfx.chime();
+      setTimeout(() => { const nb = document.createElement('div'); giftPicker(nb); const n = nb.firstChild; if (n) { n.classList.add('reveal'); box.replaceWith(n); } }, 900);
+    } catch (e) { box.classList.remove('busy', 'shake'); toast(e.message || 'შეცდომა'); }
+  });
 }
 
 // აქტიური კუპონი (ამ მოწყობილობაზე მოგებული) ავტომატურად მოწმდება სერვერზე
@@ -752,8 +775,8 @@ async function applyCoupon() {
     const d = await r.json();
     if (!r.ok) throw new Error(d.error);
     coupon = d.code;
-    const g = d.gift && byId('plant', giftId());
-    if (g && $('giftSel')) { $('giftSel').innerHTML = `<button type="button" class="gift-sel"><span class="gp-th">${thumb('plant', g)}</span><span>🌸 ${lang === 'en' ? 'Gift' : 'საჩუქარი'}: <b>${esc(pName(g))}</b></span><u>${lang === 'en' ? 'change' : 'შეცვლა'}</u></button>`; $('giftSel').firstChild.addEventListener('click', renderCart); }
+    const g = d.gift && giftPick();
+    if (g && $('giftSel')) $('giftSel').innerHTML = `<div class="gift-sel"><span class="gp-th">${giftArt(g)}</span><span>🎁 ${lang === 'en' ? 'Gift' : 'საჩუქარი'}: <b>${giftNames(g)}</b></span></div>`;
     S.cd = d.discount; S.pay = r2(S.sub - d.discount);
   } catch (e) { S.cp = null; S.cd = 0; S.pay = S.sub; }
   if ($('sumBox')) $('sumBox').innerHTML = totalsHTML(S);
@@ -766,8 +789,7 @@ async function placeOrder() {
   const payload = {
     customer: { name, phone: $('cPhone').value.trim(), email: $('cEmail').value.trim(), address: $('cAddr').value.trim() },
     items: cart.map(c => ({ plantId: c.plantId, potId: c.potId, pkgId: c.pkgId, qty: c.qty, extras: c.extras || [], note: c.note || '' })),
-    coupon: coupon || undefined,
-    giftPlantId: coupon && window.SK_COUPON && window.SK_COUPON.gift ? giftId() || undefined : undefined
+    coupon: coupon || undefined
   };
   try {
     const res = await fetch('/api/orders', {

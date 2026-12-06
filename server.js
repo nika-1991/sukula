@@ -166,7 +166,7 @@ app.post('/api/quiz/result', (req, res) => {
 
 app.post('/api/orders', async (req, res) => {
   try {
-    const { customer = {}, items = [], coupon: couponCode, giftPlantId } = req.body;
+    const { customer = {}, items = [], coupon: couponCode } = req.body;
     if (!customer.name || !customer.name.trim())
       return res.status(400).json({ error: 'სახელი სავალდებულოა' });
     if (!Array.isArray(items) || items.length === 0)
@@ -215,13 +215,16 @@ app.post('/api/orders', async (req, res) => {
       const cl = Memory.couponLabel(cr.coupon.kind);
       if (cr.coupon.percent > 0) lines.push({ label: `🎟 ${cl} ${cr.coupon.percent}%`, unit: -discount, qty: 1, lineTotal: -discount });
       if (cr.coupon.gift) {
-        // საჩუქრის ყვავილს მყიდველი თავად ირჩევს კალათაში
-        const gp = giftPlantId ? db.prepare("SELECT * FROM products WHERE id = ? AND active = 1 AND type = 'plant'").get(giftPlantId) : null;
-        if (gp) {
-          need[gp.id] = (need[gp.id] || 0) + 1;
-          if (gp.stock !== null && gp.stock < need[gp.id]) return res.status(400).json({ error: `საჩუქრის ყვავილი მარაგში აღარ არის: ${gp.name}` });
+        // საჩუქრის ყვავილი სკივრიდან (სერვერზე შერჩეული და კუპონზე მიბმული)
+        const g = Memory.giftFor(cr.coupon);
+        const gp = g ? [g.plant, g.pot, g.pkg].map(x => getProd.get(x.id)) : null;
+        if (gp && gp.every(Boolean)) {
+          for (const x of gp) {
+            need[x.id] = (need[x.id] || 0) + 1;
+            if (x.stock !== null && x.stock < need[x.id]) return res.status(400).json({ error: `საჩუქრისთვის მარაგში აღარ არის: ${x.name}` });
+          }
         }
-        lines.push({ label: `🌸 საჩუქარი (${cl}): ${gp ? gp.name : '1 ყვავილი — არჩევა დაზუსტდეს'}`, unit: 0, qty: 1, lineTotal: 0 });
+        lines.push({ label: `🎁 საჩუქარი (${cl}): ${gp && gp.every(Boolean) ? gp.map(x => x.name).join(' · ') : 'დაზუსტდეს'}`, unit: 0, qty: 1, lineTotal: 0 });
       }
     }
 

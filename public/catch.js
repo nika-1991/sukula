@@ -761,13 +761,13 @@
     const why = [];
     if (d.isMonthRecord) why.push('🏆 თვის რეკორდი!');
     else if (d.isRecord) why.push('⭐ პირადი რეკორდი!');
-    if (cp && cp.gift) why.push('🌸 1 ყვავილი საჩუქრად');
+    if (cp && cp.gift) why.push('🎁 საჩუქრის სკივრი');
     if (d.kept && !d.coupon && d.pct > 0) why.push(`ეს თამაში: ${PCT(d.score)}`);
     if (why.length) parts.push(`<div class="rb-why">${why.map(w => `<span>${w}</span>`).join('<i>+</i>')}</div>`);
     if (d.review) parts.push('<p class="rb-note">🔍 შედეგი შემოწმებაზეა</p>');
     if (cp) parts.push(`<div class="rb-meta"><span>⏱ ${mins} წთ</span><b>•</b><span>🛒 ₾${cp.minOrder}-დან</span><b>•</b><span>მაქს. ₾${cp.maxDiscount}</span></div>`);
     parts.push(`<div class="rb-btns"><button class="rb-again" type="button" id="againBtn">↻ კიდევ ვცადო</button><a class="rb-cta" href="/">მაღაზიაში <span aria-hidden="true">→</span></a></div>`);
-    parts.push(`<p class="rb-foot">${cp ? (cp.gift ? 'ფასდაკლება კალათაში აისახება, საჩუქრის ყვავილს იქვე აირჩევ' : 'ფასდაკლება კალათაში ავტომატურად აისახება') : 'დააგროვე მეტი და მოიგე ფასდაკლება'}</p>`);
+    parts.push(`<p class="rb-foot">${cp ? (cp.gift ? 'ფასდაკლება კალათაში აისახება, საჩუქრის სკივრს იქ გახსნი' : 'ფასდაკლება კალათაში ავტომატურად აისახება') : 'დააგროვე მეტი და მოიგე ფასდაკლება'}</p>`);
     $('result').innerHTML = parts.join('');
     $('result').className = 'cg-card rb-card';
     $('ovResult').classList.add('on');

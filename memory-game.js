@@ -57,6 +57,24 @@ module.exports = function mountMemory(app, db, opts) {
   if (!ocols.includes('coupon')) db.exec('ALTER TABLE orders ADD COLUMN coupon TEXT');
   if (!ocols.includes('discount')) db.exec('ALTER TABLE orders ADD COLUMN discount REAL NOT NULL DEFAULT 0');
   if (!ocols.includes('subtotal')) db.exec('ALTER TABLE orders ADD COLUMN subtotal REAL');
+  if (!db.prepare('PRAGMA table_info(coupons)').all().some(c => c.name === 'gift_pick')) db.exec('ALTER TABLE coupons ADD COLUMN gift_pick TEXT');
+
+  /* ---------- საჩუქრის სკივრი: ყვავილი + ქოთანი + შეფუთვა, თითო მარაგით ყველაზე მეტი 3-დან შემთხვევით ---------- */
+  const GIFT_TYPES = ['plant', 'pot', 'pkg'];
+  const inStock = db.prepare("SELECT id, name, type FROM products WHERE id = ? AND active = 1 AND (stock IS NULL OR stock > 0)");
+  const top3 = t => db.prepare("SELECT id, name, type FROM products WHERE type = ? AND active = 1 AND (stock IS NULL OR stock > 0) ORDER BY COALESCE(stock, 1000000) DESC, sort, id LIMIT 3").all(t);
+  function giftFor(cp) {
+    if (!cp || !cp.gift) return null;
+    let pick = {}; try { pick = JSON.parse(cp.gift_pick || '{}') || {}; } catch (e) {}
+    const out = {}; let changed = false;
+    for (const t of GIFT_TYPES) {
+      let p = pick[t] ? inStock.get(pick[t]) : null;
+      if (!p) { const L = top3(t); if (!L.length) return null; p = L[crypto.randomInt(L.length)]; pick[t] = p.id; changed = true; }
+      out[t] = p;
+    }
+    if (changed) db.prepare('UPDATE coupons SET gift_pick = ? WHERE code = ?').run(JSON.stringify(pick), cp.code);
+    return out;
+  }
 
   /* ---------- პარამეტრები (ადმინიდან იცვლება) ---------- */
   function cfg() {
@@ -354,7 +372,7 @@ module.exports = function mountMemory(app, db, opts) {
   app.get('/api/memory/my-coupons', (req, res) => {
     const p = player(req, res, false);
     if (!p) return res.json({ coupons: [] });
-    const rows = db.prepare("SELECT code, percent, kind, gift, expires_at, min_order, max_discount FROM coupons WHERE player_id = ? AND claimed = 1 AND used_order_id IS NULL AND expires_at > ? ORDER BY percent DESC").all(p.id, new Date().toISOString());
+    const rows = db.prepare("SELECT code, percent, kind, gift, gift_pick, expires_at, min_order, max_discount FROM coupons WHERE player_id = ? AND claimed = 1 AND used_order_id IS NULL AND expires_at > ? ORDER BY percent DESC").all(p.id, new Date().toISOString());
     res.json({ coupons: rows.map(r => ({ ...r, label: couponLabel(r.kind) })) });
   });
 
@@ -372,6 +390,14 @@ module.exports = function mountMemory(app, db, opts) {
     const discount = cp.percent > 0 ? Math.min(cp.max_discount, Math.round(subtotal * cp.percent) / 100) : 0;
     return { coupon: cp, discount: Math.round(discount * 100) / 100 };
   }
+  app.post('/api/coupon/gift-open', (req, res) => {
+    const p = player(req, null, false);
+    if (!p) return res.status(400).json({ error: 'კუპონი ვერ მოიძებნა' });
+    const cp = db.prepare("SELECT * FROM coupons WHERE player_id = ? AND gift = 1 AND claimed = 1 AND used_order_id IS NULL AND expires_at > ? ORDER BY percent DESC LIMIT 1").get(p.id, new Date().toISOString());
+    const g = giftFor(cp);
+    if (!g) return res.status(400).json({ error: 'საჩუქარი ვერ მოიძებნა' });
+    res.json({ plant: g.plant.id, pot: g.pot.id, pkg: g.pkg.id });
+  });
   app.post('/api/coupon/check', (req, res) => {
     const r = checkCoupon(req.body.code, req.body.phone, Number(req.body.subtotal) || 0, req);
     if (r.error) return res.status(400).json({ error: r.error });
@@ -438,5 +464,5 @@ module.exports = function mountMemory(app, db, opts) {
   // „გადაარჩინე ყვავილი“
   Pipes = require('./pipes-game.js')(app, db, { player, today, requireAdmin });
 
-  return { checkCoupon, couponLabel, markUsed: (code, orderId) => db.prepare('UPDATE coupons SET used_order_id = ?, used_at = ? WHERE code = ? AND used_order_id IS NULL').run(orderId, new Date().toISOString(), code).changes === 1 };
+  return { checkCoupon, couponLabel, giftFor, markUsed: (code, orderId) => db.prepare('UPDATE coupons SET used_order_id = ?, used_at = ? WHERE code = ? AND used_order_id IS NULL').run(orderId, new Date().toISOString(), code).changes === 1 };
 };
