@@ -690,6 +690,7 @@ function renderCart() {
       <button class="rm-btn" data-act="rm" data-i="${i}">×</button>
     </div>`).join('');
   foot.innerHTML = totalsHTML(cartSums()) + `<button class="btn-primary" id="toCheckout">${T[lang].checkout}</button>`;
+  giftPicker(body);
   body.querySelectorAll('button[data-act]').forEach(b => b.addEventListener('click', () => {
     const i = +b.dataset.i, act = b.dataset.act;
     if (act === 'inc') cart[i].qty++;
@@ -706,6 +707,7 @@ function renderCheckout() {
   $('drawerTitle').textContent = T[lang].orderTitle;
   $('drawerBody').innerHTML = `
     <button class="back-link" id="backCart">${T[lang].backCart}</button>
+    <div id="giftSel"></div>
     <div class="field"><label>${T[lang].nameLabel}</label><input id="cName" autocomplete="name" placeholder="${T[lang].namePh}"></div>
     <div class="field"><label>${T[lang].phoneLbl}</label><input id="cPhone" autocomplete="tel" inputmode="tel" placeholder="+995 5xx xxx xxx"></div>
     <div class="field"><label>${T[lang].emailLbl}</label><input id="cEmail" type="email" autocomplete="email" placeholder="${T[lang].emailPh}"></div>
@@ -718,6 +720,28 @@ function renderCheckout() {
 
 // სათამაშო კუპონი: ერთ შეკვეთაზე მხოლოდ ერთი; „დაიჭირე ფასდაკლების“ კუპონი ამ მოწყობილობაზეა მიბმული
 let coupon = null;
+// საჩუქრის ყვავილი: კუპონს თუ საჩუქარი აქვს, მყიდველი კალათაში ირჩევს
+const giftList = () => DATA.plant.filter(p => p.stock === null || p.stock === undefined || p.stock > 0);
+function giftId() {
+  const L = giftList(); if (!L.length) return null;
+  let id = null; try { id = +localStorage.getItem('sk_gift') || null; } catch (e) {}
+  return L.some(p => p.id === id) ? id : L[0].id;
+}
+function giftPicker(body) {
+  const S = cartSums(), L = giftList();
+  if (!S.cp || !S.cp.gift || !S.ok || !L.length) return;
+  const sel = giftId();
+  const box = document.createElement('div'); box.className = 'gift-pick';
+  box.innerHTML = `<div class="gp-h">🌸 <b>${lang === 'en' ? 'Your free flower' : 'აირჩიე საჩუქრის ყვავილი'}</b><span>${lang === 'en' ? 'free' : 'უფასოდ'}</span></div>
+    <div class="gp-row">${L.map(p => `<button type="button" class="gp-it${p.id === sel ? ' on' : ''}" data-id="${p.id}"><span class="gp-th">${thumb('plant', p)}</span><span class="gp-n">${esc(pName(p))}</span></button>`).join('')}</div>`;
+  body.appendChild(box);
+  box.querySelectorAll('.gp-it').forEach(b => b.addEventListener('click', () => {
+    try { localStorage.setItem('sk_gift', b.dataset.id); } catch (e) {}
+    box.querySelectorAll('.gp-it').forEach(x => x.classList.toggle('on', x === b)); Sfx.tap && Sfx.tap();
+  }));
+  const on = box.querySelector('.gp-it.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+
 // აქტიური კუპონი (ამ მოწყობილობაზე მოგებული) ავტომატურად მოწმდება სერვერზე
 async function applyCoupon() {
   const S = cartSums();
@@ -728,6 +752,8 @@ async function applyCoupon() {
     const d = await r.json();
     if (!r.ok) throw new Error(d.error);
     coupon = d.code;
+    const g = d.gift && byId('plant', giftId());
+    if (g && $('giftSel')) { $('giftSel').innerHTML = `<button type="button" class="gift-sel"><span class="gp-th">${thumb('plant', g)}</span><span>🌸 ${lang === 'en' ? 'Gift' : 'საჩუქარი'}: <b>${esc(pName(g))}</b></span><u>${lang === 'en' ? 'change' : 'შეცვლა'}</u></button>`; $('giftSel').firstChild.addEventListener('click', renderCart); }
     S.cd = d.discount; S.pay = r2(S.sub - d.discount);
   } catch (e) { S.cp = null; S.cd = 0; S.pay = S.sub; }
   if ($('sumBox')) $('sumBox').innerHTML = totalsHTML(S);
@@ -740,7 +766,8 @@ async function placeOrder() {
   const payload = {
     customer: { name, phone: $('cPhone').value.trim(), email: $('cEmail').value.trim(), address: $('cAddr').value.trim() },
     items: cart.map(c => ({ plantId: c.plantId, potId: c.potId, pkgId: c.pkgId, qty: c.qty, extras: c.extras || [], note: c.note || '' })),
-    coupon: coupon || undefined
+    coupon: coupon || undefined,
+    giftPlantId: coupon && window.SK_COUPON && window.SK_COUPON.gift ? giftId() || undefined : undefined
   };
   try {
     const res = await fetch('/api/orders', {

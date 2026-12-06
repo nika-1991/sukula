@@ -2862,3 +2862,20 @@ button.of-card{cursor:pointer}
 .hic-cpn .hcnt{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:999px;background:#D94F5C;color:#fff;font-style:normal;font-size:10.5px;font-weight:800;display:grid;place-items:center;padding:0 4px;box-shadow:0 0 0 2px #FFFDF9}
 .hic-cpn .hcnt[hidden]{display:none}
 @media (min-width:1024px){.hic-cpn .hcnt{min-width:20px;height:20px;font-size:11px}}
+
+/* საჩუქრის ყვავილის არჩევა კალათაში */
+.gift-pick{margin:14px 0 4px;padding:12px 12px 10px;border-radius:16px;background:#FFF1F4;border:1px solid #FAD3DD}
+.gp-h{display:flex;align-items:center;gap:6px;font-size:14.5px;color:#7A1F3D}
+.gp-h span{margin-left:auto;font-size:11.5px;font-weight:800;color:#fff;background:#E53950;border-radius:999px;padding:2px 9px}
+.gp-row{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.gp-row::-webkit-scrollbar{display:none}
+.gp-it{flex:none;width:78px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;border-radius:12px;border:2px solid transparent;background:#fff;font:inherit;cursor:pointer}
+.gp-it.on{border-color:#E53950;box-shadow:0 6px 14px -8px rgba(229,57,80,.7)}
+.gp-th{width:52px;height:52px;display:grid;place-items:center;overflow:hidden;border-radius:10px}
+.gp-th img,.gp-th svg{width:100%;height:100%;object-fit:contain}
+.gp-n{font-size:11.5px;line-height:1.2;color:#3A3F4B;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gp-it.on .gp-n{color:#C2185B;font-weight:700}
+.gift-sel{display:flex;align-items:center;gap:10px;width:100%;margin:4px 0 12px;padding:8px 12px;border-radius:14px;background:#FFF1F4;border:1px solid #FAD3DD;font:inherit;font-size:14px;color:#7A1F3D;text-align:left;cursor:pointer}
+.gift-sel .gp-th{width:40px;height:40px;flex:none}
+.gift-sel u{margin-left:auto;color:#C2185B;font-size:13px}
+.cp-gift small{display:block;font-size:11.5px;font-weight:600;opacity:.75;margin-top:2px}

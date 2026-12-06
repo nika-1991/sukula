@@ -166,7 +166,7 @@ app.post('/api/quiz/result', (req, res) => {
 
 app.post('/api/orders', async (req, res) => {
   try {
-    const { customer = {}, items = [], coupon: couponCode } = req.body;
+    const { customer = {}, items = [], coupon: couponCode, giftPlantId } = req.body;
     if (!customer.name || !customer.name.trim())
       return res.status(400).json({ error: 'სახელი სავალდებულოა' });
     if (!Array.isArray(items) || items.length === 0)
@@ -214,7 +214,15 @@ app.post('/api/orders', async (req, res) => {
       total = Math.round((subtotal - discount) * 100) / 100;
       const cl = Memory.couponLabel(cr.coupon.kind);
       if (cr.coupon.percent > 0) lines.push({ label: `🎟 ${cl} ${cr.coupon.percent}%`, unit: -discount, qty: 1, lineTotal: -discount });
-      if (cr.coupon.gift) lines.push({ label: `🌸 საჩუქარი: 1 დამატებითი ყვავილი უფასოდ (${cl})`, unit: 0, qty: 1, lineTotal: 0 });
+      if (cr.coupon.gift) {
+        // საჩუქრის ყვავილს მყიდველი თავად ირჩევს კალათაში
+        const gp = giftPlantId ? db.prepare("SELECT * FROM products WHERE id = ? AND active = 1 AND type = 'plant'").get(giftPlantId) : null;
+        if (gp) {
+          need[gp.id] = (need[gp.id] || 0) + 1;
+          if (gp.stock !== null && gp.stock < need[gp.id]) return res.status(400).json({ error: `საჩუქრის ყვავილი მარაგში აღარ არის: ${gp.name}` });
+        }
+        lines.push({ label: `🌸 საჩუქარი (${cl}): ${gp ? gp.name : '1 ყვავილი — არჩევა დაზუსტდეს'}`, unit: 0, qty: 1, lineTotal: 0 });
+      }
     }
 
     const dec = db.prepare('UPDATE products SET stock = stock - ? WHERE id = ? AND stock IS NOT NULL');
