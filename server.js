@@ -417,13 +417,16 @@ const SITE_DEFAULT = {
   bnOn: true,
   // იღბლის პანელის თამაშები (ჩართული / გამორთული)
   games: { quiz: true, slot: true, catch: true, memory: false, pipes: false },
-  bnTitle: 'ითამაშე და მოიგე დამატებითი ფასდაკლება', bnCta: 'სცადე იღბალი', bnLink: 'game', bnImg: ''
+  bnTitle: 'დაიჭირე ფასდაკლება', bnCta: 'ითამაშე', bnLink: 'game', bnImg: ''
 };
 function siteCfg() {
   const r = db.prepare("SELECT value FROM meta WHERE key = 'site_cfg'").get();
   let v = {}; try { v = r ? JSON.parse(r.value) : {}; } catch (e) {}
   const c = Object.assign({}, SITE_DEFAULT, v);
   c.games = Object.assign({}, SITE_DEFAULT.games, v.games || {});
+  // ძველი ნაგულისხმევი ტექსტები → ახალი
+  if (!c.bnTitle || c.bnTitle === 'ითამაშე და მოიგე დამატებითი ფასდაკლება') c.bnTitle = SITE_DEFAULT.bnTitle;
+  if (!c.bnCta || c.bnCta === 'სცადე იღბალი') c.bnCta = SITE_DEFAULT.bnCta;
   return c;
 }
 app.get('/api/site', (req, res) => res.json(siteCfg()));

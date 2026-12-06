@@ -2763,3 +2763,17 @@ button.of-card{cursor:pointer}
 .gi-bn .gb-gift{display:inline-flex;align-items:center;gap:.35em;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#FFE7A3;font-weight:800;font-size:clamp(11px,3cqw,14.5px);padding:.38em .9em .42em;border-radius:999px;backdrop-filter:blur(4px)}
 .gi-bn .gb-gift i{font-style:normal;font-size:1.15em}
 .gi-bn .gb-gift{white-space:nowrap;font-size:clamp(8.5px,3.3cqw,14.5px);max-width:100%}
+
+/* ბანერი v3 — „დაიჭირე ფასდაკლება“: მუქი ფირუზისფერი, წერტილები, მინიმალური ტექსტი */
+@media (min-width:1024px){
+  .picker>.promo.bn{background:linear-gradient(105deg,#0B2428 0%,#12393A 55%,#1A5350 100%)!important;border:0!important;box-shadow:0 18px 34px -22px rgba(0,0,0,.6)!important;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;isolation:isolate}
+  .picker>.promo.bn::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.4;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.8) 0 1.1px,transparent 1.5px),radial-gradient(circle,rgba(255,255,255,.5) 0 .8px,transparent 1.2px);background-size:46px 46px,29px 29px;background-position:0 0,13px 17px}
+  .picker>.promo.bn::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;filter:blur(16px);background:radial-gradient(circle at 92% 20%,rgba(63,164,143,.5) 0 10%,transparent 22%),radial-gradient(circle at 62% 70%,rgba(255,79,123,.22) 0 8%,transparent 18%)}
+  .promo.bn .promo-txt{gap:14px!important}
+  .promo.bn h4{color:#F4F7F2!important;font-family:inherit!important;font-weight:900!important;text-transform:uppercase;letter-spacing:-.01em;font-size:clamp(22px,2vw,32px)!important;line-height:1.05!important}
+  .promo.bn h4 .a{color:#FF4F7B}
+  .promo.bn .promo-btn{background:#fff!important;color:#16241B!important;font-weight:800;box-shadow:0 10px 22px -12px rgba(0,0,0,.6)!important}
+  .promo.bn .promo-btn:hover{background:#fff!important;transform:translateY(-1px)}
+  .promo.bn .bn-pic>svg.bn-art{position:absolute;inset:4px 0 0!important;width:100%;height:calc(100% - 4px)!important;object-fit:contain}
+  .promo.bn .gb-fall{animation:gbFall 3.2s ease-in-out infinite alternate}
+}

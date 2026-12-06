@@ -34,17 +34,11 @@
   function syncBanner() {
     const box = $('bnBox'); if (!box) return;
     box.hidden = SITE.bnOn === false;
-    if (SITE.bnTitle) $('bnTitle').textContent = SITE.bnTitle;
+    if (SITE.bnTitle) { const t = $('bnTitle'); t.textContent = SITE.bnTitle; const m = SITE.bnTitle.match(/^(\S+)\s+(.+)$/); if (m) { t.textContent = ''; const a = document.createElement('span'); a.className = 'a'; a.textContent = m[1]; t.append(a, ' ' + m[2]); } }
     if (SITE.bnCta) $('bnCta').textContent = SITE.bnCta;
     const pic = $('bnPic');
     if (SITE.bnImg && /^(https?:\/\/|\/)/i.test(SITE.bnImg)) { pic.innerHTML = ''; const im = new Image(); im.alt = ''; im.src = SITE.bnImg; im.onerror = () => { im.remove(); }; pic.appendChild(im); }
   }
-  // ბანერზე — თამაშების ფრაგმენტები (იგივე სურათები, რაც თამაშის ბარათებზე)
-  function fillBannerArt() { const pic = $('bnPic'); if (!pic || pic.querySelector('img')) return;
-    pic.innerHTML = ['catch', 'memory', 'pipes'].map((g, i) => { const s = document.querySelector(`.gi-card[data-for="${g}"] .gi-frag`); if (!s) return '';
-      let h = s.outerHTML; (h.match(/id="([^"]+)"/g) || []).forEach(m => { const id = m.slice(4, -1); h = h.split(`id="${id}"`).join(`id="bn${i}${id}"`).split(`url(#${id})`).join(`url(#bn${i}${id})`); });
-      return `<span class="bn-frag bf${i}">${h.replace('role="img"', 'aria-hidden="true"')}</span>`; }).join(''); }
-  fillBannerArt();
   { const vb = $('vbar'); if (vb) vb.addEventListener('click', e => { const b = e.target.closest('[data-vb]'); if (!b) return;
     const k = b.dataset.vb; if (k === 'chat') $('chatFab').click(); else { const x = document.querySelector(`.edge [data-info="${k}"]`); if (x) x.click(); } }); }
   /* ბანერი მთლიანად ბმულია — ნებისმიერ ადგილას დაჭერა = ღილაკი */
