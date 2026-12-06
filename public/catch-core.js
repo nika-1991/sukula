@@ -14,9 +14,9 @@
     WOBBLE: 0.018,      // ყვავილის ჰორიზონტალური რხევა
     // ქულა = ფასდაკლება პროცენტის მეათედებში: 1 = 0.1%
     POINTS: { normal: 1, rare: 3, gold: 5, logo: 10, thorn: -10, time: 0 },
-    MAX_BONUS: 20,
+    MAX_BONUS: 8, 
     FL4: 0.12,          // წვიმაში ეკლები ყვავილიდან ამ მანძილზე (< HALF): ყვავილს ეკლის გარეშე ვერ დაიჭერ
-    GAP: 0.21,          // კედლის ღრიჭოს ნახევარი სიგანე
+    GAP: 0.22,          // კედლის ღრიჭოს ნახევარი სიგანე
     STORM: 10,          // ბოლო წამები: „ეკლების წვიმა“ (+ დამცინავი პაუზა ბრაუზერში)      // საათებით მაქსიმუმ რამდენი წამის დამატება შეიძლება
     TARGET: 0
   };
@@ -43,8 +43,8 @@
     const k = t / seconds;
     if (t >= seconds - C.STORM) {               // „ეკლების წვიმა“: ბევრი ეკალი, ცოტა ქულა, საათი = სასჯელი (წვიმას აგრძელებს)
       const e = Math.min(1, (t - (seconds - C.STORM)) / C.STORM);
-      return { n: 4, e: 1, gap: [0.34 - 0.04 * e, 0.46 - 0.06 * e], speed: [0.54 + 0.06 * e, 0.68 + 0.08 * e],
-        thorn: 0.3 + 0.06 * e, gold: 0.05, logo: 0.025, rare: 0.15, time: 0.1, flank: 1 };
+      return { n: 4, e: 1, gap: [0.46 - 0.04 * e, 0.62 - 0.06 * e], speed: [0.54 + 0.06 * e, 0.68 + 0.08 * e],
+        thorn: 0.24 + 0.05 * e, gold: 0.05, logo: 0.025, rare: 0.15, time: 0.05, flank: 1 };
     }
     if (k < 1 / 3) return { n: 1, gap: [0.42, 0.58], speed: [0.26, 0.34], thorn: 0.02, gold: 0.14, logo: 0.06, rare: 0.48, time: 0.01, flank: 0 };
     if (k < 2 / 3) return { n: 2, gap: [0.36, 0.5], speed: [0.34, 0.44], thorn: 0.03, gold: 0.16, logo: 0.07, rare: 0.45, time: 0.01, flank: 0.03 };
@@ -63,11 +63,12 @@
       // ეკლების „კედელი“: მთელ სიგანეზე, ერთი ვიწრო ღრიჭოთი — ზუსტად უნდა გაძვრე
       if (ph.n === 4 && t >= wall) {
         const gap = 0.16 + r() * 0.68, sp = 0.62 + r() * 0.1, wt = Math.round(t * 1000) / 1000;
-        for (let wx = 0.04; wx < 0.97; wx += 0.155) {
-          if (Math.abs(wx - gap) < C.GAP) continue;
+        const d = C.GAP + r() * 0.14;              // ღრიჭოს ნახევარი: ხშირად ისეთი ვიწრო, რომ საათს გვერდს ვერ აუვლი
+        for (const side of [-1, 1]) for (let wx = gap + side * d; wx > 0.02 && wx < 0.98; wx += side * 0.155)
           out.push({ i: i++, t: wt, x: wx, speed: sp, type: 'thorn', kind: 'thorn', spin: r() * 2 - 1, phase: r() * Math.PI * 2 });
-        }
-        wall = t + 1.25 + r() * 0.45;
+        // ღრიჭოში ხშირად საათი დგას: ან ეკალი მოგხვდება, ან დრო (წვიმა გრძელდება)
+        if (r() < 0.65) { const b = 2; out.push({ i: i++, t: wt, x: gap, speed: sp, type: 'time', kind: 'clock' + b, bonus: b, spin: 0, phase: r() * Math.PI * 2 }); }
+        wall = t + 1.6 + r() * 0.5;
       }
       const lk = ph.n >= 3 ? luck : 1, gold = ph.gold * lk, logo = ph.logo * lk;
       const roll = r(); let acc = 0;
