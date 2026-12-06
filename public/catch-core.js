@@ -14,7 +14,8 @@
     WOBBLE: 0.018,      // ყვავილის ჰორიზონტალური რხევა
     // ქულა = ფასდაკლება პროცენტის მეათედებში: 1 = 0.1%
     POINTS: { normal: 1, rare: 3, gold: 5, logo: 10, thorn: -10, time: 0 },
-    MAX_BONUS: 20,      // საათებით მაქსიმუმ რამდენი წამის დამატება შეიძლება
+    MAX_BONUS: 20,
+    STORM: 10,          // ბოლო წამები: „ეკლების წვიმა“ (+ დამცინავი პაუზა ბრაუზერში)      // საათებით მაქსიმუმ რამდენი წამის დამატება შეიძლება
     TARGET: 0
   };
   // ყვავილის თავები: თეთრი 0.1%, წითელი 0.3%, ოქროსფერი 0.5%, სუკულა 1%, ეკალი −1%
@@ -33,18 +34,21 @@
     };
   }
 
-  /* სამი ფაზა (ხანგრძლივობის მესამედებად):
-     1) ნელი, თითქმის ეკლების გარეშე; 2) საშუალო — აქ უკვე ~100 ქულამდე ადის კარგი მოთამაშე;
-     3) სწრაფი „ეკლების წვიმა“: ოქროსა და ვარდებს ეკლები ორივე მხრიდან ახლავს — უნდა გაძვრე.
-     მესამე ფაზაში ლოგოს რაოდენობა თამაშიდან თამაშზე იცვლება (იღბალი). */
+  /* ფაზები: 1–2) თავიდან ხელგაშლილად — ბევრი ოქრო/ვარდი, თითქმის ეკლების გარეშე;
+     3) სწრაფი, ეკლები მატულობს; 4) ბოლო STORM წამი (საათით მოგებული დროის ჩათვლით) —
+     „ეკლების წვიმა“: ძალიან ბევრი ეკალი, ოქროსა და ლოგოს ორივე მხრიდან ეკალი ახლავს. */
   function phaseOf(t, seconds) {
     const k = t / seconds;
-    if (k < 1 / 3) return { n: 1, gap: [0.62, 0.86], speed: [0.26, 0.34], thorn: 0.03, gold: 0.05, logo: 0.03, rare: 0.4, time: 0.05, flank: 0 };
-    if (k < 2 / 3) return { n: 2, gap: [0.54, 0.76], speed: [0.36, 0.46], thorn: 0.05, gold: 0.08, logo: 0.05, rare: 0.4, time: 0.05, flank: 0.05 };
-    // მესამე ფაზა ბოლომდე თანდათან მძიმდება; საათით მოგებულ დროს ოდნავ ნაკლები ეკალი აქვს
-    const e = k <= 1 ? Math.min(1, (k - 2 / 3) * 3) : 0.55;
-    return { n: 3, e, gap: [0.42 - 0.08 * e, 0.58 - 0.12 * e], speed: [0.48 + 0.14 * e, 0.6 + 0.2 * e],
-      thorn: 0.16 + 0.12 * e, gold: 0.1, logo: 0.06, rare: 0.26 - 0.04 * e, time: 0.045, flank: 0.35 + 0.25 * e };
+    if (t >= seconds - C.STORM) {
+      const e = Math.min(1, (t - (seconds - C.STORM)) / C.STORM);
+      return { n: 4, e: 1, gap: [0.36 - 0.04 * e, 0.5 - 0.06 * e], speed: [0.54 + 0.06 * e, 0.68 + 0.08 * e],
+        thorn: 0.3 + 0.08 * e, gold: 0.12, logo: 0.07, rare: 0.22, time: 0.03, flank: 0.5 };
+    }
+    if (k < 1 / 3) return { n: 1, gap: [0.52, 0.74], speed: [0.26, 0.34], thorn: 0.02, gold: 0.09, logo: 0.04, rare: 0.45, time: 0.05, flank: 0 };
+    if (k < 2 / 3) return { n: 2, gap: [0.46, 0.66], speed: [0.34, 0.44], thorn: 0.04, gold: 0.11, logo: 0.05, rare: 0.42, time: 0.05, flank: 0.04 };
+    const e = Math.min(1, (t - seconds * 2 / 3) / Math.max(1, seconds / 3 - C.STORM));
+    return { n: 3, e: 0.3 * e, gap: [0.44, 0.6], speed: [0.44 + 0.04 * e, 0.56 + 0.04 * e],
+      thorn: 0.1 + 0.04 * e, gold: 0.1, logo: 0.05, rare: 0.32, time: 0.045, flank: 0.2 + 0.1 * e };
   }
   const FLANK = 0.175;                       // ეკლები ყვავილის ორივე მხარეს (კალათა ვიწროდ უნდა გაეტიოს)
 
@@ -54,7 +58,7 @@
     let t = 0.4, lastX = 0.5, i = 0;
     while (t < seconds + C.MAX_BONUS - 0.3) {
       const ph = phaseOf(t, seconds);
-      const lk = ph.n === 3 ? luck : 1, gold = ph.gold * lk, logo = ph.logo * lk;
+      const lk = ph.n >= 3 ? luck : 1, gold = ph.gold * lk, logo = ph.logo * lk;
       const roll = r(); let acc = 0;
       const pick = p => (acc += p, roll < acc);
       const type = pick(ph.thorn) ? 'thorn' : pick(gold) ? 'gold' : pick(logo) ? 'logo' : pick(ph.rare) ? 'rare' : pick(ph.time) ? 'time' : 'normal';
@@ -68,7 +72,7 @@
       if (bonus) f.bonus = bonus;
       out.push(f);
       if ((type === 'logo' || type === 'gold' || type === 'rare') && r() < ph.flank) {
-        const fl = ph.n === 3 ? FLANK - 0.015 * ph.e : FLANK;
+        const fl = ph.n >= 3 ? FLANK - 0.015 * ph.e : FLANK;
         for (const d of [-fl, fl]) {
           const fx = x + d;
           if (fx < 0.03 || fx > 0.97) continue;

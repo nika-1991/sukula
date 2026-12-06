@@ -133,3 +133,18 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
 .cg-legend li:nth-child(1) b{color:#3E7A55}.cg-legend li:nth-child(2) b{color:#D6336C}.cg-legend li:nth-child(3) b{color:#E0578C}
 .r-grid.r-grid2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .r-grid.r-grid2 b{font-size:20px}
+
+/* ბოლო 10 წამის დამცინავი პაუზა */
+.cg-taunt{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:18px;pointer-events:none;opacity:0;background:rgba(14,22,38,.62);backdrop-filter:blur(3px);transition:opacity .35s}
+.cg-taunt.on{opacity:1;pointer-events:auto}
+.tn-card{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:420px;text-align:center;transform:scale(.6);transition:transform .45s cubic-bezier(.2,1.6,.4,1)}
+.cg-taunt.on .tn-card{transform:scale(1)}
+.tn-face{width:min(42vw,170px);height:auto;filter:drop-shadow(0 14px 20px rgba(0,0,0,.45))}
+.cg-taunt.on .tn-face{animation:tnWob 1.1s ease-in-out .3s infinite}
+@keyframes tnWob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) scale(1.05)}}
+.tn-txt{margin:0;color:#fff;font-weight:900;font-size:clamp(20px,5.4vw,30px);line-height:1.25;text-shadow:0 3px 14px rgba(0,0,0,.5)}
+.tn-bar{display:block;width:160px;height:5px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden;position:relative}
+.tn-bar::after{content:"";position:absolute;inset:0;background:#FF4F7B;transform-origin:left;transform:scaleX(1)}
+.cg-taunt.on .tn-bar::after{animation:tnBar 3.6s linear forwards}
+@keyframes tnBar{to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.cg-taunt.on .tn-face{animation:none}}
