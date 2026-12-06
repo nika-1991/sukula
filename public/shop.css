@@ -2693,3 +2693,10 @@ button.of-card{cursor:pointer}
   .viewer .cheer b{white-space:nowrap!important;font-size:12px!important;flex:none}
   .viewer .cheer span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px!important}
 }
+/* luck caption that follows the flying result */
+.cheer-fly{position:fixed;z-index:61;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;
+  padding:7px 16px 8px;border-radius:14px;background:#FFFDF9;color:#2B2A26;box-shadow:0 10px 22px -12px rgba(0,0,0,.5);
+  opacity:0;transition:opacity .3s ease;box-sizing:border-box}
+.cheer-fly.on{opacity:1}
+.cheer-fly b{font-size:13px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cheer-fly span{font-size:12px;line-height:1.3;color:#5B5348;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}

@@ -414,6 +414,29 @@ function countdown(total) {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let viewerPh = null;
 let vaseFx = null;
+/* SVG-ის რეალურად დახატული ზომა (viewBox-ის პროპორციით) */
+function drawnBox(el) { const r = el.getBoundingClientRect(); let aw = r.width, ah = r.height;
+  const vb = el.viewBox && el.viewBox.baseVal; if (vb && vb.width) { const s = Math.min(r.width / vb.width, r.height / vb.height); aw = vb.width * s; ah = vb.height * s; }
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  return { cx, cy, w: aw, h: ah, bottom: cy + ah / 2 }; }
+/* იღბლის წარწერა დიდ ლარნაკზე: ყვავილის ქვეშ, ორ ხაზად (სახელები / კომენტარი) */
+let cheerFly = null, cheerFlyT = 0;
+function showCheerFly() {
+  const ch = $('cheer'); if (!ch.innerHTML || !viewerPh) return;
+  clearTimeout(cheerT); ch.classList.remove('show'); ch.classList.add('hush');
+  clearTimeout(cheerFlyT);
+  cheerFlyT = setTimeout(() => {
+    const art = $('previewWrap').firstElementChild, g = document.querySelector('.gblob'); if (!art || !viewerPh) return;
+    if (cheerFly) cheerFly.remove();
+    const el = document.createElement('div'); el.className = 'cheer-fly'; el.innerHTML = ch.innerHTML;
+    el.style.maxWidth = Math.round(viewerPh.getBoundingClientRect().width * .92) + 'px';
+    document.body.appendChild(el);
+    const d = drawnBox(art), r = el.getBoundingClientRect(), gb = g ? g.getBoundingClientRect().bottom : innerHeight;
+    el.style.left = Math.round(d.cx - r.width / 2) + 'px';
+    el.style.top = Math.round(Math.min(d.bottom + 6, gb - r.height - 70)) + 'px';
+    cheerFly = el; requestAnimationFrame(() => el.classList.add('on'));
+  }, 380);
+}
 async function expandViewer() {
   const v = $('viewer'), box = $('specimen') || v.closest('.specimen');
   const gb = innerWidth >= 1024 && document.querySelector('.gblob');
@@ -455,35 +478,38 @@ async function collapseViewer() {
   const v = $('viewer'), box = v.closest('.specimen');
   if (!viewerPh) return;
   if (vaseFx) {
-    /* დესკტოპი: დიდი შედეგი მიფრინავს ზუსტად იქ, სადაც პრევიუში დარჩება */
-    const drawn = el => { const r = el.getBoundingClientRect(); let aw = r.width, ah = r.height;
-      const vb = el.viewBox && el.viewBox.baseVal; if (vb && vb.width) { const s = Math.min(r.width / vb.width, r.height / vb.height); aw = vb.width * s; ah = vb.height * s; }
-      return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: aw }; };
+    /* დესკტოპი: დიდი შედეგი მიფრინავს ზუსტად იქ, სადაც პრევიუში დარჩება; წარწერა თან მიჰყვება */
     const bigArt = $('previewWrap').firstElementChild;
     let fly = null, from = null;
     if (bigArt) {
-      const r = bigArt.getBoundingClientRect(); from = drawn(bigArt);
+      const r = bigArt.getBoundingClientRect(); from = drawnBox(bigArt);
       fly = bigArt.cloneNode(true); fly.classList.remove('pop');
       Object.assign(fly.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: 0, zIndex: 60, pointerEvents: 'none', transformOrigin: '50% 50%' });
       document.body.appendChild(fly);
     }
     const f = vaseFx; vaseFx = null;
-    const ch = $('cheer'); clearTimeout(cheerT); ch.classList.add('hush');
+    const ch = $('cheer'), cf = cheerFly; cheerFly = null; clearTimeout(cheerFlyT);
+    const cr = cf && cf.getBoundingClientRect();
     v.classList.remove('grow'); v.removeAttribute('style'); viewerPh.remove(); viewerPh = null;
     document.body.classList.remove('vase-spin');
     renderPreview(false);
     const small = $('previewWrap').firstElementChild;
     f.classList.remove('on'); setTimeout(() => f.remove(), 650);
+    const ease = { duration: 650, easing: 'cubic-bezier(.45,.05,.2,1)', fill: 'forwards' };
+    if (cf && cr) {
+      const vr = v.getBoundingClientRect(), cx = small ? drawnBox(small).cx : vr.left + vr.width / 2;
+      const tx = Math.max(vr.left + 6, Math.min(vr.right - cr.width - 6, cx - cr.width / 2)), ty = vr.bottom - cr.height - 8;
+      cf.animate([{ transform: 'none' }, { transform: `translate(${tx - cr.left}px, ${ty - cr.top}px)` }], ease);
+    }
     if (fly && small) {
       small.style.visibility = 'hidden';
-      const to = drawn(small), k = to.w / from.w;
-      fly.animate([{ transform: 'none' }, { transform: `translate(${to.cx - from.cx}px, ${to.cy - from.cy}px) scale(${k})` }],
-        { duration: 650, easing: 'cubic-bezier(.45,.05,.2,1)', fill: 'forwards' });
+      const to = drawnBox(small), k = to.w / from.w;
+      fly.animate([{ transform: 'none' }, { transform: `translate(${to.cx - from.cx}px, ${to.cy - from.cy}px) scale(${k})` }], ease);
       await sleep(660);
       small.style.visibility = ''; fly.remove();
-    } else if (fly) fly.remove();
+    } else { if (fly) fly.remove(); await sleep(660); }
     ch.classList.remove('hush');
-    if (ch.innerHTML) { ch.classList.remove('show'); void ch.offsetWidth; ch.classList.add('show'); cheerT = setTimeout(() => ch.classList.remove('show'), 4200); }
+    if (cf) setTimeout(() => { cf.classList.remove('on'); setTimeout(() => cf.remove(), 400); }, 3800);
     return;
   }
   const pr = viewerPh.getBoundingClientRect(), br = box.getBoundingClientRect();
@@ -513,7 +539,7 @@ $('spinBtn').addEventListener('click', async () => {
     await cd;
     renderPreview(true);
     Sfx.reveal();
-    const c = cur(); if (c.plant && c.pot) cheer(pName(c.plant) + ' · ' + pName(c.pot));
+    const c = cur(); if (c.plant && c.pot) { cheer(pName(c.plant) + ' · ' + pName(c.pot)); if (vaseFx) showCheerFly(); }
     await new Promise(r => setTimeout(r, 1800));
     await collapseViewer();
   }
