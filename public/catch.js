@@ -740,7 +740,7 @@
     renderResult(d);
   }
   function renderError(err) {
-    $('result').innerHTML = `<p class="r-title">ვერ შევინახეთ შედეგი 😔</p><p class="r-msg">${esc(err ? err.message : 'კავშირის შეცდომა')}</p>
+    $('result').className = 'cg-card'; $('result').innerHTML = `<p class="r-title">ვერ შევინახეთ შედეგი 😔</p><p class="r-msg">${esc(err ? err.message : 'კავშირის შეცდომა')}</p>
       <div class="r-btns"><button class="cg-btn" type="button" id="againBtn">კიდევ ერთხელ ვითამაშოთ</button><a class="cg-btn ghost" href="/">მაღაზიაში დაბრუნება</a></div>`;
     $('ovResult').classList.add('on'); $('againBtn').addEventListener('click', start);
   }
@@ -752,44 +752,32 @@
     'ეკლებს შორის გაძვერი და სუკულას ლოგოს დაედევნე — ის 1%-ია ✨'
   ];
   function renderResult(d) {
+    // ბანერის სტილი: დიდი პროცენტი, მინიმალური ტექსტი; კუპონი ავტომატურად ამ მოწყობილობაზეა
+    const cp = d.coupon || d.kept, pctTxt = v => String(v).replace('.', ',') + '%';
+    const mins = cp ? Math.max(1, Math.round((new Date(cp.expires) - Date.now()) / 60000)) : 0;
+    const big = cp ? cp.percent : (d.pct || 0);
     const parts = [];
-    parts.push(`<p class="r-title">დაგროვებული ფასდაკლება</p><div class="r-score${d.isRecord ? ' rec' : ''}">${PCT(d.score)}</div>`);
-    if (d.review) parts.push('<p class="r-msg warn">შედეგი შემოწმებაზეა 🔍 ძალიან იდეალური თამაში იყო — ადმინისტრატორი გადახედავს.</p>');
-    if (d.isMonthRecord) parts.push('<p class="r-rec">🏆 თვის საერთო რეკორდი! საჩუქრად 1 დამატებითი ყვავილი გეკუთვნის 🌸</p>');
-    else if (d.isRecord) parts.push('<p class="r-rec">შენ ახალი პირადი რეკორდი დაამყარე! 🏆</p>');
-    parts.push(`<div class="r-grid r-grid2">
-      <div><span>თვის რეკორდი</span><b>${d.monthBest ? PCT(d.monthBest) : '—'}</b></div>
-      <div><span>ჩემი რეკორდი</span><b>${d.record ? PCT(d.record) : '—'}</b></div></div>`);
-    const prizeTxt = cp => [cp.percent > 0 ? `<b>${String(cp.percent).replace('.', ',')}%</b>-იანი ფასდაკლება` : '', cp.gift ? '<b>1 ყვავილი</b> საჩუქრად' : ''].filter(Boolean).join(' + ');
-    if (d.coupon) parts.push(`<div class="r-coupon" id="couponBox">
-      <div class="h">🎁 შენ მოიგე ${prizeTxt(d.coupon)}!</div>
-      <p>ჩაწერე ტელეფონის ნომერი — კუპონი მასზე მიიბმება. შეკვეთისას იგივე ნომერი გამოიყენე.</p>
-      <div class="r-row"><input id="phoneIn" inputmode="tel" autocomplete="tel" placeholder="5xx xx xx xx"><button class="cg-btn sm" type="button" id="claimBtn">მიღება</button></div>
-      <p class="r-small" style="margin-top:6px">მოქმედებს ${d.coupon.hours} საათი · ₾${d.coupon.minOrder}-დან · მაქს. ₾${d.coupon.maxDiscount}</p></div>`);
-    else if (d.review) {}
-    else if (d.pct > 0) parts.push(`<p class="r-next">ეს თამაში <b>${PCT(d.score)}</b>-ს უდრის, მაგრამ აქამდე უკვე მოიგე მეტი ან იგივე — ახალი კუპონი მაშინ გაიცემა, როცა მეტს დააგროვებ.</p>`);
-    else parts.push(`<p class="r-next">🎁 დაიჭირე ყვავილის თავები — თითოეულზე წერია, რამდენი % ფასდაკლება ემატება. ეკალს მოერიდე (−1%)!</p>`);
-    parts.push(`<div class="r-btns"><button class="cg-btn" type="button" id="againBtn">კიდევ ერთხელ ვითამაშოთ</button><a class="cg-btn ghost" href="/">მაღაზიაში დაბრუნება</a></div>`);
+    parts.push(`<div class="rb-hd"><span class="a">შენი</span> ფასდაკლება</div>`);
+    parts.push(`<div class="rb-pct${d.isRecord || d.coupon ? ' rec' : ''}">${pctTxt(big)}</div>`);
+    if (cp && cp.gift) parts.push(`<div class="rb-gift">+ 🌸 1 ყვავილი საჩუქრად</div>`);
+    const chips = [];
+    if (d.isMonthRecord) chips.push('🏆 თვის რეკორდი!');
+    else if (d.isRecord) chips.push('⭐ პირადი რეკორდი');
+    if (d.kept && !d.coupon && d.pct > 0) chips.push(`ეს თამაში: ${PCT(d.score)}`);
+    if (chips.length) parts.push(`<div class="rb-chips">${chips.map(c => `<span>${c}</span>`).join('')}</div>`);
+    if (d.review) parts.push('<p class="rb-note">🔍 შედეგი შემოწმებაზეა</p>');
+    if (cp) {
+      parts.push(`<div class="rb-meta"><span>⏱ ${mins} წთ</span><span>🛒 ₾${cp.minOrder}-დან</span><span>მაქს. ₾${cp.maxDiscount}</span></div>`);
+      parts.push(`<a class="rb-cta" href="/?coupon=1">გამოიყენე ახლავე <span aria-hidden="true">→</span></a>`);
+    }
+    parts.push(`<button class="rb-again" type="button" id="againBtn">↻ კიდევ ვცადო</button>`);
     $('result').innerHTML = parts.join('');
+    $('result').className = 'cg-card rb-card';
     $('ovResult').classList.add('on');
     Sfx.reveal();
-    if (d.isRecord) celebrate();
+    if (d.isRecord || d.coupon) celebrate();
     $('againBtn').addEventListener('click', start);
-    if (d.coupon) $('claimBtn').addEventListener('click', async () => {
-      try {
-        const c = await api('/api/memory/claim', { run: G.run, phone: $('phoneIn').value });
-        const until = new Date(c.expires).toLocaleString('ka-GE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-        $('couponBox').innerHTML = `<div class="h">🎁 შენი კუპონი — ${[c.percent > 0 ? String(c.percent).replace('.', ',') + '%' : '', c.gift ? '🌸 1 ყვავილი საჩუქრად' : ''].filter(Boolean).join(' + ')}</div>
-          <div class="r-code"><code id="ccode">${esc(c.code)}</code><button class="cg-btn sm" type="button" id="copyBtn">კოპირება</button></div>
-          <p class="r-small">მოქმედებს ${esc(until)}-მდე · ნომერი ${esc(c.phone)}. კალათაში შეკვეთისას კოდი ავტომატურად შემოგთავაზებთ.</p>`;
-        try { localStorage.setItem('sk_coupon', c.code); } catch (e) {}
-        Sfx.chime();
-        $('copyBtn').addEventListener('click', async () => {
-          try { await navigator.clipboard.writeText(c.code); toast('დაკოპირდა ✓'); }
-          catch (e) { const rg = document.createRange(); rg.selectNodeContents($('ccode')); const s = getSelection(); s.removeAllRanges(); s.addRange(rg); }
-        });
-      } catch (e) { toast(e.message); }
-    });
+    if (cp) { try { sessionStorage.setItem('sk_cpn', JSON.stringify(cp)); localStorage.setItem('sk_coupon', cp.code); } catch (e) {} }
     loadHome();
   }
   function celebrate() {

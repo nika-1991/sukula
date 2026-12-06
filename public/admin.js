@@ -662,14 +662,14 @@ async function loadCatch() {
     const f = $('cgForm');
     f.enabled.checked = cfg.enabled; f.seconds.value = cfg.seconds;
     f.monthMin.value = cfg.monthMin ?? 5; f.maxPercent.value = cfg.maxPercent ?? 90; f.monthGift.checked = cfg.monthGift !== false;
-    f.couponHours.value = cfg.couponHours; f.minOrder.value = cfg.minOrder; f.maxDiscount.value = cfg.maxDiscount;
+    f.couponMinutes.value = cfg.couponMinutes ?? 60; f.minOrder.value = cfg.minOrder; f.maxDiscount.value = cfg.maxDiscount;
   } catch (e) { if (e.message !== 'auth') toast(e.message); }
   loadCatchResults();
   loadTaunts(cfgC);
 }
 $('cgSave').addEventListener('click', async () => {
   const f = $('cgForm'), v = n => f[n].value;
-  const body = { enabled: f.enabled.checked, seconds: +v('seconds'), monthMin: +v('monthMin'), maxPercent: +v('maxPercent'), monthGift: f.monthGift.checked, couponHours: +v('couponHours'), minOrder: +v('minOrder'), maxDiscount: +v('maxDiscount') };
+  const body = { enabled: f.enabled.checked, seconds: +v('seconds'), monthMin: +v('monthMin'), maxPercent: +v('maxPercent'), monthGift: f.monthGift.checked, couponMinutes: +v('couponMinutes'), minOrder: +v('minOrder'), maxDiscount: +v('maxDiscount') };
   try { await api('/api/admin/catch/config', { method: 'PUT', body: JSON.stringify(body) }); toast('შენახულია'); loadCatch(); }
   catch (e) { toast(e.message); }
 });

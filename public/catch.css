@@ -150,3 +150,24 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
 @media (prefers-reduced-motion:reduce){.cg-taunt.on .tn-face{animation:none}}
 
 .tn-face{width:min(46vw,190px);aspect-ratio:1;border-radius:50%;object-fit:cover}
+
+/* შედეგი — ბანერის სტილი (მუქი ფირუზისფერი, წერტილები) */
+.cg-card.rb-card{position:relative;overflow:hidden;isolation:isolate;max-width:380px;padding:26px 22px 20px!important;border-radius:26px;color:#F4F7F2;text-align:center;
+  background:linear-gradient(160deg,#0B2428 0%,#12393A 55%,#1A5350 100%);box-shadow:0 24px 50px -20px rgba(0,0,0,.6)}
+.rb-card::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.4;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.8) 0 1.1px,transparent 1.5px),radial-gradient(circle,rgba(255,255,255,.5) 0 .8px,transparent 1.2px);background-size:46px 46px,29px 29px;background-position:0 0,13px 17px}
+.rb-card::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;filter:blur(16px);background:radial-gradient(circle at 85% 12%,rgba(63,164,143,.55) 0 12%,transparent 26%),radial-gradient(circle at 12% 80%,rgba(255,79,123,.25) 0 10%,transparent 22%)}
+.rb-hd{font-weight:900;text-transform:uppercase;font-size:22px;letter-spacing:-.01em}
+.rb-hd .a{color:#FF4F7B}
+.rb-pct{font-size:92px;line-height:1;font-weight:900;margin:6px 0 4px;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 6px 24px rgba(0,0,0,.35)}
+.rb-pct.rec{background:linear-gradient(180deg,#FFF3B0,#FFC93C 55%,#F2A100);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 6px 16px rgba(242,161,0,.35));animation:recPop .8s cubic-bezier(.2,1.6,.4,1)}
+.rb-gift{display:inline-block;font-weight:800;font-size:16px;color:#FFE7A3;margin-bottom:8px}
+.rb-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 10px}
+.rb-chips span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px}
+.rb-note{font-size:13px;color:#FFE7A3;margin-bottom:8px}
+.rb-meta{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0 14px;font-size:12.5px;font-weight:700;color:rgba(244,247,242,.8)}
+.rb-meta span{background:rgba(0,0,0,.22);border-radius:999px;padding:4px 10px}
+.rb-cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#fff;color:#16241B;font-weight:900;font-size:17px;padding:14px;border-radius:999px;text-decoration:none;box-shadow:0 12px 24px -12px rgba(0,0,0,.6)}
+.rb-cta:hover{transform:translateY(-1px)}
+.rb-again{margin-top:10px;width:100%;background:none;border:1.5px solid rgba(255,255,255,.35);color:#fff;font:inherit;font-weight:800;font-size:15px;padding:11px;border-radius:999px;cursor:pointer}
+.rb-again:hover{background:rgba(255,255,255,.08)}
+@media (max-height:640px){.rb-pct{font-size:70px}}

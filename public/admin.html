@@ -127,13 +127,13 @@
           <label class="gm-check"><input type="checkbox" name="enabled"> თამაში ჩართულია</label>
           <label>დრო (წამი)<input type="number" name="seconds" min="15" max="120"></label>
           <fieldset><legend>ფასდაკლება</legend>
-            <span class="muted-note">ყვავილის თავებზე წერია ფასდაკლება: თეთრი 0.1%, წითელი 0.3%, ოქროსფერი 0.5%, სუკულა 1%, ეკალი −1%. მოთამაშე იღებს დაგროვებულ ჯამს. კუპონი გაიცემა, როცა ჯამი მეტია, ვიდრე მოთამაშეს აქამდე მიუღია.</span>
+            <span class="muted-note">ყვავილის თავებზე წერია ფასდაკლება: თეთრი 0.1%, წითელი 0.3%, ოქროსფერი 0.5%, სუკულა 1%, ეკალი −1%. მოთამაშე იღებს დაგროვებულ ჯამს. კუპონი ავტომატურად ეძლევა მოთამაშის მოწყობილობას (ტელეფონის ნომრის გარეშე); ახალი თამაში მას მხოლოდ უკეთესი შედეგით ცვლის.</span>
             <label>უსაფრთხოების ზედა ზღვარი (%)<input type="number" name="maxPercent" min="1" max="90"></label>
             <label class="gm-check"><input type="checkbox" name="monthGift"> თვის საერთო რეკორდი = 1 დამატებითი ყვავილი უფასოდ</label>
             <label>თვის რეკორდისთვის მინიმუმ (%)<input type="number" name="monthMin" min="0" max="90" step="0.1"></label>
           </fieldset>
           <fieldset><legend>კუპონები</legend>
-            <label>მოქმედების ვადა (საათი)<input type="number" name="couponHours" min="1"></label>
+            <label>მოქმედების ვადა (წუთი) — კუპონი ამ მოწყობილობაზეა მიბმული<input type="number" name="couponMinutes" min="5" max="1440"></label>
             <label>მინიმალური შეკვეთა (₾)<input type="number" name="minOrder" min="0" step="0.5"></label>
             <label>მაქსიმალური ფასდაკლება (₾)<input type="number" name="maxDiscount" min="0" step="0.5"></label>
           </fieldset>

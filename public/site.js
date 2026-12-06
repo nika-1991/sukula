@@ -39,7 +39,11 @@
     const pic = $('bnPic');
     if (SITE.bnImg && /^(https?:\/\/|\/)/i.test(SITE.bnImg)) { pic.innerHTML = ''; const im = new Image(); im.alt = ''; im.src = SITE.bnImg; im.onerror = () => { im.remove(); }; pic.appendChild(im); }
   }
-  { const vb = $('vbar'); if (vb) vb.addEventListener('click', e => { const b = e.target.closest('[data-vb]'); if (!b) return;
+  { const vb = $('vbar'); if (vb) vb.addEventListener('click', e => {
+    // ტელეფონზე: პირველი შეხება შლის წარწერას, მეორე — ხსნის
+    const it = e.target.closest('.vb-i');
+    if (it && innerWidth < 1024 && !it.classList.contains('open')) { vb.querySelectorAll('.vb-i.open').forEach(x => x.classList.remove('open')); it.classList.add('open'); e.stopPropagation(); return; }
+    const b = e.target.closest('[data-vb]'); if (!b) return;
     const k = b.dataset.vb; if (k === 'chat') $('chatFab').click(); else { const x = document.querySelector(`.edge [data-info="${k}"]`); if (x) x.click(); } }); }
   /* ბანერი მთლიანად ბმულია — ნებისმიერ ადგილას დაჭერა = ღილაკი */
   { const box = $('bnBox'), b = $('bnBtn'); if (box && b) { box.setAttribute('role', 'link'); box.tabIndex = 0;
@@ -328,8 +332,14 @@
       scrollTo({ top: 0, behavior: 'smooth' });
     }));
   }
-  function openFavs() { renderFavDrawer(); renderCart(); openDrawer(); favDr.classList.add('open'); favDr.setAttribute('aria-hidden', 'false'); }
-  function closeFavs() { favDr.classList.remove('open'); favDr.setAttribute('aria-hidden', 'true'); }
+  const narrow = () => innerWidth < 800;
+  function openFavs() {
+    renderFavDrawer();
+    if (narrow()) { closeDrawer(); $('scrim').classList.add('open'); }   // ტელეფონზე რჩეულები ცალკე, კალათის გარეშე
+    else { renderCart(); openDrawer(); }
+    favDr.classList.add('open'); favDr.setAttribute('aria-hidden', 'false');
+  }
+  function closeFavs() { favDr.classList.remove('open'); favDr.setAttribute('aria-hidden', 'true'); if (!$('drawer').classList.contains('open')) $('scrim').classList.remove('open'); }
   $('favBtn').addEventListener('click', openFavs);
   $('closeFavs').addEventListener('click', closeFavs);
   $('closeCart').addEventListener('click', closeFavs);
@@ -368,4 +378,24 @@
     if (lg && st) R.setProperty('--spec-pl', Math.max(0, Math.round(lg.getBoundingClientRect().left - st.getBoundingClientRect().left)) + 'px'); };
   addEventListener('resize', fitBlob); setTimeout(fitBlob, 50); setTimeout(fitBlob, 600);
   { const pk = document.querySelector('.picker'); if (innerWidth >= 1024 && pk && pk.dataset.tab === 'extra') showTab('pkg'); }
+})();
+
+/* აქტიური ფასდაკლების კუპონი (ამ მოწყობილობაზე მოგებული) — წითელი ღილაკი კალათასთან */
+(function () {
+  const btn = document.getElementById('cpnBtn'); if (!btn) return;
+  document.addEventListener('click', e => { if (!e.target.closest('#vbar')) document.querySelectorAll('#vbar .vb-i.open').forEach(x => x.classList.remove('open')); });
+  async function refresh() {
+    try {
+      const d = await fetch('/api/memory/my-coupons').then(r => r.json());
+      const c = (d.coupons || [])[0];
+      window.SK_COUPON = c || null;
+      btn.hidden = !c;
+      if (typeof renderCart === 'function' && !document.getElementById('cCoupon')) renderCart();
+      if (c) document.getElementById('cpnPct').textContent = (c.percent > 0 ? String(c.percent).replace('.', ',') + '%' : '') + (c.gift ? (c.percent > 0 ? ' +' : '') + '🌸' : '');
+    } catch (e) {}
+  }
+  btn.addEventListener('click', () => { document.getElementById('openCart').click(); });
+  refresh(); setInterval(refresh, 60000);
+  if (/[?&]coupon=1/.test(location.search)) setTimeout(() => { document.getElementById('openCart').click(); history.replaceState(null, '', location.pathname); }, 600);
+  window.refreshCoupon = refresh;
 })();

@@ -15,6 +15,7 @@ const DEFAULT_CFG = {
   monthGift: true,                   // თვის საერთო რეკორდი = 1 დამატებითი ყვავილი უფასოდ
   tiers: [],
   couponHours: 48,
+  couponMinutes: 60,                // კუპონი ამ მოწყობილობის სესიაზეა მიბმული და მალევე იწურება
   minOrder: 30,
   maxDiscount: 30,
   odds: {},
@@ -87,7 +88,7 @@ module.exports = function mountCatch(app, db, h) {
       enabled: c.enabled, seconds: c.seconds, monthMin: c.monthMin, points: K.C.POINTS,
       couponHours: c.couponHours, minOrder: c.minOrder, maxDiscount: c.maxDiscount,
       record: best(p.id), todayBest: dayBest(day), monthBest: monthBest(day), monthGift: c.monthGift, allBest: allBest(), name: p.name || '',
-      taunts: c.taunts, faceV: c.faceV
+      taunts: c.taunts, faceV: c.faceV, couponMinutes: c.couponMinutes
     });
   });
 
@@ -158,14 +159,22 @@ module.exports = function mountCatch(app, db, h) {
     const pct = suspicious ? 0 : percentOf(c, j.score);
     // თვის საერთო რეკორდი (მინიმუმ monthMin %) → 1 დამატებითი ყვავილი უფასოდ
     const isMonthRecord = !suspicious && c.monthGift && j.score >= c.monthMin * 10 && j.score > prevMonth;
-    const had = db.prepare("SELECT MAX(percent) m FROM coupons WHERE player_id = ? AND kind = 'catch'").get(p.id).m || 0;
-    const usePct = pct > had ? pct : 0;
-    if (usePct > 0 || isMonthRecord) {
+    // კუპონი ტელეფონზე აღარ არის მიბმული: ავტომატურად ეძლევა ამ მოწყობილობას და couponMinutes წუთში იწურება.
+    // აქტიური კუპონი მხოლოდ მაშინ იცვლება, თუ ახალი შედეგი უკეთესია (ან თვის რეკორდის საჩუქარი ემატება).
+    const nowIso = new Date().toISOString();
+    const active = db.prepare("SELECT * FROM coupons WHERE player_id = ? AND kind = 'catch' AND claimed = 1 AND used_order_id IS NULL AND expires_at > ? ORDER BY percent DESC LIMIT 1").get(p.id, nowIso);
+    const curPct = active ? active.percent : 0, curGift = !!(active && active.gift);
+    const newPct = Math.max(pct, curPct), newGift = isMonthRecord || curGift;
+    const asJson = r => ({ code: r.code, percent: r.percent, gift: !!r.gift, expires: r.expires_at, minOrder: r.min_order, maxDiscount: r.max_discount });
+    let kept = null;
+    if ((pct > curPct || (isMonthRecord && !curGift)) && (newPct > 0 || newGift)) {
       const code = 'SK-' + crypto.randomBytes(4).toString('hex').toUpperCase();
-      db.prepare(`INSERT INTO coupons (code, player_id, run_id, kind, percent, created_at, min_order, max_discount, gift) VALUES (?,?,?,?,?,?,?,?,?)`)
-        .run(code, p.id, run.id, 'catch', usePct, new Date().toISOString(), c.minOrder, c.maxDiscount, isMonthRecord ? 1 : 0);
-      coupon = { kind: 'catch', percent: usePct, gift: isMonthRecord, needsPhone: true, minOrder: c.minOrder, maxDiscount: c.maxDiscount, hours: c.couponHours };
-    }
+      const expires = new Date(Date.now() + c.couponMinutes * 60e3).toISOString();
+      if (active) db.prepare('UPDATE coupons SET expires_at = ? WHERE code = ?').run(nowIso, active.code);
+      db.prepare(`INSERT INTO coupons (code, player_id, run_id, kind, percent, created_at, min_order, max_discount, gift, claimed, expires_at) VALUES (?,?,?,?,?,?,?,?,?,1,?)`)
+        .run(code, p.id, run.id, 'catch', newPct, nowIso, c.minOrder, c.maxDiscount, newGift ? 1 : 0, expires);
+      coupon = asJson(db.prepare('SELECT * FROM coupons WHERE code = ?').get(code));
+    } else if (active) kept = asJson(active);
     const next = null;
     res.json({
       score: j.score, caught: j.caught, thorns: j.thorns, total: j.total, got: j.got, bonus: j.bonus, clocks: j.clocks,
@@ -173,7 +182,7 @@ module.exports = function mountCatch(app, db, h) {
       todayBest: Math.max(prevDay, suspicious ? 0 : j.score), allBest: Math.max(prevAll, suspicious ? 0 : j.score),
       isDayRecord: !suspicious && j.score > prevDay && j.score > 0,
       monthBest: Math.max(prevMonth, suspicious ? 0 : j.score), isMonthRecord, pct,
-      review: !!suspicious, coupon, next, phone: p.phone ? '•••' + p.phone.slice(-3) : null
+      review: !!suspicious, coupon, kept, next
     });
   });
 
@@ -192,6 +201,7 @@ module.exports = function mountCatch(app, db, h) {
         .filter(t => t.score > 0).sort((a, b2) => a.score - b2.score);
     }
     c.couponHours = Math.round(num(b.couponHours, c.couponHours, 1, 24 * 60));
+    if (b.couponMinutes !== undefined) c.couponMinutes = Math.round(num(b.couponMinutes, c.couponMinutes, 5, 24 * 60));
     c.minOrder = num(b.minOrder, c.minOrder, 0, 100000);
     c.maxDiscount = num(b.maxDiscount, c.maxDiscount, 0, 100000);
     saveCfg(c);

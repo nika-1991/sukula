@@ -2777,3 +2777,44 @@ button.of-card{cursor:pointer}
   .promo.bn .bn-pic>svg.bn-art{position:absolute;inset:4px 0 0!important;width:100%;height:calc(100% - 4px)!important;object-fit:contain}
   .promo.bn .gb-fall{animation:gbFall 3.2s ease-in-out infinite alternate}
 }
+
+/* აქტიური კუპონი — წითელი ღილაკი კალათასთან */
+.cpn-pill{display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 14px;border:0;border-radius:999px;background:#E53950;color:#fff;font:inherit;font-weight:900;font-size:14px;cursor:pointer;flex:none;
+  box-shadow:0 8px 18px -8px rgba(229,57,80,.85);animation:cpnPulse 2.4s ease-in-out infinite}
+.cpn-pill[hidden]{display:none!important}
+.cpn-pill svg{width:19px;height:19px}
+.cpn-pill:hover{background:#D12C43}
+@keyframes cpnPulse{0%,100%{box-shadow:0 8px 18px -8px rgba(229,57,80,.85)}50%{box-shadow:0 8px 24px -4px rgba(229,57,80,.95)}}
+@media (prefers-reduced-motion:reduce){.cpn-pill{animation:none}}
+
+/* ტელეფონი: ზედა ღილაკები კომპიუტერის სტილში (თეთრი წრეები) */
+@media (max-width:1023px){
+  header .hbar{gap:8px!important}
+  header .sound-btn,header .lang-btn,header .hic-fav,header .cart-btn{display:grid!important;place-items:center;position:relative;width:40px!important;height:40px!important;min-width:0!important;padding:0!important;border:0!important;border-radius:50%!important;
+    background:#FFFDF9!important;color:#1E2A22!important;box-shadow:0 6px 16px -8px rgba(0,0,0,.45)!important;font-weight:800;font-size:13px}
+  header .sound-btn svg,header .hic-fav svg,header .cart-btn svg{width:19px;height:19px}
+  header .cart-btn .cart-cnt{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:999px;background:#D94F5C!important;color:#fff!important;font-size:10.5px;display:grid;place-items:center;padding:0 4px;box-shadow:0 0 0 2px #FFFDF9;margin:0!important}
+  header .hic-fav .hcnt{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:999px;background:#D94F5C;color:#fff;font-style:normal;font-size:10.5px;font-weight:800;display:grid;place-items:center;padding:0 4px;box-shadow:0 0 0 2px #FFFDF9}
+  header .hic-fav .hcnt[hidden]{display:none}
+  header .cpn-pill{height:40px;padding:0 11px;font-size:13px;gap:4px}
+  header .cpn-pill svg{width:17px;height:17px}
+  /* რჩეულები ცალკე, სხვა ფერის ფონით */
+  .fav-drawer{background:#FFF1F4!important}
+  .fav-drawer .d-head{background:#FFE4EA!important}
+  /* ქვედა ზოლი: უფასო მიწოდების წარწერის ნაცვლად — ღილაკები (შეხებით იშლება) */
+  footer .strip-it,footer .f-links,.edge{display:none!important}
+  .vbar{display:flex!important;gap:8px;position:fixed;z-index:44;left:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+  .vbar [data-vb="chat"]{display:none!important}
+  .vb-i{display:inline-flex;align-items:center;height:42px;padding:0 11px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,253,249,.95);color:#1E3A30;
+    font:inherit;font-size:12.5px;box-shadow:0 8px 18px -10px rgba(0,0,0,.55);cursor:pointer;outline:none}
+  .vb-i svg{width:19px;height:19px;flex:none}
+  .vb-i span{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .35s ease,opacity .25s,margin .35s}
+  .vb-i.open span{max-width:230px;opacity:1;margin-left:8px}
+  .vb-i em{font-style:normal}
+  .vb-i .vb-2l b{font-weight:800;margin-right:4px}
+  .vb-i.open{color:#C2185B}
+}
+
+.cpn-bar{display:flex;flex-direction:column;gap:2px;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,#E53950,#C2185B);color:#fff;box-shadow:0 10px 20px -12px rgba(229,57,80,.8)}
+.cpn-bar b{font-size:16px;font-weight:900}
+.cpn-bar span{font-size:12px;opacity:.92}

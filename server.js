@@ -208,7 +208,7 @@ app.post('/api/orders', async (req, res) => {
     const subtotal = total;
     let discount = 0, usedCoupon = null;
     if (couponCode) {
-      const cr = Memory.checkCoupon(couponCode, customer.phone, subtotal);
+      const cr = Memory.checkCoupon(couponCode, customer.phone, subtotal, req);
       if (cr.error) return res.status(400).json({ error: cr.error });
       discount = cr.discount; usedCoupon = cr.coupon.code;
       total = Math.round((subtotal - discount) * 100) / 100;

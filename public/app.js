@@ -632,15 +632,22 @@ function bumpCnt() { $('cartCount').textContent = cart.reduce((a, c) => a + c.qt
 // კალათის ნივთის სახელი მიმდინარე ენაზე
 const itemName = (type, id, fallback) => { const p = byId(type, id); return p ? pName(p) : fallback; };
 
+// აქტიური კუპონის ზოლი კალათის თავში
+function cpnBar() {
+  const c = window.SK_COUPON; if (!c) return '';
+  const m = Math.max(1, Math.round((new Date(c.expires_at) - Date.now()) / 60000));
+  const what = [c.percent > 0 ? String(c.percent).replace('.', ',') + '%' : '', c.gift ? '🌸 1 ყვავილი' : ''].filter(Boolean).join(' + ');
+  return `<div class="cpn-bar"><b>🎟 ${what}</b><span>შეკვეთისას ავტომატურად ჩაითვლება · ⏱ ${m} წთ · ₾${c.min_order}-დან</span></div>`;
+}
 function renderCart() {
   $('drawerTitle').textContent = T[lang].cartTitle;
   const body = $('drawerBody'), foot = $('drawerFoot');
   if (!cart.length) {
-    body.innerHTML = `<div class="empty-state"><div class="empty-big">${T[lang].emptyTitle}</div><div class="empty-sub">${T[lang].emptySub}</div></div>`;
+    body.innerHTML = cpnBar() + `<div class="empty-state"><div class="empty-big">${T[lang].emptyTitle}</div><div class="empty-sub">${T[lang].emptySub}</div></div>`;
     foot.innerHTML = `<div class="total-row"><span class="total-label">${T[lang].total}</span><span class="total-amount">₾0</span></div><button class="btn-primary" disabled>${T[lang].checkout}</button>`;
     return;
   }
-  body.innerHTML = cart.map((c, i) => `
+  body.innerHTML = cpnBar() + cart.map((c, i) => `
     <div class="citem">
       <div class="citem-thumb">${c.svg}</div>
       <div style="flex:1">
@@ -695,11 +702,12 @@ function renderCheckout() {
     if (!list.length) return;
     $('cpnMine').innerHTML = 'შენი კუპონები: ' + list.map(c => `<button type="button" class="cpn-chip" data-code="${esc(c.code)}">${esc(c.code)} · ${c.percent}%</button>`).join(' ');
     $('cpnMine').querySelectorAll('.cpn-chip').forEach(b => b.addEventListener('click', () => { $('cCoupon').value = b.dataset.code; applyCoupon(); }));
-    if (!$('cCoupon').value && list.some(c => c.code === saved)) $('cCoupon').value = saved;
+    // ამ მოწყობილობაზე მოგებული კუპონი ავტომატურად გამოიყენება
+    if (!$('cCoupon').value) { $('cCoupon').value = (list.find(c => c.code === saved) || list[0]).code; applyCoupon(); }
   }).catch(() => {});
 }
 
-// სათამაშო კუპონი: ერთ შეკვეთაზე მხოლოდ ერთი, ტელეფონის ნომერზეა მიბმული
+// სათამაშო კუპონი: ერთ შეკვეთაზე მხოლოდ ერთი; „დაიჭირე ფასდაკლების“ კუპონი ამ მოწყობილობაზეა მიბმული
 let coupon = null;
 async function applyCoupon() {
   const code = $('cCoupon').value.trim().toUpperCase();
@@ -707,7 +715,6 @@ async function applyCoupon() {
   const msg = $('cpnMsg');
   coupon = null; $('cpnLine').hidden = true; $('payTotal').textContent = GEL(total);
   if (!code) { msg.textContent = ''; return; }
-  if (!$('cPhone').value.trim()) { msg.className = 'cpn-msg err'; msg.textContent = 'ჯერ ჩაწერე ტელეფონის ნომერი — კუპონი მასზეა მიბმული'; $('cPhone').focus(); return; }
   try {
     const r = await fetch('/api/coupon/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, phone: $('cPhone').value, subtotal: total }) });
     const d = await r.json();
@@ -735,7 +742,7 @@ async function placeOrder() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || T[lang].sendFail);
     cart = []; save(); bumpCnt();
-    if (coupon) { try { localStorage.removeItem('sk_coupon'); } catch (e) {} coupon = null; }
+    if (coupon) { try { localStorage.removeItem('sk_coupon'); sessionStorage.removeItem('sk_cpn'); } catch (e) {} coupon = null; if (window.refreshCoupon) window.refreshCoupon(); }
     $('drawerTitle').textContent = T[lang].thanks;
     $('drawerBody').innerHTML = `<div class="empty-state"><div class="empty-big">${T[lang].orderNo}${data.orderId}</div><div class="empty-sub">${T[lang].received}<strong>${GEL(data.total)}</strong></div></div>`;
     $('drawerFoot').innerHTML = `<button class="btn-primary" id="keepOn">${T[lang].keepOn}</button>`;

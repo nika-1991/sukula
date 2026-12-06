@@ -359,20 +359,21 @@ module.exports = function mountMemory(app, db, opts) {
   });
 
   /* ---------- კუპონი შეკვეთისას ---------- */
-  function checkCoupon(code, phone, subtotal) {
+  function checkCoupon(code, phone, subtotal, req) {
     const cp = db.prepare('SELECT * FROM coupons WHERE code = ?').get(String(code || '').trim().toUpperCase());
     if (!cp || !cp.claimed) return { error: 'კუპონი ვერ მოიძებნა' };
     if (cp.used_order_id) return { error: 'კუპონი უკვე გამოყენებულია' };
     if (cp.expires_at && cp.expires_at < new Date().toISOString()) return { error: 'კუპონს ვადა გაუვიდა' };
-    if (cleanPhone(phone) !== cp.phone) return { error: 'კუპონი სხვა ტელეფონის ნომერზეა გაცემული' };
+    if (cp.phone) { if (cleanPhone(phone) !== cp.phone) return { error: 'კუპონი სხვა ტელეფონის ნომერზეა გაცემული' }; }
+    else { const p = req && player(req, null, false); if (!p || p.id !== cp.player_id) return { error: 'კუპონი სხვა მოწყობილობაზეა მოგებული' }; }
     if (subtotal < cp.min_order) return { error: `კუპონი მოქმედებს ₾${cp.min_order}-დან` };
     const discount = cp.percent > 0 ? Math.min(cp.max_discount, Math.round(subtotal * cp.percent) / 100) : 0;
     return { coupon: cp, discount: Math.round(discount * 100) / 100 };
   }
   app.post('/api/coupon/check', (req, res) => {
-    const r = checkCoupon(req.body.code, req.body.phone, Number(req.body.subtotal) || 0);
+    const r = checkCoupon(req.body.code, req.body.phone, Number(req.body.subtotal) || 0, req);
     if (r.error) return res.status(400).json({ error: r.error });
-    res.json({ code: r.coupon.code, percent: r.coupon.percent, discount: r.discount, gift: !!r.coupon.gift });
+    res.json({ code: r.coupon.code, percent: r.coupon.percent, discount: r.discount, gift: !!r.coupon.gift, expires: r.coupon.expires_at });
   });
 
   /* ---------- ადმინი ---------- */
