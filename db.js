@@ -140,4 +140,19 @@ db.transaction(() => {
 })();
 db.nextCode = nextCode;
 
+// შეკვეთის კოდი: SK-YYYYMMDD-NNNN (დღიური რიგითი)
+{ const oc = db.prepare('PRAGMA table_info(orders)').all().map(c => c.name);
+  if (!oc.includes('code')) db.exec('ALTER TABLE orders ADD COLUMN code TEXT'); }
+db.nextOrderCode = (d = new Date()) => {
+  const ymd = d.toISOString().slice(0, 10).replace(/-/g, '');
+  const pre = `SK-${ymd}-`;
+  const r = db.prepare("SELECT MAX(CAST(substr(code, 13) AS INTEGER)) n FROM orders WHERE code LIKE ?").get(pre + '%');
+  return pre + String((r && r.n || 0) + 1).padStart(4, '0');
+};
+// კუპონის შიდა id: CP-00001 (მხოლოდ ბაზაში)
+db.nextCouponCode = () => {
+  const r = db.prepare("SELECT MAX(CAST(substr(code, 4) AS INTEGER)) n FROM coupons WHERE code LIKE 'CP-%'").get();
+  return 'CP-' + String((r && r.n || 0) + 1).padStart(5, '0');
+};
+
 module.exports = db;

@@ -161,7 +161,7 @@ module.exports = function mountPipes(app, db, h) {
       const reached = c.tiers.filter(t => t.percent > 0 && tot.stars >= t.stars).sort((a, b) => b.percent - a.percent)[0];
       const had = db.prepare("SELECT COALESCE(MAX(percent),0) m, COUNT(*) n FROM coupons WHERE player_id = ? AND kind = 'pipes'").get(p.id);
       if (reached && reached.percent > had.m && had.n < c.maxPerCustomer) {
-        const code = 'SK-' + crypto.randomBytes(4).toString('hex').toUpperCase();
+        const code = db.nextCouponCode();
         db.prepare('INSERT INTO coupons (code, player_id, run_id, kind, percent, created_at, min_order, max_discount) VALUES (?,?,?,?,?,?,?,?)')
           .run(code, p.id, r.id, 'pipes', reached.percent, now, c.minOrder, c.maxDiscount);
         coupon = { run: r.id, percent: reached.percent, minOrder: c.minOrder, maxDiscount: c.maxDiscount, hours: c.couponHours, stars: reached.stars };

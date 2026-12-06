@@ -26,7 +26,7 @@ const T = {
     nameLabel: 'სახელი *', phoneLbl: 'ტელეფონი', emailLbl: 'იმეილი', addrLbl: 'მისამართი',
     namePh: 'მარიამ გელაშვილი', emailPh: 'mariam@example.com', addrPh: 'თბილისი, ქუჩა 45',
     sending: 'იგზავნება…', nameReq: 'გთხოვ, შეავსე სახელი', sendFail: 'ვერ გაიგზავნა',
-    thanks: 'მადლობა!', orderNo: 'შეკვეთა #', received: 'მიღებულია. დაგიკავშირდებით მალე. ჯამი: ',
+    thanks: 'მადლობა!', orderNo: 'შეკვეთა ', received: 'მიღებულია. დაგიკავშირდებით მალე. ჯამი: ',
     keepOn: 'გააგრძელე', noProducts: 'პროდუქტები არ არის. დაამატე ადმინ-პანელში.',
     loadFail: 'პროდუქტები ვერ ჩაიტვირთა',
     delivery: '↳ <b>უფასო მიწოდება</b>&nbsp;₾80-დან', contact: 'კონტაქტი',
@@ -43,7 +43,7 @@ const T = {
     nameLabel: 'Name *', phoneLbl: 'Phone', emailLbl: 'Email', addrLbl: 'Address',
     namePh: 'Mary Smith', emailPh: 'mary@example.com', addrPh: 'Tbilisi, Street 45',
     sending: 'Sending…', nameReq: 'Please enter your name', sendFail: 'Could not send',
-    thanks: 'Thank you!', orderNo: 'Order #', received: "Received. We'll contact you soon. Total: ",
+    thanks: 'Thank you!', orderNo: 'Order ', received: "Received. We'll contact you soon. Total: ",
     keepOn: 'Continue', noProducts: 'No products yet. Add them in the admin panel.',
     loadFail: 'Could not load products',
     delivery: '↳ <b>Free delivery</b>&nbsp;from ₾80', contact: 'Contact',
@@ -632,22 +632,47 @@ function bumpCnt() { $('cartCount').textContent = cart.reduce((a, c) => a + c.qt
 // კალათის ნივთის სახელი მიმდინარე ენაზე
 const itemName = (type, id, fallback) => { const p = byId(type, id); return p ? pName(p) : fallback; };
 
-// აქტიური კუპონის ზოლი კალათის თავში
-function cpnBar() {
-  const c = window.SK_COUPON; if (!c) return '';
-  const m = Math.max(1, Math.round((new Date(c.expires_at) - Date.now()) / 60000));
-  const what = [c.percent > 0 ? String(c.percent).replace('.', ',') + '%' : '', c.gift ? '🌸 1 ყვავილი' : ''].filter(Boolean).join(' + ');
-  return `<div class="cpn-bar"><b>🎟 ${what}</b><span>შეკვეთისას ავტომატურად ჩაითვლება · ⏱ ${m} წთ · ₾${c.min_order}-დან</span></div>`;
+// ჯამები: თანხა → სხვა ფასდაკლება → კუპონი (Catch Sale) → გადასახდელი
+const r2 = v => Math.round(v * 100) / 100;
+function cartSums() {
+  let sub = 0, orig = 0;
+  for (const c of cart) {
+    sub += c.price * c.qty;
+    const parts = [byId('plant', c.plantId), byId('pot', c.potId), byId('pkg', c.pkgId), ...(c.extras || []).map(id => byId('extra', id))];
+    const o = parts.every(Boolean) ? parts.reduce((a, p) => a + (p.oldPrice || p.price), 0) : c.price;
+    orig += Math.max(o, c.price) * c.qty;
+  }
+  sub = r2(sub); orig = r2(orig);
+  const cp = window.SK_COUPON || null;
+  let cd = 0, ok = false;
+  if (cp && sub > 0) { ok = sub >= (cp.min_order || 0); if (ok && cp.percent > 0) cd = r2(Math.min(cp.max_discount || 1e9, Math.round(sub * cp.percent) / 100)); }
+  return { orig, sub, other: r2(orig - sub), cp, ok, cd, pay: r2(sub - cd) };
+}
+const pctTxt = v => String(Math.round(v * 10) / 10).replace('.', ',') + '%';
+function totalsHTML(S) {
+  const L = lang === 'en' ? { sum: 'Amount', disc: 'Discount', from: 'from' } : { sum: 'თანხა', disc: 'ფასდაკლება', from: '-დან' };
+  let h = '<div class="sums">';
+  h += `<div class="sum-r"><span>${L.sum}</span><b>${GEL(S.orig)}</b></div>`;
+  if (S.other > 0.004) h += `<div class="sum-r sum-d"><span>${L.disc} <i>${pctTxt(S.other / S.orig * 100)}</i></span><b>−${GEL(S.other)}</b></div>`;
+  if (S.cp && S.sub > 0) {
+    const lbl = esc(S.cp.label || 'Catch Sale'), pc = S.cp.percent > 0 ? `<i>${pctTxt(S.cp.percent)}</i>` : '';
+    const gift = S.cp.gift ? ' <em>🌸+1</em>' : '';
+    h += S.ok
+      ? `<div class="sum-r sum-c"><span><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M9 6v12" stroke-dasharray="2 2"/></svg>${lbl} ${pc}${gift}</span><b>${S.cd > 0 ? '−' + GEL(S.cd) : ''}</b></div>`
+      : `<div class="sum-r sum-c off"><span><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/></svg>${lbl} ${pc}</span><b>${lang === 'en' ? L.from + ' ₾' + S.cp.min_order : '₾' + S.cp.min_order + L.from}</b></div>`;
+  }
+  h += `<div class="total-row"><span class="total-label">${T[lang].payable}</span><span class="total-amount" id="payTotal">${GEL(S.pay)}</span></div></div>`;
+  return h;
 }
 function renderCart() {
   $('drawerTitle').textContent = T[lang].cartTitle;
   const body = $('drawerBody'), foot = $('drawerFoot');
   if (!cart.length) {
-    body.innerHTML = cpnBar() + `<div class="empty-state"><div class="empty-big">${T[lang].emptyTitle}</div><div class="empty-sub">${T[lang].emptySub}</div></div>`;
+    body.innerHTML = `<div class="empty-state"><div class="empty-big">${T[lang].emptyTitle}</div><div class="empty-sub">${T[lang].emptySub}</div></div>`;
     foot.innerHTML = `<div class="total-row"><span class="total-label">${T[lang].total}</span><span class="total-amount">₾0</span></div><button class="btn-primary" disabled>${T[lang].checkout}</button>`;
     return;
   }
-  body.innerHTML = cpnBar() + cart.map((c, i) => `
+  body.innerHTML = cart.map((c, i) => `
     <div class="citem">
       <div class="citem-thumb">${c.svg}</div>
       <div style="flex:1">
@@ -664,8 +689,7 @@ function renderCart() {
       </div>
       <button class="rm-btn" data-act="rm" data-i="${i}">×</button>
     </div>`).join('');
-  const total = cart.reduce((a, c) => a + c.price * c.qty, 0);
-  foot.innerHTML = `<div class="total-row"><span class="total-label">${T[lang].total}</span><span class="total-amount">${GEL(total)}</span></div><button class="btn-primary" id="toCheckout">${T[lang].checkout}</button>`;
+  foot.innerHTML = totalsHTML(cartSums()) + `<button class="btn-primary" id="toCheckout">${T[lang].checkout}</button>`;
   body.querySelectorAll('button[data-act]').forEach(b => b.addEventListener('click', () => {
     const i = +b.dataset.i, act = b.dataset.act;
     if (act === 'inc') cart[i].qty++;
@@ -685,45 +709,28 @@ function renderCheckout() {
     <div class="field"><label>${T[lang].nameLabel}</label><input id="cName" autocomplete="name" placeholder="${T[lang].namePh}"></div>
     <div class="field"><label>${T[lang].phoneLbl}</label><input id="cPhone" autocomplete="tel" inputmode="tel" placeholder="+995 5xx xxx xxx"></div>
     <div class="field"><label>${T[lang].emailLbl}</label><input id="cEmail" type="email" autocomplete="email" placeholder="${T[lang].emailPh}"></div>
-    <div class="field"><label>${T[lang].addrLbl}</label><textarea id="cAddr" autocomplete="street-address" placeholder="${T[lang].addrPh}"></textarea></div>
-    <div class="field coupon-field"><label>🎁 ფასდაკლების კუპონი</label>
-      <div class="cpn-row"><input id="cCoupon" autocomplete="off" placeholder="SK-XXXXXXXX" style="text-transform:uppercase"><button type="button" class="cpn-btn" id="cpnApply">გამოყენება</button></div>
-      <div class="cpn-msg" id="cpnMsg"></div><div class="cpn-mine" id="cpnMine"></div></div>`;
-  $('drawerFoot').innerHTML = `<div class="total-row cpn-line" id="cpnLine" hidden><span class="total-label">ფასდაკლება</span><span class="total-amount" id="cpnAmt"></span></div><div class="total-row"><span class="total-label">${T[lang].payable}</span><span class="total-amount" id="payTotal">${GEL(total)}</span></div><button class="btn-primary" id="placeOrder">${T[lang].confirm}</button>`;
+    <div class="field"><label>${T[lang].addrLbl}</label><textarea id="cAddr" autocomplete="street-address" placeholder="${T[lang].addrPh}"></textarea></div>`;
+  $('drawerFoot').innerHTML = `<div id="sumBox">${totalsHTML(cartSums())}</div><button class="btn-primary" id="placeOrder">${T[lang].confirm}</button>`;
   $('backCart').addEventListener('click', renderCart);
   $('placeOrder').addEventListener('click', placeOrder);
-  coupon = null;
-  $('cpnApply').addEventListener('click', applyCoupon);
-  $('cCoupon').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyCoupon(); } });
-  $('cPhone').addEventListener('change', () => { if (coupon) applyCoupon(); });
-  let saved = ''; try { saved = localStorage.getItem('sk_coupon') || ''; } catch (e) {}
-  fetch('/api/memory/my-coupons').then(r => r.json()).then(d => {
-    const list = (d.coupons || []);
-    if (!list.length) return;
-    $('cpnMine').innerHTML = 'შენი კუპონები: ' + list.map(c => `<button type="button" class="cpn-chip" data-code="${esc(c.code)}">${esc(c.code)} · ${c.percent}%</button>`).join(' ');
-    $('cpnMine').querySelectorAll('.cpn-chip').forEach(b => b.addEventListener('click', () => { $('cCoupon').value = b.dataset.code; applyCoupon(); }));
-    // ამ მოწყობილობაზე მოგებული კუპონი ავტომატურად გამოიყენება
-    if (!$('cCoupon').value) { $('cCoupon').value = (list.find(c => c.code === saved) || list[0]).code; applyCoupon(); }
-  }).catch(() => {});
+  coupon = null; applyCoupon();
 }
 
 // სათამაშო კუპონი: ერთ შეკვეთაზე მხოლოდ ერთი; „დაიჭირე ფასდაკლების“ კუპონი ამ მოწყობილობაზეა მიბმული
 let coupon = null;
+// აქტიური კუპონი (ამ მოწყობილობაზე მოგებული) ავტომატურად მოწმდება სერვერზე
 async function applyCoupon() {
-  const code = $('cCoupon').value.trim().toUpperCase();
-  const total = cart.reduce((a, c) => a + c.price * c.qty, 0);
-  const msg = $('cpnMsg');
-  coupon = null; $('cpnLine').hidden = true; $('payTotal').textContent = GEL(total);
-  if (!code) { msg.textContent = ''; return; }
+  const S = cartSums();
+  coupon = null;
+  if (!S.cp || !S.ok) return;
   try {
-    const r = await fetch('/api/coupon/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, phone: $('cPhone').value, subtotal: total }) });
+    const r = await fetch('/api/coupon/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: S.cp.code, subtotal: S.sub }) });
     const d = await r.json();
-    if (!r.ok) throw new Error(d.error || 'კუპონი ვერ გამოიყენება');
+    if (!r.ok) throw new Error(d.error);
     coupon = d.code;
-    msg.className = 'cpn-msg ok'; msg.textContent = '✓ ' + [d.percent > 0 ? `${d.percent}% ფასდაკლება` : '', d.gift ? '🌸 1 ყვავილი საჩუქრად' : ''].filter(Boolean).join(' + ') + ' — გამოყენებულია';
-    $('cpnLine').hidden = !(d.discount > 0); $('cpnAmt').textContent = '−' + GEL(d.discount);
-    $('payTotal').textContent = GEL(Math.round((total - d.discount) * 100) / 100);
-  } catch (e) { msg.className = 'cpn-msg err'; msg.textContent = e.message; }
+    S.cd = d.discount; S.pay = r2(S.sub - d.discount);
+  } catch (e) { S.cp = null; S.cd = 0; S.pay = S.sub; }
+  if ($('sumBox')) $('sumBox').innerHTML = totalsHTML(S);
 }
 
 async function placeOrder() {
@@ -744,7 +751,7 @@ async function placeOrder() {
     cart = []; save(); bumpCnt();
     if (coupon) { try { localStorage.removeItem('sk_coupon'); sessionStorage.removeItem('sk_cpn'); } catch (e) {} coupon = null; if (window.refreshCoupon) window.refreshCoupon(); }
     $('drawerTitle').textContent = T[lang].thanks;
-    $('drawerBody').innerHTML = `<div class="empty-state"><div class="empty-big">${T[lang].orderNo}${data.orderId}</div><div class="empty-sub">${T[lang].received}<strong>${GEL(data.total)}</strong></div></div>`;
+    $('drawerBody').innerHTML = `<div class="empty-state"><div class="empty-big">${T[lang].orderNo}<span class="ord-code">${esc(data.orderCode || data.orderId)}</span></div><div class="empty-sub">${T[lang].received}<strong>${GEL(data.total)}</strong></div></div>`;
     $('drawerFoot').innerHTML = `<button class="btn-primary" id="keepOn">${T[lang].keepOn}</button>`;
     $('keepOn').addEventListener('click', () => { renderCart(); closeDrawer(); });
   } catch (e) {

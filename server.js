@@ -34,9 +34,9 @@ async function sendOrderEmail(order, lines) {
   const to = process.env.ORDER_EMAIL;
   const itemsTxt = lines.map(l => `• ${l.label} × ${l.qty} — ₾${l.lineTotal}`).join('\n');
   const itemsHtml = lines.map(l => `<li>${l.label} × ${l.qty} — <b>₾${l.lineTotal}</b></li>`).join('');
-  const subject = `ახალი შეკვეთა #${order.id} — ₾${order.total}`;
+  const subject = `ახალი შეკვეთა ${order.code || '#' + order.id} — ₾${order.total}`;
   const text =
-`ახალი შეკვეთა #${order.id}
+`ახალი შეკვეთა ${order.code || '#' + order.id}
 თარიღი: ${order.created_at}
 
 კლიენტი: ${order.customer_name}
@@ -50,7 +50,7 @@ ${itemsTxt}
 ჯამი: ₾${order.total}`;
   const html =
 `<div style="font-family:sans-serif;max-width:520px">
-  <h2 style="margin:0 0 4px">ახალი შეკვეთა #${order.id}</h2>
+  <h2 style="margin:0 0 4px">ახალი შეკვეთა ${order.code || '#' + order.id}</h2>
   <p style="color:#666;margin:0 0 16px">${order.created_at}</p>
   <p><b>კლიენტი:</b> ${order.customer_name}<br>
      <b>ტელეფონი:</b> ${order.phone || '—'}<br>
@@ -212,8 +212,9 @@ app.post('/api/orders', async (req, res) => {
       if (cr.error) return res.status(400).json({ error: cr.error });
       discount = cr.discount; usedCoupon = cr.coupon.code;
       total = Math.round((subtotal - discount) * 100) / 100;
-      if (cr.coupon.percent > 0) lines.push({ label: `🎁 ფასდაკლება ${cr.coupon.percent}% (${usedCoupon})`, unit: -discount, qty: 1, lineTotal: -discount });
-      if (cr.coupon.gift) lines.push({ label: `🌸 საჩუქარი: 1 დამატებითი ყვავილი უფასოდ (${usedCoupon})`, unit: 0, qty: 1, lineTotal: 0 });
+      const cl = Memory.couponLabel(cr.coupon.kind);
+      if (cr.coupon.percent > 0) lines.push({ label: `🎟 ${cl} ${cr.coupon.percent}%`, unit: -discount, qty: 1, lineTotal: -discount });
+      if (cr.coupon.gift) lines.push({ label: `🌸 საჩუქარი: 1 დამატებითი ყვავილი უფასოდ (${cl})`, unit: 0, qty: 1, lineTotal: 0 });
     }
 
     const dec = db.prepare('UPDATE products SET stock = stock - ? WHERE id = ? AND stock IS NOT NULL');
@@ -221,18 +222,19 @@ app.post('/api/orders', async (req, res) => {
     db.transaction(() => { for (const [id, q] of Object.entries(need)) if (dec.run(q, id).changes) sold.push([id, q]); })();
 
     const now = new Date().toISOString().replace('T', ' ').slice(0, 16);
+    const code = db.nextOrderCode();
     const info = db.prepare(
-      `INSERT INTO orders (created_at,customer_name,phone,email,address,total,items,status,coupon,discount,subtotal)
-       VALUES (?,?,?,?,?,?,?, 'new',?,?,?)`
+      `INSERT INTO orders (created_at,customer_name,phone,email,address,total,items,status,coupon,discount,subtotal,code)
+       VALUES (?,?,?,?,?,?,?, 'new',?,?,?,?)`
     ).run(now, customer.name.trim(), customer.phone || '', customer.email || '',
-          customer.address || '', total, JSON.stringify(lines), usedCoupon, discount, subtotal);
-    for (const [id, q] of sold) logMove(id, 'sale', -q, 'შეკვეთა #' + info.lastInsertRowid, info.lastInsertRowid);
+          customer.address || '', total, JSON.stringify(lines), usedCoupon, discount, subtotal, code);
+    for (const [id, q] of sold) logMove(id, 'sale', -q, 'შეკვეთა ' + code, info.lastInsertRowid);
     if (usedCoupon && !Memory.markUsed(usedCoupon, info.lastInsertRowid)) {
       db.prepare('DELETE FROM orders WHERE id = ?').run(info.lastInsertRowid);
       return res.status(400).json({ error: 'კუპონი უკვე გამოყენებულია' });
     }
 
-    const order = { id: info.lastInsertRowid, created_at: now, total,
+    const order = { id: info.lastInsertRowid, code, created_at: now, total,
       customer_name: customer.name.trim(), phone: customer.phone,
       email: customer.email, address: customer.address };
 
@@ -240,7 +242,7 @@ app.post('/api/orders', async (req, res) => {
     try { mail = await sendOrderEmail(order, lines); }
     catch (e) { console.error('იმეილის შეცდომა:', e.message); }
 
-    res.json({ ok: true, orderId: order.id, total, discount, emailSent: mail.sent });
+    res.json({ ok: true, orderId: order.id, orderCode: code, total, discount, emailSent: mail.sent });
   } catch (e) {
     console.error(e);
     res.status(500).json({ error: 'სერვერის შეცდომა' });
@@ -377,7 +379,7 @@ app.get('/api/admin/orders/export.xlsx', requireAdmin, (req, res) => {
     const itemsStr = items.map(i => `${i.label} ×${i.qty} (₾${i.lineTotal})`).join('\n');
     const qtyTotal = items.reduce((a, i) => a + i.qty, 0);
     return {
-      'ID': r.id,
+      'ID': r.code || r.id,
       'თარიღი': r.created_at,
       'სახელი': r.customer_name,
       'ტელეფონი': r.phone,

@@ -168,7 +168,7 @@ module.exports = function mountCatch(app, db, h) {
     const asJson = r => ({ code: r.code, percent: r.percent, gift: !!r.gift, expires: r.expires_at, minOrder: r.min_order, maxDiscount: r.max_discount });
     let kept = null;
     if ((pct > curPct || (isMonthRecord && !curGift)) && (newPct > 0 || newGift)) {
-      const code = 'SK-' + crypto.randomBytes(4).toString('hex').toUpperCase();
+      const code = db.nextCouponCode();
       const expires = new Date(Date.now() + c.couponMinutes * 60e3).toISOString();
       if (active) db.prepare('UPDATE coupons SET expires_at = ? WHERE code = ?').run(nowIso, active.code);
       db.prepare(`INSERT INTO coupons (code, player_id, run_id, kind, percent, created_at, min_order, max_discount, gift, claimed, expires_at) VALUES (?,?,?,?,?,?,?,?,?,1,?)`)

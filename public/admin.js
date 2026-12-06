@@ -535,7 +535,7 @@ async function loadOrders() {
     </tr></thead>
     <tbody>${rows.map(o => `
       <tr>
-        <td>${o.id}</td>
+        <td><b>${esc(o.code || '#' + o.id)}</b></td>
         <td>${o.created_at}</td>
         <td><b>${o.customer_name}</b><br><span class="muted-note">${o.address || ''}</span></td>
         <td>${o.phone || '—'}<br><span class="muted-note">${o.email || ''}</span></td>

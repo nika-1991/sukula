@@ -2803,21 +2803,40 @@ button.of-card{cursor:pointer}
   .fav-drawer .d-head{background:#FFE4EA!important}
   /* ქვედა ზოლი: უფასო მიწოდების წარწერის ნაცვლად — ღილაკები (შეხებით იშლება) */
   footer .strip-it,footer .f-links,.edge{display:none!important}
-  .vbar{display:flex!important;gap:8px;position:fixed;z-index:44;left:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+  /* ეკრანის ბოლოზე მიბჯენილი მართკუთხა ჩანართები; გაშლისას წარწერა ზოლის ზემოთ ბარათად ჩნდება */
+  .vbar{display:flex!important;gap:6px;position:fixed;z-index:44;left:12px;bottom:0;align-items:flex-end}
   .vbar [data-vb="chat"]{display:none!important}
-  .vb-i{display:inline-flex;align-items:center;height:42px;padding:0 11px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,253,249,.95);color:#1E3A30;
-    font:inherit;font-size:12.5px;box-shadow:0 8px 18px -10px rgba(0,0,0,.55);cursor:pointer;outline:none}
-  .vb-i svg{width:19px;height:19px;flex:none}
-  .vb-i span{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .35s ease,opacity .25s,margin .35s}
-  .vb-i.open span{max-width:230px;opacity:1;margin-left:8px}
-  .vb-i em{font-style:normal}
-  .vb-i .vb-2l b{font-weight:800;margin-right:4px}
-  .vb-i.open{color:#C2185B}
+  .vb-i{display:inline-flex;align-items:center;justify-content:center;width:58px;height:calc(46px + env(safe-area-inset-bottom,0px));padding:0 0 env(safe-area-inset-bottom,0px);
+    border-radius:12px 12px 0 0;border:1px solid #EADFD6;border-bottom:0;background:#FFFDF9;color:#1E3A30;font:inherit;cursor:pointer;outline:none;
+    box-shadow:0 -6px 16px -8px rgba(20,40,40,.35);transition:height .25s ease,background .25s,color .25s;-webkit-tap-highlight-color:transparent}
+  .vb-i svg{width:21px;height:21px;flex:none}
+  .vb-i.open{height:calc(52px + env(safe-area-inset-bottom,0px));background:#123A3A;border-color:#123A3A;color:#FFC7D8}
+  .vb-i span{position:absolute;left:0;bottom:calc(100% + 8px);max-width:min(280px,calc(100vw - 96px));width:max-content;padding:10px 14px;border-radius:12px;
+    background:#123A3A;color:#fff;font-size:13.5px;font-weight:600;line-height:1.35;white-space:normal;text-align:left;
+    box-shadow:0 12px 24px -12px rgba(0,0,0,.55);opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .2s,transform .2s}
+  .vb-i.open span{opacity:1;transform:none;pointer-events:auto}
+  .vb-i span::after{content:"→";margin-left:8px;color:#FFC7D8}
+  .vb-i .vb-2l::after{content:none}
+  .vb-i .vb-2l{font-weight:500;font-size:12.5px;color:rgba(255,255,255,.85)}
+  .vb-i .vb-2l b{display:block;font-size:14px;font-weight:800;color:#fff;margin:0 0 2px}
+  .vb-i em{font-style:normal;color:#FFD24A;font-weight:800}
 }
 
-.cpn-bar{display:flex;flex-direction:column;gap:2px;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,#E53950,#C2185B);color:#fff;box-shadow:0 10px 20px -12px rgba(229,57,80,.8)}
-.cpn-bar b{font-size:16px;font-weight:900}
-.cpn-bar span{font-size:12px;opacity:.92}
+/* კალათის ჯამები */
+.sums{margin-bottom:12px}
+.sum-r{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:#5E6472;padding:3px 0}
+.sum-r b{font-weight:700;color:#1E2433;white-space:nowrap}
+.sum-r i{font-style:normal;font-weight:700;font-size:12px;padding:1px 6px;border-radius:6px;background:#F3ECE6;color:#6B5E55;margin-left:4px}
+.sum-d b{color:#2E7D5B}
+.sum-c span{display:inline-flex;align-items:center;gap:6px;color:#C2185B;font-weight:700}
+.sum-c i{background:#FDE3EA;color:#C2185B}
+.sum-c em{font-style:normal;font-size:12px}
+.sum-c b{color:#C2185B}
+.sum-c .tk{width:18px;height:18px;fill:#FDE3EA;stroke:#C2185B;stroke-width:1.6;stroke-linejoin:round;flex:none}
+.sum-c.off span,.sum-c.off b{color:#9AA0AA;font-weight:500}
+.sum-c.off .tk{fill:#F1F1F3;stroke:#9AA0AA}
+.sums .total-row{margin:6px 0 0;padding-top:9px;border-top:1px dashed #E3D9D0}
+.ord-code{font-family:ui-monospace,Menlo,monospace;letter-spacing:.02em}
 
 /* ჩემი კუპონი — იქონი + პატარა ფანჯარა */
 .hic-cpn.on{background:#E53950!important;color:#fff!important}

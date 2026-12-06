@@ -400,7 +400,7 @@
       const c = (d.coupons || [])[0];
       window.SK_COUPON = c || null;
       const n = c ? ((c.percent > 0 ? 1 : 0) + (c.gift ? 1 : 0)) : 0, cnt = document.getElementById('cpnCnt'); cnt.hidden = !n; cnt.textContent = n;
-      if (typeof renderCart === 'function' && !document.getElementById('cCoupon')) renderCart();
+      if (typeof renderCart === 'function' && !document.getElementById('placeOrder') && !document.getElementById('keepOn')) renderCart(); else if (typeof applyCoupon === 'function' && document.getElementById('sumBox')) applyCoupon();
       if (!pop.hidden) render();
     } catch (e) {}
   }

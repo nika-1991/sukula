@@ -301,7 +301,7 @@ module.exports = function mountMemory(app, db, opts) {
     }
     let coupon = null;
     if (award) {
-      const code = 'SK-' + crypto.randomBytes(4).toString('hex').toUpperCase();
+      const code = db.nextCouponCode();
       db.prepare(`INSERT INTO coupons (code, player_id, run_id, kind, percent, created_at, min_order, max_discount) VALUES (?,?,?,?,?,?,?,?)`)
         .run(code, p.id, r.id, award.kind, award.percent, new Date().toISOString(), c.minOrder, c.maxDiscount);
       coupon = { kind: award.kind, percent: award.percent, needsPhone: true, minOrder: c.minOrder, maxDiscount: c.maxDiscount, hours: c.couponHours };
@@ -355,10 +355,12 @@ module.exports = function mountMemory(app, db, opts) {
     const p = player(req, res, false);
     if (!p) return res.json({ coupons: [] });
     const rows = db.prepare("SELECT code, percent, kind, gift, expires_at, min_order, max_discount FROM coupons WHERE player_id = ? AND claimed = 1 AND used_order_id IS NULL AND expires_at > ? ORDER BY percent DESC").all(p.id, new Date().toISOString());
-    res.json({ coupons: rows });
+    res.json({ coupons: rows.map(r => ({ ...r, label: couponLabel(r.kind) })) });
   });
 
   /* ---------- კუპონი შეკვეთისას ---------- */
+  // კალათაში ჩანს მხოლოდ კუპონის ტიპი (კოდი შიდაა)
+  function couponLabel(kind) { return kind === 'catch' ? 'Catch Sale' : kind === 'pipes' ? 'Pipes Bonus' : 'Game Bonus'; }
   function checkCoupon(code, phone, subtotal, req) {
     const cp = db.prepare('SELECT * FROM coupons WHERE code = ?').get(String(code || '').trim().toUpperCase());
     if (!cp || !cp.claimed) return { error: 'კუპონი ვერ მოიძებნა' };
@@ -373,7 +375,7 @@ module.exports = function mountMemory(app, db, opts) {
   app.post('/api/coupon/check', (req, res) => {
     const r = checkCoupon(req.body.code, req.body.phone, Number(req.body.subtotal) || 0, req);
     if (r.error) return res.status(400).json({ error: r.error });
-    res.json({ code: r.coupon.code, percent: r.coupon.percent, discount: r.discount, gift: !!r.coupon.gift, expires: r.coupon.expires_at });
+    res.json({ code: r.coupon.code, label: couponLabel(r.coupon.kind), percent: r.coupon.percent, discount: r.discount, gift: !!r.coupon.gift, expires: r.coupon.expires_at });
   });
 
   /* ---------- ადმინი ---------- */
@@ -436,5 +438,5 @@ module.exports = function mountMemory(app, db, opts) {
   // „გადაარჩინე ყვავილი“
   Pipes = require('./pipes-game.js')(app, db, { player, today, requireAdmin });
 
-  return { checkCoupon, markUsed: (code, orderId) => db.prepare('UPDATE coupons SET used_order_id = ?, used_at = ? WHERE code = ? AND used_order_id IS NULL').run(orderId, new Date().toISOString(), code).changes === 1 };
+  return { checkCoupon, couponLabel, markUsed: (code, orderId) => db.prepare('UPDATE coupons SET used_order_id = ?, used_at = ? WHERE code = ? AND used_order_id IS NULL').run(orderId, new Date().toISOString(), code).changes === 1 };
 };
