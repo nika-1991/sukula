@@ -468,6 +468,7 @@ async function collapseViewer() {
       document.body.appendChild(fly);
     }
     const f = vaseFx; vaseFx = null;
+    const ch = $('cheer'); clearTimeout(cheerT); ch.classList.add('hush');
     v.classList.remove('grow'); v.removeAttribute('style'); viewerPh.remove(); viewerPh = null;
     document.body.classList.remove('vase-spin');
     renderPreview(false);
@@ -481,6 +482,8 @@ async function collapseViewer() {
       await sleep(660);
       small.style.visibility = ''; fly.remove();
     } else if (fly) fly.remove();
+    ch.classList.remove('hush');
+    if (ch.innerHTML) { ch.classList.remove('show'); void ch.offsetWidth; ch.classList.add('show'); cheerT = setTimeout(() => ch.classList.remove('show'), 4200); }
     return;
   }
   const pr = viewerPh.getBoundingClientRect(), br = box.getBoundingClientRect();

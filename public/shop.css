@@ -2670,3 +2670,26 @@ button.of-card{cursor:pointer}
   .spec-row>.pv-info h3{color:#12302A!important}
   .spec-row>.pv-info p{color:#1F4038!important}
 }
+/* luck: cheer card hidden while the result flies, then docks at the preview bottom */
+.cheer.hush{opacity:0!important;transition:none!important}
+@media (min-width:1024px){
+  .viewer .cheer{bottom:8px!important;padding:6px 12px!important;max-width:92%!important;box-shadow:0 8px 18px -10px rgba(0,0,0,.45)}
+  .viewer .cheer span{font-size:11.5px}
+}
+/* favourites column, same size as the cart, to its left */
+.fav-drawer{z-index:61}
+.fav-drawer .citem-price{margin:2px 0 8px}
+.fav-acts{display:flex;gap:6px;flex-wrap:wrap}
+.fav-acts button{border:0;border-radius:10px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.fav-view{background:#EEF3EE;color:#1E3A30}
+.fav-cart{background:#E5487F;color:#fff}
+.fav-view:hover{background:#E1EBE2}.fav-cart:hover{background:#D63A71}
+@media (min-width:800px){
+  .fav-drawer{right:min(390px,94vw);box-shadow:-4px 0 24px rgba(24,44,32,.16);border-right:1px solid rgba(0,0,0,.06)}
+  .fav-drawer:not(.open){transform:translateX(calc(100% + min(390px,94vw)))}
+}
+@media (min-width:1024px){
+  .viewer .cheer{flex-direction:row!important;align-items:baseline;gap:6px!important;bottom:6px!important;padding:5px 12px!important;border-radius:999px!important;white-space:nowrap;overflow:hidden}
+  .viewer .cheer b{white-space:nowrap!important;font-size:12px!important;flex:none}
+  .viewer .cheer span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px!important}
+}

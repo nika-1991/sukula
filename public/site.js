@@ -302,7 +302,39 @@
   $('openCart').after(ub); ub.hidden = false;
   ub.addEventListener('click', () => open('user'));
   $('searchBtn').addEventListener('click', () => open('search'));
-  $('favBtn').addEventListener('click', () => open('favs'));
+  /* რჩეულები: კალათა + მის მარცხნივ რჩეულების სვეტი */
+  const favDr = $('favDrawer');
+  function renderFavDrawer() {
+    const L = favList().map(f => ({ f, plant: DATA.plant.find(x => x.id === f.plant), pot: DATA.pot.find(x => x.id === f.pot), pkg: DATA.pkg.find(x => x.id === f.pkg) })).filter(x => x.plant && x.pot && x.pkg);
+    const body = $('favBody');
+    if (!L.length) { body.innerHTML = '<div class="empty-state"><div class="empty-big">♡</div><div class="empty-sub">რჩეულები ჯერ ცარიელია.<br>შექმენი კომპოზიცია და დააჭირე ♡ ღილაკს.</div></div>'; return; }
+    body.innerHTML = L.map(x => `<div class="citem fav-ci">
+      <div class="citem-thumb">${FesviSVG.compose(x.plant, x.pot, x.pkg)}</div>
+      <div style="flex:1;min-width:0">
+        <div class="citem-name">${esc(x.plant.name)}</div>
+        <div class="citem-detail">${esc(x.pot.name)} · ${esc(x.pkg.name)}</div>
+        <div class="citem-price">${GEL(Math.round((x.plant.price + x.pot.price + x.pkg.price) * 100) / 100)}</div>
+        <div class="fav-acts"><button type="button" class="fav-view" data-fv="${esc(favKey(x.f))}">ნახვა</button><button type="button" class="fav-cart" data-fc="${esc(favKey(x.f))}">კალათაში</button></div>
+      </div>
+      <button class="rm-btn" data-fd="${esc(favKey(x.f))}" aria-label="წაშლა">×</button>
+    </div>`).join('');
+    const get = k => L.find(x => favKey(x.f) === k);
+    body.querySelectorAll('[data-fd]').forEach(b => b.addEventListener('click', () => { saveFavs(favList().filter(f => favKey(f) !== b.dataset.fd)); renderFavDrawer(); }));
+    body.querySelectorAll('[data-fc]').forEach(b => b.addEventListener('click', () => { const x = get(b.dataset.fc); if (x) addComboToCart(x.plant, x.pot, x.pkg, 1); }));
+    body.querySelectorAll('[data-fv]').forEach(b => b.addEventListener('click', () => {
+      const x = get(b.dataset.fv); if (!x) return;
+      closeFavs(); closeDrawer();
+      select('pot', x.pot.id); select('plant', x.plant.id); select('pkg', x.pkg.id);
+      try { ['pot', 'plant', 'pkg'].forEach(t => { centerSelected(t); markCenter(reelOf(t)); }); } catch (e) {}
+      scrollTo({ top: 0, behavior: 'smooth' });
+    }));
+  }
+  function openFavs() { renderFavDrawer(); renderCart(); openDrawer(); favDr.classList.add('open'); favDr.setAttribute('aria-hidden', 'false'); }
+  function closeFavs() { favDr.classList.remove('open'); favDr.setAttribute('aria-hidden', 'true'); }
+  $('favBtn').addEventListener('click', openFavs);
+  $('closeFavs').addEventListener('click', closeFavs);
+  $('closeCart').addEventListener('click', closeFavs);
+  $('scrim').addEventListener('click', closeFavs);
   /* რჩეულებში დამატება */
   $('pvFav').addEventListener('click', () => {
     if (!(state.plant && state.pot && state.pkg)) { toast('ჯერ შეარჩიე ყვავილები და ქოთანი'); return; }
