@@ -380,21 +380,32 @@
   { const pk = document.querySelector('.picker'); if (innerWidth >= 1024 && pk && pk.dataset.tab === 'extra') showTab('pkg'); }
 })();
 
-/* აქტიური ფასდაკლების კუპონი (ამ მოწყობილობაზე მოგებული) — წითელი ღილაკი კალათასთან */
+/* ჩემი კუპონი: იქონი კალათასთან; შეხებისას პატარა ფანჯარაში ჩანს რა კუპონი გაქვს */
 (function () {
-  const btn = document.getElementById('cpnBtn'); if (!btn) return;
+  const btn = document.getElementById('cpnBtn'), pop = document.getElementById('cpnPop'); if (!btn || !pop) return;
   document.addEventListener('click', e => { if (!e.target.closest('#vbar')) document.querySelectorAll('#vbar .vb-i.open').forEach(x => x.classList.remove('open')); });
+  const pct = c => [c.percent > 0 ? String(c.percent).replace('.', ',') + '%' : '', c.gift ? '🌸' : ''].filter(Boolean).join(' + ');
+  function render() {
+    const c = window.SK_COUPON;
+    if (!c) { pop.innerHTML = `<div class="cp-h">🎟 კუპონი ჯერ არ გაქვს</div><a class="cp-go" href="/catch">დაიჭირე ფასდაკლება →</a>`; return; }
+    const m = Math.max(1, Math.round((new Date(c.expires_at) - Date.now()) / 60000));
+    pop.innerHTML = `${c.percent > 0 ? `<div class="cp-big">${String(c.percent).replace('.', ',')}%</div>` : ''}${c.gift ? '<div class="cp-gift">' + (c.percent > 0 ? '+ ' : '') + '🌸 1 ყვავილი საჩუქრად</div>' : ''}
+      <div class="cp-meta"><span>⏱ ${m} წთ</span><span>₾${c.min_order}-დან</span></div>
+      <button type="button" class="cp-go" id="cpUse">კალათაში →</button>`;
+    document.getElementById('cpUse').addEventListener('click', () => { pop.hidden = true; document.getElementById('openCart').click(); });
+  }
   async function refresh() {
     try {
       const d = await fetch('/api/memory/my-coupons').then(r => r.json());
       const c = (d.coupons || [])[0];
       window.SK_COUPON = c || null;
-      btn.hidden = !c;
+      const n = c ? ((c.percent > 0 ? 1 : 0) + (c.gift ? 1 : 0)) : 0, cnt = document.getElementById('cpnCnt'); cnt.hidden = !n; cnt.textContent = n;
       if (typeof renderCart === 'function' && !document.getElementById('cCoupon')) renderCart();
-      if (c) document.getElementById('cpnPct').textContent = (c.percent > 0 ? String(c.percent).replace('.', ',') + '%' : '') + (c.gift ? (c.percent > 0 ? ' +' : '') + '🌸' : '');
+      if (!pop.hidden) render();
     } catch (e) {}
   }
-  btn.addEventListener('click', () => { document.getElementById('openCart').click(); });
+  btn.addEventListener('click', e => { e.stopPropagation(); render(); pop.hidden = !pop.hidden; });
+  document.addEventListener('click', e => { if (!pop.hidden && !e.target.closest('#cpnPop')) pop.hidden = true; });
   refresh(); setInterval(refresh, 60000);
   if (/[?&]coupon=1/.test(location.search)) setTimeout(() => { document.getElementById('openCart').click(); history.replaceState(null, '', location.pathname); }, 600);
   window.refreshCoupon = refresh;

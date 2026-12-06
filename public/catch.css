@@ -171,3 +171,12 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
 .rb-again{margin-top:10px;width:100%;background:none;border:1.5px solid rgba(255,255,255,.35);color:#fff;font:inherit;font-weight:800;font-size:15px;padding:11px;border-radius:999px;cursor:pointer}
 .rb-again:hover{background:rgba(255,255,255,.08)}
 @media (max-height:640px){.rb-pct{font-size:70px}}
+
+/* ტელეფონი: HUD-ში წარწერების ნაცვლად იქონები, რომ ციფრი მთლიანად ჩანდეს */
+@media (max-width:600px){
+  .cg-pill .k{display:none}
+  .cg-pill{gap:5px;padding:0 10px}
+  .cg-score::before,.cg-time::before{font-size:17px;line-height:1;align-self:center}
+  .cg-score::before{content:"🏷️"}
+  .cg-time::before{content:"⏱️"}
+}

@@ -2818,3 +2818,26 @@ button.of-card{cursor:pointer}
 .cpn-bar{display:flex;flex-direction:column;gap:2px;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,#E53950,#C2185B);color:#fff;box-shadow:0 10px 20px -12px rgba(229,57,80,.8)}
 .cpn-bar b{font-size:16px;font-weight:900}
 .cpn-bar span{font-size:12px;opacity:.92}
+
+/* ჩემი კუპონი — იქონი + პატარა ფანჯარა */
+.hic-cpn.on{background:#E53950!important;color:#fff!important}
+.cpn-dot{position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#FFD24A;box-shadow:0 0 0 2px #E53950}
+.cpn-dot[hidden]{display:none}
+.cpn-pop{position:fixed;z-index:70;top:72px;right:16px;width:min(260px,calc(100vw - 32px));padding:16px;border-radius:18px;text-align:center;color:#F4F7F2;
+  background:linear-gradient(160deg,#0B2428 0%,#12393A 55%,#1A5350 100%);box-shadow:0 20px 40px -16px rgba(0,0,0,.6)}
+.cpn-pop[hidden]{display:none}
+.cp-h{font-weight:800;font-size:15px;margin-bottom:10px}
+.cp-big{font-size:44px;font-weight:900;line-height:1;background:linear-gradient(180deg,#FFF3B0,#FFC93C 55%,#F2A100);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cp-gift{font-weight:800;font-size:13.5px;color:#FFE7A3;margin-top:4px}
+.cp-meta{display:flex;gap:6px;justify-content:center;margin:10px 0 12px;font-size:12px;font-weight:700}
+.cp-meta span{background:rgba(0,0,0,.25);border-radius:999px;padding:3px 9px}
+.cp-go{display:block;width:100%;border:0;border-radius:999px;background:#fff;color:#16241B;font:inherit;font-weight:900;font-size:14px;padding:10px;text-decoration:none;cursor:pointer}
+@media (max-width:1023px){
+  header .hic-cpn{display:grid!important;place-items:center;position:relative;width:40px!important;height:40px!important;border:0;border-radius:50%;background:#FFFDF9;color:#1E2A22;box-shadow:0 6px 16px -8px rgba(0,0,0,.45)}
+  header .hic-cpn svg{width:19px;height:19px}
+  .cpn-pop{top:62px}
+}
+
+.hic-cpn .hcnt{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:999px;background:#D94F5C;color:#fff;font-style:normal;font-size:10.5px;font-weight:800;display:grid;place-items:center;padding:0 4px;box-shadow:0 0 0 2px #FFFDF9}
+.hic-cpn .hcnt[hidden]{display:none}
+@media (min-width:1024px){.hic-cpn .hcnt{min-width:20px;height:20px;font-size:11px}}

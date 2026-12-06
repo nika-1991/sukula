@@ -48,7 +48,7 @@
     </button>
     <button class="lang-btn" id="langBtn">EN</button>
     <button class="hic hic-search" id="searchBtn" type="button" aria-label="ძებნა" title="ძებნა"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
-    <button class="cpn-pill" id="cpnBtn" type="button" hidden title="შენი ფასდაკლება — კალათაში ავტომატურად გამოიყენება"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M9.5 14.5l5-5M9.5 9.5h.01M14.5 14.5h.01"/></svg><b id="cpnPct"></b></button>
+    <button class="hic hic-cpn" id="cpnBtn" type="button" aria-label="ჩემი კუპონი" title="ჩემი კუპონი"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M9.5 14.5l5-5M9.5 9.5h.01M14.5 14.5h.01"/></svg><i class="hcnt" id="cpnCnt" hidden>1</i></button>
     <button class="hic hic-fav" id="favBtn" type="button" aria-label="რჩეულები" title="რჩეულები"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg><i class="hcnt" id="favCount" hidden>0</i></button>
     <button class="cart-btn" id="openCart">
       <span class="cart-cnt" id="cartCount">0</span>
@@ -302,6 +302,7 @@
 </footer>
 </main>
 
+<div class="cpn-pop" id="cpnPop" role="dialog" aria-label="ჩემი კუპონი" hidden></div>
 <div class="scrim" id="scrim"></div>
 <button class="hic hic-user" id="userBtn" type="button" aria-label="ჩემი კაბინეტი" title="ჩემი კაბინეტი" hidden></button>
 <aside class="drawer" id="drawer" aria-label="კალათა" aria-hidden="true">
