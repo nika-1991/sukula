@@ -13,7 +13,7 @@
     VMAX: 1.7,          // კალათის მაქსიმალური სიჩქარე (სიგანე/წამში)
     WOBBLE: 0.018,      // ყვავილის ჰორიზონტალური რხევა
     POINTS: { normal: 2, rare: 5, logo: 10, gold: 10, thorn: -10, time: 0 },
-    MAX_BONUS: 0,       // საათები აღარ არის — დრო ფიქსირებულია
+    MAX_BONUS: 20,      // საათებით მაქსიმუმ რამდენი წამის დამატება შეიძლება
     TARGET: 100         // 100-ს ზემოთ ყოველი ქულა = 1% ფასდაკლება
   };
   // სულ სამი ქულა: გვირილა +2, ვარდი +5, სუკულას ლოგო +10 — და ეკალი −10
@@ -38,12 +38,13 @@
      მესამე ფაზაში ლოგოს რაოდენობა თამაშიდან თამაშზე იცვლება (იღბალი). */
   function phaseOf(t, seconds) {
     const k = t / seconds;
-    if (k < 1 / 3) return { n: 1, gap: [0.68, 0.92], speed: [0.26, 0.34], thorn: 0.04, logo: 0.04, rare: 0.48, flank: 0 };
-    if (k < 2 / 3) return { n: 2, gap: [0.54, 0.76], speed: [0.36, 0.46], thorn: 0.1, logo: 0.08, rare: 0.46, flank: 0.1 };
+    if (k < 1 / 3) return { n: 1, gap: [0.62, 0.86], speed: [0.26, 0.34], thorn: 0.04, logo: 0.04, rare: 0.48, time: 0.05, flank: 0 };
+    if (k < 2 / 3) return { n: 2, gap: [0.54, 0.76], speed: [0.36, 0.46], thorn: 0.08, logo: 0.08, rare: 0.48, time: 0.05, flank: 0.1 };
     // მესამე ფაზა ბოლომდე თანდათან მძიმდება: უფრო სწრაფი, უფრო ხშირი და მეტი ეკალი
-    const e = Math.min(1, (k - 2 / 3) * 3);
+    // საათით მოგებულ დამატებით დროს (45 წამის მერე) ოდნავ ნაკლები ეკალი აქვს, ვიდრე პიკს
+    const e = k <= 1 ? Math.min(1, (k - 2 / 3) * 3) : 0.55;
     return { n: 3, e, gap: [0.42 - 0.08 * e, 0.58 - 0.12 * e], speed: [0.48 + 0.14 * e, 0.6 + 0.2 * e],
-      thorn: 0.36 + 0.16 * e, logo: 0.075, rare: 0.22 - 0.04 * e, flank: 0.75 + 0.25 * e };
+      thorn: 0.36 + 0.16 * e, logo: 0.075, rare: 0.22 - 0.04 * e, time: 0.045, flank: 0.75 + 0.25 * e };
   }
   const FLANK = 0.175;                       // ეკლები ყვავილის ორივე მხარეს (კალათა ვიწროდ უნდა გაეტიოს)
 
@@ -51,16 +52,19 @@
     const r = rng(seed), out = [];
     const luck = 0.55 + r() * 1.1;           // მესამე ფაზის ლოგოს სიუხვე
     let t = 0.4, lastX = 0.5, i = 0;
-    while (t < seconds - 0.3) {
+    while (t < seconds + C.MAX_BONUS - 0.3) {
       const ph = phaseOf(t, seconds);
       const logo = ph.n === 3 ? ph.logo * luck : ph.logo;
       const roll = r();
-      const type = roll < ph.thorn ? 'thorn' : roll < ph.thorn + logo ? 'logo' : roll < ph.thorn + logo + ph.rare ? 'rare' : 'normal';
+      const type = roll < ph.thorn ? 'thorn' : roll < ph.thorn + logo ? 'logo' : roll < ph.thorn + logo + ph.rare ? 'rare' : roll < ph.thorn + logo + ph.rare + ph.time ? 'time' : 'normal';
       let x = 0.07 + r() * 0.86;
       if (Math.abs(x - lastX) < 0.08) x = Math.min(0.93, Math.max(0.07, x + (x < 0.5 ? 0.15 : -0.15)));
       const speed = ph.speed[0] + r() * (ph.speed[1] - ph.speed[0]);
-      const kind = type === 'normal' ? NORMAL[0] : type === 'rare' ? RARE[0] : type;
+      let bonus = 0;
+      if (type === 'time') { let q = r(); for (const [n, w] of CLOCKS) { bonus = n; if ((q -= w) < 0) break; } }
+      const kind = type === 'normal' ? NORMAL[0] : type === 'rare' ? RARE[0] : type === 'time' ? 'clock' + bonus : type;
       const f = { i: i++, t: Math.round(t * 1000) / 1000, x, speed, type, kind, spin: r() * 2 - 1, phase: r() * Math.PI * 2 };
+      if (bonus) f.bonus = bonus;
       out.push(f);
       if ((type === 'logo' || type === 'rare') && r() < ph.flank) {
         const fl = ph.n === 3 ? FLANK - 0.015 * ph.e : FLANK;

@@ -297,10 +297,10 @@
   }
 
   // პატარა ნიშანი ყვავილზე: რამდენი ქულაა (+2 / +5 / +10 / −10)
-  const BADGE = { normal: ['#3E7A55'], rare: ['#D6336C'], logo: ['#E0578C'], gold: ['#D99A00'], thorn: ['#C0392B'] };
-  function ptsBadge(type, x, y, alpha) {
+  const BADGE = { normal: ['#3E7A55'], rare: ['#D6336C'], logo: ['#E0578C'], gold: ['#D99A00'], thorn: ['#C0392B'], time: ['#1F8A70'] };
+  function ptsBadge(type, x, y, alpha, bonus) {
     const b = BADGE[type]; if (!b) return;
-    const v = C.POINTS[type], txt = (v > 0 ? '+' : '−') + Math.abs(v);
+    const v = C.POINTS[type], txt = type === 'time' ? '+' + bonus + 'წ' : (v > 0 ? '+' : '−') + Math.abs(v);
     const fs = Math.max(10, Math.round(R * 0.5));
     ctx.save(); if (alpha < 1) ctx.globalAlpha = Math.max(0, alpha);
     ctx.font = `800 ${fs}px "Noto Sans Georgian", system-ui, sans-serif`;
@@ -564,7 +564,7 @@
         G.samples = [[0, G.x]]; G.lastS = [0, G.x];
         setTimeout(() => { cnt.innerHTML = ''; }, 800);
       }, seq.length * 900);
-    } catch (e) { toast(e.message); stage.classList.add('idle'); }
+    } catch (e) { toast(e.message); stage.classList.add('idle'); $('ovStart').classList.add('on'); }
     finally { G.busy = false; $('startBtn').disabled = false; }
   }
   $('startBtn').addEventListener('click', start);
@@ -672,24 +672,22 @@
   ];
   function renderResult(d) {
     const parts = [];
-    parts.push(`<p class="r-title">შენი შედეგი</p><div class="r-score${d.isRecord ? ' rec' : ''}">${d.score}</div>`);
-    if (d.isRecord) parts.push('<p class="r-rec">შენ ახალი რეკორდი დაამყარე! 🏆</p>');
+    parts.push(`<p class="r-title">დაგროვებული ქულა</p><div class="r-score${d.isRecord ? ' rec' : ''}">${d.score}</div>`);
     if (d.review) parts.push('<p class="r-msg warn">შედეგი შემოწმებაზეა 🔍 ძალიან იდეალური თამაში იყო — ადმინისტრატორი გადახედავს.</p>');
-    else if (!d.isRecord) parts.push(`<p class="r-msg">${FUN[Math.floor(Math.random() * FUN.length)]}</p>`);
-    parts.push(`<div class="r-grid">
-      <div><span>დაჭერილი</span><b>${d.caught} 🌸</b></div>
-      ${d.bonus ? `<div><span>დამატებითი დრო</span><b>+${d.bonus} წმ ⏰</b></div>` : ''}
-      <div><span>ჩემი რეკორდი</span><b>${d.record || '—'}</b></div>
-      <div><span>დღის საუკეთესო</span><b>${d.todayBest || '—'}</b></div></div>`);
     if (d.isMonthRecord) parts.push('<p class="r-rec">🏆 თვის საერთო რეკორდი! საჩუქრად 1 დამატებითი ყვავილი გეკუთვნის 🌸</p>');
+    else if (d.isRecord) parts.push('<p class="r-rec">შენ ახალი პირადი რეკორდი დაამყარე! 🏆</p>');
+    parts.push(`<div class="r-grid r-grid2">
+      <div><span>თვის რეკორდი</span><b>${d.monthBest || '—'}</b></div>
+      <div><span>ფასდაკლება</span><b>${d.pct > 0 ? d.pct + '%' : '—'}</b></div></div>`);
     const prizeTxt = cp => [cp.percent > 0 ? `<b>${cp.percent}%</b>-იანი ფასდაკლება` : '', cp.gift ? '<b>1 ყვავილი</b> საჩუქრად' : ''].filter(Boolean).join(' + ');
     if (d.coupon) parts.push(`<div class="r-coupon" id="couponBox">
       <div class="h">🎁 შენ მოიგე ${prizeTxt(d.coupon)}!</div>
       <p>ჩაწერე ტელეფონის ნომერი — კუპონი მასზე მიიბმება. შეკვეთისას იგივე ნომერი გამოიყენე.</p>
       <div class="r-row"><input id="phoneIn" inputmode="tel" autocomplete="tel" placeholder="5xx xx xx xx"><button class="cg-btn sm" type="button" id="claimBtn">მიღება</button></div>
       <p class="r-small" style="margin-top:6px">მოქმედებს ${d.coupon.hours} საათი · ₾${d.coupon.minOrder}-დან · მაქს. ₾${d.coupon.maxDiscount}</p></div>`);
-    else if (d.next && !d.review) parts.push(`<p class="r-next">🎁 გადააჭარბე <b>${d.next.score - 1}</b> ქულას — ყოველი ზედმეტი ქულა = <b>1%</b> ფასდაკლება!</p>`);
-    else if (d.pct > 0 && !d.review) parts.push(`<p class="r-next">ეს თამაში <b>${d.pct}%</b>-ს უდრის — კუპონი მხოლოდ მაშინ გაიცემა, როცა წინაზე მეტს მოიგებ.</p>`);
+    else if (d.review) {}
+    else if (d.pct > 0) parts.push(`<p class="r-next">ეს თამაში <b>${d.pct}%</b>-ს უდრის, მაგრამ აქამდე უკვე მოიგე მეტი ან იგივე — ახალი კუპონი მაშინ გაიცემა, როცა მეტს მოიგებ.</p>`);
+    else parts.push(`<p class="r-next">🎁 გადააჭარბე <b>${(G.home && G.home.target) || 100}</b> ქულას — ყოველი ზედმეტი ქულა = <b>1%</b> ფასდაკლება!</p>`);
     parts.push(`<div class="r-btns"><button class="cg-btn" type="button" id="againBtn">კიდევ ერთხელ ვითამაშოთ</button><a class="cg-btn ghost" href="/">მაღაზიაში დაბრუნება</a></div>`);
     $('result').innerHTML = parts.join('');
     $('ovResult').classList.add('on');
@@ -766,7 +764,7 @@
       if (alpha <= 0) { L.gone = true; continue; }
       if (f.type === 'logo' && !L.landT) logoRays(x, y, now, alpha);
       drawSprite(f.kind, R, x, y, L.landT ? 1.3 : rot, f.type === 'logo' ? 1.35 : 1, alpha);
-      if (!L.landT && !L.caught) ptsBadge(f.type, x + R * (f.type === 'logo' ? 1.05 : 0.78), y - R * (f.type === 'logo' ? 0.95 : 0.78), alpha);
+      if (!L.landT && !L.caught) ptsBadge(f.type, x + R * (f.type === 'logo' ? 1.05 : 0.78), y - R * (f.type === 'logo' ? 0.95 : 0.78), alpha, f.bonus);
     }
     G.live = G.live.filter(L => !L.gone);
 
@@ -860,13 +858,11 @@
     try {
       const d = await api('/api/catch/home');
       G.home = d; if (G.state === 'idle') G.seconds = d.seconds;
-      $('stRecord').textContent = d.record || '—';
-      $('stDay').textContent = d.todayBest || '—';
-      const tg = d.target || 100;
-      $('prizeLine').innerHTML = `🎁 <b>${tg}</b>-ს რამდენი ქულითაც გადააჭარბებ — იმდენ <b>%</b>-იან ფასდაკლებას მიიღებ` + (d.monthGift ? `<br>🏆 თვის რეკორდი${d.monthBest ? ` (ახლა <b>${d.monthBest}</b>)` : ''} = <b>1 ყვავილი საჩუქრად</b>` : '');
       $('offMsg').hidden = d.enabled; $('startBtn').disabled = !d.enabled;
       if (G.state === 'idle') setTime(d.seconds, 1);
-    } catch (e) { /* ქსელის გარეშე უბრალოდ ცარიელი რჩება */ }
+      // ინსტრუქცია აღარ არის — ბანერიდან მოსული თამაში მაშინვე იწყება
+      if (!G.autoStarted && G.state === 'idle') { G.autoStarted = true; if (d.enabled) start(); else $('ovStart').classList.add('on'); }
+    } catch (e) { if (!G.autoStarted) { G.autoStarted = true; $('ovStart').classList.add('on'); } }
   }
 
   if (matchMedia('(pointer: coarse)').matches) $('ctlHint').textContent = '👆 გადაათრიე კალათა თითით ან შეეხე ეკრანს';

@@ -131,3 +131,5 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
 .cg-legend span{font-size:11.5px!important}
 .cg-legend b{font-size:17px!important}
 .cg-legend li:nth-child(1) b{color:#3E7A55}.cg-legend li:nth-child(2) b{color:#D6336C}.cg-legend li:nth-child(3) b{color:#E0578C}
+.r-grid.r-grid2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.r-grid.r-grid2 b{font-size:20px}
