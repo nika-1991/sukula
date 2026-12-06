@@ -2377,6 +2377,8 @@ button.of-card{cursor:pointer}
 /* ლარნაკის ქვეშ: მიწოდება და კავშირი — მხოლოდ იქონები, მიტანისას იშლება */
 .vbar{display:none}
 .vb-ct{display:none!important}
+.w-steps{display:none}
+.vb-lb{display:none}
 @media (min-width:1024px){
   body>.services.delivery,.edge,.chat-fab{display:none!important}
   .vbar{display:flex;gap:10px;position:absolute;z-index:3;left:var(--logo-x,40px);top:calc(var(--blob-h,800px) + 16px)}
@@ -2804,41 +2806,50 @@ button.of-card{cursor:pointer}
   .fav-drawer .d-head{background:#FFE4EA!important}
   /* ქვედა ზოლი: უფასო მიწოდების წარწერის ნაცვლად — ღილაკები (შეხებით იშლება) */
   footer .strip-it,footer .f-links,.edge{display:none!important}
-  /* ეკრანის ბოლოზე მიბჯენილი მართკუთხა ჩანართები; გაშლისას წარწერა ზოლის ზემოთ ბარათად ჩნდება */
-  .vbar{display:flex!important;gap:6px;position:fixed;z-index:44;left:12px;bottom:0;align-items:flex-end}
-  .vbar [data-vb="chat"]{display:none!important}
-  .vb-i{display:inline-flex;align-items:center;justify-content:center;width:58px;height:calc(46px + env(safe-area-inset-bottom,0px));padding:0 0 env(safe-area-inset-bottom,0px);
-    border-radius:12px 12px 0 0;border:1px solid #EADFD6;border-bottom:0;background:#FFFDF9;color:#1E3A30;font:inherit;cursor:pointer;outline:none;
-    box-shadow:0 -6px 16px -8px rgba(20,40,40,.35);transition:height .25s ease,background .25s,color .25s;-webkit-tap-highlight-color:transparent}
-  .vb-i svg{width:21px;height:21px;flex:none}
-  .vb-i.open{height:calc(52px + env(safe-area-inset-bottom,0px));background:#123A3A;border-color:#123A3A;color:#FFC7D8}
-  .vb-i span{position:absolute;left:0;bottom:calc(100% + 8px);max-width:min(280px,calc(100vw - 96px));width:max-content;padding:10px 14px;border-radius:12px;
-    background:#123A3A;color:#fff;font-size:13.5px;font-weight:600;line-height:1.35;white-space:normal;text-align:left;
-    box-shadow:0 12px 24px -12px rgba(0,0,0,.55);opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .2s,transform .2s}
+  /* მიწოდება / კონტაქტი / უკუკავშირი — პრევიუს მარჯვნივ, მწვანე ღილაკებად; წარწერა/მენიუ მარცხნივ იშლება */
+  .vbar{display:flex!important;flex-direction:column;gap:6px;position:absolute!important;z-index:20;top:0!important;right:6px!important;left:auto!important;bottom:auto!important;width:110px;transform:none!important}
+  .vbar [data-vb="chat"],.vbar [data-vb="contact"]{display:none!important}
+  .vb-i{position:relative;display:flex!important;align-items:center;justify-content:flex-start;gap:6px;width:100%!important;height:40px!important;padding:0 8px!important;
+    border-radius:12px!important;border:1px solid rgba(255,255,255,.16)!important;background:linear-gradient(180deg,#2F7D57,#1D5A3D)!important;color:#fff!important;font:inherit;cursor:pointer;outline:none;
+    box-shadow:0 8px 16px -10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)!important;transition:background .25s,transform .2s;-webkit-tap-highlight-color:transparent}
+  .vb-i svg{width:19px!important;height:19px!important;flex:none;color:#C8F2D6}
+  .vb-lb{font-size:12px;font-weight:700;white-space:nowrap;color:#fff;overflow:hidden;text-overflow:ellipsis}
+  .vb-i.open{background:linear-gradient(180deg,#3E9A6C,#256B49)!important;transform:translateX(-2px)}
+  .vb-i.open svg{color:#FFE27A}
+  .vb-i span{position:absolute;right:calc(100% + 8px);top:0;left:auto;bottom:auto;max-width:min(270px,calc(100vw - 150px));width:max-content;padding:10px 14px;border-radius:12px;
+    background:#123A2C;color:#fff;font-size:13.5px;font-weight:600;line-height:1.35;white-space:normal;text-align:left;
+    box-shadow:0 12px 24px -12px rgba(0,0,0,.6);opacity:0;transform:translateX(6px);pointer-events:none;transition:opacity .2s,transform .2s}
   .vb-i.open span{opacity:1;transform:none;pointer-events:auto}
-  .vb-i span::after{content:"→";margin-left:8px;color:#FFC7D8}
-  .vb-i .vb-2l::after{content:none}
   .vb-i .vb-2l{font-weight:500;font-size:12.5px;color:rgba(255,255,255,.85)}
   .vb-i .vb-2l b{display:block;font-size:14px;font-weight:800;color:#fff;margin:0 0 2px}
   .vb-i em{font-style:normal;color:#FFD24A;font-weight:800}
-  .vbar [data-vb="contact"]{display:none!important}
-  .vb-ct{display:inline-flex!important}
-  .vb-i .vb-menu{display:flex;gap:6px;padding:10px;max-width:none;width:max-content}
-  .vb-i .vb-menu::after{content:none}
-  .vm{display:flex;flex-direction:column;align-items:center;gap:5px;width:66px;padding:4px 0;color:#fff;text-decoration:none;font-size:11.5px;font-weight:600}
-  .vm[hidden]{display:none}
-  .vm-ic{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;font-style:normal}
-  .vm-ic svg{width:22px;height:22px}
+  .vb-ct{display:flex!important}
+  .vb-fb span{display:none!important}
+  .vb-i .vb-menu{display:flex;gap:4px;padding:10px 8px;max-width:none}
+  .vm{display:flex;flex-direction:column;align-items:center;gap:5px;width:62px;padding:2px 0;color:#fff;text-decoration:none;font-size:11px;font-weight:600}
+  .vm-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;font-style:normal}
+  .vm-ic svg{width:21px!important;height:21px!important;color:#fff!important}
   .vm-chat{background:#2E8B57}.vm-tel{background:#3B6FD8}.vm-wa{background:#25D366}.vm-ms{background:linear-gradient(135deg,#0099FF,#A033FF)}
-  /* ქვედა ჩანართები გვერდის ბოლოს არაფერს ფარავს */
-  body{padding-bottom:calc(54px + env(safe-area-inset-bottom,0px))}
+  /* მეტრიკები ღილაკების ქვეშ, მარჯვენა სვეტის ბოლოში */
+  .spec-body .readout{align-self:end}
   footer.wrap{display:none!important}
   .chat-fab{display:none!important}
-  .vb-ct{width:auto!important;padding:0 14px env(safe-area-inset-bottom,0px)!important;gap:7px}
-  .vb-lb{font-size:13px;font-weight:700;white-space:nowrap}
-  /* არჩევის ჩანართები: დამატებები არა, იღბალი პირველი */
+  /* რჩეულებში დამატება — გული კალათის ღილაკის მარცხნივ */
+  .buy .fav-btn{display:grid!important;place-items:center;width:42px!important;height:42px!important;flex:none;margin-left:auto!important;border-radius:50%;border:1px solid rgba(255,255,255,.2)!important;background:rgba(255,255,255,.1)!important;color:#fff!important;cursor:pointer}
+  .buy .fav-btn svg{width:21px;height:21px}
+  .buy .fav-btn.on svg path{fill:#FF6B8A;stroke:#FF6B8A}
+  .buy .fav-btn + .add-btn{margin-left:8px!important}
+  /* ხმა და ენა — ცალკე ჯგუფი, სხვა ფერით */
+  header .sound-btn,header .lang-btn{background:rgba(255,255,255,.12)!important;color:#E8F5EC!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:none!important}
+  header .lang-btn{margin-right:14px!important}
+  /* საწყისი ინსტრუქცია პრევიუში */
+  .welcome .w-emoji,.welcome .w-h,.welcome .w-sub{display:none}
+  .w-steps{display:flex!important}
   .tabs [data-tab="extra"]{display:none!important}
   .tabs .tab-game{order:-1}
+  .tabs [data-tab="plant"]{order:0}
+  .tabs [data-tab="pot"]{order:1}
+  .tabs [data-tab="pkg"]{order:2}
 }
 
 /* კალათის ჯამები */
@@ -2922,3 +2933,14 @@ button.of-card{cursor:pointer}
 .gift-sel{display:flex;align-items:center;gap:10px;width:100%;margin:4px 0 12px;padding:8px 12px;border-radius:14px;background:linear-gradient(135deg,#FFF6E0,#FFE9EF);border:1px solid #F6D9A8;font-size:13.5px;color:#5E3A26}
 .gift-sel .gp-th{width:46px;height:46px;flex:none}
 .cp-gift small{display:block;font-size:11.5px;font-weight:600;opacity:.75;margin-top:2px}
+
+@media (max-width:1023px){
+  .vb-lb{display:inline}
+  .w-steps{flex-direction:column;gap:9px;width:100%;max-width:230px;margin:auto;text-align:left;color:#2B2350}
+  .w-steps h5{margin:0 0 2px;font-size:15px;font-weight:800;color:#3A1F78;display:flex;align-items:center;gap:6px}
+  .w-steps ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .w-steps li{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600}
+  .w-steps li b{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:50%;background:#EDE7FA;color:#5B3AA8;font-size:12.5px}
+  .w-steps li.done b{background:#2F7D57;color:#fff}
+  .w-steps .w-or{display:flex;align-items:center;gap:8px;margin-top:3px;padding:8px 10px;border-radius:12px;background:#FFF0F4;color:#B0285A;font-size:12.5px;font-weight:700;border:0;font-family:inherit;cursor:pointer;text-align:left}
+}
