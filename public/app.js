@@ -576,9 +576,8 @@ function renderPreview(anim) {
     const [h, sub] = (WELCOME[lang] || WELCOME.ka)[welcomeIdx % 5];
     $('viewer').classList.remove('photo');
     const en = lang === 'en', st = en ? ['Pick a plant', 'Pick a pot', 'Pick a wrap', 'Add to cart'] : ['აირჩიეთ მცენარე', 'აირჩიეთ ქოთანი', 'აირჩიეთ შეფუთვა', 'დაამატეთ კალათაში'];
-    const dn = [!!c.plant, !!c.pot, !!c.pkg, false];
     $('previewWrap').innerHTML = `<div class="welcome"><div class="w-emoji">🪴</div><div class="w-h">${h}</div><div class="w-sub">${sub}</div>
-      <div class="w-steps"><h5>💡 ${en ? 'How to create?' : 'როგორ შევქმნათ?'}</h5><ol>${st.map((t, i) => `<li${dn[i] ? ' class="done"' : ''}><b>${dn[i] ? '✓' : i + 1}</b>${t}</li>`).join('')}</ol>
+      <div class="w-steps"><h5>💡 ${en ? 'How to create?' : 'როგორ შევქმნათ?'}</h5><ol>${st.map((t, i) => `<li><b>${i + 1}</b>${t}</li>`).join('')}</ol>
       <button type="button" class="w-or" data-goluck>♥ ${en ? 'or try Luck — let fate choose!' : 'ან სცადე იღბალი — ბედი აგირჩევს!'}</button></div></div>`;
     const gl = $('previewWrap').querySelector('[data-goluck]'); if (gl) gl.addEventListener('click', () => { if (window.goGame) window.goGame('slot'); else showTab('game'); });
     $('specTitle').textContent = N.title;
