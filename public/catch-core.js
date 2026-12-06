@@ -15,6 +15,7 @@
     // ქულა = ფასდაკლება პროცენტის მეათედებში: 1 = 0.1%
     POINTS: { normal: 1, rare: 3, gold: 5, logo: 10, thorn: -10, time: 0 },
     MAX_BONUS: 20,
+    FL4: 0.12,          // წვიმაში ეკლები ყვავილიდან ამ მანძილზე (< HALF): ყვავილს ეკლის გარეშე ვერ დაიჭერ
     GAP: 0.21,          // კედლის ღრიჭოს ნახევარი სიგანე
     STORM: 10,          // ბოლო წამები: „ეკლების წვიმა“ (+ დამცინავი პაუზა ბრაუზერში)      // საათებით მაქსიმუმ რამდენი წამის დამატება შეიძლება
     TARGET: 0
@@ -43,7 +44,7 @@
     if (t >= seconds - C.STORM) {               // „ეკლების წვიმა“: ბევრი ეკალი, ცოტა ქულა, საათი = სასჯელი (წვიმას აგრძელებს)
       const e = Math.min(1, (t - (seconds - C.STORM)) / C.STORM);
       return { n: 4, e: 1, gap: [0.34 - 0.04 * e, 0.46 - 0.06 * e], speed: [0.54 + 0.06 * e, 0.68 + 0.08 * e],
-        thorn: 0.36 + 0.06 * e, gold: 0.05, logo: 0.025, rare: 0.15, time: 0.1, flank: 0.7 };
+        thorn: 0.3 + 0.06 * e, gold: 0.05, logo: 0.025, rare: 0.15, time: 0.1, flank: 1 };
     }
     if (k < 1 / 3) return { n: 1, gap: [0.42, 0.58], speed: [0.26, 0.34], thorn: 0.02, gold: 0.14, logo: 0.06, rare: 0.48, time: 0.01, flank: 0 };
     if (k < 2 / 3) return { n: 2, gap: [0.36, 0.5], speed: [0.34, 0.44], thorn: 0.03, gold: 0.16, logo: 0.07, rare: 0.45, time: 0.01, flank: 0.03 };
@@ -66,13 +67,14 @@
           if (Math.abs(wx - gap) < C.GAP) continue;
           out.push({ i: i++, t: wt, x: wx, speed: sp, type: 'thorn', kind: 'thorn', spin: r() * 2 - 1, phase: r() * Math.PI * 2 });
         }
-        wall = t + 1.0 + r() * 0.4;
+        wall = t + 1.25 + r() * 0.45;
       }
       const lk = ph.n >= 3 ? luck : 1, gold = ph.gold * lk, logo = ph.logo * lk;
       const roll = r(); let acc = 0;
       const pick = p => (acc += p, roll < acc);
       const type = pick(ph.thorn) ? 'thorn' : pick(gold) ? 'gold' : pick(logo) ? 'logo' : pick(ph.rare) ? 'rare' : pick(ph.time) ? 'time' : 'normal';
       let x = 0.07 + r() * 0.86;
+      if (ph.n === 4 && type !== 'thorn' && type !== 'time') x = Math.min(0.97 - C.FL4, Math.max(0.03 + C.FL4, x));   // ეკალი ორივე მხრიდან ყოველთვის ეტევა
       if (Math.abs(x - lastX) < 0.08) x = Math.min(0.93, Math.max(0.07, x + (x < 0.5 ? 0.15 : -0.15)));
       const speed = ph.speed[0] + r() * (ph.speed[1] - ph.speed[0]);
       let bonus = 0;
@@ -81,8 +83,8 @@
       const f = { i: i++, t: Math.round(t * 1000) / 1000, x, speed, type, kind, spin: r() * 2 - 1, phase: r() * Math.PI * 2 };
       if (bonus) f.bonus = bonus;
       out.push(f);
-      if ((type === 'logo' || type === 'gold' || type === 'rare') && r() < ph.flank) {
-        const fl = ph.n === 4 ? 0.13 : ph.n === 3 ? FLANK - 0.015 * ph.e : FLANK;   // წვიმაში: ეკლის გარეშე ვერ დაიჭერ
+      if ((type === 'logo' || type === 'gold' || type === 'rare' || (ph.n === 4 && type === 'normal')) && r() < ph.flank) {
+        const fl = ph.n === 4 ? C.FL4 : ph.n === 3 ? FLANK - 0.015 * ph.e : FLANK;   // წვიმაში: ეკლის გარეშე ვერ დაიჭერ
         for (const d of [-fl, fl]) {
           const fx = x + d;
           if (fx < 0.03 || fx > 0.97) continue;
