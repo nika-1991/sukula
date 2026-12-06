@@ -156,8 +156,8 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
   background:#F7F6F0!important;border:1px solid rgba(255,255,255,.9);box-shadow:0 24px 50px -22px rgba(30,50,40,.45)!important}
 .rb-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .rb-hd{font-weight:800;font-size:21px;line-height:1.15;color:#1F3A2C}
-.rb-pct{font-size:76px;line-height:.9;font-weight:900;letter-spacing:-.03em;color:#1D4A33;font-variant-numeric:tabular-nums;white-space:nowrap}
-.rb-pct small{font-size:.62em;margin-left:2px}
+.rb-pct{font-size:58px;line-height:.9;font-weight:900;letter-spacing:-.03em;color:#1D4A33;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rb-pct small{font-size:.6em;margin-left:2px}
 .rb-pct.rec{animation:recPop .8s cubic-bezier(.2,1.6,.4,1)}
 .rb-why{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:16px 0 0;font-weight:700;font-size:15px;color:#2C3B33}
 .rb-why i{font-style:normal;color:#8A968F;font-weight:600}
@@ -171,8 +171,8 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
 .rb-cta{background:#1D4A33;color:#fff;border:0;box-shadow:0 10px 20px -10px rgba(29,74,51,.7)}
 .rb-cta:hover{transform:translateY(-1px);background:#245B3F}
 .rb-foot{margin:12px 0 0;text-align:center;font-size:13px;color:#5E6B63}
-@media (max-width:380px){.rb-hd{font-size:18px}.rb-pct{font-size:62px}.rb-meta{font-size:12.5px;gap:6px}.rb-again,.rb-cta{font-size:14.5px}}
-@media (max-height:640px){.rb-pct{font-size:62px}}
+@media (max-width:380px){.rb-hd{font-size:18px}.rb-pct{font-size:50px}.rb-meta{font-size:12.5px;gap:6px}.rb-again,.rb-cta{font-size:14.5px}}
+@media (max-height:640px){.rb-pct{font-size:50px}}
 
 /* ტელეფონი: HUD-ში წარწერების ნაცვლად იქონები, რომ ციფრი მთლიანად ჩანდეს */
 @media (max-width:600px){
