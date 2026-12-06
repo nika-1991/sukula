@@ -18,8 +18,17 @@ const DEFAULT_CFG = {
   minOrder: 30,
   maxDiscount: 30,
   odds: {},
-  maxRunsPerHour: 60
+  maxRunsPerHour: 60,
+  // ბოლო წამების დაცინვა: ავატარი (სახე) + ფრაზები; ერთი შემთხვევით ირჩევა
+  taunts: {
+    smirk: ['რა გეგონა, გაგვაკოტრებდი? ახლა ეკლების ჯერია!', 'ამდენი ფასდაკლება? ოცნებაც კი არ გაბედო!', 'კარგად აგროვებდი… ახლა ყველაფერს უკან დაგვიბრუნებ!'],
+    tired: ['მოიცა, ამომასუნთქე… ახლა ნახე, რას გიზამ!', 'უჰ, გამაწვალე! სამაგიეროდ, ეკლებს გამოგიგზავნი!', 'სული ამომხადე… მაგრამ ბოლო სიტყვა მაინც ჩემია!'],
+    angry: ['ეკლებო, ჩქარა! ეს რა ამბავია?!', 'ვინ მოგცა ამდენის აკრეფის უფლება?! ეკლებო, წინ!', 'გეყოფა! ახლა ეკლები გაგისწორდებიან!'],
+    devil: ['ეგრე იოლად ვერ გაგვძარცვავ! ეკლებო, წინ!', 'ფიქრობდი, ასე გაგრძელდებოდა? ჰაჰა, ნამდვილი თამაში ახლა იწყება!', 'ფასდაკლება გინდა? კი, ბატონო… ოღონდ ეკლებთან ერთად!']
+  },
+  faceV: {}
 };
+const FACE_KEYS = ['smirk', 'tired', 'angry', 'devil'];
 
 module.exports = function mountCatch(app, db, h) {
   const { player, cleanName, today, requireAdmin } = h;
@@ -47,6 +56,8 @@ module.exports = function mountCatch(app, db, h) {
     const c = JSON.parse(JSON.stringify(DEFAULT_CFG));
     Object.assign(c, saved);
     c.odds = Object.assign({}, DEFAULT_CFG.odds, saved.odds || {});
+    c.taunts = Object.assign({}, DEFAULT_CFG.taunts, saved.taunts || {});
+    c.faceV = Object.assign({}, saved.faceV || {});
     return c;
   }
   const saveCfg = c => db.prepare("INSERT INTO meta (key,value) VALUES ('catch_cfg', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(JSON.stringify(c));
@@ -59,12 +70,24 @@ module.exports = function mountCatch(app, db, h) {
 
   app.get('/catch', (req, res) => res.sendFile(path.join(__dirname, 'public', 'catch.html')));
 
+  // ავატარი: ადმინიდან ატვირთული ან ნაგულისხმევი ფაილი
+  const faceKey = k => 'catch_face_' + k;
+  app.get('/catch-face/:k', (req, res) => {
+    const k = req.params.k; if (!FACE_KEYS.includes(k)) return res.status(404).end();
+    const r = db.prepare('SELECT value FROM meta WHERE key = ?').get(faceKey(k));
+    const m = r && /^data:(image\/(?:png|jpeg|webp|gif));base64,(.+)$/.exec(r.value);
+    if (!m) return res.sendFile(path.join(__dirname, 'public', `taunt-${k}.png`));
+    res.setHeader('Content-Type', m[1]); res.setHeader('Cache-Control', 'public, max-age=31536000');
+    res.send(Buffer.from(m[2], 'base64'));
+  });
+
   app.get('/api/catch/home', (req, res) => {
     const c = cfg(), p = player(req, res), day = today();
     res.json({
       enabled: c.enabled, seconds: c.seconds, monthMin: c.monthMin, points: K.C.POINTS,
       couponHours: c.couponHours, minOrder: c.minOrder, maxDiscount: c.maxDiscount,
-      record: best(p.id), todayBest: dayBest(day), monthBest: monthBest(day), monthGift: c.monthGift, allBest: allBest(), name: p.name || ''
+      record: best(p.id), todayBest: dayBest(day), monthBest: monthBest(day), monthGift: c.monthGift, allBest: allBest(), name: p.name || '',
+      taunts: c.taunts, faceV: c.faceV
     });
   });
 
@@ -173,6 +196,23 @@ module.exports = function mountCatch(app, db, h) {
     c.maxDiscount = num(b.maxDiscount, c.maxDiscount, 0, 100000);
     saveCfg(c);
     res.json(c);
+  });
+  // დაცინვის ტექსტები და ავატარები
+  app.put('/api/admin/catch/taunts', requireAdmin, (req, res) => {
+    const b = (req.body || {}).taunts || {}, c = cfg();
+    for (const k of FACE_KEYS) if (Array.isArray(b[k]))
+      c.taunts[k] = b[k].map(x => String(x || '').replace(/\s+/g, ' ').trim().slice(0, 140)).filter(Boolean).slice(0, 12);
+    if (!FACE_KEYS.some(k => (c.taunts[k] || []).length)) return res.status(400).json({ error: 'მინიმუმ ერთი ფრაზა მაინც უნდა იყოს' });
+    saveCfg(c); res.json(c);
+  });
+  app.put('/api/admin/catch/face/:k', requireAdmin, (req, res) => {
+    const k = req.params.k; if (!FACE_KEYS.includes(k)) return res.status(404).json({ error: 'უცნობი ავატარი' });
+    const d = req.body && req.body.data, c = cfg();
+    if (d) {
+      if (typeof d !== 'string' || d.length > 1.5e6 || !/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(d)) return res.status(400).json({ error: 'სურათი არასწორია ან ძალიან დიდია' });
+      db.prepare("INSERT INTO meta (key,value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(faceKey(k), d);
+    } else db.prepare('DELETE FROM meta WHERE key = ?').run(faceKey(k));
+    c.faceV[k] = Date.now(); saveCfg(c); res.json(c);
   });
   app.get('/api/admin/catch/stats', requireAdmin, (req, res) => {
     const day = today(), q = (sql, ...a) => db.prepare(sql).get(...a);

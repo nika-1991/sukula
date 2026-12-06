@@ -581,7 +581,7 @@ async function loadGame() {
     for (const k in cfg.discounts) if (f['d.' + k]) f['d.' + k].value = cfg.discounts[k];
     f.couponHours.value = cfg.couponHours; f.minOrder.value = cfg.minOrder; f.maxDiscount.value = cfg.maxDiscount;
   } catch (e) { if (e.message !== 'auth') toast(e.message); }
-  loadGameResults(); loadGameCoupons(); loadCatch();
+  loadGameResults(); loadGameCoupons(); loadPipes();
 }
 $('gmSave').addEventListener('click', async () => {
   const f = $('gmForm'), v = n => f[n].value;
@@ -620,9 +620,41 @@ async function loadGameCoupons() {
 document.querySelector('.tab[data-tab="game"]').addEventListener('click', loadGame);
 
 /* ---------- თამაში „დაიჭირე ფასდაკლება!“ ---------- */
+let cfgC = null;
+const TN_KEYS = ['smirk', 'tired', 'angry', 'devil'];
+function loadTaunts(cfg) {
+  if (!cfg) return;
+  for (const k of TN_KEYS) {
+    $('tnImg-' + k).src = `/catch-face/${k}?v=${(cfg.faceV || {})[k] || 0}`;
+    $('tnTxt-' + k).value = ((cfg.taunts || {})[k] || []).join('\n');
+  }
+}
+$('tnSave').addEventListener('click', async () => {
+  const taunts = {}; for (const k of TN_KEYS) taunts[k] = $('tnTxt-' + k).value.split('\n').map(x => x.trim()).filter(Boolean);
+  try { cfgC = await api('/api/admin/catch/taunts', { method: 'PUT', body: JSON.stringify({ taunts }) }); loadTaunts(cfgC); toast('ფრაზები შენახულია'); }
+  catch (e) { toast(e.message); }
+});
+// სურათი ბრაუზერშივე მცირდება 320×320-მდე (კვადრატად ჩამოჭრით)
+function squareImage(file) {
+  return new Promise((ok, bad) => { const im = new Image(), u = URL.createObjectURL(file);
+    im.onload = () => { const s = Math.min(im.width, im.height), N = 320, c = document.createElement('canvas'); c.width = c.height = N;
+      c.getContext('2d').drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, N, N); URL.revokeObjectURL(u);
+      ok(c.toDataURL('image/webp', 0.9).startsWith('data:image/webp') ? c.toDataURL('image/webp', 0.9) : c.toDataURL('image/png')); };
+    im.onerror = () => bad(new Error('სურათი ვერ წაიკითხა')); im.src = u; });
+}
+document.querySelectorAll('[data-face]').forEach(inp => inp.addEventListener('change', async () => {
+  const f = inp.files[0]; inp.value = ''; if (!f) return;
+  try { const data = await squareImage(f); cfgC = await api('/api/admin/catch/face/' + inp.dataset.face, { method: 'PUT', body: JSON.stringify({ data }) }); loadTaunts(cfgC); toast('ავატარი განახლდა'); }
+  catch (e) { toast(e.message); }
+}));
+document.querySelectorAll('[data-facereset]').forEach(b => b.addEventListener('click', async () => {
+  try { cfgC = await api('/api/admin/catch/face/' + b.dataset.facereset, { method: 'PUT', body: JSON.stringify({ data: null }) }); loadTaunts(cfgC); toast('დაბრუნდა ნაგულისხმევი'); }
+  catch (e) { toast(e.message); }
+}));
+document.querySelector('.tab[data-tab="catch"]').addEventListener('click', loadCatch);
 async function loadCatch() {
   try {
-    const [cfg, st] = await Promise.all([api('/api/admin/catch/config'), api('/api/admin/catch/stats')]);
+    const [cfg, st] = await Promise.all([api('/api/admin/catch/config'), api('/api/admin/catch/stats')]); cfgC = cfg;
     $('cgStats').innerHTML = [
       ['თამაში დღეს', st.runsToday], ['მოთამაშე დღეს', st.playersToday], ['საშუალო დღეს', st.avgScore / 10 + '%'],
       ['საუკეთესო დღეს', st.bestToday / 10 + '%'], ['რეკორდი', st.bestAll / 10 + '%'], ['შემოწმებაზე', st.review], ['გაცემული კუპონი', st.coupons]
@@ -633,7 +665,7 @@ async function loadCatch() {
     f.couponHours.value = cfg.couponHours; f.minOrder.value = cfg.minOrder; f.maxDiscount.value = cfg.maxDiscount;
   } catch (e) { if (e.message !== 'auth') toast(e.message); }
   loadCatchResults();
-  loadPipes();
+  loadTaunts(cfgC);
 }
 $('cgSave').addEventListener('click', async () => {
   const f = $('cgForm'), v = n => f[n].value;

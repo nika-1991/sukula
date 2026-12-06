@@ -647,8 +647,10 @@
 
   /* ბოლო 10 წამი: თამაში ჩერდება, ეკრანი იბინდება, დამცინავი სმაილი + ფრაზა, მერე „ეკლების წვიმა“ */
   // ავატარები (დამცინავი, დაღლილი, გაბრაზებული, ეშმაკუნა) — წინასწარ ვტვირთავთ, რომ პაუზაზე მყისვე გამოჩნდეს
+  const FACE_KEYS = ['smirk', 'tired', 'angry', 'devil'];
   const FACES = {};
-  for (const k of ['smirk', 'tired', 'angry', 'devil']) { const im = new Image(); im.src = `taunt-${k}.png`; FACES[k] = im.src; }
+  function loadFaces(v) { for (const k of FACE_KEYS) { const im = new Image(); im.src = `/catch-face/${k}${v && v[k] ? '?v=' + v[k] : ''}`; FACES[k] = im.src; } }
+  loadFaces();
   const TAUNTS = [
     ['smirk', 'რა გეგონა, გაგვაკოტრებდი? ახლა ეკლების ჯერია!'],
     ['smirk', 'ამდენი ფასდაკლება? ოცნებაც კი არ გაბედო!'],
@@ -663,6 +665,11 @@
     ['devil', 'ფიქრობდი, ასე გაგრძელდებოდა? ჰაჰა, ნამდვილი თამაში ახლა იწყება!'],
     ['devil', 'ფასდაკლება გინდა? კი, ბატონო… ოღონდ ეკლებთან ერთად!']
   ];
+  // ადმინიდან შეცვლილი ფრაზები (home პასუხიდან)
+  function setTaunts(t, v) {
+    if (t && typeof t === 'object') { const L = []; for (const k of FACE_KEYS) for (const x of (t[k] || [])) if (x) L.push([k, String(x)]); if (L.length) TAUNTS.splice(0, TAUNTS.length, ...L); }
+    loadFaces(v);
+  }
   function taunt(now) {
     G.taunted = true; G.state = 'pause';
     const el = $('taunt'), i = Math.floor(Math.random() * TAUNTS.length);
@@ -932,6 +939,7 @@
     try {
       const d = await api('/api/catch/home');
       G.home = d; if (G.state === 'idle') G.seconds = d.seconds;
+      setTaunts(d.taunts, d.faceV);
       $('offMsg').hidden = d.enabled; $('startBtn').disabled = !d.enabled;
       if (G.state === 'idle') setTime(d.seconds, 1);
       // ინსტრუქცია აღარ არის — ბანერიდან მოსული თამაში მაშინვე იწყება
