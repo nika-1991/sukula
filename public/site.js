@@ -295,7 +295,7 @@
   }
   document.querySelectorAll('#howto li').forEach(li => li.addEventListener('click', () => { if (li.dataset.step === 'cart') { const a = $('addBtn'); if (a) { a.classList.remove('nudge'); void a.offsetWidth; a.classList.add('nudge'); a.focus(); } } else showTab(li.dataset.step); }));
   const dlf = $('dlFree'); if (dlf) dlf.textContent = SITE.freeFrom;
-  const hg = $('howtoGame'); if (hg) { const go = () => showTab('game'); hg.addEventListener('click', go); hg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); }
+  const hg = $('howtoGame'); if (hg) { const go = () => window.goGame ? window.goGame('slot') : showTab('game'); hg.addEventListener('click', go); hg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); }
   const _rp = renderPreview;
   renderPreview = function (a) { _rp(a); syncSide(); };
   syncSide();
