@@ -3000,27 +3000,33 @@ button.of-card{cursor:pointer}
   .qf.open .qf-x{opacity:1;transform:none}
   .qf-scrim{position:fixed;inset:0;z-index:60;background:rgba(6,20,14,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s}
   .qf.open .qf-scrim{opacity:1;pointer-events:auto}
-  .qf-menu{position:fixed;z-index:61;right:14px;bottom:92px;display:flex;flex-direction:column;align-items:flex-end;gap:12px;pointer-events:none}
+  /* რკალზე გაშლილი ხატულები */
+  .qf-menu{position:fixed;z-index:61;right:0;bottom:0;width:0;height:0;pointer-events:none}
   .qf.open .qf-menu{pointer-events:auto}
-  .qf-item{display:flex;flex-direction:column;align-items:flex-end;gap:8px;opacity:0;transform:translateY(14px) scale(.96);transition:opacity .25s,transform .3s cubic-bezier(.3,1.4,.5,1)}
+  .qf-item{position:fixed;right:calc(var(--r) - 27px);bottom:calc(var(--b) - 27px);opacity:0;transform:translate(var(--r),var(--b)) scale(.2);transition:opacity .2s,transform .35s cubic-bezier(.3,1.5,.5,1)}
   .qf.open .qf-item{opacity:1;transform:none}
-  .qf.open .qf-item:nth-child(3){transition-delay:.02s}.qf.open .qf-item:nth-child(2){transition-delay:.07s}.qf.open .qf-item:nth-child(1){transition-delay:.12s}
-  .qf-row{display:flex;align-items:center;gap:12px;padding:0;border:0;background:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .qf-lb{padding:9px 14px;border-radius:12px;background:#fff;color:#16382A;font-size:14.5px;font-weight:700;white-space:nowrap;box-shadow:0 8px 18px -10px rgba(0,0,0,.6)}
-  .qf-ic{display:grid;place-items:center;width:50px;height:50px;border-radius:16px;background:linear-gradient(160deg,#3A9166,#1D5A3D);color:#fff;box-shadow:0 10px 20px -10px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.2)}
-  .qf-ic svg{width:24px;height:24px}
+  .qf.open .qf-item:nth-child(2){transition-delay:.04s}.qf.open .qf-item:nth-child(3){transition-delay:.08s}
+  .qf-row{display:block;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .qf-ic{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:linear-gradient(160deg,#3A9166,#1D5A3D);color:#fff;font-style:normal;
+    box-shadow:0 10px 22px -8px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.22),0 0 0 2px rgba(255,255,255,.14)}
+  .qf-ic svg{width:25px;height:25px}
   [data-qf="feedback"] .qf-ic svg{color:#FFE27A}
   .qf-item.on .qf-ic{background:linear-gradient(160deg,#FFD24A,#F2A100);color:#16382A}
-  .qf-sub{display:none;margin-right:62px;border-radius:14px;background:#123A2C;color:#fff;box-shadow:0 12px 24px -12px rgba(0,0,0,.7);animation:qfIn .25s ease}
-  .qf-item.on .qf-sub{display:flex}
-  @keyframes qfIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-  .qf-txt{flex-direction:column;gap:2px;padding:10px 14px;font-size:13px;color:rgba(255,255,255,.85)}
-  .qf-txt b{font-size:14.5px;color:#fff}
-  .qf-txt em{font-style:normal;color:#FFD24A;font-weight:800}
-  .qf-vm{gap:4px;padding:10px 8px}
-  .qf-vm .vm{display:flex;flex-direction:column;align-items:center;gap:5px;width:60px;color:#fff;text-decoration:none;font-size:11px;font-weight:600}
-  .qf-vm .vm-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;font-style:normal}
-  .qf-vm .vm-ic svg{width:21px;height:21px;color:#fff}
+  .qf-item.on [data-qf] .qf-ic svg,.qf-item.on .qf-ic svg{color:#16382A}
+  .qf-sub{display:none}
+  .qf-item.on .qf-sub{display:block}
+  /* მიწოდება — ბარათი ხატულის ზემოთ */
+  .qf-txt{position:fixed;right:12px;bottom:156px;width:max-content;max-width:calc(100vw - 24px);padding:12px 16px;border-radius:16px;background:#fff;color:#2C3B33;font-size:13.5px;line-height:1.35;
+    box-shadow:0 14px 30px -12px rgba(0,0,0,.7);animation:qfIn .25s ease}
+  .qf-txt b{display:block;font-size:15px;color:#16382A;margin-bottom:2px}
+  .qf-txt em{font-style:normal;color:#C2185B;font-weight:800}
+  @keyframes qfIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  /* კონტაქტი — სოც. ქსელები გარე რკალზე */
+  .qf-vm .vm{position:fixed;right:calc(var(--r) - 24px);bottom:calc(var(--b) - 24px);width:48px;height:48px;font-size:0;animation:qfPop .3s cubic-bezier(.3,1.5,.5,1) both}
+  .qf-vm .vm:nth-child(2){animation-delay:.04s}.qf-vm .vm:nth-child(3){animation-delay:.08s}.qf-vm .vm:nth-child(4){animation-delay:.12s}
+  .qf-vm .vm-ic{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;font-style:normal;box-shadow:0 10px 20px -8px rgba(0,0,0,.75),0 0 0 2px rgba(255,255,255,.16)}
+  .qf-vm .vm-ic svg{width:23px;height:23px;color:#fff}
+  @keyframes qfPop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
 }
 @media (max-width:599px){
   .picker{-webkit-mask:radial-gradient(circle at calc(100% + 10px) calc(100% + 10px),transparent 84px,#000 85px);mask:radial-gradient(circle at calc(100% + 10px) calc(100% + 10px),transparent 84px,#000 85px)}
