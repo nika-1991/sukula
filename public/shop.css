@@ -3261,3 +3261,10 @@ button.of-card{cursor:pointer}
   .ss-luck .ss-hd .d{position:relative;width:52%;height:52%;margin-top:-12%;color:#fff}
 }
 @media (max-width:1023px){.qf-vm .vm{display:block!important;padding:0!important}.qf-vm .vm-ic{width:48px!important;height:48px!important;min-height:48px;flex:none!important;aspect-ratio:1}}
+/* ნაბიჯები ოდნავ ახლოს; „ან 👇“ და იღბალი ოდნავ დაბლა */
+@media (max-width:1023px){
+  .side-steps .ss-box{padding-bottom:5px!important}
+  .side-steps .ss-box ol{gap:clamp(3px,1.2vw,7px)!important}
+  .side-steps .ss-or{margin-top:auto!important;padding-top:clamp(9px,2.8vw,14px)!important}
+  .side-steps .ss-or+.ss-luck{margin-top:4px!important}
+}
