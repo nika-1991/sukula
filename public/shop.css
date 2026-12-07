@@ -3268,3 +3268,8 @@ button.of-card{cursor:pointer}
   .side-steps .ss-or{margin-top:auto!important;padding-top:clamp(9px,2.8vw,14px)!important}
   .side-steps .ss-or+.ss-luck{margin-top:4px!important}
 }
+/* პრევიუ — გვერდითი სვეტის (ნაბიჯები + ბანერი) სიმაღლის ტოლი */
+@media (max-width:1023px){
+  .spec-body>.viewer{align-self:stretch!important;height:auto!important;min-height:0}
+  .side-steps{align-self:stretch!important}
+}
