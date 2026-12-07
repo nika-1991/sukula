@@ -252,7 +252,7 @@ function cheer(name) {
   const el = $('cheer');
   el.innerHTML = `<b>${esc(name)}</b><span>${esc(list[i])}</span>`;
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
-  clearTimeout(cheerT); cheerT = setTimeout(() => el.classList.remove('show'), 2600);
+  clearTimeout(cheerT); cheerT = setTimeout(() => el.classList.remove('show'), 4600);
 }
 
 // ერთი ასლის სიმაღლე (პიქსელებში)
