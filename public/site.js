@@ -9,24 +9,26 @@
   const waLink = () => { const d = digits(SITE.whatsapp || SITE.phone).replace(/^\+/, ''); return d ? 'https://wa.me/' + (d.length === 9 ? '995' + d : d) : ''; };
   const msLink = () => { const m = String(SITE.messenger || '').trim(); return !m ? '' : /^https?:/.test(m) ? m : 'https://m.me/' + m.replace(/^@/, ''); };
 
-  // ტელეფონზე ღილაკები პრევიუს მარჯვნივ (სპეციმენის შიგნით), დესკტოპზე — თავის ადგილას
-  { const vb = $('vbar'), home = vb && vb.parentNode, nxt = vb && vb.nextSibling, spec = document.querySelector('.specimen');
-    const place = () => { if (!vb || !spec) return; const m = innerWidth < 1024; if (m && vb.parentNode !== spec) spec.appendChild(vb); else if (!m && vb.parentNode !== home) home.insertBefore(vb, nxt);
-      // პრევიუს ქვედა კიდეზე გასწორება (მეტრიკები ზემოთაა)
-      const vw = $('viewer'), ro = spec.querySelector('.readout');
-      vb.classList.remove('tight'); spec.classList.remove('compact', 'vb-low'); vb.style.top = '';
-      if (!m || !vw) return;
-      const bottom = vw.offsetTop + vw.offsetHeight;
-      const roB = () => ro ? ro.getBoundingClientRect().bottom - spec.getBoundingClientRect().top : 0;
-      // ჯერ ვაპატარავებთ ღილაკებს, მერე მეტრიკებს — სანამ ორივე არ დაეტევა
-      if (roB() + 6 + vb.offsetHeight > bottom) vb.classList.add('tight');
-      if (roB() + 6 + vb.offsetHeight > bottom) spec.classList.add('compact');
-      const top = Math.max(roB() + 6, bottom - vb.offsetHeight); vb.style.top = top + 'px';
-      // ძალიან პატარა ეკრანზე ღილაკები ფასის ზოლამდე ჩადის — კალათის ღილაკი მარცხნივ იწევა
-      if (top + vb.offsetHeight > bottom + 2) spec.classList.add('vb-low'); };
-    place(); addEventListener('resize', place); addEventListener('load', place); }
+  // ტელეფონი: ქვედა მარჯვენა კუთხის ღილაკი — მიწოდება / კონტაქტი / უკუკავშირი
+  { const qf = $('qf');
+    if (qf) {
+      const setOpen = o => { qf.classList.toggle('open', o); $('qfBtn').setAttribute('aria-expanded', o); if (!o) qf.querySelectorAll('.qf-item.on').forEach(x => x.classList.remove('on')); };
+      $('qfBtn').addEventListener('click', () => setOpen(!qf.classList.contains('open')));
+      qf.addEventListener('click', e => {
+        if (e.target.closest('[data-qf-close]')) return setOpen(false);
+        const vm = e.target.closest('[data-vm]');
+        if (vm) { const k = vm.dataset.vm; if (k === 'chat') { e.preventDefault(); setOpen(false); $('chatFab').click(); }
+          else if (vm.getAttribute('href') === '#') { e.preventDefault(); setOpen(false); const x = document.querySelector('.edge [data-info="contact"]'); if (x) x.click(); }
+          return; }
+        const row = e.target.closest('.qf-row'); if (!row) return;
+        const it = row.parentNode, k = it.dataset.qf;
+        if (k === 'feedback') { setOpen(false); const x = document.querySelector('.edge [data-info="feedback"]'); if (x) x.click(); return; }
+        const on = !it.classList.contains('on'); qf.querySelectorAll('.qf-item.on').forEach(x => x.classList.remove('on')); it.classList.toggle('on', on);
+      });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+    } }
   function syncVm() {
-    const tel = digits(SITE.phone), set = (k, h) => { const a = document.querySelector(`[data-vm="${k}"]`); if (a) { a.href = h || '#'; } };
+    const tel = digits(SITE.phone), set = (k, h) => document.querySelectorAll(`[data-vm="${k}"]`).forEach(a => { a.href = h || '#'; });
     set('tel', tel ? 'tel:' + tel : ''); set('wa', waLink()); set('ms', msLink());
   }
 
