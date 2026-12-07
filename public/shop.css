@@ -3203,3 +3203,10 @@ button.of-card{cursor:pointer}
   .viewer.has-ro .cheer{bottom:6px!important;z-index:4!important}
 }
 @media (max-width:599px){.viewer.has-ro .cheer{bottom:5px!important}}
+/* „ან 👇“ მარცხნივ; იღბალი — დიდი იისფერი გული */
+@media (max-width:1023px){
+  .side-steps .ss-or{justify-content:flex-start!important;text-align:left!important}
+  .side-steps .ss-luck{display:flex!important;align-items:center;gap:4px;font-size:clamp(10.5px,2.9vw,12px)!important}
+  .side-steps .ss-luck svg{flex:none;width:clamp(16px,4.6vw,20px);height:clamp(16px,4.6vw,20px);color:#5B2EA6;filter:drop-shadow(0 2px 3px rgba(91,46,166,.35))}
+  .side-steps .ss-luck b{color:#5B2EA6!important;font-weight:800}
+}
