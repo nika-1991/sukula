@@ -3178,3 +3178,4 @@ button.of-card{cursor:pointer}
   .side-steps .ss-h{display:block!important;margin:0 0 6px!important;font-size:clamp(10px,2.75vw,11.5px)!important;font-weight:800;color:#3A1F2B!important;white-space:nowrap;line-height:1.2}
 }
 @media (max-width:1023px){.side-steps .ss-box ol{justify-content:flex-start!important}}
+@media (max-width:1023px){.side-steps .ss-h{display:flex!important;align-items:center;gap:3px}.side-steps .ss-h svg{flex:none;width:clamp(12px,3.4vw,14px);height:clamp(12px,3.4vw,14px);color:#C9406B}}
