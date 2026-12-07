@@ -3273,3 +3273,11 @@ button.of-card{cursor:pointer}
   .spec-body>.viewer{align-self:stretch!important;height:auto!important;min-height:0}
   .side-steps{align-self:stretch!important}
 }
+/* კუთხის ღილაკი — მუქი ყვითელი, თეთრი იქონები */
+@media (max-width:1023px){
+  .qf-btn{background:radial-gradient(circle at 100% 100%,#A9770A 0,#C9930F 55%,#DDAA22 100%)!important;
+    box-shadow:-8px -8px 26px -12px rgba(0,0,0,.6),inset 1.5px 1.5px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,228,140,.35)!important}
+  .qf-btn::before{border-color:rgba(232,186,60,.7)!important}
+  .qf-icons svg,.qf-icons .q3{color:#fff!important;filter:drop-shadow(0 1px 2px rgba(90,60,0,.45))!important}
+  .qf-x{color:#fff}
+}
