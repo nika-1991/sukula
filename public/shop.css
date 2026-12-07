@@ -3189,3 +3189,12 @@ button.of-card{cursor:pointer}
   .ss-catch .sc-t b{color:#FFF3B0!important}
   .ss-catch .sc-go{background:#fff!important;color:#E2557F!important}
 }
+/* „ან 👇“ შუაში, იღბალი ძირში; მწვანე ბანერი ღია კონტურით */
+@media (max-width:1023px){
+  .side-steps .ss-or{margin-top:auto!important;padding-top:6px;text-align:center;display:flex;align-items:center;justify-content:center;gap:3px}
+  .side-steps .ss-or span{font-size:.95em}
+  .side-steps .ss-or+.ss-luck{margin-top:2px!important}
+  .ss-catch{background:linear-gradient(120deg,#1F4D33,#2F7D57)!important;border:1.5px solid #9BE0B4!important;box-shadow:0 0 0 3px rgba(155,224,180,.18),0 8px 16px -8px rgba(0,0,0,.6)!important}
+  .ss-catch .sc-t b{color:#FFC5D3!important}
+  .ss-catch .sc-go{background:#FFD23F!important;color:#1F4D33!important}
+}
