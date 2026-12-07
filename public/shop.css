@@ -3168,3 +3168,9 @@ button.of-card{cursor:pointer}
   .side-steps li::before,.side-steps li+li::before{content:counter(ss) ".";display:inline-block!important;flex:none!important;flex-basis:auto!important;width:auto!important;height:auto!important;background:none!important;margin:0 3px 0 0!important;font-size:.85em;font-weight:700;color:#C9406B}
   .side-steps li i{margin-right:3px!important}
 }
+/* სადა, ხელით ნახატი იქონები */
+@media (max-width:1023px){
+  .side-steps li i{display:inline-grid;place-items:center;color:#3F6B52}
+  .side-steps li i svg{width:clamp(13px,3.6vw,16px);height:clamp(13px,3.6vw,16px)}
+}
+@media (max-width:1023px){.side-steps li i{width:auto!important}.side-steps li i svg{width:clamp(15px,4.3vw,19px);height:clamp(15px,4.3vw,19px);stroke-width:1.7}}
