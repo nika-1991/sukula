@@ -3198,3 +3198,8 @@ button.of-card{cursor:pointer}
   .ss-catch .sc-t b{color:#FFC5D3!important}
   .ss-catch .sc-go{background:#FFD23F!important;color:#1F4D33!important}
 }
+/* იისფერი შეტყობინება პრევიუს ძირში — მახასიათებლებს ფარავს, სანამ გაქრება */
+@media (max-width:1023px){
+  .viewer.has-ro .cheer{bottom:6px!important;z-index:4!important}
+}
+@media (max-width:599px){.viewer.has-ro .cheer{bottom:5px!important}}

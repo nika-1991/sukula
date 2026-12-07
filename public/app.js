@@ -30,7 +30,7 @@ const T = {
     keepOn: 'გააგრძელე', noProducts: 'პროდუქტები არ არის. დაამატე ადმინ-პანელში.',
     loadFail: 'პროდუქტები ვერ ჩაიტვირთა',
     delivery: '↳ <b>უფასო მიწოდება</b>&nbsp;₾80-დან', contact: 'კონტაქტი',
-    plantS: 'ყვავილები', potS: 'ქოთანი', pkgS: 'შეფუთვა', extraS: 'დამატებები', navCat: 'კატალოგი', spin: 'შემთხვევით', game: 'იღბალი', gameSlot: '🎰 იღბლის სლოტი', gameQuiz: '🌸 რომელი ყვავილია შესაფერისი?', gameQuizShort: 'რომელი ყვავილია შესაფერისი?', gameSoon: 'მალე', gameMemory: 'იპოვე წყვილები', gameCatch: 'დაიჭირე ფასდაკლება', gamePipes: 'გადაარჩინე ყვავილი', livePrev: 'ცოცხალი პრევიუ', soldOut: 'მარაგში არაა', navAbout: 'ჩვენ შესახებ', navHome: 'მთავარი', navContact: 'კონტაქტი', navDisc: 'აქციები', navOffers: 'შეთავაზებები', feedback: 'უკუკავშირი',
+    plantS: 'ყვავილები', potS: 'ქოთანი', pkgS: 'შეფუთვა', extraS: 'დამატებები', navCat: 'კატალოგი', spin: 'იღბალი', game: 'იღბალი', gameSlot: '🎰 იღბლის სლოტი', gameQuiz: '🌸 რომელი ყვავილია შესაფერისი?', gameQuizShort: 'რომელი ყვავილია შესაფერისი?', gameSoon: 'მალე', gameMemory: 'იპოვე წყვილები', gameCatch: 'დაიჭირე ფასდაკლება', gamePipes: 'გადაარჩინე ყვავილი', livePrev: 'ცოცხალი პრევიუ', soldOut: 'მარაგში არაა', navAbout: 'ჩვენ შესახებ', navHome: 'მთავარი', navContact: 'კონტაქტი', navDisc: 'აქციები', navOffers: 'შეთავაზებები', feedback: 'უკუკავშირი',
     sumLabel: 'სულ', mH_lbl: 'სიმაღლე', mL_lbl: 'განათება', mW_lbl: 'მორწყვა', livePrev: 'ცოცხალი პრევიუ'
   },
   en: {
