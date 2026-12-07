@@ -3066,3 +3066,31 @@ button.of-card{cursor:pointer}
   .viewer .metric .v{font-size:9.5px!important;max-width:100%}
   .viewer.has-ro .cheer{bottom:46px!important}
 }
+/* ტელეფონი: პატარა პრევიუ, ფართო „როგორ შევქმნათ?“ — თითო ნაბიჯი ერთ ხაზზე */
+@media (max-width:1023px){
+  .spec-body{grid-template-columns:minmax(0,1fr) clamp(128px,39vw,170px)!important}
+  .side-steps{gap:6px;padding:9px 8px}
+  .side-steps h5{font-size:clamp(10px,2.9vw,12px);white-space:nowrap;gap:3px}
+  .side-steps h5 svg{width:13px;height:13px}
+  .side-steps ol{gap:clamp(4px,1.3vw,6px)}
+  .side-steps li{font-size:clamp(9.5px,2.75vw,11.5px);white-space:nowrap;gap:5px}
+  .side-steps li span{overflow:hidden;text-overflow:ellipsis}
+  .side-steps li b{width:15px;height:15px;font-size:9px;box-shadow:0 0 0 1.5px #F2B9C6}
+  .side-steps .ss-luck{display:block;padding:4px 6px;font-size:clamp(9.5px,2.75vw,11px);white-space:nowrap}
+  .welcome .w-emoji{font-size:clamp(26px,8vw,40px)!important}
+  .welcome .w-h{font-size:clamp(13px,3.8vw,17px)!important}
+  .welcome .w-sub{font-size:clamp(9.5px,2.7vw,11.5px)!important}
+  .welcome{padding:8px 10px!important}
+}
+@media (max-width:340px){.side-steps{padding:8px 6px}.side-steps li{font-size:9px;gap:4px}.side-steps li b{width:14px;height:14px;font-size:8.5px}}
+@media (max-width:599px){
+  .viewer .readout{padding:3px 4px!important;left:5px;right:5px;bottom:5px}
+  .viewer .metric{flex-direction:column!important;gap:1px!important}
+  .viewer .metric .ico{width:18px!important;height:18px!important;border-radius:6px!important}
+  .viewer .metric .ico svg{width:11px!important;height:11px!important}
+  .viewer .metric .v{font-size:clamp(9px,2.6vw,10.5px)!important;max-width:100%}
+  .viewer .cheer{padding:4px 8px!important;border-radius:9px!important;left:5px!important;right:5px!important}
+  .viewer .cheer b{font-size:clamp(10px,2.9vw,12px)!important}
+  .viewer .cheer span{font-size:clamp(9px,2.6vw,11px)!important}
+  .viewer.has-ro .cheer{bottom:44px!important}
+}
