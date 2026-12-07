@@ -2843,8 +2843,6 @@ button.of-card{cursor:pointer}
   header .sound-btn,header .lang-btn{background:rgba(255,255,255,.12)!important;color:#E8F5EC!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:none!important}
   header .lang-btn{margin-right:14px!important}
   /* საწყისი ინსტრუქცია პრევიუში */
-  .welcome .w-emoji,.welcome .w-h,.welcome .w-sub{display:none}
-  .w-steps{display:flex!important}
   .tabs [data-tab="extra"]{display:none!important}
   .tabs .tab-game{order:-1}
   .tabs [data-tab="plant"]{order:0}
@@ -3030,4 +3028,41 @@ button.of-card{cursor:pointer}
 }
 @media (max-width:599px){
   .picker{-webkit-mask:radial-gradient(circle at calc(100% + 10px) calc(100% + 10px),transparent 84px,#000 85px);mask:radial-gradient(circle at calc(100% + 10px) calc(100% + 10px),transparent 84px,#000 85px)}
+}
+
+/* ── ტელეფონი: მისასალმებელი ტექსტები პრევიუში, „როგორ შევქმნათ?“ მარჯვნივ, მახასიათებლები პრევიუს ძირში ── */
+.side-steps{display:none}
+@media (max-width:1023px){
+  .welcome .w-steps{display:none!important}
+  .side-steps{grid-area:s;display:flex;flex-direction:column;gap:7px;align-self:stretch;justify-content:center;min-width:0;padding:10px 8px;border-radius:14px;background:linear-gradient(180deg,#FDF2F4,#FBE7EB);border:1px solid #F7DDE2}
+  .side-steps h5{margin:0;display:flex;align-items:center;gap:4px;font-size:clamp(11px,3.2vw,13px);font-weight:800;color:#1F2A22;line-height:1.2}
+  .side-steps h5 svg{flex:none;width:16px;height:16px;color:#C9406B}
+  .side-steps ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:clamp(4px,1.4vw,7px)}
+  .side-steps li{display:flex;align-items:center;gap:6px;font-size:clamp(10.5px,3vw,12px);line-height:1.2;color:#4D4A43;cursor:pointer;min-width:0}
+  .side-steps li b{flex:none;width:clamp(18px,5vw,22px);height:clamp(18px,5vw,22px);border-radius:50%;display:grid;place-items:center;font-size:11px;background:#fff;color:#C9406B;box-shadow:0 0 0 2px #F2B9C6}
+  .side-steps .ss-luck{margin-top:2px;padding:5px 6px;border:0;border-radius:10px;background:rgba(255,255,255,.75);color:#B0285A;font:700 clamp(10px,2.9vw,11.5px)/1.2 inherit;font-family:inherit;cursor:pointer;text-align:center}
+  /* მახასიათებლები პრევიუს ძირში */
+  .viewer .readout{position:absolute!important;left:6px;right:6px;bottom:6px;z-index:2;display:none!important;flex-direction:row!important;justify-content:space-around;align-items:center;gap:4px!important;margin:0!important;padding:4px 6px!important;border:0!important;border-radius:12px;background:rgba(255,255,255,.88);box-shadow:0 4px 12px -6px rgba(40,30,60,.35);grid-area:auto}
+  .viewer.has-ro .readout{display:flex!important}
+  .viewer .metric{display:flex!important;align-items:center;gap:4px!important;padding:0!important;min-width:0}
+  .viewer .metric .k{display:none!important}
+  .viewer .metric .ico{width:22px!important;height:22px!important;border-radius:7px!important}
+  .viewer .metric .ico svg{width:13px!important;height:13px!important}
+  .viewer .metric .v{font-size:clamp(10px,2.9vw,12px)!important;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1F2A22!important}
+  .viewer.has-ro .cheer{bottom:42px!important}
+}
+@media (max-width:1023px){
+  .viewer .metric .ico{opacity:1!important;filter:none!important}
+  .viewer .metric .ico-h{background:#EFE8FA!important;color:#5E3B9E!important}
+  .viewer .metric .ico-l{background:#FFF1CC!important;color:#C98A0B!important}
+  .viewer .metric .ico-w{background:#E0EEFB!important;color:#2F78C4!important}
+}
+@media (max-width:370px){
+  .side-steps .ss-luck{display:none}
+  .viewer .readout{padding:3px 4px!important}
+  .viewer .metric{flex-direction:column!important;gap:1px!important}
+  .viewer .metric .ico{width:18px!important;height:18px!important;border-radius:6px!important}
+  .viewer .metric .ico svg{width:11px!important;height:11px!important}
+  .viewer .metric .v{font-size:9.5px!important;max-width:100%}
+  .viewer.has-ro .cheer{bottom:46px!important}
 }
