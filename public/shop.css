@@ -3094,3 +3094,14 @@ button.of-card{cursor:pointer}
   .viewer .cheer span{font-size:clamp(9px,2.6vw,11px)!important}
   .viewer.has-ro .cheer{bottom:44px!important}
 }
+/* „როგორ შევქმნათ?“: ნუმერაციის ნაცვლად პატარა ისრები, ზემოთ აწეული */
+@media (max-width:1023px){
+  .side-steps{justify-content:flex-start!important;padding-top:10px!important}
+  .side-steps li b{display:none!important}
+  .side-steps ol{gap:0!important;margin-top:2px}
+  .side-steps li{flex-direction:column;align-items:flex-start;gap:0!important;padding-left:2px}
+  .side-steps li span{max-width:100%}
+  .side-steps li+li::before{content:"";display:block;width:8px;height:8px;margin:2px 0 2px 3px;
+    background:no-repeat center/8px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23D9708C' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 1v7M2 5.5L5 8.5 8 5.5'/%3E%3C/svg%3E")}
+  .side-steps .ss-luck{margin-top:auto!important}
+}
