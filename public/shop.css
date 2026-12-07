@@ -3174,3 +3174,7 @@ button.of-card{cursor:pointer}
   .side-steps li i svg{width:clamp(13px,3.6vw,16px);height:clamp(13px,3.6vw,16px)}
 }
 @media (max-width:1023px){.side-steps li i{width:auto!important}.side-steps li i svg{width:clamp(15px,4.3vw,19px);height:clamp(15px,4.3vw,19px);stroke-width:1.7}}
+@media (max-width:1023px){
+  .side-steps .ss-h{display:block!important;margin:0 0 6px!important;font-size:clamp(10px,2.75vw,11.5px)!important;font-weight:800;color:#3A1F2B!important;white-space:nowrap;line-height:1.2}
+}
+@media (max-width:1023px){.side-steps .ss-box ol{justify-content:flex-start!important}}
