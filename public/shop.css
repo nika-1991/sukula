@@ -3105,3 +3105,20 @@ button.of-card{cursor:pointer}
     background:no-repeat center/8px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23D9708C' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 1v7M2 5.5L5 8.5 8 5.5'/%3E%3C/svg%3E")}
   .side-steps .ss-luck{margin-top:auto!important}
 }
+/* „ან სცადე იღბალი“ + „დაიჭირე ფასდაკლება“ მინი-რეკლამა */
+@media (max-width:1023px){
+  .side-steps .ss-luck{margin-top:auto!important;padding:2px 0!important;background:none!important;text-align:left!important;color:#8A6B74!important;font-weight:600!important;font-size:clamp(9.5px,2.7vw,11px)!important}
+  .side-steps .ss-luck b{color:#C9406B;font-weight:800}
+  .ss-catch{display:flex;align-items:center;gap:5px;padding:6px 7px;border-radius:10px;text-decoration:none;color:#fff;
+    background:linear-gradient(120deg,#1F4D33,#2F7D57);box-shadow:0 6px 12px -8px rgba(20,60,40,.8);position:relative;overflow:hidden}
+  .ss-catch::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-100%);animation:scShine 3.2s ease-in-out infinite}
+  @keyframes scShine{60%,100%{transform:translateX(100%)}}
+  .ss-catch .sc-fl{font-size:14px;line-height:1;animation:scFall 1.6s ease-in-out infinite alternate}
+  @keyframes scFall{from{transform:translateY(-2px) rotate(-12deg)}to{transform:translateY(2px) rotate(12deg)}}
+  .ss-catch .sc-t{flex:1;min-width:0;font-size:clamp(9px,2.6vw,10.5px);line-height:1.15;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ss-catch .sc-t b{color:#FFC5D3;font-weight:800}
+  .ss-catch .sc-go{flex:none;width:16px;height:16px;border-radius:50%;background:#FFD23F;color:#1F4D33;display:grid;place-items:center;font-size:7px;padding-left:1px}
+}
+@media (max-width:1023px) and (prefers-reduced-motion:reduce){.ss-catch::after,.ss-catch .sc-fl{animation:none}}
+@media (max-width:370px){.side-steps .ss-luck{display:block!important}}
+@media (max-width:1023px){.ss-catch .sc-t{white-space:normal;overflow:visible}.ss-catch .sc-t b{display:block}.ss-catch{padding:5px 7px}}
