@@ -3161,3 +3161,10 @@ button.of-card{cursor:pointer}
   .side-steps .ss-or{margin-top:6px!important;padding-top:0!important;line-height:1.1}
   .side-steps .ss-or+.ss-luck{margin-top:1px!important}
 }
+/* ისრების ნაცვლად პატარა „1.“ რიცხვები */
+@media (max-width:1023px){
+  .side-steps .ss-box ol{counter-reset:ss;gap:clamp(5px,1.8vw,9px)!important}
+  .side-steps li{counter-increment:ss;flex-wrap:nowrap!important}
+  .side-steps li::before,.side-steps li+li::before{content:counter(ss) ".";display:inline-block!important;flex:none!important;flex-basis:auto!important;width:auto!important;height:auto!important;background:none!important;margin:0 3px 0 0!important;font-size:.85em;font-weight:700;color:#C9406B}
+  .side-steps li i{margin-right:3px!important}
+}
