@@ -13,7 +13,17 @@
   { const vb = $('vbar'), home = vb && vb.parentNode, nxt = vb && vb.nextSibling, spec = document.querySelector('.specimen');
     const place = () => { if (!vb || !spec) return; const m = innerWidth < 1024; if (m && vb.parentNode !== spec) spec.appendChild(vb); else if (!m && vb.parentNode !== home) home.insertBefore(vb, nxt);
       // პრევიუს ქვედა კიდეზე გასწორება (მეტრიკები ზემოთაა)
-      const vw = $('viewer'); vb.style.top = m && vw ? Math.max(0, vw.offsetTop + vw.offsetHeight - vb.offsetHeight) + 'px' : ''; };
+      const vw = $('viewer'), ro = spec.querySelector('.readout');
+      vb.classList.remove('tight'); spec.classList.remove('compact', 'vb-low'); vb.style.top = '';
+      if (!m || !vw) return;
+      const bottom = vw.offsetTop + vw.offsetHeight;
+      const roB = () => ro ? ro.getBoundingClientRect().bottom - spec.getBoundingClientRect().top : 0;
+      // ჯერ ვაპატარავებთ ღილაკებს, მერე მეტრიკებს — სანამ ორივე არ დაეტევა
+      if (roB() + 6 + vb.offsetHeight > bottom) vb.classList.add('tight');
+      if (roB() + 6 + vb.offsetHeight > bottom) spec.classList.add('compact');
+      const top = Math.max(roB() + 6, bottom - vb.offsetHeight); vb.style.top = top + 'px';
+      // ძალიან პატარა ეკრანზე ღილაკები ფასის ზოლამდე ჩადის — კალათის ღილაკი მარცხნივ იწევა
+      if (top + vb.offsetHeight > bottom + 2) spec.classList.add('vb-low'); };
     place(); addEventListener('resize', place); addEventListener('load', place); }
   function syncVm() {
     const tel = digits(SITE.phone), set = (k, h) => { const a = document.querySelector(`[data-vm="${k}"]`); if (a) { a.href = h || '#'; } };
