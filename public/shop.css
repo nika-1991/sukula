@@ -3140,3 +3140,24 @@ button.of-card{cursor:pointer}
   .side-steps .ss-or+.ss-luck{margin-top:-3px!important}
 }
 @media (min-width:371px) and (max-width:1023px){.side-steps li+li::before{margin:3px 0!important;height:9px!important;background-size:8px 8px!important}}
+/* ვიწრო მარჯვენა სვეტი: ვარდისფერი ჩარჩო (ნაბიჯები + იღბალი), ქვემოთ ცალკე ბანერი */
+@media (max-width:1023px){
+  .spec-body{grid-template-columns:minmax(0,1fr) max-content!important;column-gap:10px!important}
+  .side-steps{background:none!important;border:0!important;padding:0!important;gap:7px!important;justify-content:space-between!important;align-self:stretch}
+  .side-steps .ss-box{flex:1;display:flex;flex-direction:column;padding:9px 9px 7px;border-radius:12px;background:linear-gradient(180deg,#FDF2F4,#FBE7EB);border:1px solid #F7DDE2}
+  .side-steps li{font-size:clamp(10px,2.75vw,11.5px)!important;white-space:nowrap}
+  .side-steps li i{font-size:clamp(11px,3vw,13px)!important;width:clamp(13px,3.6vw,16px)!important;margin-right:4px!important}
+  .side-steps li+li::before{margin:2px 0!important;height:7px!important;background-size:7px 7px!important;background-position:clamp(3px,1vw,5px) center!important}
+  .side-steps .ss-or{margin-top:auto!important;padding-top:6px;font-size:9px}
+  .side-steps .ss-luck{font-size:clamp(9.5px,2.6vw,10.5px)!important;white-space:nowrap}
+  .ss-catch{flex:none;padding:5px 7px!important;gap:5px!important;border-radius:11px}
+  .ss-catch .sc-fl{font-size:12px}
+  .ss-catch .sc-t{font-size:clamp(9px,2.5vw,10px)!important}
+  .ss-catch .sc-go{width:14px;height:14px;font-size:6px}
+}
+@media (max-width:1023px){
+  .side-steps .ss-box ol{flex:1;justify-content:center;margin:0!important}
+  .side-steps li{padding-left:0!important}
+  .side-steps .ss-or{margin-top:6px!important;padding-top:0!important;line-height:1.1}
+  .side-steps .ss-or+.ss-luck{margin-top:1px!important}
+}
