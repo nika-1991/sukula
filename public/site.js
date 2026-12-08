@@ -415,8 +415,13 @@
     R.setProperty('--blob-w', w + 'px'); R.setProperty('--blob-h', h + 'px'); R.setProperty('--spec-h', Math.round(h * 727 / 760 - top - 26) + 'px');
     const lg = document.getElementById('logoImg'), st = document.querySelector('.stage');
     if (lg) R.setProperty('--logo-x', Math.round(lg.getBoundingClientRect().left + scrollX) + 'px');
-    if (lg && st) R.setProperty('--spec-pl', Math.max(0, Math.round(lg.getBoundingClientRect().left - st.getBoundingClientRect().left)) + 'px'); };
-  addEventListener('resize', fitBlob); setTimeout(fitBlob, 50); setTimeout(fitBlob, 600);
+    if (lg && st) R.setProperty('--spec-pl', Math.max(0, Math.round(lg.getBoundingClientRect().left - st.getBoundingClientRect().left)) + 'px');
+    // დაზღვევა: მწვანე ფონი ყოველთვის ფასის/კალათის ღილაკის ქვემოთ ჩადის
+    const by = document.querySelector('.specimen .buy') || sp, bot = Math.round(Math.max(sp.getBoundingClientRect().bottom, by.getBoundingClientRect().bottom) + scrollY + 40);
+    if (bot > h) R.setProperty('--blob-h', bot + 'px'); };
+  addEventListener('resize', fitBlob); setTimeout(fitBlob, 50); setTimeout(fitBlob, 600); addEventListener('load', fitBlob);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBlob);
+  if (window.ResizeObserver) { let rq = 0; new ResizeObserver(() => { cancelAnimationFrame(rq); rq = requestAnimationFrame(fitBlob); }).observe(document.documentElement); }
   { const pk = document.querySelector('.picker'); if (innerWidth >= 1024 && pk && pk.dataset.tab === 'extra') showTab('pkg'); }
 })();
 
