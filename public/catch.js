@@ -795,21 +795,11 @@
     if (d.isMonthRecord) strip = '🏆 თვის რეკორდი!';
     else if (d.isRecord) strip = '⭐ პირადი რეკორდი!';
     else if (d.kept && !d.coupon && d.pct > 0) strip = `ეს თამაში: ${PCT(d.score)}`;
-    else if (cp) strip = 'კალათაში აისახება';
-    else strip = 'დააგროვე მეტი!';
     const parts = [];
     const P = pctTxt(big);
-    parts.push(`<div class="rb-sticker${d.isRecord || d.coupon ? ' rec' : ''}" role="img" aria-label="შენი ფასდაკლება ${P}%">
-      <svg viewBox="0 0 340 150" aria-hidden="true">
-        <polygon class="rs-sh" points="150,96 236,90 240,126 158,130" fill="#1B1B1B"/>
-        <g class="rs-rib"><polygon points="2,30 240,18 236,106 12,112" fill="#E3262E"/><polygon points="2,30 240,18 239,28 3,40" fill="#F2434B"/>
-        <text x="22" y="58" fill="#FFD84A" font-size="19" font-weight="900">შენი</text>
-        <text x="22" y="92" fill="#fff" font-size="30" font-weight="900">ფასდაკლება</text></g>
-        <g class="rs-strip"><polygon points="20,102 186,96 184,124 22,130" fill="#F7C21B"/>
-        <text x="103" y="119" fill="#C3121F" font-size="13.5" font-weight="900" text-anchor="middle">${strip}</text></g>
-        <g class="rs-blob" transform="rotate(6 280 76)"><path d="M240 14 H306 Q334 14 334 42 V112 Q334 138 308 138 H250 Q224 138 224 110 V36 Q224 14 240 14Z" fill="#F7C21B"/>
-        <text x="279" y="91" fill="#151515" font-size="${P.length > 3 ? 36 : 44}" font-weight="900" text-anchor="middle" letter-spacing="-1">${P}<tspan font-size="22" dx="1">%</tspan></text></g>
-      </svg></div>`);
+    parts.push(`<div class="rb-sticker${d.isRecord || d.coupon ? ' rec' : ''}"><div class="rs-txt"><b>შენი<br>ფასდაკლება:</b>${strip ? `<span>${strip}</span>` : ''}</div>
+      <svg class="rs-blob" viewBox="0 0 117 114" role="img" aria-label="${P}%"><path d="M27.2 3.2 C33.6 3.2 45.6 4.8 56.0 6.4 C66.4 8.0 81.6 10.7 89.6 12.8 C97.6 14.9 100.5 16.5 104.0 19.2 C107.5 21.9 108.8 24.8 110.4 28.8 C112.0 32.8 113.1 36.0 113.6 43.2 C114.1 50.4 114.1 64.5 113.6 72.0 C113.1 79.5 112.5 83.5 110.4 88.0 C108.3 92.5 105.9 96.3 100.8 99.2 C95.7 102.1 88.8 103.7 80.0 105.6 C71.2 107.5 55.7 109.9 48.0 110.4 C40.3 110.9 38.4 110.1 33.6 108.8 C28.8 107.5 23.2 105.9 19.2 102.4 C15.2 98.9 12.3 95.7 9.6 88.0 C6.9 80.3 4.3 65.9 3.2 56.0 C2.1 46.1 2.4 35.7 3.2 28.8 C4.0 21.9 5.6 18.1 8.0 14.4 C10.4 10.7 14.4 8.3 17.6 6.4 C20.8 4.5 20.8 3.2 27.2 3.2Z" fill="#F7C21B"/>
+      <text x="60" y="72" fill="#151515" font-size="${P.length > 3 ? 38 : 46}" font-weight="900" text-anchor="middle" letter-spacing="-1">${P}<tspan font-size="24" dx="1">%</tspan></text></svg></div>`);
     if (cp && cp.gift) parts.push(`<div class="rb-gift">${CHEST}<div class="rb-gtx"><b>+ საჩუქრის ყუთი 🎁</b><span>კალათაში გახსნი და ნახავ, რა გხვდა</span></div></div>`);
     if (d.review) parts.push('<p class="rb-note">🔍 შედეგი შემოწმებაზეა</p>');
     if (cp) parts.push(`<div class="rb-meta"><span>⏱ მოქმედებს ${mins} წთ</span><b>•</b><span>🛒 ₾${cp.minOrder}-დან</span></div>`);
