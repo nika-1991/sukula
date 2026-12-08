@@ -271,3 +271,11 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
 .rb-card .rb-note{color:#FFD86B!important}
 @media (prefers-reduced-motion:reduce){.rs-spk i,.rb-gift .rb-chip::before,.rb-gift .rb-chip::after{animation:none}}
 @media (max-width:380px){.rb-card .rs-txt b{font-size:21px}.rb-card .rs-blob{width:116px!important}.rb-chip{font-size:12.5px}}
+.rb-card .rs-blob{width:118px!important}
+@media (max-width:380px){.rb-card .rs-blob{width:106px!important}}
+.rs-glint path{transform-box:fill-box;transform-origin:center;animation:rsTw 2.4s ease-in-out infinite}
+.rs-glint path:nth-child(2){animation-delay:.8s}.rs-glint path:nth-child(3){animation-delay:1.6s}
+/* პროცენტის ყვითელი ფორმა 40%-ით პატარა */
+.rb-card .rs-blob{width:71px!important}
+.rb-card .rs-spk{inset:-14px -12px}
+@media (max-width:380px){.rb-card .rs-blob{width:66px!important}}
