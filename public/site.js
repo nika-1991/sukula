@@ -409,7 +409,11 @@
     if (innerWidth < 1024) { if (dl && dl.parentElement === document.body) pk.appendChild(dl); return; }
     if (dl && dl.parentElement !== document.body) document.body.appendChild(dl);
     const R = document.documentElement.style, sn = document.querySelector('.snav');
-    if (sn) { const ml = parseFloat(getComputedStyle(sn).marginLeft) || 0; R.setProperty('--nav-ml', Math.max(0, Math.round(ml + pk.getBoundingClientRect().left - sn.getBoundingClientRect().left)) + 'px'); }
+    if (sn) { const ml = parseFloat(getComputedStyle(sn).marginLeft) || 0; R.setProperty('--nav-ml', Math.max(0, Math.round(ml + pk.getBoundingClientRect().left - sn.getBoundingClientRect().left)) + 'px'); 
+      // ვიწრო ეკრანზე თავის ღილაკები (კალათა, რჩეული...) ეკრანს არ უნდა გასცდეს
+      const hb = sn.parentElement, lc = hb && hb.lastElementChild;
+      if (lc) { const over = lc.getBoundingClientRect().right - (hb.getBoundingClientRect().right - (parseFloat(getComputedStyle(hb).paddingRight) || 0));
+        if (over > 0) R.setProperty('--nav-ml', Math.max(0, Math.round((parseFloat(getComputedStyle(sn).marginLeft) || 0) - over)) + 'px'); } }
     const w = Math.round(pk.getBoundingClientRect().left - 14), top = sp.getBoundingClientRect().top + scrollY;
     const h = Math.max(innerHeight, Math.round(top + 440));
     R.setProperty('--blob-w', w + 'px'); R.setProperty('--blob-h', h + 'px'); R.setProperty('--spec-h', Math.round(h * 727 / 760 - top - 26) + 'px');

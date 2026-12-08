@@ -3316,3 +3316,24 @@ button.of-card{cursor:pointer}
   .side-steps .ss-or{display:flex!important;align-items:center;justify-content:center!important;text-align:center!important;gap:6px!important}
   .side-steps .ss-or::before,.side-steps .ss-or::after{content:"";flex:1;height:1px;background:#EBC3CF}
 }
+/* კომპიუტერი: არჩევის პანელი ბოლომდე ჩადის; „დაიჭირე ფასდაკლება“ — პატარა მწვანე ბანერი „როგორ შექმნა?“-ს ქვემოთ, როგორც ტელეფონში */
+.hw-catch{display:none}
+@media (min-width:1024px){
+  .picker{grid-template-rows:auto minmax(0,1fr) auto!important}
+  .picker>.promo.bn{display:none!important}
+  .picker>.tabs{grid-column:1!important;grid-row:1!important}
+  .picker>.tab-panels{grid-column:1!important;grid-row:2/4!important}
+  .picker>.howto{grid-column:2!important;grid-row:1/3!important}
+  .hw-catch{grid-column:2;grid-row:3;margin-top:12px;position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;text-decoration:none;color:#fff;
+    background:linear-gradient(120deg,#1F4D33,#2F7D57);border:1.5px solid #9BE0B4;box-shadow:0 0 0 3px rgba(155,224,180,.18),0 10px 20px -10px rgba(0,0,0,.55);transition:transform .2s,box-shadow .2s}
+  .hw-catch:hover{transform:translateY(-2px);box-shadow:0 0 0 3px rgba(155,224,180,.3),0 14px 24px -10px rgba(0,0,0,.6)}
+  .hw-catch::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.2) 50%,transparent 70%);transform:translateX(-100%);animation:scShine 3.2s ease-in-out infinite;pointer-events:none}
+  .hw-catch .sc-fl{font-size:22px;line-height:1;animation:scFall 1.6s ease-in-out infinite alternate}
+  .hw-catch .sc-t{flex:1;min-width:0;font-size:15px;line-height:1.2;font-weight:600}
+  .hw-catch .sc-t b{display:block;color:#FFC5D3;font-weight:800}
+  .hw-catch .sc-go{flex:none;width:26px;height:26px;border-radius:50%;background:#FFD23F;color:#1F4D33;display:grid;place-items:center;font-size:10px;padding-left:2px}
+}
+@media (min-width:1024px) and (prefers-reduced-motion:reduce){.hw-catch::after,.hw-catch .sc-fl{animation:none}}
+@keyframes hwShine{60%,100%{transform:translateX(100%)}}
+@keyframes hwFall{from{transform:translateY(-2px) rotate(-12deg)}to{transform:translateY(2px) rotate(12deg)}}
+@media (min-width:1024px){.hw-catch::after{animation-name:hwShine}.hw-catch .sc-fl{animation-name:hwFall}}
