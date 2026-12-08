@@ -3296,3 +3296,23 @@ button.of-card{cursor:pointer}
 @media (min-width:1024px){.builder{--row-h:clamp(520px,calc(100vh - 150px),2400px)!important}}
 /* მაღალ ეკრანზე მარცხენა სვეტი (პრევიუ/ლარნაკი) სიმაღლის პროპორციულად ფართოვდება — აღარ გამოდის წვრილი და მაღალი */
 @media (min-width:1024px){.builder{grid-template-columns:max(clamp(420px,35vw,620px),min(40vw,calc((100vh - 150px) * .66))) minmax(0,1fr)!important}}
+/* კომპიუტერი: „როგორ შექმნა?“ იგივეა რაც ტელეფონში — ნომერი, ხელით ნახატი ხატულა, „ან 👇“ ხაზებით, გული-კამათელი + სცადე იღბალი */
+@media (min-width:1024px){
+  .howto ol li{gap:8px!important;align-items:center!important}
+  .howto ol li>b{width:auto!important;height:auto!important;min-width:16px;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;display:block!important;font-size:14px!important;font-weight:800!important;color:#B0285A!important;text-align:right}
+  .howto ol li>i{flex:none;display:grid;place-items:center;width:26px;height:26px;color:#3F6B52}
+  .howto ol li>i svg{width:24px;height:24px}
+  .howto ol li>span{font-size:15px!important;font-weight:700!important;color:#4A2A38!important}
+  .howto-or{gap:8px!important;color:#9C7380!important;font-weight:700;font-size:14px!important}
+  .howto-or span{font-size:16px;line-height:1}
+  .howto-end{align-items:center!important;gap:8px!important;padding:8px 6px!important;justify-content:flex-start}
+  .howto-end .ss-hd{position:relative;flex:none;display:grid;place-items:center;width:30px;height:28px}
+  .howto-end .ss-hd .h{position:absolute;inset:0;width:100%;height:100%;color:#5B2EA6;filter:drop-shadow(0 2px 3px rgba(91,46,166,.35))}
+  .howto-end .ss-hd .d{position:relative;width:52%;height:52%;margin-top:-12%;color:#fff}
+  .howto-end>b{font-size:16px;font-weight:800;color:#C9406B!important;font-style:normal;font-family:inherit}
+}
+/* ტელეფონი: „ან 👇“ შუაში, ორივე მხარეს ხაზით — როგორც კომპიუტერზე */
+@media (max-width:1023px){
+  .side-steps .ss-or{display:flex!important;align-items:center;justify-content:center!important;text-align:center!important;gap:6px!important}
+  .side-steps .ss-or::before,.side-steps .ss-or::after{content:"";flex:1;height:1px;background:#EBC3CF}
+}
