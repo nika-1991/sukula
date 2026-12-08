@@ -325,3 +325,8 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
 .ci-legend b{font-size:14px!important}
 .ci-legend li.time b{font-size:12.5px!important}
 @media (max-width:380px){.ci-legend canvas{width:38px!important;height:38px!important}.ci-legend b{font-size:12.5px!important}.ci-legend li.time b{font-size:11px!important}}
+/* ლეგენდა: დადებითი მწვანედ, უარყოფითი წითლად */
+.ci-legend b{color:#1F9D57!important}
+.ci-legend li.bad b{color:#D0243F!important}
+.ci-legend li b.r,.ci-legend li b.g,.ci-legend li b.p,.ci-legend li b.t,.ci-legend li b{color:#1F9D57!important}
+.ci-legend li.bad b.r{color:#D0243F!important}
