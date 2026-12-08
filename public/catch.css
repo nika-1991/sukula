@@ -357,3 +357,14 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
 .ci-rules .ic.e+.ic.e{margin-left:2px}
 .ci-rules i.ci-th{background:#FFF6EC;overflow:hidden}
 .ci-rules i.ci-th canvas{width:32px;height:32px;display:block;margin-top:5px}
+.ci-rules li.ci-mv{align-items:flex-start}
+.ci-mv>div{display:flex;flex-direction:column;gap:6px;padding-top:4px;min-width:0}
+.ci-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.ci-ctl>span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;color:#fff}
+.ci-ctl .ic{margin:0;vertical-align:0}
+.ci-ctl{display:grid!important;grid-template-columns:repeat(3,auto);justify-content:start;gap:0 18px!important;margin-top:2px}
+.ci-ctl>span{flex-direction:column;gap:3px!important;font-size:12.5px;line-height:1.15;text-align:center;color:rgba(255,255,255,.9)!important}
+.ci-ctl>span>span.ics{display:flex;align-items:center;justify-content:center;height:26px}
+.ci-ctl .ic svg{width:25px;height:25px}
+.ci-ctl .ic.e{font-size:20px}
+@media (max-width:380px){.ci-ctl{gap:0 12px!important}.ci-ctl>span{white-space:normal!important;font-size:12px}}
