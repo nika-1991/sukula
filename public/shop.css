@@ -3317,10 +3317,10 @@ button.of-card{cursor:pointer}
   .side-steps .ss-or::before,.side-steps .ss-or::after{content:"";flex:1;height:1px;background:#EBC3CF}
 }
 /* კომპიუტერი: არჩევის პანელი ბოლომდე ჩადის; „დაიჭირე ფასდაკლება“ — პატარა მწვანე ბანერი „როგორ შექმნა?“-ს ქვემოთ, როგორც ტელეფონში */
-.hw-catch{display:none}
+.hw-catch{display:none!important}
 @media (min-width:1024px){
   .picker{grid-template-rows:auto minmax(0,1fr) auto!important}
-  .picker>.promo.bn{display:none!important}
+  .picker>.promo.bn{grid-column:2!important;grid-row:3!important}
   .picker>.tabs{grid-column:1!important;grid-row:1!important}
   .picker>.tab-panels{grid-column:1!important;grid-row:2/4!important}
   .picker>.howto{grid-column:2!important;grid-row:1/3!important}
@@ -3337,3 +3337,13 @@ button.of-card{cursor:pointer}
 @keyframes hwShine{60%,100%{transform:translateX(100%)}}
 @keyframes hwFall{from{transform:translateY(-2px) rotate(-12deg)}to{transform:translateY(2px) rotate(12deg)}}
 @media (min-width:1024px){.hw-catch::after{animation-name:hwShine}.hw-catch .sc-fl{animation-name:hwFall}}
+/* კომპიუტერი: დიდი ბანერი იგივე ფერებით, ნახატით — „როგორ შექმნა?“-ს ქვეშ, ვიწრო სვეტში */
+@media (min-width:1024px){
+  .picker>.promo.bn{display:flex!important;flex-direction:column-reverse;margin-top:12px!important;min-height:0!important;height:auto!important;padding:0!important;border-radius:20px!important;overflow:hidden}
+  .picker>.promo.bn .bn-pic{position:relative!important;inset:auto!important;width:100%!important;height:clamp(96px,11vh,140px)!important;margin:0!important;flex:none}
+  .picker>.promo.bn .bn-pic svg,.picker>.promo.bn .bn-pic img{width:100%!important;height:100%!important;object-fit:contain}
+  .picker>.promo.bn .promo-txt{padding:14px 14px 4px!important;gap:8px!important;align-items:flex-start;min-width:0;width:auto!important}
+  .picker>.promo.bn h4{font-size:clamp(17px,1.25vw,22px)!important;line-height:1.15!important;margin:0!important}
+  .picker>.promo.bn h4 .a{display:block}
+  .picker>.promo.bn .promo-btn{font-size:13px!important;padding:6px 12px!important}
+}
