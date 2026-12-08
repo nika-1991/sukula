@@ -3411,3 +3411,15 @@ button.of-card{cursor:pointer}
   .hw-bns .hw-catch.hw-game{border:1.5px solid transparent!important;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(120deg,#F29BB8,#F6C7A0 45%,#9FDDB8) border-box!important}
   .hw-bns .hw-catch.hw-game:hover{border-color:transparent!important;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(120deg,#E2557F,#F2A66B 45%,#4FB883) border-box!important}
 }
+/* ორივე ბანერი იასამნისფერი, ერთი ზომის (ქვიზის ზომა); ▶ ღილაკის გარეშე */
+@media (min-width:1024px){
+  .hw-bns{display:grid!important;grid-auto-rows:1fr}
+  .hw-bns .hw-catch,.hw-bns .hw-catch.hw-game{height:auto!important;min-height:0;border:1.5px solid #C9B2F2!important;background:linear-gradient(120deg,#4A2390,#6F3FC0)!important;box-shadow:0 0 0 3px rgba(201,178,242,.2),0 10px 20px -10px rgba(40,10,90,.6)!important;color:#fff}
+  .hw-bns .hw-catch:hover{border-color:#E2D3FA!important}
+  .hw-bns .hw-catch::after{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.2) 50%,transparent 70%)!important}
+  .hw-bns .sc-t{color:#fff!important}
+  .hw-bns .sc-t b{color:#FFE08A!important}
+  .hw-bns .hg-top .sc-t{color:#fff!important}
+  .hw-bns .hg-top .sc-t b{color:#FFE08A!important}
+  .hw-bns .hw-game .hg-art{height:100%!important;min-height:76px}
+}
