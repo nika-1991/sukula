@@ -317,3 +317,11 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
 @media (max-width:380px){.ci-h{font-size:26px!important}.ci-legend canvas{width:31px!important;height:31px!important}.ci-legend b{font-size:11px!important}.ci-cup{font-size:22px}.ci-rules li{font-size:12.5px}}
 .ci-legend .ci-cup{font-size:26px!important;line-height:36px!important;height:36px;display:block;color:inherit!important}
 @media (max-width:380px){.ci-legend .ci-cup{font-size:22px!important}}
+/* ლეგენდა: 6 ნივთი, უფრო დიდი */
+.ci-h{margin-bottom:4px!important}
+.ci-legend{grid-template-columns:repeat(6,minmax(0,1fr))!important;padding:12px 6px 10px!important}
+.ci-legend canvas{width:44px!important;height:44px!important}
+.ci-legend li.best canvas{width:48px!important}
+.ci-legend b{font-size:14px!important}
+.ci-legend li.time b{font-size:12.5px!important}
+@media (max-width:380px){.ci-legend canvas{width:38px!important;height:38px!important}.ci-legend b{font-size:12.5px!important}.ci-legend li.time b{font-size:11px!important}}
