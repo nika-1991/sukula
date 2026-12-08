@@ -378,3 +378,12 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
 .ci-ctl .ic.e{font-size:17px!important}
 .ci-ctl>span>span.ics{width:44px;justify-content:center!important}
 .ci-rules li.ci-mv{margin-bottom:4px}
+.ci-mv>div>span:first-child{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.6);letter-spacing:.2px}
+.ci-ctl{gap:6px!important;margin-top:2px!important}
+.ci-ctl>span{font-size:16px!important;font-weight:800!important;color:#FFD36E!important;text-shadow:0 1px 8px rgba(255,200,80,.25)}
+.ci-ctl>span::before{background:#FFD36E!important;box-shadow:0 0 7px rgba(255,200,80,.8)!important}
+.ci-ctl .ic svg{width:23px!important;height:23px!important}
+.ci-ctl .ic.e{font-size:19px!important}
+.ci-ctl>span>span.ics{width:54px!important}
+.ci-ctl .ic.e{font-size:18px!important}
+@media (max-width:380px){.ci-ctl>span{font-size:14.5px!important}.ci-ctl>span>span.ics{width:50px!important}}
