@@ -3423,3 +3423,12 @@ button.of-card{cursor:pointer}
   .hw-bns .hg-top .sc-t b{color:#FFE08A!important}
   .hw-bns .hw-game .hg-art{height:100%!important;min-height:76px}
 }
+/* ბანერები სიმაღლეში დაბალი */
+@media (min-width:1024px){
+  .hw-bns{grid-auto-rows:56px!important;gap:8px!important}
+  .hw-bns .hw-catch,.hw-bns .hw-catch.hw-game{padding-top:0!important;padding-bottom:0!important;min-height:0!important}
+  .hw-bns .hw-game .hg-art{min-height:0!important;height:56px!important}
+  .hw-bns .hw-quiz .sc-fl{font-size:20px}
+  .hw-bns .sc-t,.hw-bns .hg-top .sc-t{font-size:13px!important;line-height:1.15}
+  .hw-bns .hw-game .hg-top{padding:0}
+}
