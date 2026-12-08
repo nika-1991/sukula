@@ -970,12 +970,12 @@
       setTaunts(d.taunts, d.faceV);
       $('offMsg').hidden = d.enabled; $('startBtn').disabled = !d.enabled;
       if (G.state === 'idle') setTime(d.seconds, 1);
-      // ინსტრუქცია აღარ არის — ბანერიდან მოსული თამაში მაშინვე იწყება
-      if (!G.autoStarted && G.state === 'idle') { G.autoStarted = true; if (d.enabled) start(); else $('ovStart').classList.add('on'); }
+      // ჯერ მოკლე ახსნა: რომელი რამდენს იძლევა; თამაში „დავიწყოთ!“-ზე იწყება
+      if (!G.autoStarted && G.state === 'idle') { G.autoStarted = true; $('ovStart').classList.add('on'); drawLegend(); }
     } catch (e) { if (!G.autoStarted) { G.autoStarted = true; $('ovStart').classList.add('on'); } }
   }
 
-  if (matchMedia('(pointer: coarse)').matches) $('ctlHint').textContent = '👆 გადაათრიე კალათა თითით ან შეეხე ეკრანს';
+  if (matchMedia('(pointer: coarse)').matches) $('ctlHint').textContent = 'კალათა გადაათრიე თითით';
   stage.classList.add('idle');
   initClouds();
   resize();

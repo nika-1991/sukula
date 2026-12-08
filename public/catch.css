@@ -296,3 +296,24 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
 .rb-card .rb-sticker{margin-bottom:34px!important}
 @media (prefers-reduced-motion:reduce){.rb-card .rs-blob{animation:none!important}}
 .rb-card .rb-gift.has-chip{margin-top:52px!important}
+/* ═══ საწყისი ახსნა — მუქი ბანერის სტილი, ფერადი ლეგენდა, მოკლე წესები ═══ */
+.cg-card.ci-card{max-width:440px;text-align:left;color:#fff;padding:22px 18px 18px;background:radial-gradient(120% 80% at 15% 0%,#2C3F5A 0%,#1E2A3E 50%,#17202F 100%);border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 60px -24px rgba(10,15,30,.8),inset 0 1px 0 rgba(255,255,255,.1);position:relative;overflow:hidden}
+.ci-card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(circle,rgba(255,255,255,.5) 0 1px,transparent 1.5px);background-size:26px 26px}
+.ci-h{position:relative;font-size:30px!important;line-height:1.05!important;color:#fff!important;margin:0 0 10px!important;font-weight:900}
+.ci-h span{display:block;color:#FF6F9E}
+.ci-pill{position:relative;display:inline-block;padding:6px 14px;border-radius:999px;background:linear-gradient(135deg,#FF5C93,#E23D79);color:#fff;font-weight:800;font-size:13px;box-shadow:0 6px 14px -6px rgba(226,61,121,.8)}
+.ci-legend{position:relative;display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:2px!important;margin:16px 0 0!important;padding:10px 6px 8px;background:#fff;border-radius:18px;box-shadow:0 12px 24px -14px rgba(0,0,0,.6)}
+.ci-legend li{background:none!important;padding:0!important;gap:3px!important;justify-content:flex-end}
+.ci-legend canvas{width:36px!important;height:36px!important}
+.ci-legend li.best canvas{width:40px!important}
+.ci-legend b{font-size:12.5px!important;font-weight:900;color:#6B6F80!important;white-space:nowrap}
+.ci-legend b.r{color:#D0243F!important}.ci-legend b.g{color:#D39A00!important}.ci-legend b.p{color:#E0578C!important}.ci-legend b.t{color:#2A6FC0!important}
+.ci-cup{font-size:26px;line-height:36px;height:36px}
+.ci-rules{position:relative;list-style:none;margin:14px 2px 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.ci-rules li{display:flex;align-items:center;gap:9px;font-size:13.5px;line-height:1.3;color:rgba(255,255,255,.88);font-weight:600}
+.ci-rules i{font-style:normal;flex:none;width:26px;height:26px;display:grid;place-items:center;border-radius:8px;background:rgba(255,255,255,.1);font-size:15px}
+.ci-go{position:relative;margin-top:16px;height:52px;border-radius:999px!important;background:linear-gradient(180deg,#FF7AA6,#E23D79)!important;box-shadow:0 10px 22px -10px rgba(226,61,121,.9)!important;gap:8px;font-size:18px!important}
+.ci-card .cg-off{position:relative;margin-top:12px;color:#FFD86B}
+@media (max-width:380px){.ci-h{font-size:26px!important}.ci-legend canvas{width:31px!important;height:31px!important}.ci-legend b{font-size:11px!important}.ci-cup{font-size:22px}.ci-rules li{font-size:12.5px}}
+.ci-legend .ci-cup{font-size:26px!important;line-height:36px!important;height:36px;display:block;color:inherit!important}
+@media (max-width:380px){.ci-legend .ci-cup{font-size:22px!important}}

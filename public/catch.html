@@ -29,11 +29,27 @@
 
   <!-- საწყისი ეკრანი -->
   <section class="cg-ov" id="ovStart">
-    <div class="cg-card">
-      <h1>დაიჭირე ფასდაკლება! 🌸</h1>
+    <div class="cg-card ci-card">
+      <h1 class="ci-h"><span>დაიჭირე</span> ფასდაკლება</h1>
+      <span class="ci-pill">დააგროვე ფასდაკლება</span>
+      <ul class="ci-legend cg-legend" aria-label="რომელი რამდენს იძლევა">
+        <li><canvas data-k="hwhite"></canvas><b>0,1%</b></li>
+        <li><canvas data-k="hred"></canvas><b class="r">0,3%</b></li>
+        <li><canvas data-k="hgold"></canvas><b class="g">0,5%</b></li>
+        <li class="best"><canvas data-k="logo"></canvas><b class="p">1%</b></li>
+        <li class="bad"><canvas data-k="thorn"></canvas><b class="r">−1%</b></li>
+        <li class="time"><canvas data-k="clock3"></canvas><b class="t">+წმ</b></li>
+        <li class="rec"><span class="ci-cup" aria-hidden="true">🏆</span><b class="p">= 🌸</b></li>
+      </ul>
+      <ul class="ci-rules">
+        <li><i>🧺</i><span id="ctlHint">კალათა ამოძრავე მაუსით ან ⬅️ ➡️ ისრებით</span></li>
+        <li><i>🌸</i><span>დაიჭირე ყვავილები — ფასდაკლება იზრდება</span></li>
+        <li><i>🌿</i><span>ეკალს აარიდე თავი — აკლებს 1%-ს</span></li>
+        <li><i>⏰</i><span>საათი დროს გიმატებს</span></li>
+        <li><i>🏆</i><span>თვის რეკორდი — ყვავილი საჩუქრად</span></li>
+      </ul>
       <div class="cg-off" id="offMsg" hidden>თამაში დროებით გამორთულია. მალე დაბრუნდება 🌿</div>
-      <button class="cg-btn" type="button" id="startBtn">თამაშის დაწყება</button>
-      <p class="cg-hint" id="ctlHint">🖱️ მაუსი ან ⬅️ ➡️ ისრები</p>
+      <button class="cg-btn ci-go" type="button" id="startBtn">დავიწყოთ! <span aria-hidden="true">→</span></button>
     </div>
   </section>
 
