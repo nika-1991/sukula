@@ -211,3 +211,12 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
 @keyframes gbTw{0%,100%{transform:scale(.4);opacity:.3}50%{transform:scale(1.15);opacity:1}}
 @media (prefers-reduced-motion:reduce){.rb-gift .chest,.rb-gift .gb-lid,.rb-gift .gb-spk path,.rb-sticker.rec *{animation:none!important}}
 @media (max-width:380px){.rb-blob{width:116px;height:108px}.rb-blob strong{font-size:38px}.rb-ribbon{left:96px;padding-left:28px}.rb-shadow{left:90px}.rb-strip{font-size:12px;right:8px}}
+/* სტიკერი SVG-ით — ზუსტად სურათის ფორმა: წითელი ლენტი „შენი ფასდაკლება“, შავი ჩრდილი, ყვითელი ზოლი, ყვითელი ბლოკი პროცენტით */
+.rb-sticker{height:auto!important;margin:0 -6px 2px!important}
+.rb-sticker svg{display:block;width:100%;height:auto;overflow:visible;font-family:inherit;filter:drop-shadow(0 8px 10px rgba(0,0,0,.12))}
+.rb-sticker .rs-blob{transform-box:fill-box;transform-origin:center}
+.rb-sticker.rec .rs-blob path,.rb-sticker.rec .rs-blob text{animation:rsPop .8s cubic-bezier(.2,1.6,.4,1) both;transform-box:fill-box;transform-origin:center}
+.rb-sticker.rec .rs-rib,.rb-sticker.rec .rs-sh{animation:rsSlide .55s cubic-bezier(.2,1.3,.4,1) both}
+.rb-sticker.rec .rs-strip{animation:rsSlide .55s .15s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes rsPop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes rsSlide{0%{transform:translateX(-30px);opacity:0}100%{transform:none;opacity:1}}

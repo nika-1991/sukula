@@ -798,8 +798,18 @@
     else if (cp) strip = 'კალათაში აისახება';
     else strip = 'დააგროვე მეტი!';
     const parts = [];
-    parts.push(`<div class="rb-sticker${d.isRecord || d.coupon ? ' rec' : ''}"><i class="rb-shadow"></i><div class="rb-ribbon"><b>ფასდაკლება</b></div><span class="rb-strip">${strip}</span>
-      <div class="rb-blob"><small>შენი</small><strong>${pctTxt(big)}<em>%</em></strong></div></div>`);
+    const P = pctTxt(big);
+    parts.push(`<div class="rb-sticker${d.isRecord || d.coupon ? ' rec' : ''}" role="img" aria-label="შენი ფასდაკლება ${P}%">
+      <svg viewBox="0 0 340 150" aria-hidden="true">
+        <polygon class="rs-sh" points="150,96 236,90 240,126 158,130" fill="#1B1B1B"/>
+        <g class="rs-rib"><polygon points="2,30 240,18 236,106 12,112" fill="#E3262E"/><polygon points="2,30 240,18 239,28 3,40" fill="#F2434B"/>
+        <text x="22" y="58" fill="#FFD84A" font-size="19" font-weight="900">შენი</text>
+        <text x="22" y="92" fill="#fff" font-size="30" font-weight="900">ფასდაკლება</text></g>
+        <g class="rs-strip"><polygon points="20,102 186,96 184,124 22,130" fill="#F7C21B"/>
+        <text x="103" y="119" fill="#C3121F" font-size="13.5" font-weight="900" text-anchor="middle">${strip}</text></g>
+        <g class="rs-blob" transform="rotate(6 280 76)"><path d="M240 14 H306 Q334 14 334 42 V112 Q334 138 308 138 H250 Q224 138 224 110 V36 Q224 14 240 14Z" fill="#F7C21B"/>
+        <text x="279" y="91" fill="#151515" font-size="${P.length > 3 ? 36 : 44}" font-weight="900" text-anchor="middle" letter-spacing="-1">${P}<tspan font-size="22" dx="1">%</tspan></text></g>
+      </svg></div>`);
     if (cp && cp.gift) parts.push(`<div class="rb-gift">${CHEST}<div class="rb-gtx"><b>+ საჩუქრის ყუთი 🎁</b><span>კალათაში გახსნი და ნახავ, რა გხვდა</span></div></div>`);
     if (d.review) parts.push('<p class="rb-note">🔍 შედეგი შემოწმებაზეა</p>');
     if (cp) parts.push(`<div class="rb-meta"><span>⏱ მოქმედებს ${mins} წთ</span><b>•</b><span>🛒 ₾${cp.minOrder}-დან</span></div>`);
