@@ -3406,3 +3406,8 @@ button.of-card{cursor:pointer}
   .hq-art .f3{font-size:19px;left:64%;bottom:9px}
   .hq-art b{font-size:20px;right:10%;top:6px}
 }
+/* ბანერებს გარედან ლამაზი ფერადი ხაზი */
+@media (min-width:1024px){
+  .hw-bns .hw-catch.hw-game{border:1.5px solid transparent!important;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(120deg,#F29BB8,#F6C7A0 45%,#9FDDB8) border-box!important}
+  .hw-bns .hw-catch.hw-game:hover{border-color:transparent!important;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(120deg,#E2557F,#F2A66B 45%,#4FB883) border-box!important}
+}
