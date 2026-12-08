@@ -3294,3 +3294,5 @@ button.of-card{cursor:pointer}
 /* ფართო ეკრანი: მარჯვენა მხარე ბოლომდე ფართოვდება (არჩევის პანელი, ბანერი, თავის ღილაკები) */
 @media (min-width:1024px){.wrap{max-width:none!important}}
 @media (min-width:1024px){.builder{--row-h:clamp(520px,calc(100vh - 150px),2400px)!important}}
+/* მაღალ ეკრანზე მარცხენა სვეტი (პრევიუ/ლარნაკი) სიმაღლის პროპორციულად ფართოვდება — აღარ გამოდის წვრილი და მაღალი */
+@media (min-width:1024px){.builder{grid-template-columns:max(clamp(420px,35vw,620px),min(40vw,calc((100vh - 150px) * .66))) minmax(0,1fr)!important}}
