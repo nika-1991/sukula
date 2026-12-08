@@ -288,3 +288,11 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
 @keyframes rsFloat{0%,100%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(-4deg) translateY(-3px)}}
 .rb-card .rb-sticker.rec .rs-blob{animation:rsPop2 .8s cubic-bezier(.2,1.6,.4,1) both,rsFloat 3.2s .8s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.rb-card .rs-blob{animation:none!important}}
+/* პროცენტის ფორმა სწორად დგას (დახრის გარეშე); ზედა ნაწილი უფრო შორს რეკორდის ნიშნისგან */
+.rb-card .rs-blob{transform:none!important;animation:rsFloat2 3.2s ease-in-out infinite!important}
+.rb-card .rb-sticker.rec .rs-blob{animation:rsPop3 .7s cubic-bezier(.2,1.5,.4,1) both,rsFloat2 3.2s .7s ease-in-out infinite!important}
+@keyframes rsFloat2{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes rsPop3{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.rb-card .rb-sticker{margin-bottom:34px!important}
+@media (prefers-reduced-motion:reduce){.rb-card .rs-blob{animation:none!important}}
+.rb-card .rb-gift.has-chip{margin-top:52px!important}
