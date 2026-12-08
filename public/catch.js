@@ -806,7 +806,7 @@
       <g fill="#fff" class="rs-glint"><path d="M92 30l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z"/><path d="M24 86l1.1 2.8 2.8 1.1-2.8 1.1-1.1 2.8-1.1-2.8-2.8-1.1 2.8-1.1z" opacity=".8"/><path d="M98 84l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z" opacity=".7"/></g>
       <text x="59" y="73" fill="#FFF6C8" opacity=".75" font-size="${P.length > 3 ? 34 : 42}" font-weight="900" text-anchor="middle">${P}<tspan font-size="22" dx="1">%</tspan></text>
       <text x="59" y="71.5" fill="#3B2A05" font-size="${P.length > 3 ? 34 : 42}" font-weight="900" text-anchor="middle">${P}<tspan font-size="22" dx="1" fill="#8A5A00">%</tspan></text></svg></div></div>`);
-    if (gift) parts.push(`<div class="rb-gift${chip ? ' has-chip' : ''}">${chip ? `<span class="rb-chip">${chip}</span>` : ''}<span class="rb-gglow" aria-hidden="true"></span>${CHEST}<div class="rb-gtx"><b>+ საჩუქრის ყუთი 🎁</b><span>კალათაში გახსნი და ნახავ, რა გხვდა</span></div></div>`);
+    if (gift) parts.push(`<div class="rb-gift${chip ? ' has-chip' : ''}">${chip ? `<span class="rb-chip">${chip}</span>` : ''}<span class="rb-gglow" aria-hidden="true"></span>${CHEST}<div class="rb-gtx"><b>+ საჩუქრის ყუთი</b><span>კალათაში გახსნი და ნახავ, რა გხვდა</span></div></div>`);
     if (d.review) parts.push('<p class="rb-note">🔍 შედეგი შემოწმებაზეა</p>');
     if (cp) parts.push(`<div class="rb-meta"><span>⏱ მოქმედებს <b>${mins}</b> წთ.</span><i>•</i><span>🛒 <b>₾${cp.minOrder}-დან</b></span></div>`);
     parts.push(`<div class="rb-btns"><button class="rb-again" type="button" id="againBtn">↻ კიდევ ვცადო</button><a class="rb-cta" href="/">მაღაზიაში <span aria-hidden="true">→</span></a></div>`);
