@@ -3289,3 +3289,5 @@ button.of-card{cursor:pointer}
   .specimen .spec-body .spec-row,.specimen .spec-body .buy,.specimen .spec-body>.readout{max-width:var(--spec-av,100%)!important}
 }
 @media (min-width:1024px){.specimen .spec-body>.viewer{max-width:var(--spec-vw,100%)!important}}
+/* შიგთავსის მარცხენა პოზიცია შეიძლება სცდებოდეს კონტეინერს მარცხნივ (ფართო ეკრანი) */
+@media (min-width:1024px){.specimen{padding-left:max(0px,var(--spec-pl,40px))!important;margin-left:min(0px,var(--spec-pl,0px))!important}}
