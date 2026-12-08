@@ -387,3 +387,30 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
 .ci-ctl>span>span.ics{width:54px!important}
 .ci-ctl .ic.e{font-size:18px!important}
 @media (max-width:380px){.ci-ctl>span{font-size:14.5px!important}.ci-ctl>span>span.ics{width:50px!important}}
+/* ===== intro rules v3 (mockup) ===== */
+.cr{margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:11px}
+.cr-h{align-self:flex-start;display:flex;align-items:center;gap:9px;font-size:20px;font-weight:800;color:#FFF0CF;text-shadow:0 0 14px rgba(255,214,140,.35);letter-spacing:.2px}
+.cr-bk{position:relative;font-size:27px;line-height:1;filter:drop-shadow(0 2px 6px rgba(255,180,80,.25))}
+.cr-bk i{position:absolute;font-style:normal;color:#FFE08A;font-size:9px;animation:crTw 1.8s ease-in-out infinite}
+.cr-bk i:nth-child(1){top:-4px;right:-5px}
+.cr-bk i:nth-child(2){top:6px;left:-6px;font-size:7px;animation-delay:.7s}
+@keyframes crTw{0%,100%{opacity:.35;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+.cr-panel,.cr-pill{background:linear-gradient(135deg,rgba(255,255,255,.11),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.17);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 8px 20px -10px rgba(0,0,0,.6)}
+.cr-panel{width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 10px;border-radius:15px}
+.cr-it{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:#FFE3A0;line-height:1.15;white-space:nowrap}
+.cr-it::before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:#FFD36E;box-shadow:0 0 6px rgba(255,200,80,.9);margin-right:1px}
+.cr-ico{width:32px;height:32px;flex:none;overflow:visible;filter:drop-shadow(0 2px 5px rgba(255,111,158,.25))}
+.cr-keys{display:flex;gap:2px}
+.cr-keys b{width:17px;height:19px;border-radius:5px;display:grid;place-items:center;background:linear-gradient(#F3F8FD,#C9D8E8);box-shadow:0 2px 0 #8FA7C0,0 0 8px rgba(160,210,255,.35);border:1px solid #fff}
+.cr-keys svg{width:9px;height:9px;fill:#2F5A86}
+.cr-pill{min-width:250px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:9px;padding:7px 16px 7px 10px;border-radius:14px;font-size:15px;font-weight:700;color:#fff}
+.cr-bad{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -2px 0 rgba(255,90,110,.45),0 8px 20px -10px rgba(0,0,0,.6)}
+.cr-th{width:32px;height:32px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#FFF1EA,#F7C3B5)}
+.cr-th canvas{width:34px;height:34px;display:block;margin-top:5px}
+.cr-neg{position:relative;font-size:22px;font-weight:900;color:#FF5A6E;text-shadow:0 0 12px rgba(255,90,110,.45)}
+.cr-neg i{position:absolute;top:-6px;right:-10px;font-style:normal;font-size:9px;color:#FF9FB0;animation:crTw 1.6s ease-in-out infinite}
+.cr-cup{font-size:22px;filter:drop-shadow(0 2px 6px rgba(255,200,60,.35))}
+.cr .ci-chest{width:44px;height:44px;margin:-8px 0}
+@media (max-width:380px){.cr-panel{padding:9px 7px}.cr-it{font-size:12px;gap:4px}.cr-it::before{display:none}.cr-ico{width:28px;height:28px}.cr-h{font-size:18px}.cr-pill{min-width:0;width:100%}}
+@media (prefers-reduced-motion:reduce){.cr i{animation:none!important}}
+@media (max-width:480px){.cr-it::before{display:none}.cr-it{font-size:12.5px;gap:5px}.cr-panel{padding:9px 9px}}
