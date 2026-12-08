@@ -791,18 +791,21 @@
     const cp = d.coupon || d.kept, pctTxt = v => String(v).replace('.', ',');
     const mins = cp ? Math.max(1, Math.round((new Date(cp.expires) - Date.now()) / 60000)) : 0;
     const big = cp ? cp.percent : (d.pct || 0);
-    let strip = '';
-    if (d.isMonthRecord) strip = '🏆 თვის რეკორდი!';
+    let strip = '', chip = '';
+    if (d.isMonthRecord) { strip = '🏆 თვის რეკორდი!'; chip = '🏆 თვის რეკორდისთვის!'; }
     else if (d.isRecord) strip = '⭐ პირადი რეკორდი!';
     else if (d.kept && !d.coupon && d.pct > 0) strip = `ეს თამაში: ${PCT(d.score)}`;
-    const parts = [];
+    const parts = [], gift = !!(cp && cp.gift);
     const P = pctTxt(big);
-    parts.push(`<div class="rb-sticker${d.isRecord || d.coupon ? ' rec' : ''}"><div class="rs-txt"><b>შენი<br>ფასდაკლება:</b>${strip ? `<span>${strip}</span>` : ''}</div>
-      <svg class="rs-blob" viewBox="0 0 117 114" role="img" aria-label="${P}%"><path d="M27.2 3.2 C33.6 3.2 45.6 4.8 56.0 6.4 C66.4 8.0 81.6 10.7 89.6 12.8 C97.6 14.9 100.5 16.5 104.0 19.2 C107.5 21.9 108.8 24.8 110.4 28.8 C112.0 32.8 113.1 36.0 113.6 43.2 C114.1 50.4 114.1 64.5 113.6 72.0 C113.1 79.5 112.5 83.5 110.4 88.0 C108.3 92.5 105.9 96.3 100.8 99.2 C95.7 102.1 88.8 103.7 80.0 105.6 C71.2 107.5 55.7 109.9 48.0 110.4 C40.3 110.9 38.4 110.1 33.6 108.8 C28.8 107.5 23.2 105.9 19.2 102.4 C15.2 98.9 12.3 95.7 9.6 88.0 C6.9 80.3 4.3 65.9 3.2 56.0 C2.1 46.1 2.4 35.7 3.2 28.8 C4.0 21.9 5.6 18.1 8.0 14.4 C10.4 10.7 14.4 8.3 17.6 6.4 C20.8 4.5 20.8 3.2 27.2 3.2Z" fill="#F7C21B"/>
-      <text x="60" y="72" fill="#151515" font-size="${P.length > 3 ? 38 : 46}" font-weight="900" text-anchor="middle" letter-spacing="-1">${P}<tspan font-size="24" dx="1">%</tspan></text></svg></div>`);
-    if (cp && cp.gift) parts.push(`<div class="rb-gift">${CHEST}<div class="rb-gtx"><b>+ საჩუქრის ყუთი 🎁</b><span>კალათაში გახსნი და ნახავ, რა გხვდა</span></div></div>`);
+    const SPK = n => Array.from({ length: n }, (_, i) => `<i style="--i:${i}"></i>`).join('');
+    parts.push(`<div class="rb-sticker${d.isRecord || d.coupon ? ' rec' : ''}"><div class="rs-txt"><b>შენი<br>ფასდაკლება:</b>${strip && !(gift && chip) ? `<span>${strip}</span>` : ''}</div>
+      <div class="rs-bw"><span class="rs-spk" aria-hidden="true">${SPK(8)}</span><svg class="rs-blob" viewBox="0 0 117 114" role="img" aria-label="${P}%"><defs><linearGradient id="rsG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE680"/><stop offset=".5" stop-color="#FFC928"/><stop offset="1" stop-color="#F2A50C"/></linearGradient><linearGradient id="rsH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+      <path d="M27.2 3.2 C33.6 3.2 45.6 4.8 56.0 6.4 C66.4 8.0 81.6 10.7 89.6 12.8 C97.6 14.9 100.5 16.5 104.0 19.2 C107.5 21.9 108.8 24.8 110.4 28.8 C112.0 32.8 113.1 36.0 113.6 43.2 C114.1 50.4 114.1 64.5 113.6 72.0 C113.1 79.5 112.5 83.5 110.4 88.0 C108.3 92.5 105.9 96.3 100.8 99.2 C95.7 102.1 88.8 103.7 80.0 105.6 C71.2 107.5 55.7 109.9 48.0 110.4 C40.3 110.9 38.4 110.1 33.6 108.8 C28.8 107.5 23.2 105.9 19.2 102.4 C15.2 98.9 12.3 95.7 9.6 88.0 C6.9 80.3 4.3 65.9 3.2 56.0 C2.1 46.1 2.4 35.7 3.2 28.8 C4.0 21.9 5.6 18.1 8.0 14.4 C10.4 10.7 14.4 8.3 17.6 6.4 C20.8 4.5 20.8 3.2 27.2 3.2Z" fill="url(#rsG)" stroke="#FFF0A8" stroke-width="1.5"/>
+      <path d="M22 9 C40 7 70 10 92 16 C98 18 100 22 96 26 C70 22 40 19 16 22 C10 22 10 13 22 9Z" fill="url(#rsH)" opacity=".7"/>
+      <text x="60" y="70" fill="#1A1A1A" font-size="${P.length > 3 ? 34 : 40}" font-weight="900" text-anchor="middle" letter-spacing="-1">${P}<tspan font-size="20" dx="1">%</tspan></text></svg></div></div>`);
+    if (gift) parts.push(`<div class="rb-gift${chip ? ' has-chip' : ''}">${chip ? `<span class="rb-chip">${chip}</span>` : ''}<span class="rb-gglow" aria-hidden="true"></span>${CHEST}<div class="rb-gtx"><b>+ საჩუქრის ყუთი 🎁</b><span>კალათაში გახსნი და ნახავ, რა გხვდა</span></div></div>`);
     if (d.review) parts.push('<p class="rb-note">🔍 შედეგი შემოწმებაზეა</p>');
-    if (cp) parts.push(`<div class="rb-meta"><span>⏱ მოქმედებს ${mins} წთ</span><b>•</b><span>🛒 ₾${cp.minOrder}-დან</span></div>`);
+    if (cp) parts.push(`<div class="rb-meta"><span>⏱ მოქმედებს <b>${mins}</b> წთ.</span><i>•</i><span>🛒 <b>₾${cp.minOrder}-დან</b></span></div>`);
     parts.push(`<div class="rb-btns"><button class="rb-again" type="button" id="againBtn">↻ კიდევ ვცადო</button><a class="rb-cta" href="/">მაღაზიაში <span aria-hidden="true">→</span></a></div>`);
     parts.push(`<p class="rb-foot">${cp ? 'ფასდაკლება კალათაში ავტომატურად აისახება' : 'დააგროვე მეტი და მოიგე ფასდაკლება'}</p>`);
     $('result').innerHTML = parts.join('');

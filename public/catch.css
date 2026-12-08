@@ -229,3 +229,45 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
 .rb-sticker.rec .rs-blob{animation:rsPop2 .8s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes rsPop2{0%{transform:scale(.3) rotate(-10deg);opacity:0}100%{transform:none;opacity:1}}
 @media (max-width:380px){.rs-txt b{font-size:20px}.rb-sticker .rs-blob{width:120px}}
+/* ═══ შედეგი — მუქი მწვანე, ოქროსფერი ბლოკი, მინის პანელები ═══ */
+.cg-card.rb-card{color:#fff!important;background:radial-gradient(120% 70% at 20% 0%,#226A4E 0%,#14503A 45%,#0C3426 100%)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 30px 60px -24px rgba(0,30,18,.75),inset 0 1px 0 rgba(255,255,255,.12)!important;padding:26px 20px 16px!important}
+.rb-card .rs-txt b{color:#fff!important;font-size:25px;text-shadow:0 2px 10px rgba(0,0,0,.2)}
+.rb-card .rs-txt span{color:#FFD86B!important}
+.rs-bw{position:relative;flex:none}
+.rb-card .rs-blob{width:132px!important;filter:drop-shadow(0 0 18px rgba(255,205,60,.45)) drop-shadow(0 10px 14px rgba(0,0,0,.3))!important}
+.rs-spk{position:absolute;inset:-22px -18px;pointer-events:none}
+.rs-spk i,.rb-gift .rb-chip::before,.rb-gift .rb-chip::after{position:absolute;width:10px;height:10px;background:#FFE08A;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:rsTw 2s ease-in-out infinite}
+.rs-spk i:nth-child(1){left:6%;top:12%;animation-delay:.1s}
+.rs-spk i:nth-child(2){left:62%;top:0;width:7px;height:7px;animation-delay:.7s}
+.rs-spk i:nth-child(3){right:0;top:6%;width:16px;height:16px;animation-delay:1.2s}
+.rs-spk i:nth-child(4){right:-2%;top:56%;width:7px;height:7px;animation-delay:.4s}
+.rs-spk i:nth-child(5){right:14%;bottom:0;width:6px;height:6px;animation-delay:1.5s}
+.rs-spk i:nth-child(6){left:2%;bottom:8%;width:7px;height:7px;animation-delay:.9s}
+.rs-spk i:nth-child(7){left:-4%;top:48%;width:5px;height:5px;animation-delay:1.8s}
+.rs-spk i:nth-child(8){left:36%;bottom:-6%;width:5px;height:5px;animation-delay:.3s}
+@keyframes rsTw{0%,100%{transform:scale(.4);opacity:.35}50%{transform:scale(1.1);opacity:1}}
+/* საჩუქრის პანელი — მინა */
+.rb-card .rb-gift{margin-top:14px!important;padding:8px 14px 8px 6px!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.2)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 12px 24px -16px rgba(0,0,0,.6)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.rb-card .rb-gift.has-chip{margin-top:26px!important;padding-top:16px!important}
+.rb-chip{position:absolute;left:50%;top:0;transform:translate(-50%,-55%);white-space:nowrap;padding:6px 16px;border-radius:999px;font-size:14px;font-weight:900;color:#3A2600;background:linear-gradient(180deg,#FFE58A,#F6BE2A 60%,#E5A40F);box-shadow:0 0 0 1px rgba(255,240,180,.7) inset,0 6px 14px -4px rgba(255,190,40,.6)}
+.rb-gift .rb-chip::before{content:"";left:-16px;top:-6px}
+.rb-gift .rb-chip::after{content:"";right:-18px;top:-2px;width:14px;height:14px;animation-delay:.8s}
+.rb-gglow{position:absolute;left:12px;top:50%;width:80px;height:80px;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,214,90,.55),rgba(190,120,255,.2) 50%,transparent 70%);pointer-events:none}
+.rb-card .rb-gift .chest{position:relative}
+.rb-card .rb-gift .gb-lid{animation:none!important;transform:translate(-8px,-16px) rotate(-14deg)}
+.rb-card .rb-gift .gb-rays{display:block!important;transform:scale(.8);opacity:.9}
+.rb-card .rb-gtx b{color:#D9B8FF!important;font-size:17px}
+.rb-card .rb-gtx span{color:rgba(255,255,255,.85)!important;font-size:13px}
+/* დრო / მინიმუმი — მინის ზოლი */
+.rb-card .rb-meta{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.85)!important;font-weight:600!important}
+.rb-card .rb-meta b{color:#fff!important;font-weight:900}
+.rb-card .rb-meta i{font-style:normal;color:rgba(255,255,255,.45)}
+/* ღილაკები */
+.rb-card .rb-again{background:rgba(255,255,255,.08)!important;border:1.5px solid rgba(255,255,255,.35)!important;color:#fff!important}
+.rb-card .rb-again:hover{background:rgba(255,255,255,.15)!important}
+.rb-card .rb-cta{background:linear-gradient(180deg,#FFE27A,#F7C02A 55%,#E9A513)!important;color:#173D2A!important;box-shadow:0 0 0 1px rgba(255,240,180,.6) inset,0 0 22px rgba(255,200,50,.35),0 10px 20px -10px rgba(0,0,0,.5)!important}
+.rb-card .rb-cta:hover{background:linear-gradient(180deg,#FFEA94,#FFC93A 55%,#F2AE1A)!important}
+.rb-card .rb-foot{color:rgba(255,255,255,.75)!important}
+.rb-card .rb-note{color:#FFD86B!important}
+@media (prefers-reduced-motion:reduce){.rs-spk i,.rb-gift .rb-chip::before,.rb-gift .rb-chip::after{animation:none}}
+@media (max-width:380px){.rb-card .rs-txt b{font-size:21px}.rb-card .rs-blob{width:116px!important}.rb-chip{font-size:12.5px}}
