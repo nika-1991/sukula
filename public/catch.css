@@ -368,3 +368,13 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
 .ci-ctl .ic svg{width:25px;height:25px}
 .ci-ctl .ic.e{font-size:20px}
 @media (max-width:380px){.ci-ctl{gap:0 12px!important}.ci-ctl>span{white-space:normal!important;font-size:12px}}
+/* controls — chat-style bullet list */
+.ci-mv>div{gap:5px!important;flex:1}
+.ci-ctl{display:flex!important;flex-direction:column;align-items:flex-start!important;gap:4px!important;margin:0!important;padding:0 0 0 4px}
+.ci-ctl>span{flex-direction:row!important;align-items:center;justify-content:flex-start!important;gap:8px!important;font-size:14px!important;font-weight:700;text-align:left!important;white-space:nowrap!important;color:#fff!important}
+.ci-ctl>span::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:#FF8FB5;box-shadow:0 0 6px rgba(255,111,158,.7)}
+.ci-ctl>span>span.ics{height:24px!important;gap:3px}
+.ci-ctl .ic svg{width:21px!important;height:21px!important}
+.ci-ctl .ic.e{font-size:17px!important}
+.ci-ctl>span>span.ics{width:44px;justify-content:center!important}
+.ci-rules li.ci-mv{margin-bottom:4px}
