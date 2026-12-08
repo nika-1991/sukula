@@ -416,6 +416,9 @@
     const lg = document.getElementById('logoImg'), st = document.querySelector('.stage');
     if (lg) R.setProperty('--logo-x', Math.round(lg.getBoundingClientRect().left + scrollX) + 'px');
     if (lg && st) R.setProperty('--spec-pl', Math.max(0, Math.round(lg.getBoundingClientRect().left - st.getBoundingClientRect().left)) + 'px');
+    // ხელმისაწვდომი სიგანე ფორმის შიგნით (ძირში ფორმა ვიწროვდება ≈76%-მდე)
+    R.setProperty('--spec-vw', Math.max(300, Math.round(w - (sp.getBoundingClientRect().left + scrollX) - 24)) + 'px');
+    R.setProperty('--spec-av', Math.max(300, Math.round(w * 0.76 - (sp.getBoundingClientRect().left + scrollX) - 12)) + 'px');
     // დაზღვევა: მწვანე ფონი ყოველთვის ფასის/კალათის ღილაკის ქვემოთ ჩადის
     const by = document.querySelector('.specimen .buy') || sp, bot = Math.round(Math.max(sp.getBoundingClientRect().bottom, by.getBoundingClientRect().bottom) + scrollY + 40);
     if (bot > h) R.setProperty('--blob-h', bot + 'px'); };

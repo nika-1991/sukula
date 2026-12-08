@@ -3282,3 +3282,10 @@ button.of-card{cursor:pointer}
   .qf-x{color:#fff}
 }
 @media (max-width:1023px){.qf-btn::before{display:none!important;animation:none!important}}
+/* დესკტოპი: ძველი 999px clip-path აჭრიდა მწვანე ფონს მაღალ ეკრანებზე */
+@media (min-width:1024px){.gblob{clip-path:none!important}}
+/* დესკტოპი: შიგთავსი არ გადის მწვანე ფორმის მარჯვენა კიდის გარეთ (ფართო/დაბალი ეკრანები) */
+@media (min-width:1024px){
+  .specimen .spec-body .spec-row,.specimen .spec-body .buy,.specimen .spec-body>.readout{max-width:var(--spec-av,100%)!important}
+}
+@media (min-width:1024px){.specimen .spec-body>.viewer{max-width:var(--spec-vw,100%)!important}}
