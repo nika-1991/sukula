@@ -3343,3 +3343,24 @@ button.of-card{cursor:pointer}
   .hw-quiz .sc-t b{color:#FFE08A!important}
   .hw-quiz .sc-go{background:#FFC5D3!important;color:#4A2390!important}
 }
+/* კომპიუტერი: „დაიჭირე ფასდაკლება“ — ჩანს რა თამაშია: ახსნა + ნახატი (კალათა, ცვენადი ყვავილები, %) */
+@media (min-width:1024px){
+  .hw-catch.hw-game{flex-direction:column;align-items:stretch;gap:4px;padding:12px 12px 0!important;background:radial-gradient(120% 90% at 50% 100%,#2F7D57 0%,#1F4D33 55%,#173D2A 100%)!important}
+  .hw-game .hg-top{display:flex;align-items:center;gap:8px}
+  .hw-game .hg-top .sc-t{font-size:16px}
+  .hw-game .hg-top .sc-t b{display:inline;color:#FF8FB0!important}
+  .hw-game .hg-sub{font-size:12px;line-height:1.3;color:rgba(255,255,255,.82);font-weight:500}
+  .hw-game .hg-art{display:block;height:clamp(70px,9vh,104px);margin:2px -12px 0}
+  .hw-game .hg-art svg{display:block;width:100%;height:100%}
+}
+/* დაბალ ეკრანზე ბანერები კომპაქტურია, რომ „როგორ შექმნა?“ არ შეიკუმშოს */
+@media (min-width:1024px) and (max-height:900px){
+  .hw-bns{gap:8px;margin-top:10px}
+  .hw-game .hg-sub{display:none}
+  .hw-game .hg-art{height:58px}
+  .hw-catch.hw-game{padding-top:9px!important}
+  .hw-quiz{padding:8px 12px!important}
+  .hw-quiz .sc-t{font-size:13.5px}
+  .hw-quiz .sc-t b{display:inline!important}
+  .hw-quiz .sc-fl{font-size:18px}
+}

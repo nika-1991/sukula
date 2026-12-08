@@ -53,6 +53,9 @@
   $('infoModal').addEventListener('click', e => { if (e.target.id === 'infoModal') close(); });
   addEventListener('keydown', e => { if (e.key === 'Escape') { close(); closeChat(); } });
 
+  /* ---------- კომპიუტერის პატარა თამაშის ბანერი: დიდი ბანერის ნახატი (კალათა, ყვავილები, %) ---------- */
+  { const src = document.querySelector('#bnPic .bn-art'), dst = $('hgArt');
+    if (src && dst) dst.innerHTML = src.outerHTML.replace(/bxgb/g, 'bxgh'); }
   /* ---------- ბანერი (ადმინიდან იცვლება) ---------- */
   function syncBanner() {
     const box = $('bnBox'); if (!box) return;
