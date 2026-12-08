@@ -330,3 +330,21 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
 .ci-legend li.bad b{color:#D0243F!important}
 .ci-legend li b.r,.ci-legend li b.g,.ci-legend li b.p,.ci-legend li b.t,.ci-legend li b{color:#1F9D57!important}
 .ci-legend li.bad b.r{color:#D0243F!important}
+/* წესები: მართვის ხატულები, −1% დიდად, თვის რეკორდი = საჩუქრის ყუთი */
+.ci-rules{gap:10px!important}
+.ci-rules li{font-size:14.5px!important}
+.ci-rules .k{font-style:normal;display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 5px;margin:0 1px;border-radius:7px;background:rgba(255,255,255,.14);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25);font-weight:900;font-size:14px;vertical-align:middle;color:#fff}
+.ci-rules .k.t{color:#FF8FB5;padding:0 3px}
+.ci-tap{width:19px;height:19px;display:block}
+.ci-neg{font-size:20px;font-weight:900;color:#FF5A6E;margin-left:4px;vertical-align:-1px}
+.ci-rec{gap:8px!important}
+.ci-eq{font-weight:900;font-size:18px;color:rgba(255,255,255,.7)}
+.ci-chest{width:46px;height:46px;margin:-10px 0;display:block}
+.ci-chest svg{width:100%;height:100%;overflow:visible}
+.ci-chest .gb-rays{display:none}
+.ci-chest .chest{animation:gbBob 2.2s ease-in-out infinite}
+.ci-chest .gb-lid{transform-box:view-box;transform-origin:60px 56px;animation:gbWig 2.2s ease-in-out infinite}
+.ci-chest .gb-spk path{transform-box:fill-box;transform-origin:center;animation:gbTw 1.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.ci-chest *{animation:none!important}}
+.ci-rules .ci-rec{margin-top:10px}
+.ci-card .ci-go{margin-top:22px}

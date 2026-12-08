@@ -786,6 +786,7 @@
     </g>
     <g class="gb-spk" fill="#FFD84A"><path d="M14 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M104 16l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/><path d="M108 70l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z"/></g>
   </svg>`;
+  { const c = document.getElementById('ciChest'); if (c) c.innerHTML = CHEST.replace(/id="gb/g, 'id="ci').replace(/url\(#gb/g, 'url(#ci'); }
   function renderResult(d) {
     // სტიკერის სტილი: ყვითელი ბლოკი დიდი პროცენტით + წითელი ლენტი „ფასდაკლება“; კუპონი ავტომატურად ამ მოწყობილობაზეა
     const cp = d.coupon || d.kept, pctTxt = v => String(v).replace('.', ',');
@@ -975,7 +976,6 @@
     } catch (e) { if (!G.autoStarted) { G.autoStarted = true; $('ovStart').classList.add('on'); } }
   }
 
-  if (matchMedia('(pointer: coarse)').matches) $('ctlHint').textContent = 'კალათა გადაათრიე თითით';
   stage.classList.add('idle');
   initClouds();
   resize();
