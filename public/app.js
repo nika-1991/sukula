@@ -724,7 +724,7 @@ function renderCheckout() {
 
 // სათამაშო კუპონი: ერთ შეკვეთაზე მხოლოდ ერთი; „დაიჭირე ფასდაკლების“ კუპონი ამ მოწყობილობაზეა მიბმული
 let coupon = null;
-// საჩუქრის სკივრი: ყვავილი + ქოთანი + შეფუთვა (სერვერი ირჩევს მარაგით ყველაზე მეტი 3-დან შემთხვევით)
+// საჩუქრის ყუთი: ყვავილი + ქოთანი + შეფუთვა (სერვერი ირჩევს მარაგით ყველაზე მეტი 3-დან შემთხვევით)
 const CHEST = `<svg class="chest" viewBox="0 0 120 120" aria-hidden="true">
   <defs>
     <linearGradient id="gbP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B455F0"/><stop offset=".55" stop-color="#8A2BC8"/><stop offset="1" stop-color="#5A1690"/></linearGradient>

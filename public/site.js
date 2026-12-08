@@ -448,7 +448,7 @@
     const c = window.SK_COUPON;
     if (!c) { pop.innerHTML = `<div class="cp-h">🎟 კუპონი ჯერ არ გაქვს</div><a class="cp-go" href="/catch">დაიჭირე ფასდაკლება →</a>`; return; }
     const m = Math.max(1, Math.round((new Date(c.expires_at) - Date.now()) / 60000));
-    pop.innerHTML = `${c.percent > 0 ? `<div class="cp-big">${String(c.percent).replace('.', ',')}%</div>` : ''}${c.gift ? '<div class="cp-gift">' + (c.percent > 0 ? '+ ' : '') + '🎁 საჩუქრის სკივრი<small>კალათაში გახსნი</small></div>' : ''}
+    pop.innerHTML = `${c.percent > 0 ? `<div class="cp-big">${String(c.percent).replace('.', ',')}%</div>` : ''}${c.gift ? '<div class="cp-gift">' + (c.percent > 0 ? '+ ' : '') + '🎁 საჩუქრის ყუთი<small>კალათაში გახსნი</small></div>' : ''}
       <div class="cp-meta"><span>⏱ ${m} წთ</span><span>₾${c.min_order}-დან</span></div>
       <button type="button" class="cp-go" id="cpUse">კალათაში →</button>`;
     document.getElementById('cpUse').addEventListener('click', () => { pop.hidden = true; document.getElementById('openCart').click(); });
