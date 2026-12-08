@@ -348,3 +348,5 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
 @media (prefers-reduced-motion:reduce){.ci-chest *{animation:none!important}}
 .ci-rules .ci-rec{margin-top:10px}
 .ci-card .ci-go{margin-top:22px}
+/* „დავიწყოთ!“ — შიგთავსის ზომის ღილაკი, ცენტრში */
+.ci-card .ci-go{width:auto!important;display:flex;margin:22px auto 0!important;height:46px;padding:0 26px;font-size:16px!important}
