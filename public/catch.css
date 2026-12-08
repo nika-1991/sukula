@@ -350,3 +350,8 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
 .ci-card .ci-go{margin-top:22px}
 /* „დავიწყოთ!“ — შიგთავსის ზომის ღილაკი, ცენტრში */
 .ci-card .ci-go{width:auto!important;display:flex;margin:22px auto 0!important;height:46px;padding:0 26px;font-size:16px!important}
+/* მართვის ხატულები ჩარჩოს გარეშე: ვარდისფერი მაუსი და თითი, ისრები emoji */
+.ci-rules .ic{font-style:normal;display:inline-block;vertical-align:-4px;margin:0 1px;color:#FF8FB5}
+.ci-rules .ic svg{width:21px;height:21px;display:block}
+.ci-rules .ic.e{font-size:17px;vertical-align:-2px;margin:0}
+.ci-rules .ic.e+.ic.e{margin-left:2px}
