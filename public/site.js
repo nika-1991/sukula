@@ -421,7 +421,7 @@
     const stL = st ? st.getBoundingClientRect().left + scrollX : 0, lgX = lg ? lg.getBoundingClientRect().left + scrollX : 40;
     const cw = Math.min(w * 0.66, w - 48), L = Math.round(Math.min(lgX, Math.max(24, (w * 0.8 - cw) / 2)));
     R.setProperty('--spec-pl', (L - stL) + 'px');
-    R.setProperty('--spec-vw', Math.max(300, Math.round(w * 0.70 - L)) + 'px');
+    R.setProperty('--spec-vw', Math.max(300, Math.round(w * 0.68 - L)) + 'px');
     R.setProperty('--spec-av', Math.max(300, Math.round(w * 0.76 - L - 12)) + 'px');
     // დაზღვევა: მწვანე ფონი ყოველთვის ფასის/კალათის ღილაკის ქვემოთ ჩადის
     const by = document.querySelector('.specimen .buy') || sp, bot = Math.round(Math.max(sp.getBoundingClientRect().bottom, by.getBoundingClientRect().bottom) + scrollY + 40);

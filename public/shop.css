@@ -3291,3 +3291,6 @@ button.of-card{cursor:pointer}
 @media (min-width:1024px){.specimen .spec-body>.viewer{max-width:var(--spec-vw,100%)!important}}
 /* შიგთავსის მარცხენა პოზიცია შეიძლება სცდებოდეს კონტეინერს მარცხნივ (ფართო ეკრანი) */
 @media (min-width:1024px){.specimen{padding-left:max(0px,var(--spec-pl,40px))!important;margin-left:min(0px,var(--spec-pl,0px))!important}}
+/* ფართო ეკრანი: მარჯვენა მხარე ბოლომდე ფართოვდება (არჩევის პანელი, ბანერი, თავის ღილაკები) */
+@media (min-width:1024px){.wrap{max-width:none!important}}
+@media (min-width:1024px){.builder{--row-h:clamp(520px,calc(100vh - 150px),2400px)!important}}
