@@ -355,3 +355,5 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
 .ci-rules .ic svg{width:21px;height:21px;display:block}
 .ci-rules .ic.e{font-size:17px;vertical-align:-2px;margin:0}
 .ci-rules .ic.e+.ic.e{margin-left:2px}
+.ci-rules i.ci-th{background:#FFF6EC;overflow:hidden}
+.ci-rules i.ci-th canvas{width:32px;height:32px;display:block;margin-top:5px}

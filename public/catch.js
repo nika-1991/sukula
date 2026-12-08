@@ -322,7 +322,7 @@
     ctx.restore();
   }
   function drawLegend() {
-    document.querySelectorAll('.cg-legend canvas').forEach(c => {
+    document.querySelectorAll('.cg-legend canvas, .ci-rules canvas').forEach(c => {
       const d = Math.min(2.5, window.devicePixelRatio || 1), kind = c.dataset.k;
       const pw = kind === "logo" ? 38 : 34, ph = 34;
       c.width = pw * d; c.height = ph * d;
