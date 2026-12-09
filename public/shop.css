@@ -3487,3 +3487,49 @@ button.of-card{cursor:pointer}
   .picker .pick-grid .opt.gcard .opt-thumb::before,.picker .pick-grid .opt.gcard .opt-thumb::after{display:none!important}
 }
 @media (max-width:1023px){.picker .pick-grid{grid-template-rows:none!important;grid-auto-rows:auto!important;align-content:start!important}.picker .pick-grid .opt.gcard{height:auto!important;min-height:0!important;aspect-ratio:auto!important}}
+.tab .ic-dice{display:none}
+@media (max-width:1023px){
+  /* tab strip = full-width header of the panel */
+  .picker .tabs{margin:0!important;border-radius:18px 18px 0 0!important;padding:8px!important;gap:6px!important;
+    background:linear-gradient(180deg,#34434A 0%,#27333A 100%)!important;box-shadow:inset 0 -2px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)!important;border-bottom:1px solid #141B1F!important}
+  .picker .tabs .tab{background:linear-gradient(180deg,#5A666E 0%,#3C474E 100%)!important;border:2px solid #161D21!important;border-radius:9px!important;
+    padding:9px 2px!important;font-size:13px!important;box-shadow:0 3px 0 #161D21,inset 0 1.5px 0 rgba(255,255,255,.22)!important}
+  .picker .tabs .tab.on{border-color:#1A2E05!important;box-shadow:0 3px 0 #2F4A0F,inset 0 1.5px 0 rgba(255,255,255,.5)!important}
+  .picker .tabs .tab.on::after{bottom:-10px!important;border-color:#2F4A0F transparent transparent transparent!important}
+  .picker .tabs .tab .ic-heart{display:none!important}
+  .picker .tabs .tab .ic-dice{display:block!important;width:16px!important;height:16px!important}
+  .picker .pick-grid{padding-top:16px!important}
+
+  /* bottom bar = flat full-width strip */
+  .buy.buy-dock{left:0!important;right:0!important;bottom:0!important;border-radius:0!important;padding:10px 100px 10px 18px!important;min-height:64px;box-sizing:border-box;
+    background:linear-gradient(180deg,#183A27 0%,#12301F 100%)!important;border:none!important;border-top:1px solid rgba(255,255,255,.14)!important;
+    box-shadow:0 -8px 20px -10px rgba(0,0,0,.6)!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
+  .buy.buy-dock .num{font-size:24px!important}
+  .buy.buy-dock .fav-btn{width:54px!important;height:44px!important;border-radius:12px!important}
+  .buy.buy-dock .add-btn{height:44px!important;padding:0 24px!important;border-radius:14px!important;font-size:15px!important}
+  .picker{margin-bottom:78px!important}
+}
+@media (max-width:1023px){
+  /* shorter cards so 3 rows fit */
+  .picker .pick-grid{gap:14px 8px!important;padding-top:12px!important}
+  .picker .pick-grid .opt.gcard{padding:6px 4px 15px!important}
+  .picker .pick-grid .opt.gcard .opt-thumb{width:48px!important;height:48px!important;margin-bottom:4px!important;border-width:2px!important}
+  .picker .pick-grid .opt.gcard .opt-name{font-size:10.5px!important;line-height:1.2}
+  .picker .pick-grid .opt.gcard .opt-price{bottom:-11px!important;font-size:12px!important;padding:1px 9px!important}
+
+  /* იღბალი reel — same white cards */
+  .panel-game .reel .opt{background:#F1F5F2!important;border:2px solid #1C2822!important;border-radius:12px!important;box-shadow:0 3px 0 rgba(0,0,0,.35)!important;
+    align-items:center!important;justify-content:center!important;gap:3px;padding:5px 4px!important;overflow:hidden}
+  .panel-game .reel .opt::before,.panel-game .reel .opt::after{display:none!important}
+  .panel-game .reel .opt .opt-thumb{width:auto!important;height:58%!important;aspect-ratio:1!important;flex:none!important;border-radius:50%!important;margin:0!important;
+    background:radial-gradient(circle at 30% 30%,#444947,#1C1F1E)!important;border:2px solid #141716!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.6)!important;
+    display:grid!important;place-items:center!important;overflow:hidden!important;padding:0!important;position:static!important}
+  .panel-game .reel .opt .opt-thumb>svg,.panel-game .reel .opt .opt-thumb>img{width:84%!important;height:84%!important;object-fit:contain;position:static!important;transform:none!important}
+  .panel-game .reel .opt .opt-txt{position:static!important;background:none!important;padding:0!important;width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+  .panel-game .reel .opt .opt-name{position:static!important;font-size:10px!important;font-weight:700!important;color:#1E293B!important;text-shadow:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin:0!important;background:none!important}
+  .panel-game .reel .opt .opt-price{position:static!important;transform:none!important;background:linear-gradient(180deg,#FDE047 0%,#EAB308 100%)!important;color:#fff!important;
+    text-shadow:0 1px 2px rgba(113,63,18,.8)!important;font-size:11px!important;font-weight:800!important;padding:0 8px!important;border-radius:7px!important;border:1.5px solid #422006!important;
+    box-shadow:0 2px 0 #713F12,inset 0 1px 0 rgba(255,255,255,.6)!important;white-space:nowrap;line-height:1.4}
+  .panel-game .reel .opt .opt-price s{color:rgba(255,255,255,.8)!important;font-size:.8em;margin-right:3px}
+  .panel-game .reel .opt.sel{box-shadow:0 0 0 3px #A3E635,0 3px 0 rgba(0,0,0,.35)!important}
+}
