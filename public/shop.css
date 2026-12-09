@@ -3543,3 +3543,32 @@ button.of-card{cursor:pointer}
     filter:drop-shadow(0 2px 0 #1A2E05) drop-shadow(0 0 1px #1A2E05);z-index:3}
 }
 @media (max-width:1023px){.builder #viewer{background:#fff!important;border:2px solid #1C2822!important;border-radius:12px!important;box-shadow:0 4px 0 rgba(0,0,0,.35)!important}}
+@media (max-width:1023px){
+  /* corner cut-out around the contact button — same 10px gap as the panel's sides */
+  .picker{-webkit-mask:radial-gradient(circle at calc(100% + 10px) calc(100% + 73px + env(safe-area-inset-bottom)),transparent 86px,#000 86.5px)!important;
+    mask:radial-gradient(circle at calc(100% + 10px) calc(100% + 73px + env(safe-area-inset-bottom)),transparent 86px,#000 86.5px)!important}
+}
+/* drag a card into the preview */
+.pick-grid .opt{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.drag-ghost{position:fixed!important;z-index:9999;pointer-events:none;margin:0!important;transform:translate(-50%,-50%) scale(1);transition:transform .16s cubic-bezier(.2,1.4,.4,1),opacity .2s;
+  box-shadow:0 18px 34px -10px rgba(0,0,0,.55)!important;will-change:left,top,transform}
+.drag-ghost.lift{transform:translate(-50%,-50%) scale(1.15) rotate(-3deg)}
+.drag-ghost.back{transition:left .22s ease,top .22s ease,transform .22s ease,opacity .22s;transform:translate(-50%,-50%) scale(1);opacity:.4}
+.drag-ghost.drop{transition:transform .22s ease,opacity .22s;transform:translate(-50%,-50%) scale(.4);opacity:0}
+.pick-grid .opt.drag-src{opacity:.35}
+html.dragging-card,html.dragging-card *{cursor:grabbing!important}
+#viewer.drop-hot{outline:3px dashed #A3E635;outline-offset:3px;transition:outline-color .15s}
+@media (max-width:1023px){
+  .opt.gcard.drag-ghost{background:#F1F5F2!important;border:2px solid #1C2822!important;border-radius:12px!important;padding:6px 4px 15px!important;
+    display:flex!important;flex-direction:column!important;align-items:center!important;overflow:visible!important}
+  .opt.gcard.drag-ghost::before,.opt.gcard.drag-ghost::after,.opt.gcard.drag-ghost .check-mark{display:none!important}
+  .opt.gcard.drag-ghost .opt-thumb{width:48px!important;height:48px!important;aspect-ratio:1!important;flex:none;border-radius:50%!important;margin:0 0 4px!important;
+    background:radial-gradient(circle at 30% 30%,#444947,#1C1F1E)!important;border:2px solid #141716!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.6)!important;
+    display:grid!important;place-items:center!important;overflow:hidden!important;padding:0!important}
+  .opt.gcard.drag-ghost .opt-thumb>svg,.opt.gcard.drag-ghost .opt-thumb>img{width:84%!important;height:84%!important;object-fit:contain;position:static!important;transform:none!important}
+  .opt.gcard.drag-ghost .opt-txt{position:static!important;background:none!important;padding:0!important;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center}
+  .opt.gcard.drag-ghost .opt-name{position:static!important;font-size:10.5px!important;font-weight:700!important;color:#1E293B!important;text-shadow:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;background:none!important;margin:0!important}
+  .opt.gcard.drag-ghost .opt-price{position:absolute!important;left:50%!important;bottom:-11px!important;transform:translateX(-50%)!important;
+    background:linear-gradient(180deg,#FDE047 0%,#EAB308 100%)!important;color:#fff!important;text-shadow:0 1px 2px rgba(113,63,18,.8)!important;font-size:12px!important;font-weight:800!important;
+    padding:1px 9px!important;border-radius:8px!important;border:1.5px solid #422006!important;box-shadow:0 2px 0 #713F12,inset 0 1px 0 rgba(255,255,255,.6)!important;white-space:nowrap;line-height:1.35}
+}

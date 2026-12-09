@@ -480,3 +480,59 @@
   };
   place(); mq.addEventListener ? mq.addEventListener('change', place) : mq.addListener(place);
 })();
+
+// ქარდის გადატანა პრივიუში: თითით (მცირე დაჭერის შემდეგ) ან მაუსით — ჩაგდება = არჩევა
+(() => {
+  const HOLD = 170, MOVE = 8;
+  let st = null, muteClick = 0;
+  const viewer = () => document.getElementById('viewer');
+  const over = (x, y) => { const v = viewer(); if (!v) return false; const r = v.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
+  const place = (x, y) => { st.ghost.style.left = (x - st.ox) + 'px'; st.ghost.style.top = (y - st.oy) + 'px'; const v = viewer(); if (v) v.classList.toggle('drop-hot', over(x, y)); };
+  const start = () => {
+    if (!st || st.active) return;
+    const c = st.card, r = c.getBoundingClientRect(), g = c.cloneNode(true);
+    g.classList.remove('sel'); g.classList.add('drag-ghost'); g.removeAttribute('id');
+    g.style.width = r.width + 'px'; g.style.height = r.height + 'px';
+    st.ox = st.x0 - (r.left + r.width / 2); st.oy = st.y0 - (r.top + r.height / 2);
+    st.home = [r.left + r.width / 2, r.top + r.height / 2];
+    document.body.appendChild(g); st.ghost = g; st.active = true;
+    c.classList.add('drag-src'); document.documentElement.classList.add('dragging-card');
+    place(st.x, st.y);
+    requestAnimationFrame(() => g.classList.add('lift'));
+    try { navigator.vibrate && navigator.vibrate(10); } catch (e) {}
+  };
+  const end = cancel => {
+    if (!st) return; clearTimeout(st.timer);
+    const s = st; st = null;
+    if (!s.active) return;
+    const v = viewer(); if (v) v.classList.remove('drop-hot');
+    const g = s.ghost, c = s.card, hit = !cancel && over(s.x, s.y);
+    document.documentElement.classList.remove('dragging-card');
+    c.classList.remove('drag-src');
+    if (hit) { g.classList.add('drop'); c.click(); }
+    else { g.classList.remove('lift'); g.classList.add('back'); g.style.left = s.home[0] + 'px'; g.style.top = s.home[1] + 'px'; }
+    if (s.moved || s.mouse) muteClick = Date.now() + 350;
+    setTimeout(() => g.remove(), 260);
+  };
+  document.addEventListener('pointerdown', e => {
+    if (e.button > 0 || st) return;
+    const c = e.target.closest('.pick-grid .opt:not(.soldout)'); if (!c) return;
+    st = { card: c, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, mouse: e.pointerType === 'mouse', active: false };
+    if (!st.mouse) st.timer = setTimeout(start, HOLD);
+  });
+  document.addEventListener('pointermove', e => {
+    if (!st) return;
+    st.x = e.clientX; st.y = e.clientY;
+    if (!st.active) {
+      if (Math.hypot(st.x - st.x0, st.y - st.y0) > MOVE) { if (st.mouse) start(); else { clearTimeout(st.timer); st = null; } }
+      return;
+    }
+    if (Math.hypot(st.x - st.x0, st.y - st.y0) > MOVE) st.moved = true;
+    place(st.x, st.y); e.preventDefault();
+  });
+  document.addEventListener('touchmove', e => { if (st && st.active) e.preventDefault(); }, { passive: false });
+  document.addEventListener('pointerup', () => end(false));
+  document.addEventListener('pointercancel', () => end(true));
+  document.addEventListener('contextmenu', e => { if (st || e.target.closest('.pick-grid .opt')) e.preventDefault(); });
+  document.addEventListener('click', e => { if (Date.now() < muteClick && e.isTrusted && e.target.closest('.pick-grid .opt')) { e.stopPropagation(); e.preventDefault(); } }, true);
+})();
