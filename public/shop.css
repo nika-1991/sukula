@@ -3574,3 +3574,26 @@ html.dragging-card,html.dragging-card *{cursor:grabbing!important}
 }
 /* cards: finger drag starts at once (no page pan from a card) */
 .pick-grid .opt{touch-action:none}
+@media (max-width:1023px){
+  /* bottom bar: price always has room */
+  .buy.buy-dock{padding-right:84px!important;gap:8px!important;justify-content:flex-start!important}
+  .buy.buy-dock .price-wrap{flex:1 0 auto!important;min-width:0}
+  .buy.buy-dock .num{font-size:22px!important;white-space:nowrap}
+  .buy.buy-dock .fav-btn{width:44px!important;height:42px!important;margin-left:auto!important}
+  .buy.buy-dock .add-btn{height:42px!important;padding:0 16px!important;font-size:14px!important}
+  /* tab labels fit */
+  .picker .tabs{gap:5px!important;padding:7px!important}
+  .picker .tabs .tab{padding:9px 3px!important;font-size:12px!important;letter-spacing:-.1px;gap:3px!important}
+  .picker .tabs .tab span{overflow:visible!important;text-overflow:clip!important}
+  .picker .tabs .tab .ic-dice{width:14px!important;height:14px!important}
+}
+@media (max-width:379px){
+  .buy.buy-dock{padding-left:14px!important;padding-right:80px!important;gap:6px!important}
+  .buy.buy-dock .num{font-size:20px!important}
+  .buy.buy-dock .fav-btn{width:40px!important}
+  .buy.buy-dock .add-btn{padding:0 12px!important;font-size:13px!important}
+  .buy.buy-dock .add-btn svg{display:none!important}
+  .picker .tabs{gap:4px!important;padding:6px!important}
+  .picker .tabs .tab{font-size:11px!important;padding:8px 2px!important;letter-spacing:-.2px}
+  .picker .tabs .tab .ic-dice{width:12px!important;height:12px!important}
+}
