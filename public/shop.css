@@ -3542,3 +3542,4 @@ button.of-card{cursor:pointer}
   .picker .tabs .tab.on::after{bottom:-13px!important;border-width:10px 10px 0!important;border-color:#65A30D transparent transparent transparent!important;
     filter:drop-shadow(0 2px 0 #1A2E05) drop-shadow(0 0 1px #1A2E05);z-index:3}
 }
+@media (max-width:1023px){.builder #viewer{background:#F1F5F2!important;border:2px solid #1C2822!important;border-radius:12px!important;box-shadow:0 4px 0 rgba(0,0,0,.35)!important}}
