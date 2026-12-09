@@ -467,11 +467,13 @@ async function expandViewer() {
   viewerPh.className = 'viewer-ph';
   viewerPh.style.width = vr.width + 'px'; viewerPh.style.height = vr.height + 'px';
   v.parentNode.insertBefore(viewerPh, v);
-  Object.assign(v.style, { position: 'absolute', zIndex: 20, margin: 0,
-    left: (vr.left - br.left) + 'px', top: (vr.top - br.top) + 'px', width: vr.width + 'px', height: vr.height + 'px' });
+  // !important — ტელეფონის სტილები viewer-ს height:auto!important-ს აძლევს და სხვაგვარად ქვედა პანელზე გადავიდოდა
+  const setI = o => { for (const k in o) v.style.setProperty(k, o[k], 'important'); };
+  setI({ position: 'absolute', 'z-index': '20', margin: '0', left: (vr.left - br.left) + 'px', top: (vr.top - br.top) + 'px',
+    width: vr.width + 'px', height: vr.height + 'px', 'min-height': '0', 'max-height': 'none', 'aspect-ratio': 'auto' });
   void v.offsetWidth;
   v.classList.add('grow');
-  Object.assign(v.style, { left: '0px', top: '0px', width: br.width + 'px', height: br.height + 'px' });
+  setI({ left: '0px', top: '0px', width: br.width + 'px', height: br.height + 'px' });
   await sleep(480);
 }
 async function collapseViewer() {
@@ -514,7 +516,7 @@ async function collapseViewer() {
   }
   const pr = viewerPh.getBoundingClientRect(), br = box.getBoundingClientRect();
   const back = { left: (pr.left - br.left) + 'px', top: (pr.top - br.top) + 'px', width: pr.width + 'px', height: pr.height + 'px' };
-  for (const k in back) v.style.setProperty(k, back[k], vaseFx ? 'important' : '');
+  for (const k in back) v.style.setProperty(k, back[k], 'important');
   await sleep(480);
   v.classList.remove('grow');
   v.removeAttribute('style');

@@ -481,9 +481,9 @@
   place(); mq.addEventListener ? mq.addEventListener('change', place) : mq.addListener(place);
 })();
 
-// ქარდის გადატანა პრივიუში: თითით (მცირე დაჭერის შემდეგ) ან მაუსით — ჩაგდება = არჩევა
+// ქარდის გადატანა პრივიუში: დაჭერა = არჩევა, დაჭერა და გაწევა = ქარდი თითს მიჰყვება, ჩაგდება = არჩევა
 (() => {
-  const HOLD = 170, MOVE = 8;
+  const MOVE = 6;
   let st = null, muteClick = 0;
   const viewer = () => document.getElementById('viewer');
   const over = (x, y) => { const v = viewer(); if (!v) return false; const r = v.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
@@ -518,13 +518,12 @@
     if (e.button > 0 || st) return;
     const c = e.target.closest('.pick-grid .opt:not(.soldout)'); if (!c) return;
     st = { card: c, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, mouse: e.pointerType === 'mouse', active: false };
-    if (!st.mouse) st.timer = setTimeout(start, HOLD);
   });
   document.addEventListener('pointermove', e => {
     if (!st) return;
     st.x = e.clientX; st.y = e.clientY;
     if (!st.active) {
-      if (Math.hypot(st.x - st.x0, st.y - st.y0) > MOVE) { if (st.mouse) start(); else { clearTimeout(st.timer); st = null; } }
+      if (Math.hypot(st.x - st.x0, st.y - st.y0) > MOVE) { start(); st.moved = true; place(st.x, st.y); }
       return;
     }
     if (Math.hypot(st.x - st.x0, st.y - st.y0) > MOVE) st.moved = true;
