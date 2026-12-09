@@ -469,3 +469,14 @@
   if (/[?&]coupon=1/.test(location.search)) setTimeout(() => { document.getElementById('openCart').click(); history.replaceState(null, '', location.pathname); }, 600);
   window.refreshCoupon = refresh;
 })();
+
+// მობილურზე (<1024) ფასის/კალათის ზოლი body-ში გადაგვაქვს, რომ ქვემოთ მიმაგრდეს ყველაფრის ზემოთ
+(() => {
+  const buy = document.querySelector('.builder .buy'); if (!buy) return;
+  const home = buy.parentElement, next = buy.nextSibling, mq = matchMedia('(max-width:1023px)');
+  const place = () => {
+    if (mq.matches) { buy.classList.add('buy-dock'); if (buy.parentElement !== document.body) document.body.appendChild(buy); }
+    else { buy.classList.remove('buy-dock'); if (buy.parentElement !== home) home.insertBefore(buy, next); }
+  };
+  place(); mq.addEventListener ? mq.addEventListener('change', place) : mq.addListener(place);
+})();
