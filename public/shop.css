@@ -3533,3 +3533,12 @@ button.of-card{cursor:pointer}
   .panel-game .reel .opt .opt-price s{color:rgba(255,255,255,.8)!important;font-size:.8em;margin-right:3px}
   .panel-game .reel .opt.sel{box-shadow:0 0 0 3px #A3E635,0 3px 0 rgba(0,0,0,.35)!important}
 }
+@media (max-width:1023px){
+  /* no corner cut-out — the contact widget now sits on the bottom bar */
+  .picker{-webkit-mask:none!important;mask:none!important}
+  .wrap.builder>.picker{margin-bottom:calc(63px + env(safe-area-inset-bottom))!important}
+  /* active tab pointer — clearly visible */
+  .picker .tabs{position:relative;z-index:2}
+  .picker .tabs .tab.on::after{bottom:-13px!important;border-width:10px 10px 0!important;border-color:#65A30D transparent transparent transparent!important;
+    filter:drop-shadow(0 2px 0 #1A2E05) drop-shadow(0 0 1px #1A2E05);z-index:3}
+}
