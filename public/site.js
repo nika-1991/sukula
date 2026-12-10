@@ -479,6 +479,49 @@
     else { buy.classList.remove('buy-dock'); if (buy.parentElement !== home) home.insertBefore(buy, next); }
   };
   place(); mq.addEventListener ? mq.addEventListener('change', place) : mq.addListener(place);
+
+  // ბოტანიკური დეკორი: ფასი ფოთოლში, 3D გული, ფოთლის „ჯიბე“ (შეფასება / მიწოდება / კონტაქტი)
+  const pw = buy.querySelector('.price-wrap');
+  if (pw) pw.insertAdjacentHTML('afterbegin', '<svg class="pl-leaf" viewBox="0 0 116 66" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="plG" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2E7D32"/><stop offset=".55" stop-color="#4CAF50"/><stop offset="1" stop-color="#8BC34A"/></linearGradient></defs><path d="M8 52C12 22 44 6 108 8C114 34 94 60 44 62C22 63 10 58 8 52Z" fill="url(#plG)" stroke="#0F2A1A" stroke-width="2.5"/><path d="M12 52C42 42 74 28 104 12" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round"/></svg>');
+  const fav = buy.querySelector('.fav-btn');
+  if (fav) fav.insertAdjacentHTML('beforeend', '<svg class="fav-3d" viewBox="0 0 40 36" aria-hidden="true"><defs><linearGradient id="hG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE45C"/><stop offset=".55" stop-color="#FFC312"/><stop offset="1" stop-color="#E59800"/></linearGradient><linearGradient id="hR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF7A8A"/><stop offset="1" stop-color="#D81B3C"/></linearGradient></defs><path class="h-sh" d="M20 35C9 27 2 21 2 12.5 2 6.5 6.5 2 12 2c3.4 0 6.2 1.7 8 4.4C21.8 3.7 24.6 2 28 2c5.5 0 10 4.5 10 10.5C38 21 31 27 20 35z" fill="#9E6200" transform="translate(0 1.5)"/><path class="h-body" d="M20 33C9 25 2 19 2 11.5 2 6 6.5 1.5 12 1.5c3.4 0 6.2 1.7 8 4.4C21.8 3.2 24.6 1.5 28 1.5 33.5 1.5 38 6 38 11.5 38 19 31 25 20 33z" fill="url(#hG)" stroke="#3E2600" stroke-width="2"/><path class="h-in" d="M20 25.5C13.5 20.8 9.5 17.3 9.5 12.8 9.5 10 11.6 8 14.2 8c2 0 3.6 1.1 5.8 3.6C22.2 9.1 23.8 8 25.8 8c2.6 0 4.7 2 4.7 4.8 0 4.5-4 8-10.5 12.7z" fill="none" stroke="#9E6200" stroke-width="1.8"/><path d="M8 9.5c1-2.6 3-4 5.5-4" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2" stroke-linecap="round"/></svg>');
+  const ic = {
+    feedback: '<path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" fill="currentColor"/>',
+    delivery: '<path d="M2 6.5h12v9.5H2z" fill="currentColor"/><path d="M14 9.5h4.2l3.3 3.4V16H14z" fill="currentColor"/><circle cx="6" cy="17.6" r="2" fill="currentColor" stroke="#1B5E20" stroke-width="1.4"/><circle cx="17.5" cy="17.6" r="2" fill="currentColor" stroke="#1B5E20" stroke-width="1.4"/>',
+    contact: '<path d="M5 3.5h4l2 5-2.5 1.6a11 11 0 0 0 5.4 5.4L15.5 13l5 2v4a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2z" fill="currentColor"/>' };
+  const lab = { feedback: 'შეფასება / უკუკავშირი', delivery: 'მიწოდება', contact: 'კონტაქტი' };
+  const pod = document.createElement('div'); pod.className = 'leaf-pod';
+  pod.innerHTML = '<svg class="pod-bg" viewBox="0 0 120 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="pdG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#43A047"/><stop offset="1" stop-color="#1B5E20"/></linearGradient></defs><path d="M6 34C10 12 40 3 84 4c22 1 32 8 32 24 0 20-26 30-62 29C26 56 4 50 6 34z" fill="url(#pdG)" stroke="#0F2A1A" stroke-width="2.5"/><path d="M14 40C40 30 76 22 108 14" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.6" stroke-linecap="round"/></svg>'
+    + ['feedback', 'delivery', 'contact'].map(k => `<button type="button" class="pod-ic" data-pod="${k}" aria-label="${lab[k]}" title="${lab[k]}"><svg viewBox="0 0 24 24">${ic[k]}</svg></button>`).join('')
+    + '<button type="button" class="pod-x" aria-label="დამალვა" title="დამალვა"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button>'
+    + '<div class="pod-pop" hidden></div>';
+  const mini = document.createElement('button'); mini.type = 'button'; mini.className = 'pod-mini'; mini.setAttribute('aria-label', 'კონტაქტი და მიწოდება');
+  mini.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20C4 10 10 4 21 3c0 11-6 17-17 17z" fill="#4CAF50" stroke="#0F2A1A" stroke-width="1.6"/><path d="M5 19C9 14 13 10 18 6" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.4" stroke-linecap="round"/></svg>';
+  buy.appendChild(pod); buy.appendChild(mini);
+  const pop = pod.querySelector('.pod-pop');
+  let hidden = false; try { hidden = sessionStorage.getItem('podHidden') === '1'; } catch (e) {}
+  const setHidden = h => { hidden = h; buy.classList.toggle('pod-off', h); pop.hidden = true; pod.querySelectorAll('.pod-ic.on').forEach(x => x.classList.remove('on')); try { sessionStorage.setItem('podHidden', h ? '1' : '0'); } catch (e) {} };
+  setHidden(hidden);
+  const closePop = () => { pop.hidden = true; pod.querySelectorAll('.pod-ic.on').forEach(x => x.classList.remove('on')); };
+  pod.addEventListener('click', e => {
+    if (e.target.closest('.pod-x')) return setHidden(true);
+    const a = e.target.closest('.pod-pop [data-vm]');
+    if (a) { const k = a.dataset.vm; closePop();
+      if (k === 'chat') { e.preventDefault(); const c = document.getElementById('chatFab'); if (c) c.click(); }
+      else if (a.getAttribute('href') === '#') { e.preventDefault(); const x = document.querySelector('.edge [data-info="contact"]'); if (x) x.click(); }
+      return; }
+    const b = e.target.closest('.pod-ic'); if (!b) return;
+    const k = b.dataset.pod;
+    if (k === 'feedback') { closePop(); const x = document.querySelector('.edge [data-info="feedback"]'); if (x) x.click(); return; }
+    if (b.classList.contains('on')) return closePop();
+    closePop(); b.classList.add('on');
+    const src = document.querySelector(k === 'delivery' ? '.qf .qf-txt' : '.qf .qf-vm');
+    pop.className = 'pod-pop ' + (k === 'delivery' ? 'pp-txt' : 'pp-vm');
+    pop.innerHTML = src ? src.innerHTML : ''; pop.hidden = false;
+  });
+  mini.addEventListener('click', () => setHidden(false));
+  document.addEventListener('click', e => { if (!pop.hidden && !pod.contains(e.target)) closePop(); }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
 })();
 
 // ქარდის გადატანა პრივიუში: დაჭერა = არჩევა, დაჭერა და გაწევა = ქარდი თითს მიჰყვება, ჩაგდება = არჩევა
