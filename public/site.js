@@ -492,18 +492,7 @@
     + '<linearGradient id="bkPd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#43A24E"/><stop offset=".55" stop-color="#2C7E38"/><stop offset="1" stop-color="#1C5E28"/></linearGradient>'
     + '<filter id="bkGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>'
     + '</defs></svg>';
-  buy.insertAdjacentHTML('afterbegin', defs
-    + `<svg class="bk-vine" viewBox="0 0 70 96" aria-hidden="true"><path d="M6 96C4 70 10 44 30 20 36 13 42 8 50 4" fill="none" stroke="#3E9A45" stroke-width="2.6" stroke-linecap="round"/>${lf(8, 74, -150, .9)}${lf(10, 62, -20, 1)}${lf(20, 40, -160, .85)}${lf(26, 30, -40, .9)}${lf(44, 8, -10, .75)}</svg>`
-    + `<svg class="bk-leaf1" viewBox="0 0 44 30" aria-hidden="true">${lf(4, 24, -32, 1.2)}</svg>`);
-  const pw = buy.querySelector('.price-wrap');
-  if (pw) pw.insertAdjacentHTML('afterbegin', '<svg class="pl-leaf" viewBox="0 0 132 92" aria-hidden="true">'
-    + '<path d="M20 74C24 82 14 88 6 92" fill="none" stroke="#3E9A45" stroke-width="2.4" stroke-linecap="round"/>'
-    + '<path d="M40 76c5 7 15 9 21 4 4-3 2-9-3-8-3 1-3 4-1 5" fill="none" stroke="#4FAE45" stroke-width="2" stroke-linecap="round"/>'
-    + lf(22, 80, 150, .55) + lf(60, 84, -8, .55)
-    + '<path d="M20 74C10 40 48 10 128 6 126 52 90 84 20 74Z" fill="url(#bkPl)"/>'
-    + '<path d="M26 66C30 38 60 18 118 12" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10" stroke-linecap="round"/>'
-    + '<path d="M22 72C56 56 90 34 124 8" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.6" stroke-linecap="round"/>'
-    + '<path d="M20 74C10 40 48 10 128 6" fill="none" stroke="rgba(190,240,150,.55)" stroke-width="1.4"/></svg>');
+  buy.insertAdjacentHTML('afterbegin', defs);
   const fav = buy.querySelector('.fav-btn');
   if (fav) fav.insertAdjacentHTML('beforeend', '<svg class="fav-3d" viewBox="0 0 60 54" aria-hidden="true">'
     + '<path d="M30 52C12 40 3 30 3 18 3 9 10 3 18 3c5 0 9 2.5 12 6.5C33 5.5 37 3 42 3c8 0 15 6 15 15 0 12-9 22-27 34z" fill="#B97A00" transform="translate(0 2)"/>'
@@ -516,15 +505,7 @@
     contact: '<path d="M5 3.5h4l2 5-2.5 1.6a11 11 0 0 0 5.4 5.4L15.5 13l5 2v4a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2z" fill="url(#bkGd)"/>' };
   const lab = { feedback: 'შეფასება / უკუკავშირი', delivery: 'მიწოდება', contact: 'კონტაქტი' };
   const pod = document.createElement('div'); pod.className = 'leaf-pod';
-  pod.innerHTML = '<svg class="pod-bg" viewBox="0 0 132 112" aria-hidden="true">'
-    + '<path d="M12 72C8 42 32 26 68 24c34-2 58 14 58 42 0 30-24 42-62 42-30 0-50-12-52-36z" fill="none" stroke="#8EE26E" stroke-width="5" filter="url(#bkGlow)" opacity=".75"/>'
-    + '<path d="M12 72C8 42 32 26 68 24c34-2 58 14 58 42 0 30-24 42-62 42-30 0-50-12-52-36z" fill="url(#bkPd)"/>'
-    + '<path d="M22 60C30 40 52 32 80 31" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="9" stroke-linecap="round"/>'
-    + '<path d="M12 72C8 42 32 26 68 24c34-2 58 14 58 42" fill="none" stroke="rgba(180,240,140,.7)" stroke-width="1.6"/>'
-    + '<path d="M10 104C6 84 8 62 22 46 40 26 70 20 100 18c14-1 22-6 28-14" fill="none" stroke="#4FAE45" stroke-width="2.6" stroke-linecap="round"/>'
-    + '<path d="M22 46c-8-4-12 2-9 6 2 3 6 2 6-1" fill="none" stroke="#5DBB4A" stroke-width="2" stroke-linecap="round"/>'
-    + lf(30, 38, -70, .75, 'bkLf2') + lf(46, 30, -40, .95) + lf(68, 24, -25, 1.15) + lf(92, 20, -18, 1.3) + lf(112, 12, -40, .8, 'bkLf2')
-    + lf(14, 100, 160, .75, 'bkLf2') + lf(116, 104, 20, .7, 'bkLf2') + '</svg>'
+  pod.innerHTML = ''
     + ['feedback', 'delivery', 'contact'].map(k => `<button type="button" class="pod-ic" data-pod="${k}" aria-label="${lab[k]}" title="${lab[k]}"><svg viewBox="0 0 24 24">${ic[k]}</svg></button>`).join('')
     + '<button type="button" class="pod-x" aria-label="დამალვა" title="დამალვა"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button>'
     + '<div class="pod-pop" hidden></div>';
