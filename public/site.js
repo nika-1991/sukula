@@ -481,22 +481,55 @@
   place(); mq.addEventListener ? mq.addEventListener('change', place) : mq.addListener(place);
 
   // ბოტანიკური დეკორი: ფასი ფოთოლში, 3D გული, ფოთლის „ჯიბე“ (შეფასება / მიწოდება / კონტაქტი)
+  const LF = 'M0 0C7-9 21-11 32-5 24 4 9 5 0 0Z'; // ფოთოლი (მარჯვნივ მიმართული, სიგრძე 32)
+  const lf = (x, y, r, s, g) => `<path d="${LF}" fill="url(#${g || 'bkLf'})" transform="translate(${x} ${y}) rotate(${r}) scale(${s})"/><path d="M1 0C10-3 20-4 30-5" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1" transform="translate(${x} ${y}) rotate(${r}) scale(${s})"/>`;
+  const defs = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'
+    + '<linearGradient id="bkLf" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2E8B3A"/><stop offset=".6" stop-color="#5DBB4A"/><stop offset="1" stop-color="#9BDB6A"/></linearGradient>'
+    + '<linearGradient id="bkLf2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#256F30"/><stop offset="1" stop-color="#6CC24F"/></linearGradient>'
+    + '<linearGradient id="bkPl" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2A7F36"/><stop offset=".55" stop-color="#4FAE45"/><stop offset="1" stop-color="#8DD35C"/></linearGradient>'
+    + '<radialGradient id="bkHt" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#FFF3A6"/><stop offset=".38" stop-color="#FFD43B"/><stop offset=".8" stop-color="#F4AC0C"/><stop offset="1" stop-color="#DB8F00"/></radialGradient>'
+    + '<linearGradient id="bkGd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE680"/><stop offset=".5" stop-color="#FFC928"/><stop offset="1" stop-color="#E89A00"/></linearGradient>'
+    + '<linearGradient id="bkPd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#43A24E"/><stop offset=".55" stop-color="#2C7E38"/><stop offset="1" stop-color="#1C5E28"/></linearGradient>'
+    + '<filter id="bkGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>'
+    + '</defs></svg>';
+  buy.insertAdjacentHTML('afterbegin', defs
+    + `<svg class="bk-vine" viewBox="0 0 70 96" aria-hidden="true"><path d="M6 96C4 70 10 44 30 20 36 13 42 8 50 4" fill="none" stroke="#3E9A45" stroke-width="2.6" stroke-linecap="round"/>${lf(8, 74, -150, .9)}${lf(10, 62, -20, 1)}${lf(20, 40, -160, .85)}${lf(26, 30, -40, .9)}${lf(44, 8, -10, .75)}</svg>`
+    + `<svg class="bk-leaf1" viewBox="0 0 44 30" aria-hidden="true">${lf(4, 24, -32, 1.2)}</svg>`);
   const pw = buy.querySelector('.price-wrap');
-  if (pw) pw.insertAdjacentHTML('afterbegin', '<svg class="pl-leaf" viewBox="0 0 116 66" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="plG" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2E7D32"/><stop offset=".55" stop-color="#4CAF50"/><stop offset="1" stop-color="#8BC34A"/></linearGradient></defs><path d="M8 52C12 22 44 6 108 8C114 34 94 60 44 62C22 63 10 58 8 52Z" fill="url(#plG)" stroke="#0F2A1A" stroke-width="2.5"/><path d="M12 52C42 42 74 28 104 12" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round"/></svg>');
+  if (pw) pw.insertAdjacentHTML('afterbegin', '<svg class="pl-leaf" viewBox="0 0 132 92" aria-hidden="true">'
+    + '<path d="M20 74C24 82 14 88 6 92" fill="none" stroke="#3E9A45" stroke-width="2.4" stroke-linecap="round"/>'
+    + '<path d="M40 76c5 7 15 9 21 4 4-3 2-9-3-8-3 1-3 4-1 5" fill="none" stroke="#4FAE45" stroke-width="2" stroke-linecap="round"/>'
+    + lf(22, 80, 150, .55) + lf(60, 84, -8, .55)
+    + '<path d="M20 74C10 40 48 10 128 6 126 52 90 84 20 74Z" fill="url(#bkPl)"/>'
+    + '<path d="M26 66C30 38 60 18 118 12" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10" stroke-linecap="round"/>'
+    + '<path d="M22 72C56 56 90 34 124 8" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.6" stroke-linecap="round"/>'
+    + '<path d="M20 74C10 40 48 10 128 6" fill="none" stroke="rgba(190,240,150,.55)" stroke-width="1.4"/></svg>');
   const fav = buy.querySelector('.fav-btn');
-  if (fav) fav.insertAdjacentHTML('beforeend', '<svg class="fav-3d" viewBox="0 0 40 36" aria-hidden="true"><defs><linearGradient id="hG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE45C"/><stop offset=".55" stop-color="#FFC312"/><stop offset="1" stop-color="#E59800"/></linearGradient><linearGradient id="hR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF7A8A"/><stop offset="1" stop-color="#D81B3C"/></linearGradient></defs><path class="h-sh" d="M20 35C9 27 2 21 2 12.5 2 6.5 6.5 2 12 2c3.4 0 6.2 1.7 8 4.4C21.8 3.7 24.6 2 28 2c5.5 0 10 4.5 10 10.5C38 21 31 27 20 35z" fill="#9E6200" transform="translate(0 1.5)"/><path class="h-body" d="M20 33C9 25 2 19 2 11.5 2 6 6.5 1.5 12 1.5c3.4 0 6.2 1.7 8 4.4C21.8 3.2 24.6 1.5 28 1.5 33.5 1.5 38 6 38 11.5 38 19 31 25 20 33z" fill="url(#hG)" stroke="#3E2600" stroke-width="2"/><path class="h-in" d="M20 25.5C13.5 20.8 9.5 17.3 9.5 12.8 9.5 10 11.6 8 14.2 8c2 0 3.6 1.1 5.8 3.6C22.2 9.1 23.8 8 25.8 8c2.6 0 4.7 2 4.7 4.8 0 4.5-4 8-10.5 12.7z" fill="none" stroke="#9E6200" stroke-width="1.8"/><path d="M8 9.5c1-2.6 3-4 5.5-4" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2" stroke-linecap="round"/></svg>');
+  if (fav) fav.insertAdjacentHTML('beforeend', '<svg class="fav-3d" viewBox="0 0 60 54" aria-hidden="true">'
+    + '<path d="M30 52C12 40 3 30 3 18 3 9 10 3 18 3c5 0 9 2.5 12 6.5C33 5.5 37 3 42 3c8 0 15 6 15 15 0 12-9 22-27 34z" fill="#B97A00" transform="translate(0 2)"/>'
+    + '<path d="M30 52C12 40 3 30 3 18 3 9 10 3 18 3c5 0 9 2.5 12 6.5C33 5.5 37 3 42 3c8 0 15 6 15 15 0 12-9 22-27 34z" fill="url(#bkHt)"/>'
+    + '<path class="h-in" d="M30 37C22 31.5 17.5 27.5 17.5 22.3c0-3.6 2.6-6.3 5.9-6.3 2.8 0 4.7 1.5 6.6 4 1.9-2.5 3.8-4 6.6-4 3.3 0 5.9 2.7 5.9 6.3C42.5 27.5 38 31.5 30 37z" fill="none" stroke="#6B3F00" stroke-width="2.4" stroke-linejoin="round"/>'
+    + '<ellipse cx="16" cy="12" rx="7" ry="3.6" fill="rgba(255,255,255,.6)" transform="rotate(-35 16 12)"/></svg>');
   const ic = {
-    feedback: '<path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" fill="currentColor"/>',
-    delivery: '<path d="M2 6.5h12v9.5H2z" fill="currentColor"/><path d="M14 9.5h4.2l3.3 3.4V16H14z" fill="currentColor"/><circle cx="6" cy="17.6" r="2" fill="currentColor" stroke="#1B5E20" stroke-width="1.4"/><circle cx="17.5" cy="17.6" r="2" fill="currentColor" stroke="#1B5E20" stroke-width="1.4"/>',
-    contact: '<path d="M5 3.5h4l2 5-2.5 1.6a11 11 0 0 0 5.4 5.4L15.5 13l5 2v4a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2z" fill="currentColor"/>' };
+    feedback: '<path d="M12 2.5l2.9 6 6.5.8-4.8 4.5 1.3 6.5L12 17.1l-5.9 3.2 1.3-6.5-4.8-4.5 6.5-.8z" fill="url(#bkGd)"/>',
+    delivery: '<path d="M7 6.5h9v9.5H7z" fill="url(#bkGd)"/><path d="M16 9.5h3.6l3 3.4V16H16z" fill="url(#bkGd)"/><path d="M1 8.5h4.5M2 11.5h3.5M3 14.5h2.5" stroke="#FFC928" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="17.6" r="2" fill="url(#bkGd)" stroke="#1C5E28" stroke-width="1.3"/><circle cx="19" cy="17.6" r="2" fill="url(#bkGd)" stroke="#1C5E28" stroke-width="1.3"/>',
+    contact: '<path d="M5 3.5h4l2 5-2.5 1.6a11 11 0 0 0 5.4 5.4L15.5 13l5 2v4a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2z" fill="url(#bkGd)"/>' };
   const lab = { feedback: 'შეფასება / უკუკავშირი', delivery: 'მიწოდება', contact: 'კონტაქტი' };
   const pod = document.createElement('div'); pod.className = 'leaf-pod';
-  pod.innerHTML = '<svg class="pod-bg" viewBox="0 0 120 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="pdG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#43A047"/><stop offset="1" stop-color="#1B5E20"/></linearGradient></defs><path d="M6 34C10 12 40 3 84 4c22 1 32 8 32 24 0 20-26 30-62 29C26 56 4 50 6 34z" fill="url(#pdG)" stroke="#0F2A1A" stroke-width="2.5"/><path d="M14 40C40 30 76 22 108 14" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.6" stroke-linecap="round"/></svg>'
+  pod.innerHTML = '<svg class="pod-bg" viewBox="0 0 132 112" aria-hidden="true">'
+    + '<path d="M12 72C8 42 32 26 68 24c34-2 58 14 58 42 0 30-24 42-62 42-30 0-50-12-52-36z" fill="none" stroke="#8EE26E" stroke-width="5" filter="url(#bkGlow)" opacity=".75"/>'
+    + '<path d="M12 72C8 42 32 26 68 24c34-2 58 14 58 42 0 30-24 42-62 42-30 0-50-12-52-36z" fill="url(#bkPd)"/>'
+    + '<path d="M22 60C30 40 52 32 80 31" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="9" stroke-linecap="round"/>'
+    + '<path d="M12 72C8 42 32 26 68 24c34-2 58 14 58 42" fill="none" stroke="rgba(180,240,140,.7)" stroke-width="1.6"/>'
+    + '<path d="M10 104C6 84 8 62 22 46 40 26 70 20 100 18c14-1 22-6 28-14" fill="none" stroke="#4FAE45" stroke-width="2.6" stroke-linecap="round"/>'
+    + '<path d="M22 46c-8-4-12 2-9 6 2 3 6 2 6-1" fill="none" stroke="#5DBB4A" stroke-width="2" stroke-linecap="round"/>'
+    + lf(30, 38, -70, .75, 'bkLf2') + lf(46, 30, -40, .95) + lf(68, 24, -25, 1.15) + lf(92, 20, -18, 1.3) + lf(112, 12, -40, .8, 'bkLf2')
+    + lf(14, 100, 160, .75, 'bkLf2') + lf(116, 104, 20, .7, 'bkLf2') + '</svg>'
     + ['feedback', 'delivery', 'contact'].map(k => `<button type="button" class="pod-ic" data-pod="${k}" aria-label="${lab[k]}" title="${lab[k]}"><svg viewBox="0 0 24 24">${ic[k]}</svg></button>`).join('')
     + '<button type="button" class="pod-x" aria-label="დამალვა" title="დამალვა"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button>'
     + '<div class="pod-pop" hidden></div>';
   const mini = document.createElement('button'); mini.type = 'button'; mini.className = 'pod-mini'; mini.setAttribute('aria-label', 'კონტაქტი და მიწოდება');
-  mini.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20C4 10 10 4 21 3c0 11-6 17-17 17z" fill="#4CAF50" stroke="#0F2A1A" stroke-width="1.6"/><path d="M5 19C9 14 13 10 18 6" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.4" stroke-linecap="round"/></svg>';
+  mini.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true">${lf(4, 34, -45, 1.3)}</svg>`;
   buy.appendChild(pod); buy.appendChild(mini);
   const pop = pod.querySelector('.pod-pop');
   let hidden = false; try { hidden = sessionStorage.getItem('podHidden') === '1'; } catch (e) {}
