@@ -487,7 +487,6 @@
     + '<linearGradient id="bkLf" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2E8B3A"/><stop offset=".6" stop-color="#5DBB4A"/><stop offset="1" stop-color="#9BDB6A"/></linearGradient>'
     + '<linearGradient id="bkLf2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#256F30"/><stop offset="1" stop-color="#6CC24F"/></linearGradient>'
     + '<linearGradient id="bkPl" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2A7F36"/><stop offset=".55" stop-color="#4FAE45"/><stop offset="1" stop-color="#8DD35C"/></linearGradient>'
-    + '<radialGradient id="bkHg" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#E9FFB8"/><stop offset=".38" stop-color="#9BEA4E"/><stop offset=".8" stop-color="#46B83A"/><stop offset="1" stop-color="#2C8F2C"/></radialGradient>'
     + '<radialGradient id="bkHt" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#FFF3A6"/><stop offset=".38" stop-color="#FFD43B"/><stop offset=".8" stop-color="#F4AC0C"/><stop offset="1" stop-color="#DB8F00"/></radialGradient>'
     + '<linearGradient id="bkGd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE680"/><stop offset=".5" stop-color="#FFC928"/><stop offset="1" stop-color="#E89A00"/></linearGradient>'
     + '<linearGradient id="bkPd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#43A24E"/><stop offset=".55" stop-color="#2C7E38"/><stop offset="1" stop-color="#1C5E28"/></linearGradient>'
