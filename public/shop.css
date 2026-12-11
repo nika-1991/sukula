@@ -3614,9 +3614,12 @@ html.dragging-card,html.dragging-card *{cursor:grabbing!important}
     min-width:78px;height:42px;padding:0 12px!important;box-sizing:border-box;gap:0!important;overflow:hidden;
     border-radius:6px 22px 6px 22px;background:linear-gradient(135deg,#3E9B4A,#2A7A36)}
   .buy.buy-dock .price-wrap::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:1px;transform:rotate(-14deg);background:rgba(255,255,255,.14);pointer-events:none}
+  .buy.buy-dock .price-wrap{width:94px;min-width:0!important;height:60px;padding:0 0 4px 9px!important;overflow:visible;border-radius:0;
+    background:url(/price-leaf.png) no-repeat center/contain!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+  .buy.buy-dock .price-wrap::after{display:none!important}
   .buy.buy-dock .lab{display:none!important}
   .buy.buy-dock .old-total{font-size:10px!important;line-height:1;margin:0!important;color:rgba(255,255,255,.7)!important}
-  .buy.buy-dock .num{position:relative;z-index:1;font-size:19px!important;line-height:1!important;font-weight:800!important;color:#fff!important;margin:0;white-space:nowrap;text-shadow:none!important}
+  .buy.buy-dock .num{position:relative;z-index:1;font-size:19px!important;line-height:1!important;font-weight:800!important;color:#fff!important;margin:0;white-space:nowrap;text-shadow:0 1px 2px rgba(0,50,10,.6)!important;transform:rotate(-8deg)}
   /* რჩეული — კომპაქტური ოქროს გული */
   .buy.buy-dock .fav-btn{flex:none!important;width:42px!important;height:42px!important;margin:0 2px 0 auto!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;transition:transform .15s}
   .buy.buy-dock .fav-btn>svg:not(.fav-3d){display:none!important}
@@ -3666,7 +3669,7 @@ html.dragging-card,html.dragging-card *{cursor:grabbing!important}
 }
 @media (max-width:379px){
   .buy.buy-dock{padding-left:6px!important;padding-right:6px!important;gap:4px!important}
-  .buy.buy-dock .price-wrap{min-width:66px;padding:0 9px!important}
+  .buy.buy-dock .price-wrap{width:80px;height:52px;padding:0 0 3px 8px!important}
   .buy.buy-dock .num{font-size:17px!important}
   .buy.buy-dock .fav-btn{width:36px!important}
   .buy.buy-dock .fav-btn svg.fav-3d{width:34px;height:31px}
