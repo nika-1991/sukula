@@ -3684,7 +3684,7 @@ html.dragging-card,html.dragging-card *{cursor:grabbing!important}
 
 /* ── თამაშის სტილი (მობილური): ლურჯი ფონი, ოქროს კუთხეები, მუქი პანელები ── */
 @media (max-width:1023px){
-  html body{background:radial-gradient(75% 55% at 50% 40%,#2C6E40 0%,#18492B 58%,#0E331F 100%)!important;background-color:#123D25!important}
+  html body{background:radial-gradient(70% 55% at 50% 42%,#3DB2E2 0%,#2378C0 55%,#134C90 100%)!important;background-color:#1A5FA6!important}
   html body .sound-btn,html body .lang-btn{background:linear-gradient(180deg,#43586E,#2C3D50)!important;border:2px solid #15202B!important;border-radius:12px!important;color:#fff!important;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 #15202B!important}
   html body .hic-cpn,html body .hic-fav,html body .cart-btn{background:linear-gradient(180deg,#FFE27A 0%,#F7BE2E 55%,#E29A10 100%)!important;border:2px solid #6B4A0E!important;border-radius:12px!important;color:#3A2600!important;
