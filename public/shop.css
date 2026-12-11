@@ -3717,3 +3717,23 @@ html.dragging-card,html.dragging-card *{cursor:grabbing!important}
     border:1px solid rgba(170,240,190,.22)!important;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 24px rgba(0,0,0,.25),0 10px 24px -10px rgba(0,0,0,.6)!important}
 }
+
+/* მობილური: ქვედა ღილაკები — ხალისიანი მწვანე */
+@media (max-width:1023px){
+  html body .buy.buy-dock .fav-btn svg.fav-3d path:nth-of-type(1){fill:#23741F!important}
+  html body .buy.buy-dock .fav-btn svg.fav-3d path:nth-of-type(2){fill:url(#bkHg)!important}
+  html body .buy.buy-dock .fav-btn svg.fav-3d .h-in{stroke:#145214!important}
+  html body .buy.buy-dock .fav-btn.on svg.fav-3d .h-in{fill:#FF4D6D!important;stroke:#8A1426!important}
+  html body .buy.buy-dock .add-btn{background:linear-gradient(180deg,#B8F46A 0%,#6FD84A 45%,#38A836 100%)!important;border:0!important;border-radius:26px 10px 26px 10px!important;
+    color:#fff!important;text-shadow:0 1px 1px rgba(10,70,10,.75)!important;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(20,90,20,.45),0 3px 0 #1E6B1E,0 6px 12px -4px rgba(0,0,0,.5)!important;position:relative;overflow:hidden}
+  html body .buy.buy-dock .add-btn::before{content:""!important;display:block!important;position:absolute;left:10px;right:18px;top:3px;height:40%;border-radius:18px 8px 12px 8px;background:linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,0));pointer-events:none}
+  html body .buy.buy-dock .add-btn>*{position:relative}
+  html body .buy.buy-dock .add-btn svg{color:#fff!important;filter:drop-shadow(0 1px 1px rgba(10,70,10,.7))}
+  html body .qf-btn{background:radial-gradient(circle at 100% 100%,#2B3B4E 0 27px,#1E6B1E 27px 29px,#D6FF8A 30px,#86E24E 50px,#3AAA38 72px,#1E6B1E 73px)!important}
+  html body .qf-icons svg,html body .qf-icons .q3{color:#0F4A12!important}
+  html body .qf-ic{background:linear-gradient(160deg,#9BEA4E,#3AAA38)!important;border:2px solid #fff!important;box-shadow:0 0 0 2px #1E6B1E,0 8px 16px -6px rgba(0,0,0,.6)!important}
+  html body .qf-ic svg,html body [data-qf="feedback"] .qf-ic svg{color:#fff!important;filter:drop-shadow(0 1px 1px rgba(10,70,10,.7))}
+  html body .qf-item.on .qf-ic{background:linear-gradient(180deg,#FFE27A,#F7BE2E 55%,#E29A10)!important}
+  html body .qf-item.on .qf-ic svg{color:#3A2600!important;filter:none}
+}
