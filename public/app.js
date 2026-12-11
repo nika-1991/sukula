@@ -526,21 +526,21 @@ async function collapseViewer() {
     Object.assign(fly.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: 0, zIndex: 96, pointerEvents: 'none', transformOrigin: '50% 50%' });
     document.body.appendChild(fly);
   }
-  const big = v.getBoundingClientRect();
-  v.classList.remove('grow'); v.removeAttribute('style'); viewerPh.remove(); viewerPh = null;
+  // ჩარჩო რჩება fixed და თანაბრად პატარავდება თავის ადგილამდე (ადგილის დამჭერი ბოლომდე რჩება — განლაგება არ ხტება)
+  const setI = o => { for (const k in o) v.style.setProperty(k, o[k], 'important'); };
+  const rect = r => ({ left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+  const big = v.getBoundingClientRect(), sm = viewerPh.getBoundingClientRect();
+  v.classList.remove('grow'); setI({ transition: 'none' });
   renderPreview(false);
-  const small = $('previewWrap').firstElementChild, sm = v.getBoundingClientRect();
-  const ease = { duration: 520, easing: 'cubic-bezier(.45,.05,.2,1)' };
-  const to = fly && small ? drawnBox(small) : null;
-  v.style.transformOrigin = '0 0'; v.style.zIndex = '95'; v.style.position = 'relative';
-  const fa = v.animate([{ transform: `translate(${big.left - sm.left}px, ${big.top - sm.top}px) scale(${big.width / sm.width}, ${big.height / sm.height})` }, { transform: 'none' }], ease);
-  if (to) {
-    small.style.visibility = 'hidden';
-    const k = to.w / from.w;
-    fly.animate([{ transform: 'none' }, { transform: `translate(${to.cx - from.cx}px, ${to.cy - from.cy}px) scale(${k})` }], { ...ease, fill: 'forwards' });
-  }
-  await sleep(530);
-  fa.cancel(); v.removeAttribute('style');
+  const small = $('previewWrap').firstElementChild;
+  if (small) small.style.visibility = 'hidden';
+  setI(rect(sm)); const to = fly && small ? drawnBox(small) : null;
+  setI(rect(big)); void v.offsetWidth;
+  const ez = 'cubic-bezier(.45,.05,.2,1)';
+  setI({ transition: ['left', 'top', 'width', 'height'].map(k => `${k} .52s ${ez}`).join(','), ...rect(sm) });
+  if (to) fly.animate([{ transform: 'none' }, { transform: `translate(${to.cx - from.cx}px, ${to.cy - from.cy}px) scale(${to.w / from.w})` }], { duration: 520, easing: ez, fill: 'forwards' });
+  await sleep(540);
+  v.removeAttribute('style'); viewerPh.remove(); viewerPh = null;
   if (small) small.style.visibility = '';
   if (fly) fly.remove();
   if (vaseFx) { const f = vaseFx; vaseFx = null; f.classList.remove('on'); document.body.classList.remove('vase-spin'); setTimeout(() => f.remove(), 450); }
