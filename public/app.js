@@ -462,18 +462,21 @@ async function expandViewer() {
     await sleep(480);
     return;
   }
-  const vr = v.getBoundingClientRect(), br = box.getBoundingClientRect();
+  // ტელეფონი: პრევიუ იზრდება ეკრანის ზედა ნაწილზე (ლოგოსა და კალათასაც ფარავს), არჩევის პანელამდე
+  const vr = v.getBoundingClientRect();
   viewerPh = document.createElement('div');
   viewerPh.className = 'viewer-ph';
   viewerPh.style.width = vr.width + 'px'; viewerPh.style.height = vr.height + 'px';
   v.parentNode.insertBefore(viewerPh, v);
-  // !important — ტელეფონის სტილები viewer-ს height:auto!important-ს აძლევს და სხვაგვარად ქვედა პანელზე გადავიდოდა
+  // !important — ტელეფონის სტილები viewer-ს height:auto!important-ს აძლევს
   const setI = o => { for (const k in o) v.style.setProperty(k, o[k], 'important'); };
-  setI({ position: 'absolute', 'z-index': '20', margin: '0', left: (vr.left - br.left) + 'px', top: (vr.top - br.top) + 'px',
+  setI({ position: 'fixed', 'z-index': '95', margin: '0', left: vr.left + 'px', top: vr.top + 'px',
     width: vr.width + 'px', height: vr.height + 'px', 'min-height': '0', 'max-height': 'none', 'aspect-ratio': 'auto' });
   void v.offsetWidth;
   v.classList.add('grow');
-  setI({ left: '0px', top: '0px', width: br.width + 'px', height: br.height + 'px' });
+  const pk = document.querySelector('.picker'), pad = 8;
+  const bottom = pk ? pk.getBoundingClientRect().top - pad : Math.round(innerHeight * .5);
+  setI({ left: pad + 'px', top: pad + 'px', width: (innerWidth - pad * 2) + 'px', height: Math.max(vr.height, bottom - pad) + 'px' });
   await sleep(480);
 }
 async function collapseViewer() {
@@ -514,13 +517,32 @@ async function collapseViewer() {
     if (cf) setTimeout(() => { cf.classList.remove('on'); setTimeout(() => cf.remove(), 400); }, 3800);
     return;
   }
-  const pr = viewerPh.getBoundingClientRect(), br = box.getBoundingClientRect();
-  const back = { left: (pr.left - br.left) + 'px', top: (pr.top - br.top) + 'px', width: pr.width + 'px', height: pr.height + 'px' };
-  for (const k in back) v.style.setProperty(k, back[k], 'important');
-  await sleep(480);
-  v.classList.remove('grow');
-  v.removeAttribute('style');
-  viewerPh.remove(); viewerPh = null;
+  // ტელეფონი: ყვავილი პირდაპირ თავის ბოლო ადგილზე და ბოლო ზომაზე მიფრინავს, ჩარჩოც შეუფერხებლად პატარავდება
+  const bigArt = $('previewWrap').firstElementChild;
+  let fly = null, from = null;
+  if (bigArt) {
+    const r = bigArt.getBoundingClientRect(); from = drawnBox(bigArt);
+    fly = bigArt.cloneNode(true); fly.classList.remove('pop');
+    Object.assign(fly.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: 0, zIndex: 96, pointerEvents: 'none', transformOrigin: '50% 50%' });
+    document.body.appendChild(fly);
+  }
+  const big = v.getBoundingClientRect();
+  v.classList.remove('grow'); v.removeAttribute('style'); viewerPh.remove(); viewerPh = null;
+  renderPreview(false);
+  const small = $('previewWrap').firstElementChild, sm = v.getBoundingClientRect();
+  const ease = { duration: 520, easing: 'cubic-bezier(.45,.05,.2,1)' };
+  const to = fly && small ? drawnBox(small) : null;
+  v.style.transformOrigin = '0 0'; v.style.zIndex = '95'; v.style.position = 'relative';
+  const fa = v.animate([{ transform: `translate(${big.left - sm.left}px, ${big.top - sm.top}px) scale(${big.width / sm.width}, ${big.height / sm.height})` }, { transform: 'none' }], ease);
+  if (to) {
+    small.style.visibility = 'hidden';
+    const k = to.w / from.w;
+    fly.animate([{ transform: 'none' }, { transform: `translate(${to.cx - from.cx}px, ${to.cy - from.cy}px) scale(${k})` }], { ...ease, fill: 'forwards' });
+  }
+  await sleep(530);
+  fa.cancel(); v.removeAttribute('style');
+  if (small) small.style.visibility = '';
+  if (fly) fly.remove();
   if (vaseFx) { const f = vaseFx; vaseFx = null; f.classList.remove('on'); document.body.classList.remove('vase-spin'); setTimeout(() => f.remove(), 450); }
 }
 
