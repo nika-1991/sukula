@@ -3706,3 +3706,14 @@ html.dragging-card,html.dragging-card *{cursor:grabbing!important}
   html body .buy.buy-dock,html body .buy.buy-dock.pod-off{padding-left:10px!important;padding-right:66px!important;gap:5px!important}
   html body .buy.buy-dock .num{font-size:21px!important}
 }
+
+/* მობილური: არჩევის პანელის შიდა ფონი — ზურმუხტისფერი გრადიენტი ნათებით */
+@media (max-width:1023px){
+  html body .picker{background:
+      radial-gradient(rgba(255,255,255,.055) 1px,transparent 1.6px) 0 0/16px 16px,
+      radial-gradient(110% 55% at 50% 0%,rgba(150,235,170,.22),transparent 65%),
+      radial-gradient(90% 50% at 50% 100%,rgba(0,0,0,.28),transparent 70%),
+      linear-gradient(180deg,#24663F 0%,#1A5133 50%,#123F27 100%)!important;
+    border:1px solid rgba(170,240,190,.22)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 24px rgba(0,0,0,.25),0 10px 24px -10px rgba(0,0,0,.6)!important}
+}
