@@ -566,6 +566,111 @@ $('stSave').addEventListener('click', async () => {
   } catch (e) { toast(e.message); }
 });
 
+/* ---------- ჯგუფური შემოსვლა / ჩამოწერა ---------- */
+const BS = { kind: 'in', rows: [] }; let bsDDRow = null, bsDDIdx = 0, bsDDList = [];
+const bsStock = p => p.stock === null || p.stock === undefined ? null : p.stock;
+function bsOpen(kind) {
+  BS.kind = kind; BS.rows = []; $('bsNote').value = ''; $('bsErr').textContent = '';
+  $('bsRows').innerHTML = ''; bsAddRow(); bsKind(kind);
+  $('bsModal').classList.add('open');
+  setTimeout(() => $('bsRows').querySelector('.bs-q').focus(), 60);
+}
+function bsKind(k) {
+  BS.kind = k;
+  $('bsModal').classList.toggle('out', k === 'out');
+  $('bsTitle').textContent = k === 'in' ? 'ჯგუფური შემოსვლა' : 'ჯგუფური ჩამოწერა';
+  $('bsIc').innerHTML = k === 'in' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 12h12"/></svg>';
+  $('bsSave').textContent = k === 'in' ? '+ შემოსვლის შენახვა' : '− ჩამოწერა';
+  document.querySelectorAll('#bsModal [data-bsk]').forEach(b => b.classList.toggle('on', b.dataset.bsk === k));
+  bsCalc();
+}
+function bsAddRow() {
+  const r = { p: null, el: document.createElement('div') }; BS.rows.push(r);
+  r.el.className = 'bs-row empty';
+  r.el.innerHTML = `<span class="bs-n"></span><div class="bs-pick"><div class="bs-sel" hidden></div><label class="bs-find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input class="bs-q" type="text" placeholder="კოდი ან სახელი…" autocomplete="off"></label></div>
+    <span class="bs-now c">—</span><input class="bs-qty" type="number" min="1" step="1" placeholder="0" disabled><span class="bs-next c">—</span><button type="button" class="bs-x" aria-label="წაშლა" hidden>×</button>`;
+  $('bsRows').appendChild(r.el);
+  const q = r.el.querySelector('.bs-q'), qty = r.el.querySelector('.bs-qty');
+  q.addEventListener('input', () => bsSearch(r));
+  q.addEventListener('focus', () => { if (q.value.trim()) bsSearch(r); });
+  q.addEventListener('blur', () => setTimeout(() => { if (bsDDRow === r) bsDDHide(); }, 150));
+  q.addEventListener('keydown', e => {
+    if ($('bsDD').hidden || bsDDRow !== r) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); bsDDIdx = (bsDDIdx + (e.key === 'ArrowDown' ? 1 : -1) + bsDDList.length) % bsDDList.length; bsDDPaint(); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (bsDDList[bsDDIdx]) bsPick(r, bsDDList[bsDDIdx]); }
+    else if (e.key === 'Escape') { e.stopPropagation(); bsDDHide(); }
+  });
+  qty.addEventListener('input', bsCalc);
+  qty.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const nx = BS.rows[BS.rows.indexOf(r) + 1]; if (nx) nx.el.querySelector('.bs-q').focus(); } });
+  r.el.querySelector('.bs-x').addEventListener('click', () => { BS.rows.splice(BS.rows.indexOf(r), 1); r.el.remove(); if (!BS.rows.some(x => !x.p)) bsAddRow(); bsCalc(); });
+  r.el.querySelector('.bs-sel').addEventListener('click', () => { r.el.querySelector('.bs-sel').hidden = true; r.el.querySelector('.bs-find').hidden = false; const i = r.el.querySelector('.bs-q'); i.value = ''; i.focus(); });
+  bsCalc();
+  return r;
+}
+function bsSearch(r) {
+  const t = r.el.querySelector('.bs-q').value.trim().toLowerCase();
+  if (!t) return bsDDHide();
+  const used = new Set(BS.rows.filter(x => x !== r && x.p).map(x => x.p.id));
+  const score = p => { const c = String(p.code || ''), n = String(p.name || '').toLowerCase();
+    return c === t ? 0 : c.startsWith(t) ? 1 : n.startsWith(t) ? 2 : n.includes(t) ? 3 : c.includes(t) ? 4 : 9; };
+  bsDDList = PRODUCTS.filter(p => !used.has(p.id)).map(p => [score(p), p]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || (a[1].code || 0) - (b[1].code || 0)).slice(0, 8).map(x => x[1]);
+  bsDDRow = r; bsDDIdx = 0;
+  const dd = $('bsDD');
+  if (!bsDDList.length) { dd.innerHTML = '<div class="bs-ddnone">ვერ მოიძებნა</div>'; }
+  else dd.innerHTML = bsDDList.map((p, i) => `<button type="button" class="bs-ddi" data-i="${i}"><span class="pth">${thumbFor(p)}</span><span class="bs-ddc">${esc(p.code || '')}</span><span class="bs-ddn">${esc(p.name)}</span><span class="bs-dds">${bsStock(p) === null ? '∞' : bsStock(p) + ' ც.'}</span></button>`).join('');
+  dd.querySelectorAll('.bs-ddi').forEach(b => b.addEventListener('mousedown', e => { e.preventDefault(); bsPick(r, bsDDList[+b.dataset.i]); }));
+  const rc = r.el.querySelector('.bs-find').getBoundingClientRect();
+  Object.assign(dd.style, { left: rc.left + 'px', top: rc.bottom + 4 + 'px', width: Math.max(rc.width, 340) + 'px' });
+  dd.hidden = false; bsDDPaint();
+}
+function bsDDPaint() { $('bsDD').querySelectorAll('.bs-ddi').forEach((b, i) => b.classList.toggle('on', i === bsDDIdx)); }
+function bsDDHide() { $('bsDD').hidden = true; bsDDRow = null; }
+function bsPick(r, p) {
+  bsDDHide();
+  const wasEmpty = !r.p; r.p = p;
+  const sel = r.el.querySelector('.bs-sel');
+  sel.innerHTML = `<span class="pth">${thumbFor(p)}</span><span class="bs-sc">${esc(p.code || '')}</span><span class="bs-sn">${esc(p.name)}</span>`;
+  sel.hidden = false; r.el.querySelector('.bs-find').hidden = true;
+  r.el.classList.remove('empty'); r.el.querySelector('.bs-x').hidden = false;
+  const qty = r.el.querySelector('.bs-qty'); qty.disabled = false; if (!qty.value) qty.value = 1;
+  if (wasEmpty && !BS.rows.some(x => !x.p)) bsAddRow();   // შევსებულის ქვემოთ — ახალი ცარიელი სტრიქონი
+  bsCalc(); qty.focus(); qty.select();
+}
+function bsCalc() {
+  let n = 0, tot = 0, bad = 0;
+  BS.rows.forEach((r, i) => {
+    r.el.querySelector('.bs-n').textContent = i + 1;
+    const now = r.el.querySelector('.bs-now'), nx = r.el.querySelector('.bs-next');
+    if (!r.p) { now.textContent = '—'; nx.textContent = '—'; nx.className = 'bs-next c'; r.el.classList.remove('bad'); return; }
+    const cur = bsStock(r.p), q = Math.max(0, parseInt(r.el.querySelector('.bs-qty').value, 10) || 0);
+    const after = BS.kind === 'in' ? (cur ?? 0) + q : (cur ?? 0) - q, isBad = !q || after < 0;
+    now.textContent = cur === null ? '∞' : cur;
+    nx.textContent = q ? after : '—'; nx.className = 'bs-next c ' + (after < 0 ? 'neg' : BS.kind);
+    r.el.classList.toggle('bad', q > 0 && after < 0);
+    if (q) { n++; tot += q; } if (isBad) bad++;
+  });
+  $('bsSum').innerHTML = n ? `<b>${n}</b> პროდუქტი · <b>${tot}</b> ცალი` : '';
+  $('bsErr').textContent = BS.rows.some(r => r.el.classList.contains('bad')) ? 'მარაგზე მეტს ვერ ჩამოწერ' : '';
+  $('bsSave').disabled = !n || !!bad;
+}
+$('bsInBtn').addEventListener('click', () => bsOpen('in'));
+$('bsOutBtn').addEventListener('click', () => bsOpen('out'));
+document.querySelectorAll('#bsModal [data-bsk]').forEach(b => b.addEventListener('click', () => bsKind(b.dataset.bsk)));
+const bsClose = () => { bsDDHide(); $('bsModal').classList.remove('open'); };
+$('bsClose').addEventListener('click', bsClose); $('bsCancel').addEventListener('click', bsClose);
+$('bsModal').addEventListener('click', e => { if (e.target.id === 'bsModal') bsClose(); });
+$('bsRows').addEventListener('scroll', bsDDHide);
+$('bsSave').addEventListener('click', async () => {
+  const items = BS.rows.filter(r => r.p).map(r => ({ id: r.p.id, qty: parseInt(r.el.querySelector('.bs-qty').value, 10) || 0 })).filter(x => x.qty > 0);
+  if (!items.length) return;
+  $('bsSave').disabled = true;
+  try {
+    const d = await api('/api/admin/stock/bulk', { method: 'POST', body: JSON.stringify({ kind: BS.kind, note: $('bsNote').value, items }) });
+    toast(`${BS.kind === 'in' ? 'შემოვიდა' : 'ჩამოიწერა'}: ${d.changed} პროდუქტი · ${d.qty} ცალი`);
+    bsClose(); loadProducts();
+  } catch (e) { $('bsErr').textContent = e.message; $('bsSave').disabled = false; }
+});
+
 async function delProduct(id) {
   if (!confirm('წავშალო ეს პროდუქტი?')) return;
   await api('/api/admin/products/' + id, { method: 'DELETE' });

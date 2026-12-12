@@ -437,6 +437,31 @@ app.post('/api/admin/products/:id/stock', requireAdmin, (req, res) => {
   logMove(p.id, kind, kind === 'in' ? qty : -qty, String(req.body.note || '').slice(0, 120) || null);
   res.json({ ok: true, stock: next });
 });
+// ჯგუფური შემოსვლა / ჩამოწერა — ყველა სტრიქონი ერთად (ან არცერთი)
+app.post('/api/admin/stock/bulk', requireAdmin, (req, res) => {
+  const kind = req.body.kind === 'out' ? 'out' : 'in';
+  const note = String(req.body.note || '').trim().slice(0, 120) || null;
+  const sum = new Map();
+  for (const it of (Array.isArray(req.body.items) ? req.body.items : []).slice(0, 500)) {
+    const id = Number(it && it.id), q = parseInt(it && it.qty, 10);
+    if (!Number.isInteger(id)) continue;
+    if (!(q > 0 && q <= 100000)) return res.status(400).json({ error: 'რაოდენობა უნდა იყოს დადებითი რიცხვი' });
+    sum.set(id, (sum.get(id) || 0) + q);
+  }
+  if (!sum.size) return res.status(400).json({ error: 'პროდუქტი არ არის არჩეული' });
+  const get = db.prepare('SELECT id, name, stock FROM products WHERE id = ?');
+  const rows = [];
+  for (const [id, q] of sum) {
+    const p = get.get(id);
+    if (!p) return res.status(404).json({ error: 'პროდუქტი ვერ მოიძებნა', id });
+    const cur = p.stock ?? 0;
+    if (kind === 'out' && q > cur) return res.status(400).json({ error: `„${p.name}“ — მარაგში მხოლოდ ${cur} ცალია`, id });
+    rows.push({ id, q, next: kind === 'in' ? cur + q : cur - q });
+  }
+  const up = db.prepare('UPDATE products SET stock = ? WHERE id = ?');
+  db.transaction(() => rows.forEach(r => { up.run(r.next, r.id); logMove(r.id, kind, kind === 'in' ? r.q : -r.q, note || (kind === 'in' ? 'ჯგუფური შემოსვლა' : 'ჯგუფური ჩამოწერა')); }))();
+  res.json({ ok: true, changed: rows.length, qty: rows.reduce((a, r) => a + r.q, 0) });
+});
 app.get('/api/admin/products/:id/moves', requireAdmin, (req, res) => {
   res.json({ rows: db.prepare('SELECT * FROM stock_moves WHERE product_id = ? ORDER BY id DESC LIMIT 30').all(req.params.id) });
 });
