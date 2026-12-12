@@ -18,8 +18,7 @@
   <nav class="tabs" id="topTabs" hidden>
     <button class="tab on" data-tab="products"><span class="tl">პროდუქტები</span></button>
     <button class="tab" data-tab="orders"><span class="tl">შეკვეთები</span></button>
-    <button class="tab" data-tab="catch"><span class="tl">დაიჭირე ფასდაკლება</span></button>
-    <button class="tab" data-tab="game"><span class="tl">სხვა თამაშები</span></button>
+    <button class="tab" data-tab="games"><span class="tl">თამაშები</span></button>
     <button class="tab" data-tab="site"><span class="tl">საიტი</span><i class="tb-badge" id="fbBadge" hidden></i></button>
   </nav>
   <div class="tb-right">
@@ -78,55 +77,16 @@
     <div id="orderList"></div>
   </section>
 
-  <section class="panel" id="panel-site">
-    <div class="site-grid">
-      <div class="gm-card">
-        <h3>უკუკავშირი <select id="fbFilter"><option value="new">ახალი</option><option value="">ყველა</option></select></h3>
-        <div id="fbList"></div>
-      </div>
-      <div class="gm-card">
-        <h3>კონტაქტი და ჩატი</h3>
-        <form id="siteForm" class="gm-form" onsubmit="return false">
-          <label>ტელეფონი<input name="phone" placeholder="მაგ. 555 12 34 56"></label>
-          <label>WhatsApp ნომერი (ცარიელი = ტელეფონი)<input name="whatsapp" placeholder="მაგ. 555123456"></label>
-          <label>Messenger (გვერდის სახელი ან ბმული)<input name="messenger" placeholder="მაგ. sukula.ge"></label>
-          <label>ელფოსტა<input name="email" type="email"></label>
-          <label>მისამართი<input name="address"></label>
-          <label>სამუშაო საათები<input name="hours"></label>
-          <label>უფასო მიწოდება ₾-დან<input name="freeFrom" type="number" min="0"></label>
-          <label>„ჩვენს შესახებ“ ტექსტი<textarea name="about" rows="5"></textarea></label>
-          <button class="btn-primary" id="siteSave" type="button">შენახვა</button>
-        </form>
-      </div>
-      <div class="gm-card">
-        <h3>იღბლის პანელი — თამაშები</h3>
-        <form id="gmForm" class="gm-form" onsubmit="return false">
-          <p class="muted-note">მონიშნული თამაშები ჩანს საიტზე, „იღბლის“ ბორბალში (ზემოდან ქვემოთ ამ თანმიმდევრობით).</p>
-          <label style="flex-direction:row;align-items:center;justify-content:flex-start;gap:10px"><input name="memory" type="checkbox" style="width:auto"> იპოვე წყვილები</label>
-          <label style="flex-direction:row;align-items:center;justify-content:flex-start;gap:10px"><input name="quiz" type="checkbox" style="width:auto"> რომელი ყვავილი შეგეფერება?</label>
-          <label style="flex-direction:row;align-items:center;justify-content:flex-start;gap:10px"><input name="slot" type="checkbox" style="width:auto"> დატრიალება (შემთხვევითი არჩევა)</label>
-          <label style="flex-direction:row;align-items:center;justify-content:flex-start;gap:10px"><input name="catch" type="checkbox" style="width:auto"> დაიჭირე ფასდაკლება</label>
-          <label style="flex-direction:row;align-items:center;justify-content:flex-start;gap:10px"><input name="pipes" type="checkbox" style="width:auto"> გადაარჩინე ყვავილი</label>
-          <button class="btn-primary" id="gmSave" type="button">თამაშების შენახვა</button>
-        </form>
-      </div>
-      <div class="gm-card">
-        <h3>ბანერი (კომპიუტერის ვერსია, კონფიგურატორის ქვეშ)</h3>
-        <form id="bnForm" class="gm-form" onsubmit="return false">
-          <label style="flex-direction:row;align-items:center;gap:8px"><input name="bnOn" type="checkbox" style="width:auto"> ჩანდეს საიტზე</label>
-          <label>სათაური<input name="bnTitle" maxlength="120" placeholder="მაგ. დაიჭირე ფასდაკლება"></label>
-          <label>ღილაკის ტექსტი<input name="bnCta" maxlength="60" placeholder="მაგ. ითამაშე"></label>
-          <label>სად გადავიდეს
-            <select name="bnLinkSel"><option value="game">იღბალი (თამაშები)</option><option value="discounts">აქციები</option><option value="plant">ყვავილები</option><option value="about">ჩვენ შესახებ</option><option value="url">სხვა ბმული…</option></select></label>
-          <label>ბმული (თუ „სხვა ბმული“)<input name="bnUrl" placeholder="https://..."></label>
-          <label>სურათის ბმული (ცარიელი = ჩვენი ილუსტრაცია)<input name="bnImg" placeholder="https://.../banner.jpg"></label>
-          <button class="btn-primary" id="bnSave" type="button">ბანერის შენახვა</button>
-        </form>
+  <section class="panel" id="panel-games">
+    <div class="ribbon gm-ribbon">
+      <div class="rb-grp"><span class="rb-h">თამაშები</span>
+        <div class="gr-list">
+          <button type="button" class="gr-game on" data-game="catch"><span class="gr-ic c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16l-1.6 8.4a2 2 0 0 1-2 1.6H7.6a2 2 0 0 1-2-1.6z"/><path d="M8 10l3-6M16 10l-3-6"/><path d="M9.5 14l5 3M14.5 14l-5 3" opacity=".7"/></svg></span><span class="gr-t"><b>დაიჭირე ფასდაკლება</b><small>მთავარი თამაში</small></span></button>
+          <button type="button" class="gr-game" data-game="game"><span class="gr-ic m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="9" height="13" rx="2" transform="rotate(-8 7.5 11.5)"/><rect x="12" y="5" width="9" height="13" rx="2" transform="rotate(8 16.5 11.5)"/><path d="M16.5 9.5v4M14.5 11.5h4"/></svg></span><span class="gr-t"><b>იპოვე წყვილები</b><small>მეხსიერების თამაში</small></span></button>
+        </div>
       </div>
     </div>
-  </section>
-
-  <section class="panel" id="panel-catch">
+  <section class="gpanel on" id="panel-catch">
     <div class="bar"><h2>„დაიჭირე ფასდაკლება“ — ჩვენი მთავარი თამაში</h2><div style="display:flex;gap:10px"><a class="btn-sm" href="/catch" target="_blank">↗ თამაშის გვერდი</a></div></div>
     <div class="gm-stats" id="cgStats"></div>
     <div class="gm-grid">
@@ -187,8 +147,7 @@
       <button class="btn-primary" id="tnSave" type="button">ფრაზების შენახვა</button>
     </div>
   </section>
-
-  <section class="panel" id="panel-game">
+  <section class="gpanel" id="panel-game">
     <div class="bar"><h2>„იპოვე წყვილები“</h2><div style="display:flex;gap:10px"><a class="btn-sm" href="/memory" target="_blank">↗ თამაშის გვერდი</a><button class="btn-sm" id="gmRefresh">განახლება</button></div></div>
     <div class="gm-stats" id="gmStats"></div>
     <div class="gm-grid">
@@ -258,6 +217,56 @@
       </div>
     </div>
   </section>
+  </section>
+  <section class="panel" id="panel-site">
+    <div class="site-grid">
+      <div class="gm-card">
+        <h3>უკუკავშირი <select id="fbFilter"><option value="new">ახალი</option><option value="">ყველა</option></select></h3>
+        <div id="fbList"></div>
+      </div>
+      <div class="gm-card">
+        <h3>კონტაქტი და ჩატი</h3>
+        <form id="siteForm" class="gm-form" onsubmit="return false">
+          <label>ტელეფონი<input name="phone" placeholder="მაგ. 555 12 34 56"></label>
+          <label>WhatsApp ნომერი (ცარიელი = ტელეფონი)<input name="whatsapp" placeholder="მაგ. 555123456"></label>
+          <label>Messenger (გვერდის სახელი ან ბმული)<input name="messenger" placeholder="მაგ. sukula.ge"></label>
+          <label>ელფოსტა<input name="email" type="email"></label>
+          <label>მისამართი<input name="address"></label>
+          <label>სამუშაო საათები<input name="hours"></label>
+          <label>უფასო მიწოდება ₾-დან<input name="freeFrom" type="number" min="0"></label>
+          <label>„ჩვენს შესახებ“ ტექსტი<textarea name="about" rows="5"></textarea></label>
+          <button class="btn-primary" id="siteSave" type="button">შენახვა</button>
+        </form>
+      </div>
+      <div class="gm-card">
+        <h3>იღბლის პანელი — თამაშები</h3>
+        <form id="siteGamesForm" class="gm-form" onsubmit="return false">
+          <p class="muted-note">მონიშნული თამაშები ჩანს საიტზე, „იღბლის“ ბორბალში (ზემოდან ქვემოთ ამ თანმიმდევრობით).</p>
+          <label style="flex-direction:row;align-items:center;justify-content:flex-start;gap:10px"><input name="memory" type="checkbox" style="width:auto"> იპოვე წყვილები</label>
+          <label style="flex-direction:row;align-items:center;justify-content:flex-start;gap:10px"><input name="quiz" type="checkbox" style="width:auto"> რომელი ყვავილი შეგეფერება?</label>
+          <label style="flex-direction:row;align-items:center;justify-content:flex-start;gap:10px"><input name="slot" type="checkbox" style="width:auto"> დატრიალება (შემთხვევითი არჩევა)</label>
+          <label style="flex-direction:row;align-items:center;justify-content:flex-start;gap:10px"><input name="catch" type="checkbox" style="width:auto"> დაიჭირე ფასდაკლება</label>
+          <label style="flex-direction:row;align-items:center;justify-content:flex-start;gap:10px"><input name="pipes" type="checkbox" style="width:auto"> გადაარჩინე ყვავილი</label>
+          <button class="btn-primary" id="siteGamesSave" type="button">თამაშების შენახვა</button>
+        </form>
+      </div>
+      <div class="gm-card">
+        <h3>ბანერი (კომპიუტერის ვერსია, კონფიგურატორის ქვეშ)</h3>
+        <form id="bnForm" class="gm-form" onsubmit="return false">
+          <label style="flex-direction:row;align-items:center;gap:8px"><input name="bnOn" type="checkbox" style="width:auto"> ჩანდეს საიტზე</label>
+          <label>სათაური<input name="bnTitle" maxlength="120" placeholder="მაგ. დაიჭირე ფასდაკლება"></label>
+          <label>ღილაკის ტექსტი<input name="bnCta" maxlength="60" placeholder="მაგ. ითამაშე"></label>
+          <label>სად გადავიდეს
+            <select name="bnLinkSel"><option value="game">იღბალი (თამაშები)</option><option value="discounts">აქციები</option><option value="plant">ყვავილები</option><option value="about">ჩვენ შესახებ</option><option value="url">სხვა ბმული…</option></select></label>
+          <label>ბმული (თუ „სხვა ბმული“)<input name="bnUrl" placeholder="https://..."></label>
+          <label>სურათის ბმული (ცარიელი = ჩვენი ილუსტრაცია)<input name="bnImg" placeholder="https://.../banner.jpg"></label>
+          <button class="btn-primary" id="bnSave" type="button">ბანერის შენახვა</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+
 </main>
 
 <!-- stock modal -->

@@ -39,8 +39,19 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
   document.querySelectorAll('.panel').forEach(x => x.classList.remove('on'));
   t.classList.add('on');
   $('panel-' + t.dataset.tab).classList.add('on');
-  document.body.classList.toggle('no-rb', t.dataset.tab !== 'products');
+  document.body.classList.toggle('no-rb', t.dataset.tab !== 'products' && t.dataset.tab !== 'games');
+  window.scrollTo(0, 0);
 }));
+/* თამაშები: ერთი ჩანართი, თამაშები რიბონზე */
+let GAME_CUR = 'catch';
+function showGame(g) {
+  GAME_CUR = g;
+  document.querySelectorAll('.gr-game').forEach(b => b.classList.toggle('on', b.dataset.game === g));
+  document.querySelectorAll('.gpanel').forEach(x => x.classList.toggle('on', x.id === 'panel-' + g));
+  (g === 'catch' ? loadCatch : loadGame)();
+}
+document.querySelectorAll('.gr-game').forEach(b => b.addEventListener('click', () => showGame(b.dataset.game)));
+document.querySelector('.tab[data-tab="games"]').addEventListener('click', () => showGame(GAME_CUR));
 
 /* ---------- products ---------- */
 function thumbFor(p) {
@@ -938,7 +949,6 @@ async function loadGameCoupons() {
       <td>${c.used_order_id ? 'გამოყენებულია (#' + c.used_order_id + ')' : !c.claimed ? 'არ აუღია' : c.expires_at < new Date().toISOString() ? 'ვადაგასული' : 'აქტიური'}</td></tr>`).join('')
   }</tbody></table></div>` : '<p class="muted-note">კუპონები ჯერ არ გაცემულა.</p>';
 }
-document.querySelector('.tab[data-tab="game"]').addEventListener('click', loadGame);
 
 /* ---------- თამაში „დაიჭირე ფასდაკლება!“ ---------- */
 let cfgC = null;
@@ -972,7 +982,6 @@ document.querySelectorAll('[data-facereset]').forEach(b => b.addEventListener('c
   try { cfgC = await api('/api/admin/catch/face/' + b.dataset.facereset, { method: 'PUT', body: JSON.stringify({ data: null }) }); loadTaunts(cfgC); toast('დაბრუნდა ნაგულისხმევი'); }
   catch (e) { toast(e.message); }
 }));
-document.querySelector('.tab[data-tab="catch"]').addEventListener('click', loadCatch);
 async function loadCatch() {
   try {
     const [cfg, st] = await Promise.all([api('/api/admin/catch/config'), api('/api/admin/catch/stats')]); cfgC = cfg;
@@ -1041,7 +1050,7 @@ async function loadSite() {
     const [c, f] = await Promise.all([api('/api/admin/site'), api('/api/admin/feedback')]);
     const form = $('siteForm');
     for (const k of ['phone', 'whatsapp', 'messenger', 'email', 'address', 'hours', 'freeFrom', 'about']) form[k].value = c[k] ?? '';
-    const gf = $('gmForm'), gs = c.games || {}; for (const g of ['memory', 'quiz', 'slot', 'catch', 'pipes']) gf[g].checked = !!gs[g];
+    const gf = $('siteGamesForm'), gs = c.games || {}; for (const g of ['memory', 'quiz', 'slot', 'catch', 'pipes']) gf[g].checked = !!gs[g];
     const bf = $('bnForm'); bf.bnOn.checked = c.bnOn !== false; bf.bnTitle.value = c.bnTitle || ''; bf.bnCta.value = c.bnCta || ''; bf.bnImg.value = c.bnImg || '';
     const internal = ['game', 'discounts', 'plant', 'about'].includes(c.bnLink || 'game');
     bf.bnLinkSel.value = internal ? (c.bnLink || 'game') : 'url'; bf.bnUrl.value = internal ? '' : (c.bnLink || '');
@@ -1070,8 +1079,8 @@ $('siteSave').addEventListener('click', async () => {
   for (const k of ['phone', 'whatsapp', 'messenger', 'email', 'address', 'hours', 'freeFrom', 'about']) body[k] = f[k].value;
   try { await api('/api/admin/site', { method: 'PUT', body: JSON.stringify(body) }); toast('შენახულია'); } catch (e) { toast(e.message); }
 });
-$('gmSave').addEventListener('click', async () => {
-  const f = $('gmForm'), games = {};
+$('siteGamesSave').addEventListener('click', async () => {
+  const f = $('siteGamesForm'), games = {};
   for (const g of ['memory', 'quiz', 'slot', 'catch', 'pipes']) games[g] = f[g].checked;
   if (!Object.values(games).some(Boolean)) { toast('ერთი თამაში მაინც უნდა იყოს ჩართული'); return; }
   try { await api('/api/admin/site', { method: 'PUT', body: JSON.stringify({ games }) }); toast('თამაშები შენახულია'); } catch (e) { toast(e.message); }

@@ -831,3 +831,20 @@ html body .rb-grp.rb-stk{z-index:6}
 .bs-ddnew .bs-ddn{color:#1E8A4A}
 .bs-ddplus{width:32px;height:32px;border-radius:8px;flex:none;display:grid;place-items:center;background:#E6F4EB;color:#1E8A4A;font-size:20px;font-weight:700}
 .bs-ddnew.on,.bs-ddnew:hover{background:#E6F4EB}
+
+/* ══════ თამაშები: ერთი ჩანართი, თამაშები რიბონზე ══════ */
+#panel-games{padding:0 0 30px}
+.gpanel{display:none}.gpanel.on{display:block;padding:16px 24px 0}
+.gr-list{display:flex;gap:10px;padding-top:2px}
+.gr-game{display:flex;align-items:center;gap:10px;height:50px;padding:0 16px 0 7px;border:0;border-radius:14px;font:inherit;text-align:left;cursor:pointer;color:#22332A;
+  background:var(--sk-rb1,#EEF3EE);box-shadow:3px 3px 7px rgba(80,110,90,.28),-3px -3px 7px rgba(255,255,255,.9);transition:transform .15s,box-shadow .15s,background .15s}
+.gr-game:hover{background:#fff;transform:translateY(-1px)}
+.gr-game.on{background:#fff;box-shadow:inset 0 0 0 2px #1E8A4A,3px 4px 10px rgba(30,120,65,.25)}
+.gr-ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;flex:none}
+.gr-ic svg{width:20px;height:20px}
+.gr-ic.c{background:linear-gradient(145deg,#F57BA0,#C93A66)}
+.gr-ic.m{background:linear-gradient(145deg,#6FA8E8,#3B6FC4)}
+.gr-t{display:flex;flex-direction:column;line-height:1.2}
+.gr-t b{font-size:13.5px;font-weight:700;white-space:nowrap}
+.gr-t small{font-size:11px;color:#6F7B74;white-space:nowrap}
+.gr-game.on .gr-t b{color:#1E6B43}
