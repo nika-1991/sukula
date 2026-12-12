@@ -614,10 +614,13 @@ function bsSearch(r) {
   const score = p => { const c = String(p.code || ''), n = String(p.name || '').toLowerCase();
     return c === t ? 0 : c.startsWith(t) ? 1 : n.startsWith(t) ? 2 : n.includes(t) ? 3 : c.includes(t) ? 4 : 9; };
   bsDDList = PRODUCTS.filter(p => !used.has(p.id)).map(p => [score(p), p]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || (a[1].code || 0) - (b[1].code || 0)).slice(0, 8).map(x => x[1]);
+  const raw = r.el.querySelector('.bs-q').value.trim();
+  bsDDList.push({ __new: true, name: /^\d+$/.test(raw) ? '' : raw });   // ბოლოში ყოველთვის: ახალი პროდუქტის შექმნა
   bsDDRow = r; bsDDIdx = 0;
   const dd = $('bsDD');
-  if (!bsDDList.length) { dd.innerHTML = '<div class="bs-ddnone">ვერ მოიძებნა</div>'; }
-  else dd.innerHTML = bsDDList.map((p, i) => `<button type="button" class="bs-ddi" data-i="${i}"><span class="pth">${thumbFor(p)}</span><span class="bs-ddc">${esc(p.code || '')}</span><span class="bs-ddn">${esc(p.name)}</span><span class="bs-dds">${bsStock(p) === null ? '∞' : bsStock(p) + ' ც.'}</span></button>`).join('');
+  dd.innerHTML = (bsDDList.length === 1 ? '<div class="bs-ddnone">ვერ მოიძებნა</div>' : '') + bsDDList.map((p, i) => p.__new
+    ? `<button type="button" class="bs-ddi bs-ddnew" data-i="${i}"><span class="bs-ddplus">+</span><span class="bs-ddn">ახალი პროდუქტის შექმნა${p.name ? `: „${esc(p.name)}“` : ''}</span></button>`
+    : `<button type="button" class="bs-ddi" data-i="${i}"><span class="pth">${thumbFor(p)}</span><span class="bs-ddc">${esc(p.code || '')}</span><span class="bs-ddn">${esc(p.name)}</span><span class="bs-dds">${bsStock(p) === null ? '∞' : bsStock(p) + ' ც.'}</span></button>`).join('');
   dd.querySelectorAll('.bs-ddi').forEach(b => b.addEventListener('mousedown', e => { e.preventDefault(); bsPick(r, bsDDList[+b.dataset.i]); }));
   const rc = r.el.querySelector('.bs-find').getBoundingClientRect();
   Object.assign(dd.style, { left: rc.left + 'px', top: rc.bottom + 4 + 'px', width: Math.max(rc.width, 340) + 'px' });
@@ -625,8 +628,16 @@ function bsSearch(r) {
 }
 function bsDDPaint() { $('bsDD').querySelectorAll('.bs-ddi').forEach((b, i) => b.classList.toggle('on', i === bsDDIdx)); }
 function bsDDHide() { $('bsDD').hidden = true; bsDDRow = null; }
+let BS_NEW = null;   // სტრიქონი, რომლისთვისაც ახალი პროდუქტი იქმნება
 function bsPick(r, p) {
   bsDDHide();
+  if (p.__new) {
+    BS_NEW = r; openCreate();
+    $('modalTitle').textContent = 'ახალი პროდუქტი — მარაგისთვის';
+    $('fName').value = p.name; $('fStock').value = '0';
+    setTimeout(() => $('fName').focus(), 60);
+    return;
+  }
   const wasEmpty = !r.p; r.p = p;
   const sel = r.el.querySelector('.bs-sel');
   sel.innerHTML = `<span class="pth">${thumbFor(p)}</span><span class="bs-sc">${esc(p.code || '')}</span><span class="bs-sn">${esc(p.name)}</span>`;
@@ -771,7 +782,7 @@ function openCreate() {
   $('fName').value = ''; $('fPrice').value = '0'; $('fSort').value = '0'; $('fActive').value = '1';
   $('fShapePlant').value = FesviSVG.PLANT_SHAPES[0]; $('fShapePkg').value = 'plain';
   $('fColor').value = '#C77B53'; $('fH').value = ''; $('fLight').value = ''; $('fWater').value = '';
-  $('fPotShape').value = 'pot'; $('fPotSize').value = ''; $('fCat').value = ''; $('fDiscount').value = ''; $('fDiscountUntil').value = '';
+  $('fPotShape').value = 'pot'; $('fPotSize').value = ''; $('fCat').value = ''; $('fDiscount').value = ''; $('fDiscountUntil').value = ''; $('fStock').value = '';
   fillQuiz(null, 'plant');
   imgState = { url: null, data: null, remove: false };
   $('modalErr').style.display = 'none';
@@ -800,7 +811,7 @@ function openEdit(p) {
   syncGroups(); openModal();
 }
 function openModal() { $('prodModal').classList.add('open'); }
-function closeModal() { $('prodModal').classList.remove('open'); }
+function closeModal() { $('prodModal').classList.remove('open'); BS_NEW = null; }
 $('addProductBtn').addEventListener('click', openCreate);
 $('modalClose').addEventListener('click', closeModal);
 $('prodModal').addEventListener('click', e => { if (e.target.id === 'prodModal') closeModal(); });
@@ -828,8 +839,9 @@ $('saveProduct').addEventListener('click', async () => {
   const btn = $('saveProduct'); btn.disabled = true;
   try {
     if (id) await api('/api/admin/products/' + id, { method: 'PUT', body: JSON.stringify(body) });
-    else await api('/api/admin/products', { method: 'POST', body: JSON.stringify(body) });
-    closeModal(); toast('შენახულია'); loadProducts();
+    const res = id ? null : await api('/api/admin/products', { method: 'POST', body: JSON.stringify(body) });
+    const bsRow = BS_NEW; closeModal(); toast('შენახულია'); await loadProducts();
+    if (!id && bsRow && res && res.id && BS.rows.includes(bsRow)) { const np = PRODUCTS.find(x => x.id === res.id); if (np) bsPick(bsRow, np); }
   } catch (e) { $('modalErr').textContent = e.message; $('modalErr').style.display = 'block'; }
   finally { btn.disabled = false; }
 });

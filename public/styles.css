@@ -827,3 +827,7 @@ html body .rb-grp.rb-stk{z-index:6}
 .bs-ddnone{padding:12px;font-size:13px;color:#8A968F}
 @media (max-width:700px){.bs-head{flex-wrap:wrap}.bs-seg{order:3;margin-left:0}.bs-cols{display:none}.bs-cols,.bs-row{grid-template-columns:24px minmax(0,1fr) 70px 26px}.bs-now{display:none}.bs-next{display:none}}
 .bs-find[hidden],.bs-sel[hidden],.bs-x[hidden]{display:none}
+.bs-ddnew{border-top:1px dashed #DCE3DD;border-radius:0 0 8px 8px;margin-top:3px;padding-top:9px}
+.bs-ddnew .bs-ddn{color:#1E8A4A}
+.bs-ddplus{width:32px;height:32px;border-radius:8px;flex:none;display:grid;place-items:center;background:#E6F4EB;color:#1E8A4A;font-size:20px;font-weight:700}
+.bs-ddnew.on,.bs-ddnew:hover{background:#E6F4EB}
