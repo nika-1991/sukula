@@ -247,7 +247,7 @@ function filterCell(c) {
     return sel(vals.map(v => [v, v]));
   }
   if (c.f === 'text') return `<input data-flt="${c.k}" value="${esc(cur)}" placeholder="${c.k === 'price' ? 'მაგ. 10-30' : c.k === 'code' ? 'მაგ. 10*' : 'ძებნა  * ?'}" title="${c.k === 'price' ? '10-30, <20, >25' : '* — ნებისმიერი სიმბოლოები, ? — ერთი სიმბოლო, ~* — თვითონ ვარსკვლავი'}">`;
-  if (c.f === 'stock') return sel([['in', 'მარაგშია'], ['low', `მცირე (1–${LOW})`], ['zero', 'ამოიწურა'], ['inf', '∞ აღურიცხავი']]);
+  if (c.f === 'stock') return sel([['in', 'მარაგშია'], ['low', `≤ ${LOW}`], ['zero', 'ამოიწურა'], ['inf', '∞ აღურიცხავი']]);
   if (c.f === 'vis') return sel([['1', 'ჩანს'], ['0', 'დამალული']]);
   if (c.f === 'disc') return sel([['1', 'აქვს'], ['0', 'არ აქვს']]);
   return '';
@@ -337,7 +337,7 @@ function renderRibbon() {
   const dot = c => `<i class="dot" style="background:${c}"></i>`;
   $('rbStock').innerHTML = rbItem('stock', '', 'ყველა', IC.all)
     + rbItem('stock', 'zero', 'ამოიწურა', dot('#D64545'), n(p => stockState(p) === 'zero'))
-    + rbItem('stock', 'low', `მცირე (1–<input class="rb-low" type="number" min="1" max="10000" value="${LOW}" title="მცირე მარაგის ზღვარი — ჩაწერე და Enter" aria-label="მცირე მარაგის ზღვარი">)`, dot('#E0A100'), n(p => stockState(p) === 'low'))
+    + rbItem('stock', 'low', `≤ <input class="rb-low" type="number" min="1" max="10000" value="${LOW}" title="მცირე მარაგის ზღვარი — ჩაწერე და Enter" aria-label="მცირე მარაგის ზღვარი">`, dot('#E0A100'), n(p => stockState(p) === 'low'))
     + rbItem('stock', 'in', 'მარაგშია', dot('#2E9E5B'), n(p => stockState(p) !== 'zero'))
     + (n(p => p.unpriced > 0) ? rbItem('cst', 'unp', 'ფასის გარეშე', dot('#8E5BD6'), n(p => p.unpriced > 0)) : '')
     + (n(p => p.cost_dirty) ? rbItem('cst', 'dirty', 'გადასათვლელი', dot('#E06A2C'), n(p => p.cost_dirty)) : '');
@@ -352,7 +352,7 @@ function renderRibbon() {
     const save = async () => {
       const v = Math.round(Number(li.value));
       if (!(v >= 1) || v === LOW) { li.value = LOW; return; }
-      try { const d = await api('/api/admin/settings', { method: 'PUT', body: JSON.stringify({ lowStock: v }) }); LOW = d.lowStock; toast(`მცირე მარაგი: 1–${LOW}`); renderTable(); }
+      try { const d = await api('/api/admin/settings', { method: 'PUT', body: JSON.stringify({ lowStock: v }) }); LOW = d.lowStock; toast(`მცირე მარაგი: ≤ ${LOW}`); renderTable(); }
       catch (e) { toast(e.message); li.value = LOW; }
     };
     li.addEventListener('change', save);
