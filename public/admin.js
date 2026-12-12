@@ -69,16 +69,19 @@ function attrLine(p) {
   if (p.type === 'pot') return `<i class="sw" style="background:${esc(p.color || '#ccc')}"></i>${esc(SHAPE_LABEL[p.shape] || p.shape || '')}`;
   return esc(SHAPE_LABEL[p.shape] || p.shape || '');
 }
+// თავისუფალი = მარაგი − დაჯავშნილი (ღია შეკვეთები)
+const freeOf = p => p.stock === null || p.stock === undefined ? null : p.stock - (p.reserved || 0);
 function stockBadge(p) {
   if (p.stock === null || p.stock === undefined) return '<span class="stk inf" title="შეუზღუდავი">∞</span>';
-  return `<span class="stk ${p.stock <= 0 ? 'zero' : p.stock <= LOW ? 'low' : ''}">${p.stock}</span>`;
+  const f = freeOf(p);
+  return `<span class="stk ${f <= 0 ? 'zero' : f <= LOW ? 'low' : ''}" title="${p.reserved ? `მარაგში ${p.stock} · დაჯავშნილი ${p.reserved} · თავისუფალი ${f}` : 'მარაგში ' + p.stock}">${f}</span>${p.reserved ? `<i class="stk-res" title="დაჯავშნილი ღია შეკვეთებში">+${p.reserved} დაჯ.</i>` : ''}`;
 }
 let PRODUCTS = [];
 const TYPE_ONE = { plant: 'მცენარე', pot: 'ქოთანი', pkg: 'შეფუთვა', extra: 'სხვა' };
 const TYPE_ORDER = { plant: 0, pot: 1, pkg: 2, extra: 3 };
 const CAT_SUGGEST = { plant: ['სუკულენტი', 'კაქტუსი', 'თაიგული', 'ოთახის მცენარე', 'ყვავილი'], pot: ['კერამიკა', 'პლასტმასი', 'თიხა', 'ბეტონი', 'მინა', 'ქაღალდი', 'ლითონი'], pkg: ['უბრალო', 'ქრაფტი', 'სასაჩუქრე ყუთი'], extra: ['ბარათი', 'ტკბილეული', 'სანთელი', 'ბუშტი', 'სათამაშო'] };
 let LOW = 3;   // „მცირე მარაგის“ ზღვარი (ადმინი ცვლის)
-const stockState = p => p.stock === null || p.stock === undefined ? 'inf' : p.stock <= 0 ? 'zero' : p.stock <= LOW ? 'low' : 'ok';
+const stockState = p => p.stock === null || p.stock === undefined ? 'inf' : freeOf(p) <= 0 ? 'zero' : freeOf(p) <= LOW ? 'low' : 'ok';
 const A = p => p.attrs || {};
 const dash = '<span class="muted">—</span>';
 const discOn = p => p.discount > 0 && (!p.discount_from || new Date(p.discount_from) <= new Date()) && (!p.discount_until || new Date(p.discount_until) > new Date());
@@ -111,7 +114,7 @@ const COLS = [
   { k: 'cost', t: 'თვითღ.', v: p => p.cost ?? '', f: 'text', num: true, fmt: p => (p.cost === null || p.cost === undefined ? '<span class="mut">—</span>' : GEL2(p.cost)) + (p.cost_dirty ? '<i class="cw dirty" title="შემოსვლის ფასი შეიცვალა — თვითღირებულება გადასათვლელია">↻</i>' : '') + (p.unpriced ? `<i class="cw unp" title="${p.unpriced} შემოსვლა ფასის გარეშე">₾?</i>` : '') },
   { k: 'margin', t: 'მარჟა', v: p => marginOf(p)?.pct ?? '', f: 'text', num: true, fmt: p => { const m = marginOf(p); return m ? `<span class="mg ${m.amt < 0 ? 'neg' : m.pct < 20 ? 'low' : ''}">${GEL2(m.amt)} <small>${m.pct}%</small></span>` : '<span class="mut">—</span>'; } },
   { k: 'disc', t: 'ფასდაკლება', v: p => p.discount || 0, f: 'disc', num: true, fmt: p => `<span class="dcell"><input type="number" min="0" max="90" step="1" value="${p.discount || ''}" placeholder="0" data-disc="${p.id}"><i>%</i></span>${p.discount > 0 && (p.discount_until || p.discount_group || p.discount_from) ? `<small class="dmeta" title="${esc(p.discount_group ? 'ჯგუფი: ' + p.discount_group : 'ინდივიდუალური (გამონაკლისი)')}">${p.discount_group ? '<i class="dg">●</i>' : '<i class="dx">◆</i>'}${p.discount_from && new Date(p.discount_from) > new Date() ? '⏳ ' + fmtUntil(p.discount_from) + '-დან ' : ''}${p.discount_until ? '⏱ ' + fmtUntil(p.discount_until, true) : 'უვადო'}</small>` : ''}` },
-  { k: 'stock', t: 'მარაგი', v: p => p.stock ?? Infinity, f: 'stock', num: true, fmt: p => `<button class="stk-btn" data-stock="${p.id}" title="მარაგის კორექტირება">${stockBadge(p)}<small>±</small></button>` },
+  { k: 'stock', t: 'მარაგი', v: p => freeOf(p) ?? Infinity, f: 'stock', num: true, fmt: p => `<button class="stk-btn" data-stock="${p.id}" title="მარაგის კორექტირება">${stockBadge(p)}<small>±</small></button>` },
   { k: 'vis', t: 'ჩანს', v: p => p.active ? 1 : 0, f: 'vis', num: true, fmt: p => `<label class="vis" title="ჩანს მაღაზიაში"><input type="checkbox" data-vis="${p.id}" ${p.active ? 'checked' : ''}><i></i></label>` }
 ];
 const TV = { sort: 'code', dir: 1, f: {} };
@@ -559,13 +562,15 @@ async function loadProducts() {
 }
 
 /* ---------- მარაგი: შემოსვლა / ჩამოწერა ---------- */
-const MOVE_LABEL = { in: 'შემოსვლა', out: 'ჩამოწერა', sale: 'გაყიდვა', set: 'შეცვლა' };
+const MOVE_LABEL = { in: 'შემოსვლა', out: 'ჩამოწერა', sale: 'გაყიდვა', set: 'შეცვლა', ret: 'დაბრუნება' };
 let stockProd = null, stockKind = 'in';
 async function openStock(p) {
   stockProd = p; stockKind = 'in';
   $('stTitle').textContent = p.name;
   $('stThumb').innerHTML = thumbFor(p);
   $('stNow').textContent = p.stock === null || p.stock === undefined ? '∞ (შეუზღუდავი)' : p.stock;
+  $('stRes').textContent = p.reserved ? `· დაჯავშნილი ${p.reserved} · თავისუფალი ${freeOf(p)}` : '';
+  $('stReason').value = '';
   $('stQty').value = ''; $('stNote').value = '';
   setKind('in');
   $('stockModal').classList.add('open');
@@ -583,6 +588,7 @@ function setKind(k) {
   stockKind = k;
   document.querySelectorAll('.st-kind button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
   $('stSave').textContent = k === 'in' ? '+ შემოსვლის დამატება' : '− ჩამოწერა';
+  $('stReasonW').hidden = k !== 'out';
 }
 document.querySelectorAll('.st-kind button').forEach(b => b.addEventListener('click', () => setKind(b.dataset.k)));
 $('stClose').addEventListener('click', () => $('stockModal').classList.remove('open'));
@@ -590,7 +596,8 @@ $('stockModal').addEventListener('click', e => { if (e.target.id === 'stockModal
 $('stQty').addEventListener('keydown', e => { if (e.key === 'Enter') $('stSave').click(); });
 $('stSave').addEventListener('click', async () => {
   try {
-    const d = await api(`/api/admin/products/${stockProd.id}/stock`, { method: 'POST', body: JSON.stringify({ kind: stockKind, qty: $('stQty').value, note: $('stNote').value }) });
+    if (stockKind === 'out' && !$('stReason').value) { toast('მიუთითე ჩამოწერის მიზეზი'); $('stReason').focus(); return; }
+    const d = await api(`/api/admin/products/${stockProd.id}/stock`, { method: 'POST', body: JSON.stringify({ kind: stockKind, qty: $('stQty').value, note: $('stNote').value, reason: stockKind === 'out' ? $('stReason').value : undefined }) });
     toast(`მარაგი: ${d.stock}`);
     $('stockModal').classList.remove('open');
     loadProducts();
@@ -601,7 +608,7 @@ $('stSave').addEventListener('click', async () => {
 const BS = { kind: 'in', rows: [] }; let bsDDRow = null, bsDDIdx = 0, bsDDList = [];
 const bsStock = p => p.stock === null || p.stock === undefined ? null : p.stock;
 function bsOpen(kind) {
-  BS.kind = kind; BS.rows = []; $('bsNote').value = ''; $('bsErr').textContent = '';
+  BS.kind = kind; BS.rows = []; $('bsNote').value = ''; $('bsErr').textContent = ''; $('bsReason').value = '';
   $('bsRows').innerHTML = ''; bsAddRow(); bsKind(kind);
   $('bsModal').classList.add('open');
   setTimeout(() => $('bsRows').querySelector('.bs-q').focus(), 60);
@@ -703,7 +710,7 @@ function bsCalc() {
     const $r = c => r.el.querySelector(c), setT = (c, t, cls) => { const e = $r(c); e.textContent = t; if (cls !== undefined) e.className = e.className.split(' ').filter(x => !['pos', 'neg', 'dn'].includes(x)).concat(cls ? [cls] : []).join(' '); };
     const val = $r('.bs-val'), unit = $r('.bs-unit');
     if (!r.p) { ['.bs-nq', '.bs-nv', '.bs-nu', '.bs-fq', '.bs-fv', '.bs-fu', '.bs-ov', '.bs-ou'].forEach(c => setT(c, '—', '')); r.el.classList.remove('bad'); return; }
-    const cur = bsStock(r.p), c0 = r.p.cost ?? null, base = Math.max(0, cur ?? 0);
+    const cur = bsStock(r.p), c0 = r.p.cost ?? null, base = Math.max(0, cur ?? 0), free = cur === null ? 0 : cur - (r.p.reserved || 0);
     const q = Math.max(0, parseInt($r('.bs-qty').value, 10) || 0);
     setT('.bs-nq', cur === null ? '∞' : cur); setT('.bs-nv', c0 === null ? '—' : money(base * c0)); setT('.bs-nu', money(c0));
     // მოძრაობის ღირებულება
@@ -719,16 +726,21 @@ function bsCalc() {
     else if (mv !== null) { const cv = c0 === null ? 0 : base * c0, bq = c0 === null ? 0 : base; fv = cv + mv; fu = (bq + q) ? fv / (bq + q) : null; if (c0 === null && base) fv = null; }
     setT('.bs-fq', q ? (cur === null && !out ? q : fq) : '—', q ? (fq < 0 ? 'neg' : out ? 'dn' : 'pos') : '');
     setT('.bs-fv', q ? money(fv) : '—'); setT('.bs-fu', q ? money(fu) : '—');
-    r.el.classList.toggle('bad', q > 0 && fq < 0);
+    const over = out && q > free;   // ჩამოწერა — მხოლოდ თავისუფალი მარაგიდან (დაჯავშნილი ხელშეუხებელია)
+    r.el.classList.toggle('bad', q > 0 && (fq < 0 || over));
+    r.el.title = r.p.reserved ? `დაჯავშნილი ${r.p.reserved} ც. · თავისუფალი ${Math.max(0, free)} ც.` : '';
     if (q) { n++; tot += q; if (mv === null) sumKnown = false; else sumV += mv; }
-    if (!q || fq < 0) bad++;
+    if (!q || fq < 0 || over) bad++;
   });
   $('bsMvH').textContent = out ? 'ჩამოწერა' : 'შემოსვლა';
   $('bsSum').innerHTML = n ? `${out ? 'ჩამოსაწერი' : 'ჯამური'} თვითღირებულება: ${sumKnown ? money(sumV) : '—'} <span>(${n} პროდუქტი · ${tot} ცალი)</span>` : '';
-  $('bsErr').textContent = BS.rows.some(r => r.el.classList.contains('bad')) ? 'მარაგზე მეტს ვერ ჩამოწერ' : '';
-  $('bsSave').disabled = !n || !!bad;
+  const needReason = out && !$('bsReason').value;
+  $('bsErr').textContent = BS.rows.some(r => r.el.classList.contains('bad')) ? 'თავისუფალ მარაგზე მეტს ვერ ჩამოწერ' : needReason && n ? 'მიუთითე ჩამოწერის მიზეზი' : '';
+  $('bsReasonW').hidden = !out;
+  $('bsSave').disabled = !n || !!bad || needReason;
 }
 $('bsInBtn').addEventListener('click', () => bsOpen('in'));
+$('bsReason').addEventListener('change', bsCalc);
 $('bsOutBtn').addEventListener('click', () => bsOpen('out'));
 document.querySelectorAll('#bsModal [data-bsk]').forEach(b => b.addEventListener('click', () => bsKind(b.dataset.bsk)));
 const bsClose = () => { bsDDHide(); $('bsModal').classList.remove('open'); };
@@ -740,7 +752,7 @@ $('bsSave').addEventListener('click', async () => {
   if (!items.length) return;
   $('bsSave').disabled = true;
   try {
-    const d = await api('/api/admin/stock/bulk', { method: 'POST', body: JSON.stringify({ kind: BS.kind, note: $('bsNote').value, items }) });
+    const d = await api('/api/admin/stock/bulk', { method: 'POST', body: JSON.stringify({ kind: BS.kind, note: $('bsNote').value, reason: BS.kind === 'out' ? $('bsReason').value : undefined, items }) });
     toast(`${BS.kind === 'in' ? 'შემოვიდა' : 'ჩამოიწერა'}: ${d.changed} პროდუქტი · ${d.qty} ცალი${d.value ? ' · ' + money(d.value) : ''}`);
     bsClose(); loadProducts();
   } catch (e) { $('bsErr').textContent = e.message; $('bsSave').disabled = false; }
@@ -776,7 +788,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') $('rowMenu').hidden =
 addEventListener('scroll', () => { $('rowMenu').hidden = true; }, true);
 
 const MC = { pid: null, kind: '', q: '' };
-const KIND_CLS = { in: 'in', out: 'out', sale: 'sale', set: 'set' };
+const KIND_CLS = { in: 'in', out: 'out', sale: 'sale', set: 'set', ret: 'in' };
 function openCard(pid) {
   MC.pid = pid || null; MC.kind = ''; MC.q = ''; $('mcFind').value = ''; $('mcFrom').value = ''; $('mcTo').value = '';
   $('mcModal').classList.add('open'); mcLoad();
@@ -808,10 +820,10 @@ function mcRender(d) {
   const body = rows.map(r => {
     const isIn = r.qty > 0;
     if (isIn) { tin += r.qty; if (r.value === null) vKnown = false; else tinV += r.value; } else { tout += -r.qty; if (r.value === null) vKnown = false; else toutV += -r.value; }
-    const note = [r.order_id ? `შეკვეთა #${r.order_id}` : '', r.note || ''].filter(Boolean).join(' · ');
+    const note = [r.reason ? `<b class="mc-rsn">${esc(r.reason)}</b>` : '', esc([r.order_id && !/შეკვეთა/.test(r.note || '') ? `შეკვეთა #${r.order_id}` : '', r.note || ''].filter(Boolean).join(' · '))].filter(Boolean).join(' ');
     return `<tr><td class="dt">${fmtDT(r.created_at)}</td><td><span class="mvk ${KIND_CLS[r.kind] || ''}">${MOVE_LABEL[r.kind] || r.kind}</span>${isIn && !r.priced ? ' <i class="cw unp" title="ფასის გარეშე შემოსვლა">₾?</i>' : ''}</td>
       ${single ? '' : `<td class="id">${esc(r.code || '')}</td><td class="nm"><button type="button" class="mc-pl" data-mcp="${r.product_id}">${esc(r.name)}</button></td>`}
-      <td class="nt">${esc(note)}</td>
+      <td class="nt">${note}</td>
       <td class="n in">${isIn ? r.qty : ''}</td><td class="n in v">${isIn ? `<button type="button" class="mc-ev${r.priced ? '' : ' unp'}" data-ev="${r.id}" data-q="${r.qty}" data-name="${esc(r.name)}" data-val="${r.priced && r.value !== null ? r.value : ''}" title="${r.priced ? 'ღირებულების შესწორება' : 'ფასის მითითება'}">${r.priced ? mv(r.value) : 'ფასი?'}</button>` : ''}</td>
       <td class="n out">${!isIn ? -r.qty : ''}</td><td class="n out v">${!isIn ? mv(r.value) : ''}</td>
       <td class="n b">${q(r.bal_q)}</td><td class="n b v">${mv(r.bal_v)}</td><td class="n b u">${unit(r.bal_q, r.bal_v)}</td></tr>`;
@@ -855,6 +867,102 @@ $('mcModal').addEventListener('click', e => { if (e.target.id === 'mcModal') $('
 document.querySelectorAll('#mcKinds [data-k]').forEach(b => b.addEventListener('click', () => { MC.kind = b.dataset.k; mcLoad(); }));
 $('mcFrom').addEventListener('change', mcLoad); $('mcTo').addEventListener('change', mcLoad);
 $('mcFind').addEventListener('input', () => { MC.q = $('mcFind').value; if (MC_LAST) mcRender(MC_LAST); });
+
+/* ---------- მასობრივი მოქმედებები (მოფილტრულებზე) ---------- */
+const filteredIds = () => visibleRows().map(p => p.id);
+async function baVisible(show) {
+  const ids = filteredIds();
+  if (!ids.length) return toast('ცხრილში პროდუქტი არ ჩანს');
+  const desc = filterDesc();
+  if (!confirm(`${show ? 'გამოვაჩინო' : 'დავმალო'} საიტზე ${ids.length} პროდუქტი${desc ? ` (${desc})` : ' (ყველა!)'}?`)) return;
+  try { const d = await api('/api/admin/bulk/products', { method: 'PUT', body: JSON.stringify({ ids, action: 'visible', value: show }) }); toast(`${show ? 'გამოჩნდა' : 'დაიმალა'}: ${d.changed} პროდუქტი`); loadProducts(); }
+  catch (e) { toast(e.message); }
+}
+$('baHideBtn').addEventListener('click', () => baVisible(false));
+$('baShowBtn').addEventListener('click', () => baVisible(true));
+
+const BA = { dir: 1, mode: 'fix', rows: [] };
+function baNew(p) {
+  const a = (+$('baAmt').value || 0) * BA.dir, step = +$('baRound').value;
+  let np = BA.mode === 'pct' ? p.price * (1 + a / 100) : p.price + a;
+  np = step ? Math.round(np / step) * step : Math.round(np * 100) / 100;
+  return Math.max(0, Math.round(np * 100) / 100);
+}
+function baRender() {
+  document.querySelectorAll('#baDir [data-d]').forEach(b => b.classList.toggle('on', +b.dataset.d === BA.dir));
+  document.querySelectorAll('#baMode [data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === BA.mode));
+  const amt = +$('baAmt').value || 0;
+  let ch = 0, neg = 0;
+  $('baPrev').innerHTML = `<table class="dz-t"><thead><tr><th>ID</th><th>პროდუქტი</th><th class="num">ძველი ფასი</th><th class="c">ცვლილება</th><th class="num">ახალი ფასი</th><th class="num">მარჟა</th></tr></thead><tbody>${BA.rows.map(p => {
+    const np = baNew(p), d = Math.round((np - p.price) * 100) / 100; if (d) ch++;
+    const m = p.cost !== null && p.cost !== undefined && np > 0 ? Math.round((np - p.cost) / np * 100) : null; if (m !== null && m < 0) neg++;
+    return `<tr><td class="id">${esc(p.code || '')}</td><td class="nm">${esc(p.name)}</td><td class="num old">${GEL2(p.price)}</td><td class="c">${d ? `<span class="dz-off ${d > 0 ? 'up' : ''}">${d > 0 ? '+' : '−'}${GEL2(Math.abs(d)).replace('−', '')}</span>` : '<span class="dz-off none">—</span>'}</td><td class="num new">${GEL2(np)}</td><td class="num ${m !== null && m < 0 ? 'negm' : ''}">${m === null ? '—' : m + '%'}</td></tr>`; }).join('')}</tbody></table>`;
+  $('baSum').textContent = amt ? `შეიცვლება ${ch} პროდუქტის ფასი` : 'მიუთითე ცვლილება';
+  $('baErr').textContent = neg ? `${neg} პროდუქტი ზარალში გავა (ფასი < თვითღირებულება)` : '';
+  $('baSave').disabled = !amt || !ch;
+}
+$('baPriceBtn').addEventListener('click', () => {
+  BA.rows = visibleRows(); if (!BA.rows.length) return toast('ცხრილში პროდუქტი არ ჩანს');
+  const desc = filterDesc();
+  $('baSub').textContent = `${BA.rows.length} პროდუქტი${desc ? ' · ' + desc : ' · ყველა'}`;
+  BA.dir = 1; BA.mode = 'fix'; $('baAmt').value = ''; $('baRound').value = '0';
+  $('baModal').classList.add('open'); baRender(); setTimeout(() => $('baAmt').focus(), 60);
+});
+document.querySelectorAll('#baDir [data-d]').forEach(b => b.addEventListener('click', () => { BA.dir = +b.dataset.d; baRender(); }));
+document.querySelectorAll('#baMode [data-m]').forEach(b => b.addEventListener('click', () => { BA.mode = b.dataset.m; baRender(); }));
+$('baAmt').addEventListener('input', baRender); $('baRound').addEventListener('change', baRender);
+const baClose = () => $('baModal').classList.remove('open');
+$('baClose').addEventListener('click', baClose); $('baCancel').addEventListener('click', baClose);
+$('baModal').addEventListener('click', e => { if (e.target.id === 'baModal') baClose(); });
+$('baSave').addEventListener('click', async () => {
+  const amt = (+$('baAmt').value || 0) * BA.dir;
+  $('baSave').disabled = true;
+  try {
+    const d = await api('/api/admin/bulk/products', { method: 'PUT', body: JSON.stringify({ ids: BA.rows.map(p => p.id), action: 'price', mode: BA.mode, amount: amt, round: +$('baRound').value }) });
+    toast(`ფასი შეიცვალა ${d.changed} პროდუქტზე`); baClose(); loadProducts();
+  } catch (e) { $('baErr').textContent = e.message; $('baSave').disabled = false; }
+});
+
+/* ---------- საიტზე განლაგება (Merchandising) — გადათრევით ---------- */
+const MG = { type: 'plant', order: [], dirty: false };
+function mgLoad() {
+  MG.order = PRODUCTS.filter(p => p.type === MG.type).sort((a, b) => (a.sort - b.sort) || (a.id - b.id)).map(p => p.id);
+  MG.dirty = false; mgRender();
+}
+function mgRender() {
+  document.querySelectorAll('#mgTabs [data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === MG.type));
+  const byId = new Map(PRODUCTS.map(p => [p.id, p]));
+  $('mgGrid').innerHTML = MG.order.map((id, i) => { const p = byId.get(id); const f = freeOf(p);
+    return `<div class="mg-card${p.active ? '' : ' off'}${f !== null && f <= 0 ? ' out' : ''}" draggable="true" data-id="${id}">
+      <span class="mg-n">${i + 1}</span><span class="mg-grip">⠿</span>
+      <div class="mg-th">${thumbFor(p)}</div><b>${esc(p.name)}</b>
+      <span class="mg-p">${discOn(p) ? `<s>${GEL2(p.price)}</s> ${GEL2(finalPrice(p))}` : GEL2(p.price)}</span>
+      ${!p.active ? '<i class="mg-tag">დამალული</i>' : f !== null && f <= 0 ? '<i class="mg-tag">ამოიწურა</i>' : ''}</div>`; }).join('') || '<div class="dv-empty">ამ კატეგორიაში პროდუქტი არ არის.</div>';
+  $('mgSave').disabled = !MG.dirty;
+  $('mgSum').textContent = MG.dirty ? 'განლაგება შეიცვალა — არ დაგავიწყდეს შენახვა' : 'დაიჭირე ბარათი და გადაიტანე სასურველ ადგილას. დამალული და ამოწურული საიტზე არ ჩანს.';
+  let drag = null;
+  $('mgGrid').querySelectorAll('.mg-card').forEach(c => {
+    c.addEventListener('dragstart', e => { drag = c; c.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', c.dataset.id); });
+    c.addEventListener('dragend', () => { c.classList.remove('drag'); $('mgGrid').querySelectorAll('.over').forEach(x => x.classList.remove('over')); drag = null; });
+    c.addEventListener('dragover', e => { if (!drag || drag === c) return; e.preventDefault();
+      const r = c.getBoundingClientRect(), after = (e.clientX - r.left) > r.width / 2;
+      c.parentNode.insertBefore(drag, after ? c.nextSibling : c);
+      MG.order = [...$('mgGrid').querySelectorAll('.mg-card')].map(x => +x.dataset.id); MG.dirty = true;
+      $('mgGrid').querySelectorAll('.mg-n').forEach((n, i) => { n.textContent = i + 1; });
+      $('mgSave').disabled = false; $('mgSum').textContent = 'განლაგება შეიცვალა — არ დაგავიწყდეს შენახვა'; });
+  });
+}
+$('merchBtn').addEventListener('click', () => { MG.type = 'plant'; $('mgModal').classList.add('open'); mgLoad(); });
+document.querySelectorAll('#mgTabs [data-t]').forEach(b => b.addEventListener('click', () => {
+  if (MG.dirty && !confirm('განლაგება არ შეინახა. გადავიდე მაინც?')) return; MG.type = b.dataset.t; mgLoad(); }));
+$('mgReset').addEventListener('click', mgLoad);
+const mgClose = () => { if (MG.dirty && !confirm('განლაგება არ შეინახა. დავხურო მაინც?')) return; $('mgModal').classList.remove('open'); };
+$('mgClose').addEventListener('click', mgClose);
+$('mgModal').addEventListener('click', e => { if (e.target.id === 'mgModal') mgClose(); });
+$('mgSave').addEventListener('click', async () => {
+  try { await api('/api/admin/sort/products', { method: 'PUT', body: JSON.stringify({ ids: MG.order }) }); toast('განლაგება შენახულია — საიტზე ასე გამოჩნდება'); await loadProducts(); mgLoad(); }
+  catch (e) { $('mgErr').textContent = e.message; }
+});
 
 async function delProduct(id) {
   if (!confirm('წავშალო ეს პროდუქტი?')) return;
@@ -1021,6 +1129,7 @@ $('saveProduct').addEventListener('click', async () => {
 });
 
 /* ---------- orders ---------- */
+const OS_LBL = { res: '🔒 მარაგი დაჯავშნილია', sold: '✓ მარაგი ჩამოწერილია', rel: '↺ ჯავშანი მოხსნილია' };
 async function loadOrders() {
   const rows = await api('/api/admin/orders');
   if (!rows.length) { $('orderList').innerHTML = '<p class="muted-note">ჯერ შეკვეთები არ არის.</p>'; return; }
@@ -1037,14 +1146,19 @@ async function loadOrders() {
         <td class="it-line">${o.items.map(i => `${i.label} ×${i.qty}`).join('\n')}</td>
         <td><b>${GEL(o.total)}</b>${o.discount ? `<br><span class="muted-note">−${GEL(o.discount)} · ${esc(o.coupon || '')}</span>` : ''}</td>
         <td>
-          <select class="status-sel" data-id="${o.id}">
-            ${['new', 'მუშავდება', 'გაგზავნილი', 'დასრულდა'].map(s => `<option ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+          <select class="status-sel" data-id="${o.id}" data-prev="${esc(o.status)}">
+            ${['new', 'მუშავდება', 'გაგზავნილი', 'დასრულდა', 'გაუქმდა'].map(s => `<option ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}
           </select>
+          <div class="os-st ${o.stock_state || ''}">${OS_LBL[o.stock_state] || ''}</div>
         </td>
       </tr>`).join('')}</tbody></table>`;
   document.querySelectorAll('.status-sel').forEach(sel => sel.addEventListener('change', async () => {
-    await api('/api/admin/orders/' + sel.dataset.id + '/status', { method: 'PUT', body: JSON.stringify({ status: sel.value }) });
-    toast('სტატუსი განახლდა');
+    try {
+      const d = await api('/api/admin/orders/' + sel.dataset.id + '/status', { method: 'PUT', body: JSON.stringify({ status: sel.value }) });
+      sel.dataset.prev = sel.value; const b = sel.parentNode.querySelector('.os-st'); b.className = 'os-st ' + d.stock_state; b.textContent = OS_LBL[d.stock_state] || '';
+      toast({ sold: 'სტატუსი განახლდა · მარაგი ჩამოიწერა', rel: 'სტატუსი განახლდა · ჯავშანი მოიხსნა', res: 'სტატუსი განახლდა · მარაგი დაჯავშნილია' }[d.stock_state] || 'სტატუსი განახლდა');
+      loadProducts();
+    } catch (e) { sel.value = sel.dataset.prev; toast(e.message); }
   }));
 }
 $('refreshOrders').addEventListener('click', loadOrders);

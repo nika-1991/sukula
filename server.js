@@ -79,7 +79,7 @@ const discOn = p => { const now = new Date().toISOString(); return p.discount > 
 // ფასდაკლების შემდეგ ფასი (2 ათწილადამდე)
 const finalPrice = p => discOn(p) ? Math.round(p.price * (100 - p.discount)) / 100 : p.price;
 // მაღაზიისთვის: price = საბოლოო ფასი, oldPrice = ძველი, discount = %
-function publicPrice(r) { if (discOn(r)) { r.oldPrice = r.price; r.price = finalPrice(r); } else { r.discount = 0; r.discount_until = null; } delete r.discount_group; delete r.discount_from; return r; }
+function publicPrice(r) { if (r.stock !== null && r.stock !== undefined) r.stock = Math.max(0, r.stock - reservedOf(r.id)); if (discOn(r)) { r.oldPrice = r.price; r.price = finalPrice(r); } else { r.discount = 0; r.discount_until = null; } delete r.discount_group; delete r.discount_from; return r; }
 // ვადაგასული ფასდაკლებები ბაზიდანაც იხსნება
 // დასრულებული ფასდაკლების ისტორიაში ჩაწერა (მხოლოდ ის, რაც რეალურად დაიწყო)
 const _histIns = db.prepare('INSERT INTO discount_history (product_id, code, name, discount, grp, started_at, ended_at, reason) VALUES (?,?,?,?,?,?,?,?)');
@@ -109,7 +109,11 @@ function untilVal(v) {
   const t = new Date(v); if (isNaN(t)) return undefined;
   return t.getTime() > Date.now() ? t.toISOString() : undefined;
 }
-const IN_STOCK = '(stock IS NULL OR stock > 0)';
+// დაჯავშნილი = ღია შეკვეთების (stock_state = 'res') რაოდენობა; თავისუფალი = მარაგი − დაჯავშნილი
+const RES_SQL = "COALESCE((SELECT SUM(os.qty) FROM order_stock os JOIN orders o ON o.id = os.order_id WHERE o.stock_state = 'res' AND os.product_id = products.id), 0)";
+const IN_STOCK = `(stock IS NULL OR stock - ${RES_SQL} > 0)`;
+const _resOf = db.prepare("SELECT COALESCE(SUM(os.qty), 0) AS n FROM order_stock os JOIN orders o ON o.id = os.order_id WHERE o.stock_state = 'res' AND os.product_id = ?");
+const reservedOf = id => _resOf.get(id).n;
 function shapeProduct(r) {
   r.attrs = JSON.parse(r.attrs || '{}');
   r.image = r.has_image ? `/img/${r.id}?v=${r.image_v}` : null;
@@ -139,14 +143,16 @@ db.exec(`CREATE TABLE IF NOT EXISTS stock_moves (
 CREATE INDEX IF NOT EXISTS stock_moves_p ON stock_moves(product_id, id DESC);`);
 { const mc = db.prepare('PRAGMA table_info(stock_moves)').all().map(c => c.name);
   if (!mc.includes('value')) db.exec('ALTER TABLE stock_moves ADD COLUMN value REAL'); // მოძრაობის ღირებულება (₾)
+  if (!mc.includes('reason')) db.exec('ALTER TABLE stock_moves ADD COLUMN reason TEXT'); // ჩამოწერის მიზეზი
   if (!mc.includes('priced')) { db.exec('ALTER TABLE stock_moves ADD COLUMN priced INTEGER NOT NULL DEFAULT 0'); // 1 = შემოსვლის ფასი ხელით მითითებულია
     db.exec("UPDATE stock_moves SET priced = 1 WHERE kind = 'in' AND value IS NOT NULL"); } }
-function logMove(pid, kind, qty, note, orderId, value, priced) {
+const OUT_REASONS = ['გაფუჭდა', 'დაზიანდა', 'დაიკარგა', 'შიდა მოხმარება', 'ვადა გაუვიდა', 'სხვა'];
+function logMove(pid, kind, qty, note, orderId, value, priced, reason) {
   const b = db.prepare('SELECT stock, cost FROM products WHERE id = ?').get(pid);
   // ღირებულება: შემოსვლაზე — მითითებული; დანარჩენზე — საშუალო თვითღირებულებით
   const val = value !== undefined && value !== null ? value : (b && b.cost !== null && b.cost !== undefined ? Math.round(qty * b.cost * 100) / 100 : null);
-  db.prepare('INSERT INTO stock_moves (product_id, kind, qty, balance, note, order_id, created_at, value, priced) VALUES (?,?,?,?,?,?,?,?,?)')
-    .run(pid, kind, qty, b ? b.stock : null, note || null, orderId || null, new Date().toISOString(), val, priced ? 1 : 0);
+  db.prepare('INSERT INTO stock_moves (product_id, kind, qty, balance, note, order_id, created_at, value, priced, reason) VALUES (?,?,?,?,?,?,?,?,?,?)')
+    .run(pid, kind, qty, b ? b.stock : null, note || null, orderId || null, new Date().toISOString(), val, priced ? 1 : 0, reason || null);
 }
 // თვითღირებულების გადათვლა მოძრაობების მიხედვით (საშუალო შეწონილი):
 // ფასიანი შემოსვლა ცვლის საშუალოს; უფასო შემოსვლა / ჩამოწერა / გაყიდვა — მიმდინარე საშუალოთი
@@ -246,7 +252,7 @@ app.post('/api/orders', async (req, res) => {
       const note = String(it.note || '').trim().slice(0, 300);
       for (const p of [plant, pot, pkg, ...extras]) {
         need[p.id] = (need[p.id] || 0) + qty;
-        if (p.stock !== null && p.stock < need[p.id])
+        if (p.stock !== null && p.stock - reservedOf(p.id) < need[p.id])
           return res.status(400).json({ error: `მარაგში საკმარისი აღარ არის: ${p.name}` });
       }
       const unit = Math.round((finalPrice(plant) + finalPrice(pot) + finalPrice(pkg) + extras.reduce((a, x) => a + finalPrice(x), 0)) * 100) / 100;
@@ -277,26 +283,36 @@ app.post('/api/orders', async (req, res) => {
         if (gp && gp.every(Boolean)) {
           for (const x of gp) {
             need[x.id] = (need[x.id] || 0) + 1;
-            if (x.stock !== null && x.stock < need[x.id]) return res.status(400).json({ error: `საჩუქრისთვის მარაგში აღარ არის: ${x.name}` });
+            if (x.stock !== null && x.stock - reservedOf(x.id) < need[x.id]) return res.status(400).json({ error: `საჩუქრისთვის მარაგში აღარ არის: ${x.name}` });
           }
         }
         lines.push({ label: `🎁 საჩუქარი (${cl}): ${gp && gp.every(Boolean) ? gp.map(x => x.name).join(' · ') : 'დაზუსტდეს'}`, unit: 0, qty: 1, lineTotal: 0 });
       }
     }
 
-    const dec = db.prepare('UPDATE products SET stock = stock - ? WHERE id = ? AND stock IS NOT NULL');
-    const sold = [];
-    db.transaction(() => { for (const [id, q] of Object.entries(need)) if (dec.run(q, id).changes) sold.push([id, q]); })();
-
+    // მარაგი იჯავშნება (ჩამოიწერება მხოლოდ შეკვეთის დასრულებისას); ყველაფერი ერთ ტრანზაქციაში
     const now = new Date().toISOString().replace('T', ' ').slice(0, 16);
     const code = db.nextOrderCode();
-    const info = db.prepare(
-      `INSERT INTO orders (created_at,customer_name,phone,email,address,total,items,status,coupon,discount,subtotal,code)
-       VALUES (?,?,?,?,?,?,?, 'new',?,?,?,?)`
-    ).run(now, customer.name.trim(), customer.phone || '', customer.email || '',
-          customer.address || '', total, JSON.stringify(lines), usedCoupon, discount, subtotal, code);
-    for (const [id, q] of sold) logMove(id, 'sale', -q, 'შეკვეთა ' + code, info.lastInsertRowid);
+    const tracked = db.prepare('SELECT id FROM products WHERE id = ? AND stock IS NOT NULL');
+    let info;
+    try {
+      info = db.transaction(() => {
+        for (const [id, q] of Object.entries(need)) {
+          const pr = db.prepare('SELECT name, stock FROM products WHERE id = ?').get(id);
+          if (pr && pr.stock !== null && pr.stock - reservedOf(id) < q) throw new Error(`მარაგში საკმარისი აღარ არის: ${pr.name}`);
+        }
+        const r = db.prepare(
+          `INSERT INTO orders (created_at,customer_name,phone,email,address,total,items,status,coupon,discount,subtotal,code,stock_state)
+           VALUES (?,?,?,?,?,?,?, 'new',?,?,?,?, 'res')`
+        ).run(now, customer.name.trim(), customer.phone || '', customer.email || '',
+              customer.address || '', total, JSON.stringify(lines), usedCoupon, discount, subtotal, code);
+        const insR = db.prepare('INSERT INTO order_stock (order_id, product_id, qty) VALUES (?,?,?)');
+        for (const [id, q] of Object.entries(need)) if (tracked.get(id)) insR.run(r.lastInsertRowid, id, q);
+        return r;
+      })();
+    } catch (e) { return res.status(400).json({ error: e.message }); }
     if (usedCoupon && !Memory.markUsed(usedCoupon, info.lastInsertRowid)) {
+      db.prepare('DELETE FROM order_stock WHERE order_id = ?').run(info.lastInsertRowid);
       db.prepare('DELETE FROM orders WHERE id = ?').run(info.lastInsertRowid);
       return res.status(400).json({ error: 'კუპონი უკვე გამოყენებულია' });
     }
@@ -350,7 +366,7 @@ app.put('/api/admin/settings', requireAdmin, (req, res) => {
 
 app.get('/api/admin/products', requireAdmin, (req, res) => {
   sweepDiscounts();
-  const rows = db.prepare(`SELECT ${PRODUCT_COLS},cost,cost_dirty,(SELECT COUNT(*) FROM stock_moves m WHERE m.product_id = products.id AND m.qty > 0 AND m.priced = 0 AND m.kind IN ('in','set')) AS unpriced FROM products ORDER BY type, sort, id`).all();
+  const rows = db.prepare(`SELECT ${PRODUCT_COLS},cost,cost_dirty,(SELECT COUNT(*) FROM stock_moves m WHERE m.product_id = products.id AND m.qty > 0 AND m.priced = 0 AND m.kind IN ('in','set')) AS unpriced,${RES_SQL} AS reserved FROM products ORDER BY type, sort, id`).all();
   rows.forEach(shapeProduct);
   res.json(rows);
 });
@@ -455,17 +471,55 @@ app.post('/api/admin/products/:id/stock', requireAdmin, (req, res) => {
   const kind = req.body.kind === 'out' ? 'out' : 'in';
   const qty = parseInt(req.body.qty, 10);
   if (!(qty > 0 && qty <= 100000)) return res.status(400).json({ error: 'რაოდენობა უნდა იყოს დადებითი რიცხვი' });
-  const cur = p.stock ?? 0;
-  if (kind === 'out' && qty > cur) return res.status(400).json({ error: `ჩამოსაწერად მარაგში მხოლოდ ${cur} ცალია` });
+  const cur = p.stock ?? 0, free = cur - reservedOf(p.id);
+  const reason = kind === 'out' ? String(req.body.reason || '') : null;
+  if (kind === 'out' && !OUT_REASONS.includes(reason)) return res.status(400).json({ error: 'მიუთითე ჩამოწერის მიზეზი' });
+  if (kind === 'out' && qty > free) return res.status(400).json({ error: `ჩამოსაწერად თავისუფალი მარაგი მხოლოდ ${Math.max(0, free)} ცალია${free < cur ? ` (${cur - free} დაჯავშნილია)` : ''}` });
   const next = kind === 'in' ? cur + qty : cur - qty;
   db.prepare('UPDATE products SET stock = ? WHERE id = ?').run(next, p.id);
-  logMove(p.id, kind, kind === 'in' ? qty : -qty, String(req.body.note || '').slice(0, 120) || null);
+  logMove(p.id, kind, kind === 'in' ? qty : -qty, String(req.body.note || '').slice(0, 120) || null, null, undefined, false, reason);
   res.json({ ok: true, stock: next });
 });
+// მასობრივი მოქმედებები მოფილტრულ პროდუქტებზე: ხილვადობა / ფასის ცვლილება
+app.put('/api/admin/bulk/products', requireAdmin, (req, res) => {
+  const ids = [...new Set((Array.isArray(req.body.ids) ? req.body.ids : []).map(Number).filter(Number.isInteger))].slice(0, 5000);
+  if (!ids.length) return res.status(400).json({ error: 'პროდუქტები არ არის არჩეული' });
+  const a = req.body.action;
+  if (a === 'visible') {
+    const st = db.prepare('UPDATE products SET active = ? WHERE id = ?'); let n = 0;
+    db.transaction(() => { for (const id of ids) n += st.run(req.body.value ? 1 : 0, id).changes; })();
+    return res.json({ ok: true, changed: n });
+  }
+  if (a === 'price') {
+    const mode = req.body.mode === 'fix' ? 'fix' : 'pct', amt = Number(req.body.amount), step = [0, 0.1, 0.5, 1].includes(Number(req.body.round)) ? Number(req.body.round) : 0;
+    if (!isFinite(amt) || amt === 0 || Math.abs(amt) > (mode === 'pct' ? 500 : 100000)) return res.status(400).json({ error: 'ცვლილება არასწორია' });
+    const get = db.prepare('SELECT id, price FROM products WHERE id = ?'), st = db.prepare('UPDATE products SET price = ? WHERE id = ?');
+    const rows = [];
+    for (const id of ids) { const p = get.get(id); if (!p) continue;
+      let np = mode === 'pct' ? p.price * (1 + amt / 100) : p.price + amt;
+      np = step ? Math.round(np / step) * step : Math.round(np * 100) / 100;
+      np = Math.max(0, Math.round(np * 100) / 100);
+      if (np !== p.price) rows.push([np, id]); }
+    db.transaction(() => rows.forEach(r => st.run(...r)))();
+    return res.json({ ok: true, changed: rows.length });
+  }
+  res.status(400).json({ error: 'უცნობი მოქმედება' });
+});
+// საიტზე განლაგება (Merchandising): მიმდევრობა გადათრევით
+app.put('/api/admin/sort/products', requireAdmin, (req, res) => {
+  const ids = (Array.isArray(req.body.ids) ? req.body.ids : []).map(Number).filter(Number.isInteger).slice(0, 5000);
+  if (!ids.length) return res.status(400).json({ error: 'სია ცარიელია' });
+  const st = db.prepare('UPDATE products SET sort = ? WHERE id = ?');
+  db.transaction(() => ids.forEach((id, i) => st.run((i + 1) * 10, id)))();
+  res.json({ ok: true });
+});
+
 // ჯგუფური შემოსვლა / ჩამოწერა — ყველა სტრიქონი ერთად (ან არცერთი)
 app.post('/api/admin/stock/bulk', requireAdmin, (req, res) => {
   const kind = req.body.kind === 'out' ? 'out' : 'in';
   const note = String(req.body.note || '').trim().slice(0, 120) || null;
+  const reason = kind === 'out' ? String(req.body.reason || '') : null;
+  if (kind === 'out' && !OUT_REASONS.includes(reason)) return res.status(400).json({ error: 'მიუთითე ჩამოწერის მიზეზი' });
   const sum = new Map();
   for (const it of (Array.isArray(req.body.items) ? req.body.items : []).slice(0, 500)) {
     const id = Number(it && it.id), q = parseInt(it && it.qty, 10);
@@ -487,7 +541,8 @@ app.post('/api/admin/stock/bulk', requireAdmin, (req, res) => {
     const p = get.get(id);
     if (!p) return res.status(404).json({ error: 'პროდუქტი ვერ მოიძებნა', id });
     const cur = p.stock ?? 0, q = o.q;
-    if (kind === 'out' && q > cur) return res.status(400).json({ error: `„${p.name}“ — მარაგში მხოლოდ ${cur} ცალია`, id });
+    const free = cur - reservedOf(id);
+    if (kind === 'out' && q > free) return res.status(400).json({ error: `„${p.name}“ — თავისუფალი მარაგი მხოლოდ ${Math.max(0, free)} ცალია`, id });
     let cost = p.cost, value;
     if (kind === 'in') {
       // ღირებულება არ მიუთითეს → შემოდის არსებული საშუალო თვითღირებულებით
@@ -500,13 +555,13 @@ app.post('/api/admin/stock/bulk', requireAdmin, (req, res) => {
     rows.push({ id, q, next: kind === 'in' ? cur + q : cur - q, cost, value: value === null ? null : Math.round(value * 100) / 100, priced: kind === 'in' && o.vKnown });
   }
   const up = db.prepare('UPDATE products SET stock = ?, cost = ? WHERE id = ?');
-  db.transaction(() => rows.forEach(r => { up.run(r.next, r.cost, r.id); logMove(r.id, kind, kind === 'in' ? r.q : -r.q, note || (kind === 'in' ? 'ჯგუფური შემოსვლა' : 'ჯგუფური ჩამოწერა'), null, r.value, kind === 'in' && r.priced); }))();
+  db.transaction(() => rows.forEach(r => { up.run(r.next, r.cost, r.id); logMove(r.id, kind, kind === 'in' ? r.q : -r.q, note || (kind === 'in' ? 'ჯგუფური შემოსვლა' : 'ჯგუფური ჩამოწერა'), null, r.value, kind === 'in' && r.priced, reason); }))();
   res.json({ ok: true, changed: rows.length, qty: rows.reduce((a, r) => a + r.q, 0), value: Math.round(rows.reduce((a, r) => a + Math.abs(r.value || 0), 0) * 100) / 100 });
 });
 // მოძრაობის ბარათი: ყველა მოძრაობა (ან ერთი პროდუქტის), მიმდინარე ნაშთით და ღირებულებით
 app.get('/api/admin/stock/card', requireAdmin, (req, res) => {
   const pid = req.query.product ? Number(req.query.product) : null;
-  const from = req.query.from || null, to = req.query.to || null, kind = ['in', 'out', 'sale', 'set', 'unp'].includes(req.query.kind) ? req.query.kind : null;
+  const from = req.query.from || null, to = req.query.to || null, kind = ['in', 'out', 'sale', 'set', 'ret', 'unp'].includes(req.query.kind) ? req.query.kind : null;
   const all = db.prepare(`SELECT m.*, p.code, p.name FROM stock_moves m JOIN products p ON p.id = m.product_id ${pid ? 'WHERE m.product_id = ?' : ''} ORDER BY m.id`).all(...(pid ? [pid] : []));
   const run = new Map();   // product_id → { q, v } (v = null, თუ ღირებულება უცნობია)
   const out = []; let opening = null;
@@ -521,7 +576,7 @@ app.get('/api/admin/stock/card', requireAdmin, (req, res) => {
     if (to && d >= to) continue;
     if (pid && opening === null) opening = before;
     if (kind && (kind === 'unp' ? !(m.qty > 0 && !m.priced && (m.kind === 'in' || m.kind === 'set')) : m.kind !== kind)) continue;
-    out.push({ id: m.id, created_at: d, kind: m.kind, qty: m.qty, value: m.value, priced: m.priced, note: m.note, order_id: m.order_id,
+    out.push({ id: m.id, created_at: d, kind: m.kind, qty: m.qty, value: m.value, priced: m.priced, note: m.note, reason: m.reason, order_id: m.order_id,
       product_id: m.product_id, code: m.code, name: m.name, bal_q: r.q, bal_v: r.v });
   }
   const rows = out.reverse().slice(0, 3000);
@@ -576,10 +631,27 @@ app.get('/api/admin/orders', requireAdmin, (req, res) => {
   res.json(rows);
 });
 
+// სტატუსი → მარაგი: „დასრულდა“ = ჩამოწერა (გაყიდვა), „გაუქმდა“ = ჯავშნის მოხსნა, დანარჩენი = დაჯავშნილი
+const ORDER_SOLD = 'დასრულდა', ORDER_CANCEL = 'გაუქმდა';
+const stateFor = st => st === ORDER_SOLD ? 'sold' : st === ORDER_CANCEL ? 'rel' : 'res';
 app.put('/api/admin/orders/:id/status', requireAdmin, (req, res) => {
-  db.prepare('UPDATE orders SET status = ? WHERE id = ?')
-    .run(req.body.status || 'new', req.params.id);
-  res.json({ ok: true });
+  const o = db.prepare('SELECT id, code, stock_state FROM orders WHERE id = ?').get(req.params.id);
+  if (!o) return res.status(404).json({ error: 'შეკვეთა ვერ მოიძებნა' });
+  const status = String(req.body.status || 'new').slice(0, 40);
+  const from = o.stock_state, to = from === 'legacy' ? 'legacy' : stateFor(status);
+  const items = db.prepare('SELECT product_id, qty FROM order_stock WHERE order_id = ?').all(o.id);
+  if (to === 'sold' && from !== 'sold') {
+    for (const it of items) { const p = db.prepare('SELECT name, stock FROM products WHERE id = ?').get(it.product_id);
+      if (p && p.stock !== null && p.stock < it.qty) return res.status(400).json({ error: `ჩამოსაწერად მარაგში აღარ არის: ${p.name} (${p.stock} ც.)` }); }
+  }
+  db.transaction(() => {
+    db.prepare('UPDATE orders SET status = ?, stock_state = ? WHERE id = ?').run(status, to, o.id);
+    if (from === to || to === 'legacy') return;
+    const upd = db.prepare('UPDATE products SET stock = stock + ? WHERE id = ? AND stock IS NOT NULL');
+    if (to === 'sold') for (const it of items) { upd.run(-it.qty, it.product_id); logMove(it.product_id, 'sale', -it.qty, 'შეკვეთა ' + (o.code || '#' + o.id), o.id); }
+    if (from === 'sold') for (const it of items) { upd.run(it.qty, it.product_id); logMove(it.product_id, 'ret', it.qty, 'დაბრუნება · შეკვეთა ' + (o.code || '#' + o.id), o.id); }
+  })();
+  res.json({ ok: true, stock_state: to });
 });
 
 app.get('/api/admin/orders/export.xlsx', requireAdmin, (req, res) => {
