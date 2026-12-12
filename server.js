@@ -506,7 +506,7 @@ app.post('/api/admin/stock/bulk', requireAdmin, (req, res) => {
 // მოძრაობის ბარათი: ყველა მოძრაობა (ან ერთი პროდუქტის), მიმდინარე ნაშთით და ღირებულებით
 app.get('/api/admin/stock/card', requireAdmin, (req, res) => {
   const pid = req.query.product ? Number(req.query.product) : null;
-  const from = req.query.from || null, to = req.query.to || null, kind = ['in', 'out', 'sale', 'set'].includes(req.query.kind) ? req.query.kind : null;
+  const from = req.query.from || null, to = req.query.to || null, kind = ['in', 'out', 'sale', 'set', 'unp'].includes(req.query.kind) ? req.query.kind : null;
   const all = db.prepare(`SELECT m.*, p.code, p.name FROM stock_moves m JOIN products p ON p.id = m.product_id ${pid ? 'WHERE m.product_id = ?' : ''} ORDER BY m.id`).all(...(pid ? [pid] : []));
   const run = new Map();   // product_id → { q, v } (v = null, თუ ღირებულება უცნობია)
   const out = []; let opening = null;
@@ -520,7 +520,7 @@ app.get('/api/admin/stock/card', requireAdmin, (req, res) => {
     if (from && d < from) { if (pid) opening = { q: r.q, v: r.v }; continue; }
     if (to && d >= to) continue;
     if (pid && opening === null) opening = before;
-    if (kind && m.kind !== kind) continue;
+    if (kind && (kind === 'unp' ? !(m.qty > 0 && !m.priced && (m.kind === 'in' || m.kind === 'set')) : m.kind !== kind)) continue;
     out.push({ id: m.id, created_at: d, kind: m.kind, qty: m.qty, value: m.value, priced: m.priced, note: m.note, order_id: m.order_id,
       product_id: m.product_id, code: m.code, name: m.name, bal_q: r.q, bal_v: r.v });
   }

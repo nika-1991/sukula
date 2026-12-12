@@ -336,8 +336,8 @@ function renderRibbon() {
     + rbItem('stock', 'in', 'მარაგშია', dot('#2E9E5B'), n(p => stockState(p) !== 'zero'))
     + (n(p => p.unpriced > 0) ? rbItem('cst', 'unp', 'ფასის გარეშე', dot('#8E5BD6'), n(p => p.unpriced > 0)) : '')
     + (n(p => p.cost_dirty) ? rbItem('cst', 'dirty', 'გადასათვლელი', dot('#E06A2C'), n(p => p.cost_dirty)) : '');
-  const unpN = PRODUCTS.reduce((a, p) => a + (p.unpriced || 0), 0), dirN = n(p => p.cost_dirty);
-  $('rcBadge').hidden = !unpN; $('rcBadge').textContent = unpN; $('rlBadge').hidden = !dirN; $('rlBadge').textContent = dirN;
+  const dirN = n(p => p.cost_dirty);
+  $('rlBadge').hidden = !dirN; $('rlBadge').textContent = dirN;
   const pct = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 5L5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>';
   $('rbDisc').innerHTML = rbItem('disc', '', 'ყველა', IC.all) + rbItem('disc', '1', 'აქვს', pct, n(p => p.discount > 0)) + rbItem('disc', '0', 'არ აქვს', IC.all, n(p => !(p.discount > 0)))
     + (TV.f.dgroup ? rbItem('dgroup', TV.f.dgroup, TV.f.dgroup === '∅' ? 'გამონაკლისები' : esc(TV.f.dgroup), '<i class="dot" style="background:#E2557F"></i>') : '');
@@ -744,46 +744,8 @@ $('bsSave').addEventListener('click', async () => {
   } catch (e) { $('bsErr').textContent = e.message; $('bsSave').disabled = false; }
 });
 
-/* ---------- შემოსვლები და ფასები / თვითღირებულების გადათვლა ---------- */
-let RC_F = 'unp';
+/* ---------- თვითღირებულების გადათვლა ---------- */
 const fmtDT = iso => { const d = new Date(iso); return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
-async function rcLoad() {
-  document.querySelectorAll('#rcModal [data-rcf]').forEach(b => b.classList.toggle('on', b.dataset.rcf === RC_F));
-  $('rcBody').innerHTML = '<div class="dv-empty">იტვირთება…</div>';
-  let rows; try { rows = await api('/api/admin/stock/receipts?filter=' + RC_F); } catch (e) { $('rcBody').innerHTML = `<div class="dv-empty">${esc(e.message)}</div>`; return; }
-  if (RC_F === 'unp') $('rcCnt').textContent = rows.length || '';
-  if (!rows.length) { $('rcBody').innerHTML = `<div class="dv-empty">${RC_F === 'unp' ? 'ყველა შემოსვლას ფასი აქვს 👍' : 'შემოსვლები ჯერ არ არის.'}</div>`; return; }
-  $('rcBody').innerHTML = `<table class="rc-t"><thead><tr><th>თარიღი</th><th>კოდი</th><th>პროდუქტი</th><th class="c">რაოდ.</th><th class="c">ღირ.</th><th class="c">ერთ. ღირ.</th><th>შენიშვნა</th><th></th></tr></thead><tbody>${rows.map(r => `
-    <tr data-mv="${r.id}" data-q="${r.qty}" data-pid="${r.product_id}" data-name="${esc(r.name)}" class="${r.priced ? '' : 'unp'}">
-      <td class="dt">${fmtDT(r.created_at)}</td><td class="id">${esc(r.code || '')}</td><td class="nm">${esc(r.name)}${r.kind === 'set' ? ' <small>ხელით შეცვლა</small>' : ''}</td>
-      <td class="c q">${r.qty}</td>
-      <td class="c"><label class="bs-mon"><i>₾</i><input class="rc-v" type="number" min="0" step="0.01" value="${r.priced && r.value !== null ? r.value : ''}" placeholder="${r.cost !== null && r.cost !== undefined ? (r.qty * r.cost).toFixed(2) : '0.00'}"></label></td>
-      <td class="c"><label class="bs-mon sm"><i>₾</i><input class="rc-u" type="number" min="0" step="0.01" value="${r.priced && r.value !== null ? (Math.round(r.value / r.qty * 100) / 100) : ''}" placeholder="${r.cost !== null && r.cost !== undefined ? (+r.cost).toFixed(2) : '0.00'}"></label></td>
-      <td class="nt">${esc(r.note || '')}${r.laterOuts ? ` <span class="rc-lo" title="ამ შემოსვლის შემდეგ ჩამოწერა/გაყიდვა">შემდეგ ${r.laterOuts} ჩამოწერა</span>` : ''}</td>
-      <td><button type="button" class="rc-save" disabled>შენახვა</button></td></tr>`).join('')}</tbody></table>`;
-  $('rcBody').querySelectorAll('tr[data-mv]').forEach(tr => {
-    const v = tr.querySelector('.rc-v'), u = tr.querySelector('.rc-u'), q = +tr.dataset.q, btn = tr.querySelector('.rc-save');
-    const dirty = () => { btn.disabled = false; tr.classList.add('ed'); };
-    v.addEventListener('input', () => { u.value = v.value === '' ? '' : Math.round(+v.value / q * 100) / 100; dirty(); });
-    u.addEventListener('input', () => { v.value = u.value === '' ? '' : Math.round(+u.value * q * 100) / 100; dirty(); });
-    [v, u].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter' && !btn.disabled) btn.click(); }));
-    btn.addEventListener('click', async () => {
-      btn.disabled = true;
-      try {
-        const d = await api('/api/admin/stock/moves/' + tr.dataset.mv, { method: 'PUT', body: JSON.stringify({ value: v.value === '' ? null : +v.value }) });
-        if (d.laterOuts && confirm(`„${tr.dataset.name}“ — ამ შემოსვლის შემდეგ არის ${d.laterOuts} ჩამოწერა/გაყიდვა, რომელთა ღირებულებაც ძველი ფასით დაითვალა.\n\nგადავთვალო ამ პროდუქტის თვითღირებულება ავტომატურად?`)) {
-          const r = await api('/api/admin/stock/recalc', { method: 'POST', body: JSON.stringify({ ids: [d.product_id] }) });
-          toast(`გადაითვალა · ${r.moves} მოძრაობა შესწორდა`);
-        } else toast(d.laterOuts ? 'შენახულია · პროდუქტი მონიშნულია „გადასათვლელად“' : 'შენახულია · თვითღირებულება განახლდა');
-        await loadProducts(); rcLoad();
-      } catch (e) { toast(e.message); btn.disabled = false; }
-    });
-  });
-}
-$('rcBtn').addEventListener('click', () => { RC_F = PRODUCTS.some(p => p.unpriced > 0) ? 'unp' : 'all'; $('rcModal').classList.add('open'); rcLoad(); });
-document.querySelectorAll('#rcModal [data-rcf]').forEach(b => b.addEventListener('click', () => { RC_F = b.dataset.rcf; rcLoad(); }));
-$('rcClose').addEventListener('click', () => $('rcModal').classList.remove('open'));
-$('rcModal').addEventListener('click', e => { if (e.target.id === 'rcModal') $('rcModal').classList.remove('open'); });
 $('recalcBtn').addEventListener('click', async () => {
   const dirty = PRODUCTS.filter(p => p.cost_dirty);
   const msg = dirty.length ? `${dirty.length} პროდუქტი მონიშნულია „გადასათვლელად“.\n\nგადავთვალო ყველა პროდუქტის თვითღირებულება და ჩამოწერების ღირებულება მოძრაობების მიხედვით (საშუალო შეწონილით)?`
@@ -848,7 +810,7 @@ function mcRender(d) {
     return `<tr><td class="dt">${fmtDT(r.created_at)}</td><td><span class="mvk ${KIND_CLS[r.kind] || ''}">${MOVE_LABEL[r.kind] || r.kind}</span>${isIn && !r.priced ? ' <i class="cw unp" title="ფასის გარეშე შემოსვლა">₾?</i>' : ''}</td>
       ${single ? '' : `<td class="id">${esc(r.code || '')}</td><td class="nm"><button type="button" class="mc-pl" data-mcp="${r.product_id}">${esc(r.name)}</button></td>`}
       <td class="nt">${esc(note)}</td>
-      <td class="n in">${isIn ? r.qty : ''}</td><td class="n in v">${isIn ? mv(r.value) : ''}</td>
+      <td class="n in">${isIn ? r.qty : ''}</td><td class="n in v">${isIn ? `<button type="button" class="mc-ev${r.priced ? '' : ' unp'}" data-ev="${r.id}" data-q="${r.qty}" data-name="${esc(r.name)}" data-val="${r.priced && r.value !== null ? r.value : ''}" title="${r.priced ? 'ღირებულების შესწორება' : 'ფასის მითითება'}">${r.priced ? mv(r.value) : 'ფასი?'}</button>` : ''}</td>
       <td class="n out">${!isIn ? -r.qty : ''}</td><td class="n out v">${!isIn ? mv(r.value) : ''}</td>
       <td class="n b">${q(r.bal_q)}</td><td class="n b v">${mv(r.bal_v)}</td><td class="n b u">${unit(r.bal_q, r.bal_v)}</td></tr>`;
   }).join('');
@@ -862,9 +824,29 @@ function mcRender(d) {
       <tr><th class="n in">რაოდ.</th><th class="n in">ღირ.</th><th class="n out">რაოდ.</th><th class="n out">ღირ.</th><th class="n b">რაოდ.</th><th class="n b">ღირ.</th><th class="n b">ერთ. ღირ.</th></tr></thead>
     <tbody>${single ? op : ''}${body || `<tr><td colspan="${cols + 7}" class="mc-none">ამ პერიოდში მოძრაობა არ არის</td></tr>`}${rows.length ? tot : ''}</tbody></table>` : '<div class="dv-empty">მოძრაობა არ არის.</div>';
   $('mcBody').querySelectorAll('[data-mcp]').forEach(b => b.addEventListener('click', () => { MC.pid = +b.dataset.mcp; mcLoad(); }));
+  $('mcBody').querySelectorAll('[data-ev]').forEach(b => b.addEventListener('click', () => mcEditValue(b)));
   MC_LAST = d;
 }
 let MC_LAST = null;
+// შემოსვლის ღირებულების მითითება / შესწორება პირდაპირ ბარათიდან
+function mcEditValue(b) {
+  const td = b.parentNode, q = +b.dataset.q;
+  td.innerHTML = `<span class="mc-ed"><label class="bs-mon"><i>₾</i><input type="number" min="0" step="0.01" value="${b.dataset.val}" placeholder="ჯამი"></label><small>${q} ც.</small><button type="button" class="ok" title="შენახვა">✓</button><button type="button" class="no" title="გაუქმება">×</button></span>`;
+  const inp = td.querySelector('input'); inp.focus(); inp.select();
+  const save = async () => {
+    try {
+      const d = await api('/api/admin/stock/moves/' + b.dataset.ev, { method: 'PUT', body: JSON.stringify({ value: inp.value === '' ? null : +inp.value }) });
+      if (d.laterOuts && confirm(`„${b.dataset.name}“ — ამ შემოსვლის შემდეგ არის ${d.laterOuts} ჩამოწერა/გაყიდვა, რომელთა ღირებულებაც ძველი ფასით დაითვალა.\n\nგადავთვალო ამ პროდუქტის თვითღირებულება ავტომატურად?`)) {
+        const r = await api('/api/admin/stock/recalc', { method: 'POST', body: JSON.stringify({ ids: [d.product_id] }) });
+        toast(`გადაითვალა · ${r.moves} მოძრაობა შესწორდა`);
+      } else toast(d.laterOuts ? 'შენახულია · პროდუქტი მონიშნულია „გადასათვლელად“' : 'შენახულია · თვითღირებულება განახლდა');
+      await loadProducts(); mcLoad();
+    } catch (e) { toast(e.message); }
+  };
+  td.querySelector('.ok').addEventListener('click', save);
+  td.querySelector('.no').addEventListener('click', () => MC_LAST && mcRender(MC_LAST));
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') save(); else if (e.key === 'Escape') { e.stopPropagation(); MC_LAST && mcRender(MC_LAST); } });
+}
 $('mcBtn').addEventListener('click', () => openCard(null));
 $('mcClose').addEventListener('click', () => $('mcModal').classList.remove('open'));
 $('mcModal').addEventListener('click', e => { if (e.target.id === 'mcModal') $('mcModal').classList.remove('open'); });

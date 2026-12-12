@@ -988,3 +988,35 @@ html body .rb-dbtn.sq-mc svg{width:18px;height:18px}
 .rowmenu button svg{width:17px;height:17px;flex:none}
 .rm-pm{width:17px;text-align:center;font-weight:700;color:#5B6760}
 #mcModal .bs-head .x{margin-left:auto}
+
+/* რიბონის მოქმედებები: პატარა იკონა + ერთი სიტყვა; შუაში მკრთალი ხაზი; განყოფილებები მკვეთრად */
+html body .rb-grp+.rb-grp::before{width:1.5px;background:#7F978A;top:2px;bottom:2px}
+html body .rb-dwrap{gap:0;align-items:flex-start}
+html body .rb-dacts,html body .rb-stk .rb-dacts{display:flex;flex-direction:column;align-items:stretch;gap:1px;margin-left:10px;padding:0 0 0 10px;border-left:1px solid rgba(90,115,100,.22);align-self:stretch}
+html body .rb-dbtn{width:auto;height:auto;padding:3px 10px 3px 4px;gap:7px;justify-content:flex-start;border-radius:6px;background:transparent;box-shadow:none;
+  font-size:11.8px;font-weight:600;color:#334339;line-height:1.35;transform:none;transition:background .15s}
+html body .rb-dbtn:hover{background:rgba(255,255,255,.6);transform:none;box-shadow:none}
+html body .rb-dbtn:active{transform:none;background:rgba(255,255,255,.85)}
+html body .rb-dbtn svg{width:17px!important;height:17px!important;flex:none}
+html body .rb-dbtn.sq-in,html body .rb-dbtn.sq-out{background:transparent;box-shadow:none;color:#334339}
+html body .rb-dbtn.sq-in:hover,html body .rb-dbtn.sq-out:hover{background:rgba(255,255,255,.6)}
+html body .rb-dbtn.sq-in svg,html body .rb-dbtn.sq-out svg{width:17px!important;height:17px!important;padding:2.5px;box-sizing:border-box;border-radius:5px;color:#fff;stroke-width:3.4}
+html body .rb-dbtn.sq-in svg{background:linear-gradient(145deg,#43B86E,#1E8A4A)}
+html body .rb-dbtn.sq-out svg{background:linear-gradient(145deg,#F06A5E,#C9382D)}
+html body .rb-dbtn.sq-mc svg{color:#1F6FB2}
+html body .rb-dbtn.sq-rl svg{color:#C2571E}
+.rb-dt{white-space:nowrap}
+html body .rb-dbtn .rb-nb{position:static;box-shadow:none;margin-left:2px;height:15px;min-width:15px;font-size:9.5px}
+html body .rb-dbtn[data-tip]::before,html body .rb-dbtn[data-tip]::after{display:none}
+/* ბარათში ღირებულების რედაქტირება */
+.mc-ev{border:0;background:none;padding:2px 6px;margin:-2px -6px;border-radius:6px;font:inherit;color:inherit;cursor:pointer;font-variant-numeric:tabular-nums}
+.mc-ev:hover{background:#EAF6EE;text-decoration:underline dotted}
+.mc-ev.unp{color:#6A3FB5;background:#EFE6FB;font-weight:700;font-size:12px}
+.mc-ev.unp:hover{background:#E3D5F8}
+.mc-ed{display:inline-flex;align-items:center;gap:5px}
+.mc-ed .bs-mon{width:96px;height:32px}
+.mc-ed small{color:#8A968F;font-size:11px}
+.mc-ed button{width:26px;height:26px;border:0;border-radius:7px;font-size:14px;cursor:pointer}
+.mc-ed .ok{background:#1E8A4A;color:#fff}.mc-ed .no{background:#EEF2EF;color:#5B6760}
+.mc-kinds button.unp.on{background:#6A3FB5}
+html body .rb-dbtn.sq-mc,html body .rb-dbtn.sq-rl,html body .rb-dbtn.sq-rc{color:#334339}
