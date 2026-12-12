@@ -70,7 +70,18 @@ let LOW = 3;   // „მცირე მარაგის“ ზღვარი
 const stockState = p => p.stock === null || p.stock === undefined ? 'inf' : p.stock <= 0 ? 'zero' : p.stock <= LOW ? 'low' : 'ok';
 const A = p => p.attrs || {};
 const dash = '<span class="muted">—</span>';
-const finalPrice = p => p.discount > 0 ? Math.round(p.price * (100 - p.discount)) / 100 : p.price;
+const discOn = p => p.discount > 0 && (!p.discount_until || new Date(p.discount_until) > new Date());
+const finalPrice = p => discOn(p) ? Math.round(p.price * (100 - p.discount)) / 100 : p.price;
+// ვადა: ISO → „14.12 18:00“ და დარჩენილი დრო; datetime-local ველისთვის ადგილობრივი დრო
+const pad2 = n => String(n).padStart(2, '0');
+const toLocalInput = iso => { if (!iso) return ''; const d = new Date(iso); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+const fromLocalInput = v => v ? new Date(v).toISOString() : null;
+function fmtUntil(iso) { if (!iso) return ''; const d = new Date(iso); return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
+function leftTxt(iso) {
+  if (!iso) return 'უვადო'; const ms = new Date(iso) - Date.now(); if (ms <= 0) return 'ვადა გავიდა';
+  const h = Math.floor(ms / 36e5), dd = Math.floor(h / 24);
+  return dd >= 1 ? `${dd} დღე${h % 24 ? ' ' + (h % 24) + ' სთ' : ''} დარჩა` : h >= 1 ? `${h} სთ დარჩა` : `${Math.max(1, Math.round(ms / 6e4))} წთ დარჩა`;
+}
 // სვეტები: key, სათაური, მნიშვნელობა, ფილტრი (select | text | stock | vis | disc)
 const COLS = [
   { k: 'code', t: 'კოდი', v: p => p.code || '', f: 'text', num: true, fmt: p => `<span class="pcode">${esc(p.code || '')}</span>` },
@@ -80,8 +91,8 @@ const COLS = [
   { k: 'name', t: 'დასახელება', v: p => p.name, f: 'text', main: true, fmt: p => (p.type === 'pot' ? `<i class="sw" style="background:${esc(p.color || '#ccc')}"></i>` : '') + esc(p.name) },
   { k: 'water', t: 'მორწყვა', v: p => p.type === 'plant' ? A(p).water || '' : '', f: 'select' },
   { k: 'light', t: 'განათება', v: p => p.type === 'plant' ? A(p).light || '' : '', f: 'select' },
-  { k: 'price', t: 'ფასი', v: p => p.price, f: 'text', num: true, fmt: p => p.discount > 0 ? `<s>${GEL(p.price)}</s> <b>${GEL(finalPrice(p))}</b>` : (p.price ? GEL(p.price) : 'უფასო') },
-  { k: 'disc', t: 'ფასდაკლება', v: p => p.discount || 0, f: 'disc', num: true, fmt: p => `<span class="dcell"><input type="number" min="0" max="90" step="1" value="${p.discount || ''}" placeholder="0" data-disc="${p.id}"><i>%</i></span>` },
+  { k: 'price', t: 'ფასი', v: p => p.price, f: 'text', num: true, fmt: p => discOn(p) ? `<s>${GEL(p.price)}</s> <b>${GEL(finalPrice(p))}</b>` : (p.price ? GEL(p.price) : 'უფასო') },
+  { k: 'disc', t: 'ფასდაკლება', v: p => p.discount || 0, f: 'disc', num: true, fmt: p => `<span class="dcell"><input type="number" min="0" max="90" step="1" value="${p.discount || ''}" placeholder="0" data-disc="${p.id}"><i>%</i></span>${p.discount > 0 && (p.discount_until || p.discount_group) ? `<small class="dmeta" title="${esc(p.discount_group ? 'ჯგუფი: ' + p.discount_group : 'ინდივიდუალური (გამონაკლისი)')}">${p.discount_group ? '<i class="dg">●</i>' : '<i class="dx">◆</i>'}${p.discount_until ? '⏱ ' + fmtUntil(p.discount_until) : 'უვადო'}</small>` : ''}` },
   { k: 'stock', t: 'მარაგი', v: p => p.stock ?? Infinity, f: 'stock', num: true, fmt: p => `<button class="stk-btn" data-stock="${p.id}" title="მარაგის კორექტირება">${stockBadge(p)}<small>±</small></button>` },
   { k: 'vis', t: 'ჩანს', v: p => p.active ? 1 : 0, f: 'vis', num: true, fmt: p => `<label class="vis" title="ჩანს მაღაზიაში"><input type="checkbox" data-vis="${p.id}" ${p.active ? 'checked' : ''}><i></i></label>` }
 ];
@@ -125,6 +136,8 @@ function ribbonOk(p) {
   if (f.type && TYPE_ONE[p.type] !== f.type) return false;
   if (f.vis && (f.vis === '1') !== !!p.active) return false;
   if (f.stock) { const st = stockState(p); if (f.stock === 'in' ? st === 'zero' : st !== f.stock) return false; }
+  if (f.disc && (f.disc === '1') !== (p.discount > 0)) return false;
+  if (f.dgroup && (f.dgroup === '∅' ? !(p.discount > 0 && !p.discount_group) : p.discount_group !== f.dgroup)) return false;
   return true;
 }
 function passes(p, exceptK) {
@@ -267,8 +280,8 @@ function bindRows(box) {
       const p = PRODUCTS.find(r => r.id == inp.dataset.disc); if (!p) return;
       const v = Math.min(90, Math.max(0, Math.round(Number(inp.value) || 0)));
       if (v === (p.discount || 0)) { inp.value = v || ''; return; }
-      try { await api(`/api/admin/products/${p.id}/discount`, { method: 'PUT', body: JSON.stringify({ discount: v }) });
-        p.discount = v; toast(v ? `ფასდაკლება ${v}% — ახალი ფასი ${GEL(finalPrice(p))}` : 'ფასდაკლება მოიხსნა'); renderTable(); }
+      try { const d = await api(`/api/admin/products/${p.id}/discount`, { method: 'PUT', body: JSON.stringify({ discount: v }) });
+        p.discount = v; p.discount_until = d.discount_until; p.discount_group = null; toast(v ? `ფასდაკლება ${v}% — ახალი ფასი ${GEL(finalPrice(p))}` : 'ფასდაკლება მოიხსნა'); renderTable(); }
       catch (e) { toast(e.message); inp.value = p.discount || ''; }
     };
     inp.addEventListener('change', save);
@@ -297,6 +310,9 @@ function renderRibbon() {
     + rbItem('stock', 'zero', 'ამოიწურა', dot('#D64545'), n(p => stockState(p) === 'zero'))
     + rbItem('stock', 'low', `მცირე (1–<input class="rb-low" type="number" min="1" max="10000" value="${LOW}" title="მცირე მარაგის ზღვარი — ჩაწერე და Enter" aria-label="მცირე მარაგის ზღვარი">)`, dot('#E0A100'), n(p => stockState(p) === 'low'))
     + rbItem('stock', 'in', 'მარაგშია', dot('#2E9E5B'), n(p => stockState(p) !== 'zero'));
+  const pct = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 5L5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>';
+  $('rbDisc').innerHTML = rbItem('disc', '', 'ყველა', IC.all) + rbItem('disc', '1', 'აქვს', pct, n(p => p.discount > 0)) + rbItem('disc', '0', 'არ აქვს', IC.all, n(p => !(p.discount > 0)))
+    + (TV.f.dgroup ? rbItem('dgroup', TV.f.dgroup, TV.f.dgroup === '∅' ? 'გამონაკლისები' : esc(TV.f.dgroup), '<i class="dot" style="background:#E2557F"></i>') : '');
   const li = document.querySelector('.rb-low');
   if (li) {
     ['click', 'mousedown'].forEach(ev => li.addEventListener(ev, e => e.stopPropagation()));
@@ -311,13 +327,109 @@ function renderRibbon() {
   }
   document.querySelectorAll('[data-rb]').forEach(b => b.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === b) { e.preventDefault(); b.click(); } }));
   document.querySelectorAll('[data-rb]').forEach(b => b.addEventListener('click', () => {
-    const [k, v] = b.dataset.rb.split(':'); TV.f[k] = v;
+    const i = b.dataset.rb.indexOf(':'), k = b.dataset.rb.slice(0, i), v = b.dataset.rb.slice(i + 1);
+    if (k === 'dgroup') { TV.f.dgroup = ''; renderTable(); return; }
+    TV.f[k] = v;
     if (k === 'type') { TV.f.cat = ''; TV.f.size = ''; }
     renderTable();
   }));
 }
 $('rbSearch').addEventListener('input', e => { TV.q = e.target.value; renderTable(); });
 $('rbFold').addEventListener('click', () => { const r = $('ribbon'); r.classList.toggle('folded'); $('rbFold').title = r.classList.contains('folded') ? 'გაშლა' : 'ჩაკეცვა'; });
+
+/* ---------- ფასდაკლებები: ჯგუფური მინიჭება და მიმოხილვა ---------- */
+function filterDesc() {
+  const f = TV.f, out = [];
+  if (f.type) out.push(f.type);
+  if (f.vis) out.push(f.vis === '1' ? 'ჩანს' : 'დამალული');
+  if (f.stock) out.push({ zero: 'ამოიწურა', low: 'მცირე მარაგი', in: 'მარაგშია' }[f.stock] || f.stock);
+  if (f.disc) out.push(f.disc === '1' ? 'ფასდაკლებით' : 'ფასდაკლების გარეშე');
+  if (f.dgroup) out.push(f.dgroup === '∅' ? 'გამონაკლისები' : f.dgroup);
+  if ((TV.q || '').trim()) out.push('„' + TV.q.trim() + '“');
+  for (const k in TV.sel) { const c = COLS.find(x => x.k === k); const v = [...TV.sel[k]]; if (c) out.push(c.t + ': ' + v.slice(0, 3).join(', ') + (v.length > 3 ? '…' : '')); }
+  return out.join(' · ') || 'ყველა პროდუქტი';
+}
+let dzRows = [];
+function dzRender() {
+  const pct = Math.min(90, Math.max(0, Math.round(Number($('dzPct').value) || 0))), keep = $('dzKeep').checked;
+  const had = dzRows.filter(p => p.discount > 0).length, tgt = keep ? dzRows.filter(p => !(p.discount > 0)) : dzRows;
+  $('dzSum').innerHTML = `<b>${dzRows.length}</b> პროდუქტი ცხრილში ჩანს <span>${esc(filterDesc())}</span>${had ? `<em>${had}-ს უკვე აქვს ფასდაკლება${keep ? ' — არ შეიცვლება' : ' — გადაეწერება'}</em>` : ''}`;
+  $('dzPrev').innerHTML = `<table class="dz-t"><tbody>${tgt.slice(0, 60).map(p => `<tr><td class="pcode">${esc(p.code || '')}</td><td>${esc(p.name)}</td><td class="num">${p.discount > 0 ? `<s>${p.discount}%</s> ` : ''}${GEL(p.price)}${pct ? ` → <b>${GEL(Math.round(p.price * (100 - pct)) / 100)}</b>` : ''}</td></tr>`).join('')}</tbody></table>${tgt.length > 60 ? `<p class="muted-note">…და კიდევ ${tgt.length - 60}</p>` : ''}`;
+  $('dzApply').textContent = pct ? `${pct}% — ${tgt.length} პროდუქტზე მინიჭება` : 'ფასდაკლების მინიჭება';
+  $('dzApply').disabled = !pct || !tgt.length;
+}
+function dzErr(m) { $('dzErr').textContent = m || ''; $('dzErr').style.display = m ? 'block' : 'none'; }
+$('discBulkBtn').addEventListener('click', () => {
+  dzRows = visibleRows();
+  if (!dzRows.length) { toast('ცხრილში პროდუქტი არ ჩანს — ჯერ გაფილტრე'); return; }
+  $('dzPct').value = ''; $('dzName').value = filterDesc() === 'ყველა პროდუქტი' ? '' : filterDesc(); $('dzUntil').value = ''; $('dzKeep').checked = false; dzErr('');
+  dzRender(); $('discModal').classList.add('open'); setTimeout(() => $('dzPct').focus(), 50);
+});
+['input', 'change'].forEach(ev => { $('dzPct').addEventListener(ev, dzRender); $('dzKeep').addEventListener(ev, dzRender); });
+$('dzNoEnd').addEventListener('click', () => { $('dzUntil').value = ''; });
+$('dzChips').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  let d = new Date();
+  if (b.dataset.m === 'end') d = new Date(d.getFullYear(), d.getMonth() + 1, 0, 23, 59);
+  else { d = new Date(d.getTime() + (+b.dataset.h) * 36e5); d.setHours(23, 59, 0, 0); }
+  $('dzUntil').value = toLocalInput(d.toISOString());
+}));
+$('dzClose').addEventListener('click', () => $('discModal').classList.remove('open'));
+$('discModal').addEventListener('click', e => { if (e.target.id === 'discModal') $('discModal').classList.remove('open'); });
+async function bulkDisc(ids, discount, extra = {}) {
+  const d = await api('/api/admin/discounts/bulk', { method: 'PUT', body: JSON.stringify({ ids, discount, ...extra }) });
+  await loadProducts(); return d;
+}
+$('dzApply').addEventListener('click', async () => {
+  const pct = Math.round(Number($('dzPct').value) || 0), until = fromLocalInput($('dzUntil').value);
+  if (!(pct >= 1 && pct <= 90)) return dzErr('ფასდაკლება 1-დან 90%-მდე');
+  if (until && new Date(until) <= new Date()) return dzErr('ვადა წარსულშია');
+  $('dzApply').disabled = true;
+  try {
+    const d = await bulkDisc(dzRows.map(p => p.id), pct, { until, group: $('dzName').value.trim() || filterDesc(), keepExisting: $('dzKeep').checked });
+    $('discModal').classList.remove('open');
+    toast(`${pct}% მიენიჭა ${d.changed} პროდუქტს${d.skipped ? ` · ${d.skipped} გამონაკლისი დარჩა` : ''}${until ? ' · ' + fmtUntil(until) + '-მდე' : ''}`);
+  } catch (e) { dzErr(e.message); $('dzApply').disabled = false; }
+});
+$('dzRemove').addEventListener('click', async () => {
+  const ids = dzRows.filter(p => p.discount > 0).map(p => p.id);
+  if (!ids.length) return dzErr('მოფილტრულებში ფასდაკლებიანი არ არის');
+  if (!confirm(`მოვხსნა ფასდაკლება ${ids.length} პროდუქტს?`)) return;
+  try { await bulkDisc(ids, 0); $('discModal').classList.remove('open'); toast(`ფასდაკლება მოეხსნა ${ids.length} პროდუქტს`); } catch (e) { dzErr(e.message); }
+});
+
+function renderDiscView() {
+  const on = PRODUCTS.filter(p => p.discount > 0), groups = new Map();
+  for (const p of on.filter(p => p.discount_group)) {
+    const k = p.discount_group; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p);
+  }
+  const exc = on.filter(p => !p.discount_group);
+  const chip = p => `<span class="dv-chip"><i class="pcode">${esc(p.code || '')}</i>${esc(p.name)}</span>`;
+  const sets = (arr, f) => [...new Set(arr.map(f))];
+  const grpHtml = [...groups.entries()].sort((a, b) => b[1].length - a[1].length).map(([name, arr]) => {
+    const pc = sets(arr, p => p.discount + '%'), un = sets(arr, p => p.discount_until || '');
+    return `<div class="dv-g"><div class="dv-gh"><b class="dv-pct">${pc.join(' / ')}</b><div class="dv-gt"><b>${esc(name)}</b><span>${arr.length} პროდუქტი · ${un.length === 1 ? (un[0] ? '⏱ ' + fmtUntil(un[0]) + ' · ' + leftTxt(un[0]) : 'უვადო') : 'სხვადასხვა ვადა'}</span></div>
+      <div class="dv-ga"><button type="button" class="btn-sm" data-dvshow="${esc(name)}">ცხრილში</button><button type="button" class="btn-sm dv-del" data-dvrm="${esc(name)}">მოხსნა</button></div></div>
+      <div class="dv-chips">${arr.slice(0, 40).map(chip).join('')}${arr.length > 40 ? `<span class="muted-note">+${arr.length - 40}</span>` : ''}</div></div>`;
+  }).join('');
+  const excHtml = exc.length ? `<table class="dz-t dv-ex"><thead><tr><th>კოდი</th><th>დასახელება</th><th class="num">%</th><th>ვადა</th><th></th></tr></thead><tbody>${exc.map(p => `<tr><td class="pcode">${esc(p.code || '')}</td><td>${esc(p.name)}</td><td class="num"><b>${p.discount}%</b></td><td>${p.discount_until ? fmtUntil(p.discount_until) + ' <small>' + leftTxt(p.discount_until) + '</small>' : 'უვადო'}</td><td><button type="button" class="btn-sm dv-del" data-dvone="${p.id}">მოხსნა</button></td></tr>`).join('')}</tbody></table>` : '<p class="muted-note">გამონაკლისი არ არის.</p>';
+  $('dvBody').innerHTML = `<div class="dv-top"><span><b>${on.length}</b> პროდუქტს აქვს ფასდაკლება</span><span><b>${groups.size}</b> ჯგუფი</span><span><b>${exc.length}</b> გამონაკლისი</span></div>
+    <h4 class="dv-h">ჯგუფები</h4>${grpHtml || '<p class="muted-note">ჯგუფური ფასდაკლება ჯერ არ არის. გაფილტრე ცხრილი და დააჭირე „მოფილტრულებზე“.</p>'}
+    <h4 class="dv-h">გამონაკლისები <small>— ცალკე (ცხრილიდან ან რედაქტირებით) მითითებული ფასდაკლება</small>${exc.length ? ` <button type="button" class="btn-sm" data-dvshow="∅">ცხრილში</button>` : ''}</h4>${excHtml}`;
+  $('dvBody').querySelectorAll('[data-dvshow]').forEach(b => b.addEventListener('click', () => {
+    TV.f = { dgroup: b.dataset.dvshow }; TV.sel = {}; TV.q = ''; $('rbSearch').value = ''; $('discView').classList.remove('open'); renderTable();
+  }));
+  $('dvBody').querySelectorAll('[data-dvrm]').forEach(b => b.addEventListener('click', async () => {
+    const ids = PRODUCTS.filter(p => p.discount_group === b.dataset.dvrm).map(p => p.id);
+    if (!confirm(`მოვხსნა ჯგუფის „${b.dataset.dvrm}“ ფასდაკლება (${ids.length} პროდუქტი)?`)) return;
+    try { await bulkDisc(ids, 0); toast('ჯგუფის ფასდაკლება მოიხსნა'); renderDiscView(); } catch (e) { toast(e.message); }
+  }));
+  $('dvBody').querySelectorAll('[data-dvone]').forEach(b => b.addEventListener('click', async () => {
+    try { await bulkDisc([+b.dataset.dvone], 0); toast('ფასდაკლება მოიხსნა'); renderDiscView(); } catch (e) { toast(e.message); }
+  }));
+}
+$('discViewBtn').addEventListener('click', async () => { try { PRODUCTS = await api('/api/admin/products'); renderTable(); } catch (e) {} renderDiscView(); $('discView').classList.add('open'); });
+$('dvClose').addEventListener('click', () => $('discView').classList.remove('open'));
+$('discView').addEventListener('click', e => { if (e.target.id === 'discView') $('discView').classList.remove('open'); });
 
 async function loadProducts() {
   try { LOW = (await api('/api/admin/settings')).lowStock || 3; } catch (e) {}
@@ -464,7 +576,7 @@ function openCreate() {
   $('fName').value = ''; $('fPrice').value = '0'; $('fSort').value = '0'; $('fActive').value = '1';
   $('fShapePlant').value = FesviSVG.PLANT_SHAPES[0]; $('fShapePkg').value = 'plain';
   $('fColor').value = '#C77B53'; $('fH').value = ''; $('fLight').value = ''; $('fWater').value = '';
-  $('fPotShape').value = 'pot'; $('fPotSize').value = ''; $('fCat').value = ''; $('fDiscount').value = '';
+  $('fPotShape').value = 'pot'; $('fPotSize').value = ''; $('fCat').value = ''; $('fDiscount').value = ''; $('fDiscountUntil').value = '';
   fillQuiz(null, 'plant');
   imgState = { url: null, data: null, remove: false };
   $('modalErr').style.display = 'none';
@@ -487,7 +599,7 @@ function openEdit(p) {
     $('fShapePkg').value = p.shape || 'plain';
   }
   imgState = { url: p.image, data: null, remove: false };
-  $('fCat').value = (p.attrs && p.attrs.cat) || ''; $('fDiscount').value = p.discount || '';
+  $('fCat').value = (p.attrs && p.attrs.cat) || ''; $('fDiscount').value = p.discount || ''; $('fDiscountUntil').value = toLocalInput(p.discount_until);
   fillQuiz(p, p.type);
   $('modalErr').style.display = 'none';
   syncGroups(); openModal();
@@ -513,6 +625,8 @@ $('saveProduct').addEventListener('click', async () => {
   body.stock = $('fStock').value === '' ? null : Number($('fStock').value);
   body.attrs.cat = $('fCat').value.trim();
   body.discount = Number($('fDiscount').value) || 0;
+  body.discount_until = fromLocalInput($('fDiscountUntil').value);
+  if (body.discount && body.discount_until && new Date(body.discount_until) <= new Date()) { $('modalErr').textContent = 'ფასდაკლების ვადა წარსულშია'; $('modalErr').style.display = 'block'; return; }
   body.attrs = Object.assign({}, body.attrs, { quiz: readQuiz(type) });
   if (imgState.data) body.image = imgState.data;
   else if (imgState.remove) body.removeImage = true;

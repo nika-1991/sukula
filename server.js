@@ -73,11 +73,24 @@ ${itemsTxt}
 }
 
 // ---------- products helpers ----------
-const PRODUCT_COLS = 'id,code,type,name,price,shape,color,attrs,active,sort,stock,discount,image_v,(image IS NOT NULL) AS has_image';
+const PRODUCT_COLS = 'id,code,type,name,price,shape,color,attrs,active,sort,stock,discount,discount_until,discount_group,image_v,(image IS NOT NULL) AS has_image';
+// ფასდაკლება მოქმედებს, თუ % > 0 და ვადა არ გასულა
+const discOn = p => p.discount > 0 && (!p.discount_until || p.discount_until > new Date().toISOString());
 // ფასდაკლების შემდეგ ფასი (2 ათწილადამდე)
-const finalPrice = p => p.discount > 0 ? Math.round(p.price * (100 - p.discount)) / 100 : p.price;
+const finalPrice = p => discOn(p) ? Math.round(p.price * (100 - p.discount)) / 100 : p.price;
 // მაღაზიისთვის: price = საბოლოო ფასი, oldPrice = ძველი, discount = %
-function publicPrice(r) { if (r.discount > 0) { r.oldPrice = r.price; r.price = finalPrice(r); } return r; }
+function publicPrice(r) { if (discOn(r)) { r.oldPrice = r.price; r.price = finalPrice(r); } else { r.discount = 0; r.discount_until = null; } delete r.discount_group; return r; }
+// ვადაგასული ფასდაკლებები ბაზიდანაც იხსნება
+function sweepDiscounts() {
+  try { db.prepare('UPDATE products SET discount = 0, discount_until = NULL, discount_group = NULL WHERE discount_until IS NOT NULL AND discount_until <= ?').run(new Date().toISOString()); } catch (e) {}
+}
+setInterval(sweepDiscounts, 60 * 1000).unref();
+// ვადა: ISO თარიღი მომავალში, ან null (უვადო); არასწორი/წარსული → undefined
+function untilVal(v) {
+  if (v === null || v === undefined || v === '') return null;
+  const t = new Date(v); if (isNaN(t)) return undefined;
+  return t.getTime() > Date.now() ? t.toISOString() : undefined;
+}
 const IN_STOCK = '(stock IS NULL OR stock > 0)';
 function shapeProduct(r) {
   r.attrs = JSON.parse(r.attrs || '{}');
@@ -293,6 +306,7 @@ app.put('/api/admin/settings', requireAdmin, (req, res) => {
 });
 
 app.get('/api/admin/products', requireAdmin, (req, res) => {
+  sweepDiscounts();
   const rows = db.prepare(`SELECT ${PRODUCT_COLS} FROM products ORDER BY type, sort, id`).all();
   rows.forEach(shapeProduct);
   res.json(rows);
@@ -305,27 +319,32 @@ app.post('/api/admin/products', requireAdmin, (req, res) => {
   if (!b.name || !String(b.name).trim())
     return res.status(400).json({ error: 'სახელი სავალდებულოა' });
   const info = db.prepare(
-    `INSERT INTO products (type,name,price,shape,color,attrs,active,sort,stock,discount,code)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?)`
+    `INSERT INTO products (type,name,price,shape,color,attrs,active,sort,stock,discount,discount_until,code)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`
   ).run(b.type, String(b.name).trim(), Number(b.price) || 0,
         b.shape || null, b.color || null,
         JSON.stringify(b.attrs || {}),
-        b.active === false ? 0 : 1, Number(b.sort) || 0, stockVal(b.stock), discVal(b.discount), db.nextCode(b.type));
+        b.active === false ? 0 : 1, Number(b.sort) || 0, stockVal(b.stock), discVal(b.discount),
+        discVal(b.discount) ? (untilVal(b.discount_until) || null) : null, db.nextCode(b.type));
   const err = saveImage(info.lastInsertRowid, b);
   res.json({ ok: true, id: info.lastInsertRowid, warning: err || undefined });
 });
 
 app.put('/api/admin/products/:id', requireAdmin, (req, res) => {
   const b = req.body;
-  const exists = db.prepare('SELECT id, stock FROM products WHERE id = ?').get(req.params.id);
+  const exists = db.prepare('SELECT id, stock, discount, discount_until, discount_group FROM products WHERE id = ?').get(req.params.id);
   if (!exists) return res.status(404).json({ error: 'ვერ მოიძებნა' });
   const newStock = b.stock === undefined ? exists.stock : stockVal(b.stock);
   if (b.stock === undefined) b.stock = exists.stock;
+  const d = discVal(b.discount), until = b.discount_until === undefined ? exists.discount_until : untilVal(b.discount_until);
+  if (until === undefined && d) return res.status(400).json({ error: 'ფასდაკლების ვადა წარსულშია ან არასწორია' });
+  // % ან ვადა თუ შეიცვალა — პროდუქტი ჯგუფიდან გამოდის (გამონაკლისი ხდება)
+  const grp = d && d === exists.discount && (until || null) === (exists.discount_until || null) ? exists.discount_group : null;
   db.prepare(
-    `UPDATE products SET name=?,price=?,shape=?,color=?,attrs=?,active=?,sort=?,stock=?,discount=? WHERE id=?`
+    `UPDATE products SET name=?,price=?,shape=?,color=?,attrs=?,active=?,sort=?,stock=?,discount=?,discount_until=?,discount_group=? WHERE id=?`
   ).run(String(b.name).trim(), Number(b.price) || 0, b.shape || null, b.color || null,
         JSON.stringify(b.attrs || {}), b.active === false ? 0 : 1,
-        Number(b.sort) || 0, stockVal(b.stock), discVal(b.discount), req.params.id);
+        Number(b.sort) || 0, stockVal(b.stock), d, d ? (until || null) : null, grp, req.params.id);
   if (newStock !== exists.stock) logMove(req.params.id, 'set', (newStock ?? 0) - (exists.stock ?? 0), newStock === null ? 'შეუზღუდავი' : 'ხელით შეცვლა');
   const err = saveImage(req.params.id, b);
   if (err) return res.status(400).json({ error: err });
@@ -340,11 +359,30 @@ app.put('/api/admin/products/:id/visible', requireAdmin, (req, res) => {
 });
 
 // ფასდაკლება % — პირდაპირ ცხრილიდან
+// ცხრილიდან ცვლილება პროდუქტს ჯგუფიდან გამოიყვანს (გამონაკლისი); ვადა რჩება, თუ ახალი არ მოვიდა
 app.put('/api/admin/products/:id/discount', requireAdmin, (req, res) => {
   const d = discVal(req.body.discount);
-  const r = db.prepare('UPDATE products SET discount = ? WHERE id = ?').run(d, req.params.id);
-  if (!r.changes) return res.status(404).json({ error: 'ვერ მოიძებნა' });
-  res.json({ ok: true, discount: d });
+  const cur = db.prepare('SELECT discount_until FROM products WHERE id = ?').get(req.params.id);
+  if (!cur) return res.status(404).json({ error: 'ვერ მოიძებნა' });
+  let until = req.body.until === undefined ? (cur.discount_until && cur.discount_until > new Date().toISOString() ? cur.discount_until : null) : untilVal(req.body.until);
+  if (until === undefined) return res.status(400).json({ error: 'ვადა წარსულშია ან არასწორია' });
+  db.prepare('UPDATE products SET discount = ?, discount_until = ?, discount_group = NULL WHERE id = ?').run(d, d ? until : null, req.params.id);
+  res.json({ ok: true, discount: d, discount_until: d ? until : null });
+});
+
+// ჯგუფური ფასდაკლება — მოფილტრულ პროდუქტებზე ერთად (0% = მოხსნა)
+app.put('/api/admin/discounts/bulk', requireAdmin, (req, res) => {
+  const ids = [...new Set((Array.isArray(req.body.ids) ? req.body.ids : []).map(Number).filter(Number.isInteger))].slice(0, 5000);
+  if (!ids.length) return res.status(400).json({ error: 'პროდუქტები არ არის არჩეული' });
+  const d = discVal(req.body.discount);
+  const until = d ? untilVal(req.body.until) : null;
+  if (until === undefined) return res.status(400).json({ error: 'ვადა წარსულშია ან არასწორია' });
+  const group = d ? (String(req.body.group || '').trim().slice(0, 80) || 'ჯგუფური ფასდაკლება') : null;
+  const keep = d && req.body.keepExisting;
+  const st = db.prepare(`UPDATE products SET discount = ?, discount_until = ?, discount_group = ? WHERE id = ?${keep ? ' AND discount = 0' : ''}`);
+  let changed = 0;
+  db.transaction(() => { for (const id of ids) changed += st.run(d, until, group, id).changes; })();
+  res.json({ ok: true, changed, skipped: ids.length - changed });
 });
 
 // მარაგის კორექტირება: შემოსვლა (in) ან ჩამოწერა (out)

@@ -71,6 +71,8 @@ db.exec('CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)');
 if (!cols.includes('stock')) db.exec('ALTER TABLE products ADD COLUMN stock INTEGER'); // NULL = შეუზღუდავი
 if (!cols.includes('code')) db.exec('ALTER TABLE products ADD COLUMN code INTEGER'); // 1001… / 2001… / 3001…
 if (!cols.includes('discount')) db.exec('ALTER TABLE products ADD COLUMN discount INTEGER NOT NULL DEFAULT 0'); // ფასდაკლება %
+if (!cols.includes('discount_until')) db.exec('ALTER TABLE products ADD COLUMN discount_until TEXT'); // ვადა (ISO, UTC); NULL = უვადო
+if (!cols.includes('discount_group')) db.exec('ALTER TABLE products ADD COLUMN discount_group TEXT'); // ჯგუფური ფასდაკლების სახელი; NULL = ინდივიდუალური
 
 function migrateOnce(key, fn) {
   if (db.prepare('SELECT 1 FROM meta WHERE key = ?').get(key)) return;

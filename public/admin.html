@@ -52,6 +52,11 @@
       <div class="rb-grp"><span class="rb-h">პროდუქტი</span><div class="rb-list" id="rbType"></div></div>
       <div class="rb-grp"><span class="rb-h">ხილვადობა</span><div class="rb-list" id="rbVis"></div></div>
       <div class="rb-grp"><span class="rb-h">მარაგი</span><div class="rb-list rb-dots" id="rbStock"></div></div>
+      <div class="rb-grp rb-disc"><span class="rb-h">ფასდაკლება</span><div class="rb-dwrap"><div class="rb-list" id="rbDisc"></div>
+        <div class="rb-dacts">
+          <button type="button" class="rb-dbtn solid" id="discBulkBtn" title="ფასდაკლება ცხრილში ახლა გამოჩენილ (მოფილტრულ) პროდუქტებზე"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span>მოფილტრულებზე</span></button>
+          <button type="button" class="rb-dbtn" id="discViewBtn" title="რა ჯგუფებზე რა ფასდაკლებაა"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>ფასდაკლებები</span></button>
+        </div></div></div>
       <div class="rb-grp rb-new"><span class="rb-h">ახალი</span><button class="rb-plus" id="addProductBtn" title="ახალი პროდუქტი" aria-label="ახალი პროდუქტი"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
       <button class="rb-fold" id="rbFold" title="ჩაკეცვა" aria-label="ჩაკეცვა"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
     </div>
@@ -269,6 +274,36 @@
   </div>
 </div>
 
+<!-- bulk discount modal -->
+<div class="modal" id="discModal">
+  <div class="modal-box dz-box">
+    <div class="mh"><h3>ფასდაკლება მოფილტრულებზე</h3><button class="x" id="dzClose">×</button></div>
+    <div class="mb">
+      <div class="dz-sum" id="dzSum"></div>
+      <div class="two">
+        <div class="field"><label>ფასდაკლება (%)</label><input id="dzPct" type="number" min="1" max="90" step="1" placeholder="მაგ. 15"></div>
+        <div class="field"><label>ჯგუფის სახელი</label><input id="dzName" maxlength="80" placeholder="მაგ. ახალი წლის აქცია"></div>
+      </div>
+      <div class="field"><label>მოქმედებს სანამდე</label>
+        <div class="dz-until"><input id="dzUntil" type="datetime-local"><button type="button" class="dz-x" id="dzNoEnd" title="უვადოდ">უვადოდ</button></div>
+        <div class="dz-chips" id="dzChips"><button type="button" data-h="24">1 დღე</button><button type="button" data-h="72">3 დღე</button><button type="button" data-h="168">1 კვირა</button><button type="button" data-h="336">2 კვირა</button><button type="button" data-m="end">თვის ბოლომდე</button></div>
+      </div>
+      <label class="dz-keep"><input type="checkbox" id="dzKeep"> <span>უკვე ფასდაკლებიანებს ნუ შეცვლი <small>(დარჩებიან გამონაკლისად)</small></span></label>
+      <div class="dz-prev" id="dzPrev"></div>
+      <p class="muted-note" id="dzErr" style="color:var(--danger);display:none"></p>
+      <div class="dz-btns"><button class="btn-primary" id="dzApply" type="button">ფასდაკლების მინიჭება</button><button class="dz-rm" id="dzRemove" type="button">ფასდაკლების მოხსნა მოფილტრულებზე</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- discounts overview modal -->
+<div class="modal" id="discView">
+  <div class="modal-box dv-box">
+    <div class="mh"><h3>ფასდაკლებები</h3><button class="x" id="dvClose">×</button></div>
+    <div class="mb" id="dvBody"></div>
+  </div>
+</div>
+
 <!-- product modal -->
 <div class="modal" id="prodModal">
   <div class="modal-box">
@@ -292,6 +327,7 @@
         <div class="field"><label>ტიპი</label><input id="fCat" list="catList" placeholder="მაგ. სუკულენტი / კერამიკა"><datalist id="catList"></datalist></div>
         <div class="field"><label>ფასდაკლება (%)</label><input id="fDiscount" type="number" min="0" max="90" step="1" placeholder="0"></div>
       </div>
+      <div class="field" id="fDiscUntilRow"><label>ფასდაკლება მოქმედებს — სანამდე (ცარიელი = უვადოდ)</label><input id="fDiscountUntil" type="datetime-local"></div>
 
       <!-- plant fields -->
       <div id="grpPlant">
