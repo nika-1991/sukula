@@ -315,8 +315,11 @@
 <!-- discounts overview modal -->
 <div class="modal" id="discView">
   <div class="modal-box dv-box">
-    <div class="mh"><h3>ფასდაკლებები</h3><button class="x" id="dvClose">×</button></div>
-    <div class="mb" id="dvBody"></div>
+    <div class="dv-head">
+      <div class="dv-ttl"><h3>ფასდაკლებები</h3><span class="dz-badge" id="dvBadge"></span><button class="x" id="dvClose" aria-label="დახურვა">×</button></div>
+      <div class="dv-sub"><div class="dv-stats" id="dvStats"></div><button type="button" class="dv-add" id="dvAdd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>ფასდაკლების დამატება</button></div>
+    </div>
+    <div class="dv-body" id="dvBody"></div>
   </div>
 </div>
 

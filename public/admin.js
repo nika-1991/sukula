@@ -388,7 +388,7 @@ function dzRenderCal() {
     if (DZ.pick === 'from') { DZ.from = day; if (DZ.to && DZ.to < day) DZ.to = null; DZ.pick = 'to'; }
     else if (DZ.from && day < DZ.from) { DZ.from = day; DZ.to = null; }
     else DZ.to = day;
-    dzRender();
+    dzRenderCal(); dzRender();
   }));
   $('dzFromTxt').textContent = DZ.from ? dShort(DZ.from) + ',' : 'დაწყება';
   $('dzToTxt').textContent = DZ.to ? dShort(DZ.to) + ',' : 'დასრულება';
@@ -402,7 +402,6 @@ function dzRender() {
   $('dzKeepSub').textContent = had ? `${dzRows.length}-დან ${had}-ს უკვე აქვს ფასდაკლება` : 'მოფილტრულებში ფასდაკლებიანი არ არის';
   $('dzTerm').classList.toggle('open', DZ.mode === 'open');
   document.querySelectorAll('.dz-seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === DZ.mode));
-  dzRenderCal();
   const np = p => GEL(Math.round(p.price * (100 - pct)) / 100);
   $('dzPrev').innerHTML = `<table class="dz-t"><thead><tr><th>ID</th><th>პროდუქტი</th><th class="num">ძველი ფასი</th><th class="c">ფასდაკლება</th><th class="num">ახალი ფასი</th></tr></thead><tbody>${tgt.map(p => `<tr><td class="id">${esc(p.code || '')}</td><td class="nm">${esc(p.name)}${p.discount > 0 ? ` <small>ახლა ${p.discount}%</small>` : ''}</td><td class="num old">${GEL(p.price)}</td><td class="c">${pct ? `<span class="dz-off">-${pct}%</span>` : '<span class="dz-off none">—</span>'}</td><td class="num new">${pct ? np(p) : GEL(p.price)}</td></tr>`).join('') || '<tr><td colspan="5" class="dz-none">შესაცვლელი პროდუქტი არ არის</td></tr>'}</tbody></table>`;
   const { from, until } = dzTimes();
@@ -417,11 +416,11 @@ $('discBulkBtn').addEventListener('click', () => {
   $('dzPct').value = ''; $('dzName').value = filterDesc() === 'ყველა პროდუქტი' ? '' : filterDesc(); $('dzKeep').checked = false; dzErr('');
   DZ.mode = 'range'; DZ.from = dayOf(now); DZ.to = null; DZ.pick = 'to'; DZ.view = new Date(now.getFullYear(), now.getMonth(), 1);
   $('dzFromTime').value = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`; $('dzToTime').value = '23:59';
-  dzRender(); $('discModal').classList.add('open'); setTimeout(() => $('dzName').focus(), 50);
+  dzRenderCal(); dzRender(); $('discModal').classList.add('open'); setTimeout(() => $('dzName').focus(), 50);
 });
 ['input', 'change'].forEach(ev => { $('dzPct').addEventListener(ev, dzRender); $('dzKeep').addEventListener(ev, dzRender); });
 document.querySelectorAll('.dz-step button').forEach(b => b.addEventListener('click', () => { const v = Math.round(Number($('dzPct').value) || 0) + (+b.dataset.st); $('dzPct').value = Math.min(90, Math.max(1, v)); dzRender(); }));
-document.querySelectorAll('.dz-seg button').forEach(b => b.addEventListener('click', () => { DZ.mode = b.dataset.mode; dzRender(); }));
+document.querySelectorAll('.dz-seg button').forEach(b => b.addEventListener('click', () => { DZ.mode = b.dataset.mode; dzRenderCal(); dzRender(); }));
 ['dzFromChip', 'dzToChip'].forEach(id => $(id).addEventListener('click', () => { DZ.pick = id === 'dzFromChip' ? 'from' : 'to'; dzRenderCal(); }));
 ['dzFromTime', 'dzToTime'].forEach(id => $(id).addEventListener('blur', () => { $(id).value = normTime($(id).value); }));   // აქ კალენდარი არ ხელახლა იხატება — თორემ დღეზე დაწკაპება დაიკარგება
 const dzClose = () => $('discModal').classList.remove('open');
@@ -453,22 +452,22 @@ $('dzRemove').addEventListener('click', async () => {
 
 function renderDiscView() {
   const on = PRODUCTS.filter(p => p.discount > 0), groups = new Map();
-  for (const p of on.filter(p => p.discount_group)) {
-    const k = p.discount_group; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p);
-  }
+  for (const p of on.filter(p => p.discount_group)) { const k = p.discount_group; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
   const exc = on.filter(p => !p.discount_group);
-  const chip = p => `<span class="dv-chip"><i class="pcode">${esc(p.code || '')}</i>${esc(p.name)}</span>`;
   const sets = (arr, f) => [...new Set(arr.map(f))];
+  const sched = p => p.discount_from && new Date(p.discount_from) > new Date();
+  $('dvBadge').textContent = `${on.length} პროდუქტი`;
+  $('dvStats').innerHTML = `<span class="dv-st g"><i></i>${on.length} პროდუქტი</span><span class="dv-st n"><i></i>${groups.size} ჯგუფი</span><span class="dv-st a"><i></i>${exc.length} გამონაკლისი</span>`;
   const grpHtml = [...groups.entries()].sort((a, b) => b[1].length - a[1].length).map(([name, arr]) => {
     const pc = sets(arr, p => p.discount + '%'), un = sets(arr, p => p.discount_until || '');
-    return `<div class="dv-g"><div class="dv-gh"><b class="dv-pct">${pc.join(' / ')}</b><div class="dv-gt"><b>${esc(name)}</b><span>${arr.length} პროდუქტი · ${arr[0].discount_from && new Date(arr[0].discount_from) > new Date() ? '⏳ იწყება ' + fmtUntil(arr[0].discount_from) + ' · ' : ''}${un.length === 1 ? (un[0] ? '⏱ ' + fmtUntil(un[0]) + ' · ' + leftTxt(un[0]) : 'უვადო') : 'სხვადასხვა ვადა'}</span></div>
-      <div class="dv-ga"><button type="button" class="btn-sm" data-dvshow="${esc(name)}">ცხრილში</button><button type="button" class="btn-sm dv-del" data-dvrm="${esc(name)}">მოხსნა</button></div></div>
-      <div class="dv-chips">${arr.slice(0, 40).map(chip).join('')}${arr.length > 40 ? `<span class="muted-note">+${arr.length - 40}</span>` : ''}</div></div>`;
+    const when = un.length > 1 ? 'სხვადასხვა ვადა' : (sched(arr[0]) ? `იწყება ${fmtUntil(arr[0].discount_from)} · ` : '') + (un[0] ? leftTxt(un[0]) : 'უვადო');
+    return `<div class="dv-card"><b class="dv-pct">${pc.join('/')}</b><div class="dv-gt"><b>${esc(name)}</b><span>${arr.length} პროდუქტი<i>•</i>${when}</span></div>
+      <div class="dv-ga"><button type="button" class="dv-btn" data-dvshow="${esc(name)}">ცხრილში</button><button type="button" class="dv-btn del" data-dvrm="${esc(name)}">მოხსნა</button></div></div>`;
   }).join('');
-  const excHtml = exc.length ? `<table class="dz-t dv-ex"><thead><tr><th>კოდი</th><th>დასახელება</th><th class="num">%</th><th>ვადა</th><th></th></tr></thead><tbody>${exc.map(p => `<tr><td class="pcode">${esc(p.code || '')}</td><td>${esc(p.name)}</td><td class="num"><b>${p.discount}%</b></td><td>${p.discount_until ? fmtUntil(p.discount_until) + ' <small>' + leftTxt(p.discount_until) + '</small>' : 'უვადო'}</td><td><button type="button" class="btn-sm dv-del" data-dvone="${p.id}">მოხსნა</button></td></tr>`).join('')}</tbody></table>` : '<p class="muted-note">გამონაკლისი არ არის.</p>';
-  $('dvBody').innerHTML = `<div class="dv-top"><span><b>${on.length}</b> პროდუქტს აქვს ფასდაკლება</span><span><b>${groups.size}</b> ჯგუფი</span><span><b>${exc.length}</b> გამონაკლისი</span></div>
-    <h4 class="dv-h">ჯგუფები</h4>${grpHtml || '<p class="muted-note">ჯგუფური ფასდაკლება ჯერ არ არის. გაფილტრე ცხრილი და დააჭირე „მოფილტრულებზე“.</p>'}
-    <h4 class="dv-h">გამონაკლისები <small>— ცალკე (ცხრილიდან ან რედაქტირებით) მითითებული ფასდაკლება</small>${exc.length ? ` <button type="button" class="btn-sm" data-dvshow="∅">ცხრილში</button>` : ''}</h4>${excHtml}`;
+  const excHtml = exc.map(p => `<div class="dv-row"><span class="id">${esc(p.code || '')}</span><span class="nm">${esc(p.name)}</span><span class="pc"><b>${p.discount}%</b></span><span class="un">${sched(p) ? '⏳ ' + fmtUntil(p.discount_from) + '-დან · ' : ''}${p.discount_until ? fmtUntil(p.discount_until) + ' · ' + leftTxt(p.discount_until) : 'უვადო'}</span><button type="button" class="dv-lnk" data-dvone="${p.id}">მოხსნა</button></div>`).join('');
+  $('dvBody').innerHTML = `<h4 class="dv-h">ჯგუფები</h4>${grpHtml || '<div class="dv-empty">ჯგუფური ფასდაკლება ჯერ არ არის. გაფილტრე ცხრილი და დააჭირე „ფასდაკლების დამატებას“.</div>'}
+    <div class="dv-h2"><h4 class="dv-h">გამონაკლისები</h4>${exc.length ? '<button type="button" class="dv-btn" data-dvshow="∅">ცხრილში</button>' : ''}</div><p class="dv-hint">ინდივიდუალური</p>
+    ${exc.length ? `<div class="dv-list">${excHtml}</div>` : '<div class="dv-empty">გამონაკლისი არ არის.</div>'}`;
   $('dvBody').querySelectorAll('[data-dvshow]').forEach(b => b.addEventListener('click', () => {
     TV.f = { dgroup: b.dataset.dvshow }; TV.sel = {}; TV.q = ''; $('rbSearch').value = ''; $('discView').classList.remove('open'); renderTable();
   }));
@@ -481,6 +480,7 @@ function renderDiscView() {
     try { await bulkDisc([+b.dataset.dvone], 0); toast('ფასდაკლება მოიხსნა'); renderDiscView(); } catch (e) { toast(e.message); }
   }));
 }
+$('dvAdd').addEventListener('click', () => { $('discView').classList.remove('open'); $('discBulkBtn').click(); });
 $('discViewBtn').addEventListener('click', async () => { try { PRODUCTS = await api('/api/admin/products'); renderTable(); } catch (e) {} renderDiscView(); $('discView').classList.add('open'); });
 $('dvClose').addEventListener('click', () => $('discView').classList.remove('open'));
 $('discView').addEventListener('click', e => { if (e.target.id === 'discView') $('discView').classList.remove('open'); });
