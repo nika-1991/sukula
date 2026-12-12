@@ -1021,3 +1021,4 @@ html body .rb-dbtn[data-tip]::before,html body .rb-dbtn[data-tip]::after{display
 .mc-kinds button.unp.on{background:#6A3FB5}
 html body .rb-dbtn.sq-mc,html body .rb-dbtn.sq-rl,html body .rb-dbtn.sq-rc{color:#334339}
 html body .rb-input{width:190px}
+html body .rb-col2{margin-left:10px;padding-left:10px;border-left:1px solid rgba(90,115,100,.22);align-self:stretch}

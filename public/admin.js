@@ -74,7 +74,7 @@ function stockBadge(p) {
   return `<span class="stk ${p.stock <= 0 ? 'zero' : p.stock <= LOW ? 'low' : ''}">${p.stock}</span>`;
 }
 let PRODUCTS = [];
-const TYPE_ONE = { plant: 'მცენარე', pot: 'ქოთანი', pkg: 'შეფუთვა', extra: 'დამატება' };
+const TYPE_ONE = { plant: 'მცენარე', pot: 'ქოთანი', pkg: 'შეფუთვა', extra: 'სხვა' };
 const TYPE_ORDER = { plant: 0, pot: 1, pkg: 2, extra: 3 };
 const CAT_SUGGEST = { plant: ['სუკულენტი', 'კაქტუსი', 'თაიგული', 'ოთახის მცენარე', 'ყვავილი'], pot: ['კერამიკა', 'პლასტმასი', 'თიხა', 'ბეტონი', 'მინა', 'ქაღალდი', 'ლითონი'], pkg: ['უბრალო', 'ქრაფტი', 'სასაჩუქრე ყუთი'], extra: ['ბარათი', 'ტკბილეული', 'სანთელი', 'ბუშტი', 'სათამაშო'] };
 let LOW = 3;   // „მცირე მარაგის“ ზღვარი (ადმინი ცვლის)
@@ -327,7 +327,9 @@ function rbItem(key, val, label, icon, count) {
 }
 function renderRibbon() {
   const n = f => PRODUCTS.filter(f).length;
-  $('rbType').innerHTML = rbItem('type', '', 'ყველა', IC.all) + ['plant', 'pot', 'pkg', 'extra'].map(t => rbItem('type', TYPE_ONE[t], TYPE_ONE[t], IC[t] || IC.all, n(p => p.type === t))).join('');
+  const tIt = t => rbItem('type', TYPE_ONE[t], TYPE_ONE[t], IC[t] || IC.all, n(p => p.type === t));
+  $('rbType').innerHTML = rbItem('type', '', 'ყველა', IC.all) + ['plant', 'pot', 'pkg'].map(tIt).join('');
+  $('rbType2').innerHTML = tIt('extra');   // „სხვა“ — მეორე სვეტში
   $('rbVis').innerHTML = rbItem('vis', '', 'ყველა', IC.all) + rbItem('vis', '1', 'ჩანს', IC.eye, n(p => p.active)) + rbItem('vis', '0', 'დამალული', IC.eyeOff, n(p => !p.active));
   const dot = c => `<i class="dot" style="background:${c}"></i>`;
   $('rbStock').innerHTML = rbItem('stock', '', 'ყველა', IC.all)
