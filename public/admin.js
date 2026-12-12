@@ -76,7 +76,9 @@ const finalPrice = p => discOn(p) ? Math.round(p.price * (100 - p.discount)) / 1
 const pad2 = n => String(n).padStart(2, '0');
 const toLocalInput = iso => { if (!iso) return ''; const d = new Date(iso); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
 const fromLocalInput = v => v ? new Date(v).toISOString() : null;
-function fmtUntil(iso) { if (!iso) return ''; const d = new Date(iso); return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
+// end=true: შუაღამე (00:00) ნაჩვენებია როგორც წინა დღის 24:00 — „ამ დღის ბოლომდე“
+const midnight = d => d.getHours() === 0 && d.getMinutes() === 0;
+function fmtUntil(iso, end) { if (!iso) return ''; let d = new Date(iso); if (end && midnight(d)) { d = new Date(d.getTime() - 60000); return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)} 24:00`; } return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
 function leftTxt(iso) {
   if (!iso) return 'უვადო'; const ms = new Date(iso) - Date.now(); if (ms <= 0) return 'ვადა გავიდა';
   const h = Math.floor(ms / 36e5), dd = Math.floor(h / 24);
@@ -92,7 +94,7 @@ const COLS = [
   { k: 'water', t: 'მორწყვა', v: p => p.type === 'plant' ? A(p).water || '' : '', f: 'select' },
   { k: 'light', t: 'განათება', v: p => p.type === 'plant' ? A(p).light || '' : '', f: 'select' },
   { k: 'price', t: 'ფასი', v: p => p.price, f: 'text', num: true, fmt: p => discOn(p) ? `<s>${GEL(p.price)}</s> <b>${GEL(finalPrice(p))}</b>` : (p.price ? GEL(p.price) : 'უფასო') },
-  { k: 'disc', t: 'ფასდაკლება', v: p => p.discount || 0, f: 'disc', num: true, fmt: p => `<span class="dcell"><input type="number" min="0" max="90" step="1" value="${p.discount || ''}" placeholder="0" data-disc="${p.id}"><i>%</i></span>${p.discount > 0 && (p.discount_until || p.discount_group || p.discount_from) ? `<small class="dmeta" title="${esc(p.discount_group ? 'ჯგუფი: ' + p.discount_group : 'ინდივიდუალური (გამონაკლისი)')}">${p.discount_group ? '<i class="dg">●</i>' : '<i class="dx">◆</i>'}${p.discount_from && new Date(p.discount_from) > new Date() ? '⏳ ' + fmtUntil(p.discount_from) + '-დან ' : ''}${p.discount_until ? '⏱ ' + fmtUntil(p.discount_until) : 'უვადო'}</small>` : ''}` },
+  { k: 'disc', t: 'ფასდაკლება', v: p => p.discount || 0, f: 'disc', num: true, fmt: p => `<span class="dcell"><input type="number" min="0" max="90" step="1" value="${p.discount || ''}" placeholder="0" data-disc="${p.id}"><i>%</i></span>${p.discount > 0 && (p.discount_until || p.discount_group || p.discount_from) ? `<small class="dmeta" title="${esc(p.discount_group ? 'ჯგუფი: ' + p.discount_group : 'ინდივიდუალური (გამონაკლისი)')}">${p.discount_group ? '<i class="dg">●</i>' : '<i class="dx">◆</i>'}${p.discount_from && new Date(p.discount_from) > new Date() ? '⏳ ' + fmtUntil(p.discount_from) + '-დან ' : ''}${p.discount_until ? '⏱ ' + fmtUntil(p.discount_until, true) : 'უვადო'}</small>` : ''}` },
   { k: 'stock', t: 'მარაგი', v: p => p.stock ?? Infinity, f: 'stock', num: true, fmt: p => `<button class="stk-btn" data-stock="${p.id}" title="მარაგის კორექტირება">${stockBadge(p)}<small>±</small></button>` },
   { k: 'vis', t: 'ჩანს', v: p => p.active ? 1 : 0, f: 'vis', num: true, fmt: p => `<label class="vis" title="ჩანს მაღაზიაში"><input type="checkbox" data-vis="${p.id}" ${p.active ? 'checked' : ''}><i></i></label>` }
 ];
@@ -356,12 +358,12 @@ const KA_WD = ['ორშ', 'სამ', 'ოთხ', 'ხუთ', 'პარ', 
 const DZ = { mode: 'range', from: null, to: null, view: null, pick: 'to' };   // from/to — დღის დასაწყისი (Date), view — მარცხენა თვე
 const dayOf = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const sameDay = (a, b) => a && b && a.getTime() === b.getTime();
-function normTime(t) { const m = String(t || '').replace(/[^\d:]/g, '').match(/^(\d{1,2}):?(\d{0,2})$/); if (!m) return '00:00'; return pad2(Math.min(23, +m[1])) + ':' + pad2(Math.min(59, +(m[2] || 0))); }
+function normTime(t, end) { const m = String(t || '').replace(/[^\d:]/g, '').match(/^(\d{1,2}):?(\d{0,2})$/); if (!m) return end ? '24:00' : '00:00'; if (end && (+m[1] >= 24 || (+m[1] === 0 && !+(m[2] || 0)))) return '24:00'; return pad2(Math.min(23, +m[1])) + ':' + pad2(Math.min(59, +(m[2] || 0))); }
 const dShort = d => `${pad2(d.getDate())} ${KA_MS[d.getMonth()]}`;
-function withTime(d, t) { const [h, m] = normTime(t).split(':').map(Number); const x = new Date(d); x.setHours(h || 0, m || 0, 0, 0); return x; }
+function withTime(d, t, end) { const [h, m] = normTime(t, end).split(':').map(Number); const x = new Date(d); x.setHours(h || 0, m || 0, 0, 0); return x; }
 function dzTimes() {
   if (DZ.mode === 'open') return { from: null, until: null };
-  const from = DZ.from ? withTime(DZ.from, $('dzFromTime').value) : null, until = DZ.to ? withTime(DZ.to, $('dzToTime').value) : null;
+  const from = DZ.from ? withTime(DZ.from, $('dzFromTime').value) : null, until = DZ.to ? withTime(DZ.to, $('dzToTime').value, true) : null;
   return { from, until };
 }
 function dzMonth(y, m) {
@@ -405,7 +407,7 @@ function dzRender() {
   const np = p => GEL(Math.round(p.price * (100 - pct)) / 100);
   $('dzPrev').innerHTML = `<table class="dz-t"><thead><tr><th>ID</th><th>პროდუქტი</th><th class="num">ძველი ფასი</th><th class="c">ფასდაკლება</th><th class="num">ახალი ფასი</th></tr></thead><tbody>${tgt.map(p => `<tr><td class="id">${esc(p.code || '')}</td><td class="nm">${esc(p.name)}${p.discount > 0 ? ` <small>ახლა ${p.discount}%</small>` : ''}</td><td class="num old">${GEL(p.price)}</td><td class="c">${pct ? `<span class="dz-off">-${pct}%</span>` : '<span class="dz-off none">—</span>'}</td><td class="num new">${pct ? np(p) : GEL(p.price)}</td></tr>`).join('') || '<tr><td colspan="5" class="dz-none">შესაცვლელი პროდუქტი არ არის</td></tr>'}</tbody></table>`;
   const { from, until } = dzTimes();
-  $('dzInfo').textContent = `შეიცვლება ${tgt.length} პროდუქტი` + (DZ.mode === 'open' ? ' · უვადოდ' : until ? ` · ${dShort(from || new Date())} → ${dShort(until)}` : '');
+  $('dzInfo').textContent = `შეიცვლება ${tgt.length} პროდუქტი` + (DZ.mode === 'open' ? ' · უვადოდ' : until ? ` · ${dShort(from || new Date())} → ${dShort(midnight(until) ? new Date(until - 60000) : until)}` : '');
   $('dzApply').disabled = !pct || !tgt.length;
 }
 function dzErr(m) { $('dzErr').textContent = m || ''; }
@@ -415,14 +417,14 @@ $('discBulkBtn').addEventListener('click', () => {
   const now = new Date();
   $('dzPct').value = ''; $('dzName').value = filterDesc() === 'ყველა პროდუქტი' ? '' : filterDesc(); $('dzKeep').checked = false; dzErr('');
   DZ.mode = 'range'; DZ.from = dayOf(now); DZ.to = null; DZ.pick = 'to'; DZ.view = new Date(now.getFullYear(), now.getMonth(), 1);
-  $('dzFromTime').value = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`; $('dzToTime').value = '23:59';
+  $('dzFromTime').value = '00:00'; $('dzToTime').value = '24:00';
   dzRenderCal(); dzRender(); $('discModal').classList.add('open'); setTimeout(() => $('dzName').focus(), 50);
 });
 ['input', 'change'].forEach(ev => { $('dzPct').addEventListener(ev, dzRender); $('dzKeep').addEventListener(ev, dzRender); });
 document.querySelectorAll('.dz-step button').forEach(b => b.addEventListener('click', () => { const v = Math.round(Number($('dzPct').value) || 0) + (+b.dataset.st); $('dzPct').value = Math.min(90, Math.max(1, v)); dzRender(); }));
 document.querySelectorAll('.dz-seg button').forEach(b => b.addEventListener('click', () => { DZ.mode = b.dataset.mode; dzRenderCal(); dzRender(); }));
 ['dzFromChip', 'dzToChip'].forEach(id => $(id).addEventListener('click', () => { DZ.pick = id === 'dzFromChip' ? 'from' : 'to'; dzRenderCal(); }));
-['dzFromTime', 'dzToTime'].forEach(id => $(id).addEventListener('blur', () => { $(id).value = normTime($(id).value); }));   // აქ კალენდარი არ ხელახლა იხატება — თორემ დღეზე დაწკაპება დაიკარგება
+['dzFromTime', 'dzToTime'].forEach(id => $(id).addEventListener('blur', () => { $(id).value = normTime($(id).value, id === 'dzToTime'); }));   // აქ კალენდარი არ ხელახლა იხატება — თორემ დღეზე დაწკაპება დაიკარგება
 const dzClose = () => $('discModal').classList.remove('open');
 $('dzClose').addEventListener('click', dzClose); $('dzCancel').addEventListener('click', dzClose);
 $('discModal').addEventListener('click', e => { if (e.target.id === 'discModal') dzClose(); });
@@ -440,7 +442,7 @@ $('dzApply').addEventListener('click', async () => {
   try {
     const d = await bulkDisc(dzRows.map(p => p.id), pct, { from: from ? from.toISOString() : null, until: until ? until.toISOString() : null, group: $('dzName').value.trim() || filterDesc(), keepExisting: $('dzKeep').checked });
     dzClose();
-    toast(`${pct}% მიენიჭა ${d.changed} პროდუქტს${d.skipped ? ` · ${d.skipped} გამოტოვდა` : ''}${until ? ' · ' + fmtUntil(until.toISOString()) + '-მდე' : ''}`);
+    toast(`${pct}% მიენიჭა ${d.changed} პროდუქტს${d.skipped ? ` · ${d.skipped} გამოტოვდა` : ''}${until ? ' · ' + fmtUntil(until.toISOString(), true) + '-მდე' : ''}`);
   } catch (e) { dzErr(e.message); $('dzApply').disabled = false; }
 });
 $('dzRemove').addEventListener('click', async () => {
@@ -451,7 +453,7 @@ $('dzRemove').addEventListener('click', async () => {
 });
 
 let DV_TAB = 'on', DV_HIST = null;
-const fmtDay = iso => { const d = new Date(iso); return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`; };
+const fmtDay = (iso, end) => { let d = new Date(iso); if (end && midnight(d)) d = new Date(d.getTime() - 60000); return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`; };
 const DV_REASON = { expired: 'ვადა ამოიწურა', removed: 'მოხსნილი', changed: 'შეცვლილი' };
 function renderDiscView() {
   const now = new Date();
@@ -472,7 +474,7 @@ function renderDiscView() {
     return `<div class="dv-card"><b class="dv-pct">${pc.join('/')}</b><div class="dv-gt"><b>${esc(name)}</b><span>${arr.length} პროდუქტი<i>•</i>${when}</span></div>
       <div class="dv-ga"><button type="button" class="dv-btn" data-dvshow="${esc(name)}">ცხრილში</button><button type="button" class="dv-btn del" data-dvrm="${esc(name)}">მოხსნა</button></div></div>`;
   }).join('');
-  const excHtml = exc.map(p => `<div class="dv-row"><span class="id">${esc(p.code || '')}</span><span class="nm">${esc(p.name)}</span><span class="pc"><b>${p.discount}%</b></span><span class="un">${isSched(p) ? '⏳ ' + fmtUntil(p.discount_from) + '-დან · ' : ''}${p.discount_until ? fmtUntil(p.discount_until) + ' · ' + leftTxt(p.discount_until) : 'უვადო'}</span><button type="button" class="dv-lnk" data-dvone="${p.id}">მოხსნა</button></div>`).join('');
+  const excHtml = exc.map(p => `<div class="dv-row"><span class="id">${esc(p.code || '')}</span><span class="nm">${esc(p.name)}</span><span class="pc"><b>${p.discount}%</b></span><span class="un">${isSched(p) ? '⏳ ' + fmtUntil(p.discount_from) + '-დან · ' : ''}${p.discount_until ? fmtUntil(p.discount_until, true) + ' · ' + leftTxt(p.discount_until) : 'უვადო'}</span><button type="button" class="dv-lnk" data-dvone="${p.id}">მოხსნა</button></div>`).join('');
   const emptyG = DV_TAB === 'on' ? 'აქტიური ჯგუფური ფასდაკლება არ არის. გაფილტრე ცხრილი და დააჭირე „ფასდაკლების დამატებას“.' : 'დაგეგმილი ჯგუფური ფასდაკლება არ არის. დაამატე და მიუთითე მომავალი დაწყების თარიღი.';
   $('dvBody').innerHTML = `<h4 class="dv-h">ჯგუფები</h4>${grpHtml || `<div class="dv-empty">${emptyG}</div>`}
     <div class="dv-h2"><h4 class="dv-h">გამონაკლისები</h4></div><p class="dv-hint">ინდივიდუალური</p>
@@ -503,7 +505,7 @@ async function renderDiscDone() {
     const k = `${h.grp}|${h.discount}|${(h.ended_at || '').slice(0, 16)}`;
     if (!cards.has(k)) cards.set(k, []); cards.get(k).push(h);
   }
-  const period = h => `${h.started_at ? fmtDay(h.started_at) + ' – ' : ''}${fmtDay(h.ended_at)}`;
+  const period = h => `${h.started_at ? fmtDay(h.started_at) + ' – ' : ''}${fmtDay(h.ended_at, true)}`;
   const cal = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
   $('dvStats').innerHTML = `<span class="dv-st n"><i></i>${cards.size} ჯგუფი</span><span class="dv-st a"><i></i>${singles.length} ინდივიდუალური</span>`;
   const cHtml = [...cards.values()].map(arr => { const h = arr[0];
