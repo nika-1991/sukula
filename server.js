@@ -214,6 +214,7 @@ app.get('/api/products', (req, res) => {
 
 // ---------- თამაში: „რომელი ყვავილი შეგეფერება?“ ----------
 const QuizEngine = require('./public/quiz-engine.js');
+const Compat = require('./public/compat.js');
 app.post('/api/quiz/result', (req, res) => {
   const answers = Array.isArray(req.body.answers) ? req.body.answers.slice(0, 30) : [];
   if (!answers.length) return res.status(400).json({ error: 'პასუხები არ არის' });
@@ -244,6 +245,8 @@ app.post('/api/orders', async (req, res) => {
       const pkg   = getProd.get(it.pkgId);
       if (!plant || !pot || !pkg)
         return res.status(400).json({ error: 'ნივთი ვეღარ მოიძებნა' });
+      if (!Compat.fits(plant, pot) || !Compat.fits(plant, pkg))
+        return res.status(400).json({ error: `${plant.name} ვერ ჩაეტევა: ${!Compat.fits(plant, pot) ? pot.name : pkg.name}` });
       const qty = Math.max(1, parseInt(it.qty, 10) || 1);
       // დამატებები (არასავალდებულო) და მისალოცი ტექსტი
       const extraIds = [...new Set((Array.isArray(it.extras) ? it.extras : []).map(Number).filter(Boolean))].slice(0, 10);

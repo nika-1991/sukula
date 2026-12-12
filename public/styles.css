@@ -1067,3 +1067,21 @@ html body .rb-act .rb-list{gap:1px}
 .mg-n{position:absolute;top:8px;left:8px;min-width:22px;height:22px;border-radius:7px;background:#22332A;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
 .mg-grip{position:absolute;top:6px;right:9px;color:#B0B8B3;font-size:16px}
 .mg-tag{font-style:normal;font-size:10.5px;font-weight:700;color:#8A968F;background:#EEF1EF;border-radius:999px;padding:1px 8px}
+
+/* თავსებადობა (პროდუქტის ფორმა) */
+html body .fit-box{border:1px solid #DCE5DF;border-radius:12px;padding:10px 12px;background:#F7FAF8}
+html body .fit-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+html body .fit-head label{margin:0!important}
+html body .fit-auto{border:1px solid #CFDAD3;background:#fff;border-radius:8px;font-size:12px;padding:3px 9px;cursor:pointer;color:#2F4A3C}
+html body .fit-auto[hidden]{display:none}
+html body .fit-grp{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
+html body .fit-t{flex:0 0 92px;font-size:12px;color:#6B7F73;padding-top:5px}
+html body .fit-list{display:flex;flex-wrap:wrap;gap:6px}
+html body .fit-chip{display:inline-flex!important;align-items:center;gap:5px;margin:0!important;padding:4px 9px;border-radius:999px;border:1px solid #E3C9C5;
+  background:#FBF1EF;color:#9A4A3F;font-size:12.5px;font-weight:600;cursor:pointer;user-select:none;text-decoration:line-through;text-decoration-color:rgba(154,74,63,.5)}
+html body .fit-chip.on{border-color:#BFD9C8;background:#EAF5EE;color:#1F5A3A;text-decoration:none}
+html body .fit-chip input{width:14px!important;height:14px;margin:0;accent-color:#2E8B57}
+html body .fit-chip em{font-style:normal;font-weight:500;font-size:11px;opacity:.7}
+html body .fit-chip i{font-style:normal;font-size:10px;font-weight:700;background:#FFF1C9;color:#8A6400;border-radius:5px;padding:0 5px}
+html body .fit-hint{font-size:12px;color:#6B7F73;margin-top:4px}
+html body .fit-none{font-size:12px;color:#9AA9A0}

@@ -61,15 +61,18 @@ module.exports = function mountMemory(app, db, opts) {
 
   /* ---------- საჩუქრის სკივრი: ყვავილი + ქოთანი + შეფუთვა, თითო მარაგით ყველაზე მეტი 3-დან შემთხვევით ---------- */
   const GIFT_TYPES = ['plant', 'pot', 'pkg'];
-  const inStock = db.prepare("SELECT id, name, type FROM products WHERE id = ? AND active = 1 AND (stock IS NULL OR stock > 0)");
-  const top3 = t => db.prepare("SELECT id, name, type FROM products WHERE type = ? AND active = 1 AND (stock IS NULL OR stock > 0) ORDER BY COALESCE(stock, 1000000) DESC, sort, id LIMIT 3").all(t);
+  const Compat = require('./public/compat.js');
+  const inStock = db.prepare("SELECT id, name, type, attrs FROM products WHERE id = ? AND active = 1 AND (stock IS NULL OR stock > 0)");
+  // ქოთანი/შეფუთვა მხოლოდ ისეთი, რომელშიც საჩუქრის მცენარე ეტევა
+  const top3 = (t, plant) => db.prepare("SELECT id, name, type, attrs FROM products WHERE type = ? AND active = 1 AND (stock IS NULL OR stock > 0) ORDER BY COALESCE(stock, 1000000) DESC, sort, id").all(t).filter(x => !plant || Compat.fits(plant, x)).slice(0, 3);
   function giftFor(cp) {
     if (!cp || !cp.gift) return null;
     let pick = {}; try { pick = JSON.parse(cp.gift_pick || '{}') || {}; } catch (e) {}
     const out = {}; let changed = false;
     for (const t of GIFT_TYPES) {
       let p = pick[t] ? inStock.get(pick[t]) : null;
-      if (!p) { const L = top3(t); if (!L.length) return null; p = L[crypto.randomInt(L.length)]; pick[t] = p.id; changed = true; }
+      if (p && t !== 'plant' && !Compat.fits(out.plant, p)) p = null;
+      if (!p) { const L = top3(t, t === 'plant' ? null : out.plant); if (!L.length) return null; p = L[crypto.randomInt(L.length)]; pick[t] = p.id; changed = true; }
       out[t] = p;
     }
     if (changed) db.prepare('UPDATE coupons SET gift_pick = ? WHERE code = ?').run(JSON.stringify(pick), cp.code);

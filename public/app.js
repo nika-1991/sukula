@@ -125,6 +125,7 @@ function buildOpts() {
   });
   // ბარათზე დაჭერა → ცენტრში გადადის და აირჩევა
   document.querySelectorAll('.reel .opt').forEach(el => el.addEventListener('click', () => {
+    if (el.classList.contains('nofit')) { noFitMsg(el.dataset.type, Number(el.dataset.id)); return; }
     centerItem(el, true);
     select(el.dataset.type, Number(el.dataset.id));
     Sfx.tap();
@@ -186,6 +187,13 @@ function syncExtras() {
 function syncGrids() {
   document.querySelectorAll('.gcard').forEach(el =>
     el.classList.toggle('sel', state[el.dataset.type] === Number(el.dataset.id)));
+  document.querySelectorAll('.opt[data-type="pot"], .opt[data-type="pkg"]').forEach(el => {
+    const t = el.dataset.type, bad = !el.classList.contains('soldout') && !fitsSel(t, byId(t, Number(el.dataset.id)));
+    el.classList.toggle('nofit', bad);
+    let tag = el.querySelector('.nofit-tag');
+    if (bad && !tag) { tag = document.createElement('span'); tag.className = 'nofit-tag'; el.appendChild(tag); }
+    if (tag) { tag.textContent = NOFIT[lang] || NOFIT.ka; tag.hidden = !bad; }
+  });
 }
 function showTab(name) {
   document.querySelectorAll('.tab').forEach(t => {
@@ -214,12 +222,32 @@ function sizeReels() {
 let resizeT;
 window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(sizeReels, 150); });
 
+/* თავსებადობა: ქოთანი/შეფუთვა, რომელშიც არჩეული მცენარე ვერ ჩაეტევა, მკრთალდება და ვერ აირჩევა */
+const fitsSel = (type, p) => type === 'plant' || !window.Compat || Compat.fits(byId('plant', state.plant), p);
+const NOFIT = { ka: 'ვერ ჩაეტევა', en: "Doesn't fit" };
+function noFitMsg(type, id) {
+  const pl = byId('plant', state.plant), x = byId(type, id);
+  toast(lang === 'en' ? `${pName(pl)} doesn't fit in ${pName(x)} — pick another` : `${pName(pl)} ვერ ჩაეტევა: ${pName(x)} — სხვა აირჩიე`);
+}
+// მცენარის შეცვლისას შეუთავსებელი ქოთანი იხსნება, შეფუთვა კი პირველ თავსებადზე გადადის
+function fixCompat() {
+  let moved = false;
+  if (state.pot != null && !fitsSel('pot', byId('pot', state.pot))) { state.pot = null; moved = true; centerSelected('pot'); }
+  if (state.pkg != null && !fitsSel('pkg', byId('pkg', state.pkg))) {
+    const ok = DATA.pkg.find(p => fitsSel('pkg', p)); state.pkg = ok ? ok.id : null; moved = true; centerSelected('pkg');
+  }
+  return moved;
+}
 function select(type, id) {
   if (state[type] === id) return;
+  if (!fitsSel(type, byId(type, id))) { noFitMsg(type, id); syncSel(); return; }
   state[type] = id;
+  const moved = type === 'plant' && fixCompat();
+  syncGrids();
   renderPreview(true);
   syncSel();
   cheer(pName(byId(type, id)));
+  if (moved && state.pot == null) setTimeout(() => toast(lang === 'en' ? 'That pot is too small for this plant — pick another' : 'ეს მცენარე წინა ქოთანში ვერ ჩაეტევა — სხვა აირჩიე'), 600);
 }
 
 /* ---------- არჩევის შეტყობინება: დასახელება + შემთხვევითი ფრაზა ---------- */
@@ -331,13 +359,19 @@ TYPES.forEach(type => {
 
 /* ---------- შემთხვევითი არჩევა: სლოტივით ტრიალი ქვემოთ ---------- */
 const easeOut = x => 1 - Math.pow(1 - x, 3);
-function spinReel(type, delay) {
+// შემთხვევითი კომბინაცია: ჯერ მცენარე, მერე მხოლოდ ისეთი ქოთანი/შეფუთვა, რომელშიც ის ეტევა
+function randomCombo() {
+  const rnd = (a, not) => { const b = a.length > 1 ? a.filter(x => x.id !== not) : a; return b.length ? b[Math.floor(Math.random() * b.length)].id : null; };
+  const plant = rnd(DATA.plant, state.plant), pl = byId('plant', plant);
+  const ok = t => DATA[t].filter(p => !window.Compat || Compat.fits(pl, p));
+  return { plant, pot: rnd(ok('pot'), state.pot), pkg: rnd(ok('pkg'), state.pkg) };
+}
+function spinReel(type, delay, id) {
   return new Promise(resolve => {
     const reel = reelOf(type), list = DATA[type];
-    if (list.length < 2) return resolve();
+    if (id == null) { state[type] = null; return resolve(); }
+    if (list.length < 2 || id === state[type]) { state[type] = id; centerSelected(type); return resolve(); }
     normalize(reel);
-    let id;
-    do { id = list[Math.floor(Math.random() * list.length)].id; } while (id === state[type]);
     // ორი სრული ასლით ქვემოთ + არჩეულამდე
     const target = reel.querySelector(`.opt[data-copy="${MID + 2}"][data-id="${id}"]`);
     const start = reel.scrollTop, end = topFor(reel, target);
@@ -553,13 +587,16 @@ $('spinBtn').addEventListener('click', async () => {
   Sfx.wind();
   clearTimeout(cheerT); $('cheer').classList.remove('show');
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    TYPES.forEach(t => { const a = DATA[t]; if (a.length) state[t] = a[Math.floor(Math.random() * a.length)].id; centerSelected(t); });
-    syncSel();
+    const rc = randomCombo();
+    TYPES.forEach(t => { state[t] = rc[t]; centerSelected(t); });
+    syncGrids(); syncSel();
   } else {
     await expandViewer();
     Sfx.gears(3000);
     const cd = countdown(3000);
-    await Promise.all(TYPES.map((t, i) => spinReel(t, i * 350)));
+    const rc = randomCombo();
+    await Promise.all(TYPES.map((t, i) => spinReel(t, i * 350, rc[t])));
+    syncGrids();
     await cd;
     renderPreview(true);
     Sfx.reveal();

@@ -1,9 +1,10 @@
 /* „რომელი ყვავილი შეგეფერება?“ — კითხვების შერჩევა, პროფილი და პროდუქტის ქულებით შერჩევა.
    მუშაობს სერვერზეც (Node) და ბრაუზერშიც. მონაცემები: quiz-data.js */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./quiz-data.js'));
-  else root.QuizEngine = factory(root.QuizData);
-})(typeof self !== 'undefined' ? self : this, function (D) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./quiz-data.js'), require('./compat.js'));
+  else root.QuizEngine = factory(root.QuizData, root.Compat);
+})(typeof self !== 'undefined' ? self : this, function (D, C) {
+  const fitsOk = (pl, x) => !C || C.fits(pl, x);
 
   const BOUQUET_SHAPES = ['peony', 'ranunculus', 'wildmix'];
   const NO_LIMIT = 99999;
@@ -102,10 +103,11 @@
     // საუკეთესო ქოთანი + შეფუთვა თითოეული მცენარისთვის, ბიუჯეტის ფარგლებში
     function bestCombo(sp, enforceBudget) {
       const wantVase = sp.tg.kind === 'bouquet';
-      let potList = pots.filter(p => (tagsOf(p).kind === 'vase') === wantVase);
-      if (!potList.length) potList = pots;
+      const okPots = pots.filter(p => fitsOk(sp.pl, p)), okPkgs = pkgs.filter(p => fitsOk(sp.pl, p));
+      let potList = okPots.filter(p => (tagsOf(p).kind === 'vase') === wantVase);
+      if (!potList.length) potList = okPots;
       let best = null;
-      for (const pot of potList) for (const pkg of pkgs) {
+      for (const pot of potList) for (const pkg of okPkgs) {
         const price = sp.pl.price + pot.price + pkg.price;
         if (enforceBudget && price > bMax) continue;
         let s = sp.s + 0.4 * traitFit(tagsOf(pot).traits) + 0.3 * traitFit(tagsOf(pkg).traits);

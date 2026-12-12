@@ -999,6 +999,38 @@ function fillShapeSelect() {
   $('fShapePlant').innerHTML = FesviSVG.PLANT_SHAPES
     .map(s => `<option value="${s}">${s}</option>`).join('');
 }
+/* ---------- თავსებადობა: მცენარე → რომელ ქოთნებსა/შეფუთვებში ეტევა ----------
+   მონიშვნა ავტომატურია ზომით (ქოთნის „ეტევა სიმაღლემდე“ vs მცენარის სიმაღლე);
+   ხელით შეცვლილი ინახება attrs.fit-ში და ზომით წესს აუქმებს მხოლოდ იმ ერთზე. */
+let FIT_OV = {};
+const fitDraft = () => ({ attrs: { h: $('fH').value, fit: FIT_OV } });
+function fitRender() {
+  const d = fitDraft(), h = Compat.heightOf(d);
+  let manual = 0, off = 0;
+  const one = p => {
+    const auto = Compat.autoFits(d, p), on = Compat.fits(d, p), man = Object.prototype.hasOwnProperty.call(FIT_OV, String(p.id));
+    if (man) manual++; if (!on) off++;
+    const mx = Compat.maxhOf(p);
+    return `<label class="fit-chip${on ? ' on' : ''}${man ? ' man' : ''}" title="${man ? 'ხელით მონიშნული' : auto ? 'ეტევა ზომით' : 'ზომით არ ეტევა'}">
+      <input type="checkbox" data-fit="${p.id}"${on ? ' checked' : ''}><span>${esc(p.name)}</span>${mx ? `<em>≤${mx}</em>` : ''}${man ? '<i>ხელით</i>' : ''}</label>`;
+  };
+  const list = t => PRODUCTS.filter(p => p.type === t).sort((a, b) => (a.sort - b.sort) || (a.id - b.id));
+  $('fFitPot').innerHTML = list('pot').map(one).join('') || '<span class="fit-none">ქოთანი არ არის</span>';
+  $('fFitPkg').innerHTML = list('pkg').map(one).join('') || '<span class="fit-none">შეფუთვა არ არის</span>';
+  $('fFitAuto').hidden = !manual;
+  $('fFitHint').textContent = (h === null ? 'სიმაღლე მიუთითე (მაგ. 30 სმ), რომ ზომით ავტომატურად მოინიშნოს. ' : `სიმაღლე ${h} სმ. `)
+    + (off ? `საიტზე ${off} ქოთანი/შეფუთვა მკრთლად გამოჩნდება და ვერ აირჩევა.` : 'ეტევა ყველაში.');
+}
+document.addEventListener('change', e => {
+  const c = e.target.closest && e.target.closest('[data-fit]'); if (!c) return;
+  const p = PRODUCTS.find(x => x.id === Number(c.dataset.fit)); if (!p) return;
+  const auto = Compat.autoFits({ attrs: { h: $('fH').value } }, p);
+  if (c.checked === auto) delete FIT_OV[p.id]; else FIT_OV[p.id] = c.checked ? 1 : 0;
+  fitRender();
+});
+$('fFitAuto').addEventListener('click', () => { FIT_OV = {}; fitRender(); });
+$('fH').addEventListener('input', () => { if ($('fType').value === 'plant') fitRender(); });
+
 function syncGroups() {
   const t = $('fType').value;
   $('catList').innerHTML = [...new Set((CAT_SUGGEST[t] || []).concat(PRODUCTS.filter(p => p.type === t).map(p => (p.attrs || {}).cat).filter(Boolean)))].map(c => `<option value="${esc(c)}">`).join('');
@@ -1006,6 +1038,8 @@ function syncGroups() {
   $('grpPot').style.display = t === 'pot' ? 'block' : 'none';
   $('grpPkg').style.display = t === 'pkg' ? 'block' : 'none';
   $('grpExtra').style.display = t === 'extra' ? 'block' : 'none';
+  $('fMaxHRow').style.display = t === 'pot' || t === 'pkg' ? 'block' : 'none';
+  if (t === 'plant') fitRender();
   $('grpQuizPlant').style.display = t === 'plant' ? 'block' : 'none';
   updateModalPreview();
 }
@@ -1064,6 +1098,7 @@ function openCreate() {
   $('fName').value = ''; $('fPrice').value = '0'; $('fSort').value = '0'; $('fActive').value = '1';
   $('fShapePlant').value = FesviSVG.PLANT_SHAPES[0]; $('fShapePkg').value = 'plain';
   $('fColor').value = '#C77B53'; $('fH').value = ''; $('fLight').value = ''; $('fWater').value = '';
+  FIT_OV = {}; $('fMaxH').value = '';
   $('fPotShape').value = 'pot'; $('fPotSize').value = ''; $('fCat').value = ''; $('fDiscount').value = ''; $('fDiscountUntil').value = ''; $('fStock').value = '';
   fillQuiz(null, 'plant');
   imgState = { url: null, data: null, remove: false };
@@ -1086,6 +1121,7 @@ function openEdit(p) {
   } else {
     $('fShapePkg').value = p.shape || 'plain';
   }
+  FIT_OV = Object.assign({}, (p.attrs && p.attrs.fit) || {}); $('fMaxH').value = (p.attrs && p.attrs.maxh) || '';
   imgState = { url: p.image, data: null, remove: false };
   $('fCat').value = (p.attrs && p.attrs.cat) || ''; $('fDiscount').value = p.discount || ''; $('fDiscountUntil').value = toLocalInput(p.discount_until);
   fillQuiz(p, p.type);
@@ -1106,10 +1142,11 @@ $('saveProduct').addEventListener('click', async () => {
     sort: Number($('fSort').value) || 0, active: $('fActive').value === '1', attrs: {}
   };
   if (!body.name) { $('modalErr').textContent = 'სახელი სავალდებულოა'; $('modalErr').style.display = 'block'; return; }
-  if (type === 'plant') { body.shape = $('fShapePlant').value; body.attrs = { h: $('fH').value.trim(), light: $('fLight').value.trim(), water: $('fWater').value.trim() }; }
-  else if (type === 'pot') { body.shape = $('fPotShape').value; body.color = $('fColor').value; body.attrs = { size: $('fPotSize').value.trim() }; }
+  const maxh = Number($('fMaxH').value) > 0 ? Number($('fMaxH').value) : undefined;
+  if (type === 'plant') { body.shape = $('fShapePlant').value; body.attrs = { h: $('fH').value.trim(), light: $('fLight').value.trim(), water: $('fWater').value.trim() }; if (Object.keys(FIT_OV).length) body.attrs.fit = FIT_OV; }
+  else if (type === 'pot') { body.shape = $('fPotShape').value; body.color = $('fColor').value; body.attrs = { size: $('fPotSize').value.trim(), maxh }; }
   else if (type === 'extra') { body.shape = $('fShapeExtra').value; }
-  else { body.shape = $('fShapePkg').value; }
+  else { body.shape = $('fShapePkg').value; body.attrs = { maxh }; }
   body.stock = $('fStock').value === '' ? null : Number($('fStock').value);
   body.attrs.cat = $('fCat').value.trim();
   body.discount = Number($('fDiscount').value) || 0;
