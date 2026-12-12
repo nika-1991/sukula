@@ -1122,3 +1122,25 @@ html body .per-btn b{font-weight:700;color:#14241A}
 .per-ok:hover{background:#185A37}
 .per-cancel{border:1px solid #CFD8D1;background:#fff;color:#14241A}
 @media (max-width:640px){.per-grid{flex-wrap:wrap}.per-in .per-inp{width:130px}}
+
+/* მოძრაობის ბარათი: სექციები ფერით + მკვეთრი გამყოფი ხაზებით */
+html body .mc-t td.n.in{background:#F1FAF4}
+html body .mc-t td.n.out{background:#FDF3F2}
+html body .mc-t td.n.b{background:#EFF5FB}
+html body .mc-t th.n.in{background:#E3F3E9}
+html body .mc-t th.n.out{background:#FAE4E2}
+html body .mc-t th.n.b{background:#E1ECF7}
+html body .mc-t th.g.in{background:#D3ECDC;color:#17603A}
+html body .mc-t th.g.out{background:#F6D5D1;color:#962F26}
+html body .mc-t th.g.b{background:#D3E3F3;color:#2C4E70}
+/* სექციის დასაწყისი: სქელი ხაზი მარცხნივ */
+html body .mc-t th.g,
+html body .mc-t th.n.in:not(:nth-child(2)):first-of-type,
+html body .mc-t td.n.in:not(.v),html body .mc-t th.n.in:nth-child(1),
+html body .mc-t td.n.out:not(.v),html body .mc-t th.n.out:nth-child(3),
+html body .mc-t td.n.b:not(.v):not(.u),html body .mc-t th.n.b:nth-child(5){border-left:2px solid #8FA398!important}
+html body .mc-t th.g{border-bottom:1px solid #C3D0C8}
+/* ჯამის/საწყისი ნაშთის სტრიქონებშიც ფერი რჩება */
+html body .mc-open td.n.in,html body .mc-tot td.n.in{background:#E3F3E9!important}
+html body .mc-open td.n.out,html body .mc-tot td.n.out{background:#FAE4E2!important}
+html body .mc-open td.n.b,html body .mc-tot td.n.b{background:#E1ECF7!important}

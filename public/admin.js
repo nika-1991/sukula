@@ -832,7 +832,7 @@ function mcRender(d) {
       <td class="n b">${q(r.bal_q)}</td><td class="n b v">${mv(r.bal_v)}</td><td class="n b u">${unit(r.bal_q, r.bal_v)}</td></tr>`;
   }).join('');
   const cols = single ? 3 : 5;
-  const op = single && d.opening ? `<tr class="mc-open"><td colspan="${cols}">საწყისი ნაშთი</td><td></td><td></td><td></td><td></td><td class="n b">${d.opening.q}</td><td class="n b v">${mv(d.opening.v)}</td><td class="n b u">${unit(d.opening.q, d.opening.v)}</td></tr>` : '';
+  const op = single && d.opening ? `<tr class="mc-open"><td colspan="${cols}">საწყისი ნაშთი</td><td class="n in"></td><td class="n in v"></td><td class="n out"></td><td class="n out v"></td><td class="n b">${d.opening.q}</td><td class="n b v">${mv(d.opening.v)}</td><td class="n b u">${unit(d.opening.q, d.opening.v)}</td></tr>` : '';
   const last = single && rows.length ? rows[rows.length - 1] : null;
   const tot = `<tr class="mc-tot"><td colspan="${cols}">${single ? 'ბრუნვა / საბოლოო ნაშთი' : `სულ (${rows.length} მოძრაობა)`}</td><td class="n in">${tin || ''}</td><td class="n in v">${tin ? (vKnown ? money(tinV) : '—') : ''}</td><td class="n out">${tout || ''}</td><td class="n out v">${tout ? (vKnown ? money(toutV) : '—') : ''}</td>
     <td class="n b">${last ? q(last.bal_q) : ''}</td><td class="n b v">${last ? mv(last.bal_v) : ''}</td><td class="n b u">${last ? unit(last.bal_q, last.bal_v) : ''}</td></tr>`;
