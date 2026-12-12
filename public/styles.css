@@ -929,3 +929,62 @@ html body .rb-dbtn.sq-rc svg,html body .rb-dbtn.sq-rl svg{width:18px;height:18px
 .rc-lo{display:inline-block;margin-top:2px;padding:2px 7px;border-radius:999px;background:#FDEBDD;color:#C2571E;font-size:11px;font-weight:600;white-space:nowrap}
 .rc-save{height:32px;padding:0 12px;border:0;border-radius:8px;background:#6A3FB5;color:#fff;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .rc-save:disabled{background:#E7E2F0;color:#A79DBA;cursor:default}
+
+/* მოძრაობის ბარათი */
+html body .rb-stk .rb-dacts{grid-template-columns:32px 32px 32px}
+html body .rb-dbtn.sq-mc{color:#1F6FB2}
+html body .rb-dbtn.sq-mc svg{width:18px;height:18px}
+.bs-ic.mc{background:linear-gradient(145deg,#5DA3E3,#1F6FB2);box-shadow:0 6px 14px -6px rgba(31,111,178,.6)}
+#mcModal .modal-box.mc-box{width:min(1240px,100%);height:88vh;padding:0;display:flex;flex-direction:column;overflow:hidden;background:#fff;border-radius:16px;box-shadow:0 30px 70px -20px rgba(10,30,20,.45)}
+.mc-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid #E7ECE8;background:#FAFBFA}
+.mc-prod[hidden],.mc-find[hidden]{display:none}
+.mc-chip{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 6px 0 4px;border-radius:10px;background:#E8F1FA;border:1px solid #CFE0F1}
+.mc-chip .pth{width:32px;height:32px;border-radius:8px}
+.mc-chip small{color:#5A7894;font-size:12px}.mc-chip b{font-size:14px;color:#14304A}
+.mc-chip button{width:26px;height:26px;border:0;border-radius:7px;background:transparent;color:#5A7894;font-size:18px;cursor:pointer}
+.mc-chip button:hover{background:#fff;color:#C9382D}
+.mc-find{display:flex;align-items:center;gap:8px;height:38px;width:280px;padding:0 12px;border:1.5px solid #D5DED7;border-radius:10px;background:#fff;color:#8A968F}
+.mc-find svg{width:16px;height:16px;flex:none}
+.mc-find input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:13.5px;background:transparent}
+.mc-per{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#5B6760}
+.mc-per input{height:36px;padding:0 8px;border:1px solid #D5DED7;border-radius:9px;font:inherit;font-size:13px;background:#fff}
+.mc-per i{font-style:normal;color:#9AA49E}
+.mc-kinds{display:flex;background:#EEF2EF;border-radius:10px;padding:3px;margin-left:auto}
+.mc-kinds button{height:30px;padding:0 11px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:12.5px;font-weight:600;color:#4A584F;cursor:pointer;white-space:nowrap}
+.mc-kinds button.on{background:#1F6FB2;color:#fff}
+.mc-body{flex:1;overflow:auto;padding:0 20px 16px}
+.mc-t{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.mc-t th{position:sticky;background:#F6F8F6;font-size:11.5px;font-weight:600;color:#6F7B74;text-align:left;padding:7px 8px;border-bottom:1px solid #E3E9E4;z-index:1;white-space:nowrap}
+.mc-t thead tr:first-child th{top:0;height:20px}
+.mc-t thead tr:nth-child(2) th{top:35px}
+.mc-t th.g{text-align:center;font-size:12.5px;color:#22332A;font-weight:700}
+.mc-t th.g.in{background:#EAF6EE}.mc-t th.g.out{background:#FCEDEC}.mc-t th.g.b{background:#EAF1F9}
+.mc-t th.n{text-align:right}
+.mc-t td{padding:8px 8px;border-bottom:1px solid #EEF2EF;color:#22332A;vertical-align:middle}
+.mc-t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mc-t td.in{color:#1E7A43}.mc-t td.out{color:#B23A30}.mc-t td.v{color:inherit;opacity:.85}
+.mc-t td.b{background:#F7FAFD;font-weight:600}.mc-t td.b.u{font-weight:500;color:#4A6680}
+.mc-t th.n.in,.mc-t td.n.in:first-of-type{border-left:1px solid #E3E9E4}
+.mc-t .dt{white-space:nowrap;color:#5B6760;font-variant-numeric:tabular-nums}
+.mc-t .id{color:#8A968F;font-variant-numeric:tabular-nums}
+.mc-t .nt{color:#6F7B74;font-size:12.5px;max-width:240px}
+.mc-pl{border:0;background:none;padding:0;font:inherit;font-weight:600;color:#14304A;cursor:pointer;text-align:left}
+.mc-pl:hover{color:#1F6FB2;text-decoration:underline}
+.mc-open td,.mc-tot td{font-weight:700;background:#F3F6F4!important}
+.mc-tot td{border-top:2px solid #D5DED7;position:sticky;bottom:0}
+.mc-none{text-align:center;color:#8A968F;padding:24px!important}
+.mvk.in{background:#E6F4EB;color:#1E7A43}.mvk.out{background:#FCEDEC;color:#B23A30}.mvk.sale{background:#E8F1FA;color:#1F6FB2}.mvk.set{background:#FFF4DE;color:#9A6A05}
+.mc-t .mvk{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+/* პროდუქტის მენიუ ცხრილში */
+#productList tr[data-pid]{cursor:pointer}
+.rowmenu{position:fixed;z-index:1200;min-width:240px;background:#fff;border:1px solid #DCE3DD;border-radius:12px;box-shadow:0 18px 40px -14px rgba(20,40,30,.4);padding:6px}
+.rowmenu[hidden]{display:none}
+.rm-h{display:flex;align-items:center;gap:9px;padding:6px 8px 9px;border-bottom:1px solid #EEF2EF;margin-bottom:4px}
+.rm-h .pth{width:30px;height:30px;border-radius:8px}
+.rm-h span:last-child{display:flex;flex-direction:column;line-height:1.2}.rm-h small{color:#8A968F;font-size:11px}.rm-h b{font-size:13.5px;color:#14241A}
+.rowmenu button{display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:13.5px;color:#22332A;text-align:left;cursor:pointer}
+.rowmenu button:hover{background:#EEF5F0}
+.rowmenu button:first-of-type{color:#1F6FB2;font-weight:600}
+.rowmenu button svg{width:17px;height:17px;flex:none}
+.rm-pm{width:17px;text-align:center;font-weight:700;color:#5B6760}
+#mcModal .bs-head .x{margin-left:auto}

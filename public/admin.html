@@ -54,6 +54,7 @@
         <div class="rb-dacts">
           <button type="button" class="rb-dbtn sq-in" id="bsInBtn" data-tip="ჯგუფური შემოსვლა" aria-label="ჯგუფური შემოსვლა"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></button>
           <button type="button" class="rb-dbtn sq-out" id="bsOutBtn" data-tip="ჯგუფური ჩამოწერა" aria-label="ჯგუფური ჩამოწერა"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 12h12"/></svg></button>
+          <button type="button" class="rb-dbtn sq-mc" id="mcBtn" data-tip="მოძრაობის ბარათი" aria-label="მოძრაობის ბარათი"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 4v16"/><path d="M11.5 13.5l2 2 3.5-3.5" opacity=".9"/></svg></button>
           <button type="button" class="rb-dbtn sq-rc" id="rcBtn" data-tip="შემოსვლები და ფასები" aria-label="შემოსვლები და ფასები"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9.5 12.5h6M9.5 16.5h4"/></svg><i class="rb-nb" id="rcBadge" hidden></i></button>
           <button type="button" class="rb-dbtn sq-rl" id="recalcBtn" data-tip="თვითღირებულების გადათვლა" aria-label="თვითღირებულების გადათვლა"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg><i class="rb-nb" id="rlBadge" hidden></i></button>
         </div></div></div>
@@ -298,6 +299,23 @@
   </div>
 </div>
 <div class="bs-dd" id="bsDD" hidden></div>
+<div class="modal" id="mcModal">
+  <div class="modal-box mc-box">
+    <div class="bs-head">
+      <span class="bs-ic mc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 4v16"/></svg></span>
+      <div class="bs-ttl"><h3>მოძრაობის ბარათი</h3><p id="mcSub">ყველა პროდუქტის მოძრაობა</p></div>
+      <button class="x" id="mcClose" aria-label="დახურვა">×</button>
+    </div>
+    <div class="mc-bar">
+      <div class="mc-prod" id="mcProd"></div>
+      <label class="mc-find" id="mcFindW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" id="mcFind" placeholder="პროდუქტი — კოდი ან სახელი…" autocomplete="off"></label>
+      <div class="mc-per"><span>პერიოდი</span><input type="date" id="mcFrom"><i>—</i><input type="date" id="mcTo"></div>
+      <div class="mc-kinds" id="mcKinds"><button type="button" data-k="" class="on">ყველა</button><button type="button" data-k="in">შემოსვლა</button><button type="button" data-k="out">ჩამოწერა</button><button type="button" data-k="sale">გაყიდვა</button><button type="button" data-k="set">შეცვლა</button></div>
+    </div>
+    <div class="mc-body" id="mcBody"></div>
+  </div>
+</div>
+<div class="rowmenu" id="rowMenu" hidden></div>
 <div class="modal" id="rcModal">
   <div class="modal-box rc-box">
     <div class="bs-head">

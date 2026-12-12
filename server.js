@@ -503,6 +503,32 @@ app.post('/api/admin/stock/bulk', requireAdmin, (req, res) => {
   db.transaction(() => rows.forEach(r => { up.run(r.next, r.cost, r.id); logMove(r.id, kind, kind === 'in' ? r.q : -r.q, note || (kind === 'in' ? 'ჯგუფური შემოსვლა' : 'ჯგუფური ჩამოწერა'), null, r.value, kind === 'in' && r.priced); }))();
   res.json({ ok: true, changed: rows.length, qty: rows.reduce((a, r) => a + r.q, 0), value: Math.round(rows.reduce((a, r) => a + Math.abs(r.value || 0), 0) * 100) / 100 });
 });
+// მოძრაობის ბარათი: ყველა მოძრაობა (ან ერთი პროდუქტის), მიმდინარე ნაშთით და ღირებულებით
+app.get('/api/admin/stock/card', requireAdmin, (req, res) => {
+  const pid = req.query.product ? Number(req.query.product) : null;
+  const from = req.query.from || null, to = req.query.to || null, kind = ['in', 'out', 'sale', 'set'].includes(req.query.kind) ? req.query.kind : null;
+  const all = db.prepare(`SELECT m.*, p.code, p.name FROM stock_moves m JOIN products p ON p.id = m.product_id ${pid ? 'WHERE m.product_id = ?' : ''} ORDER BY m.id`).all(...(pid ? [pid] : []));
+  const run = new Map();   // product_id → { q, v } (v = null, თუ ღირებულება უცნობია)
+  const out = []; let opening = null;
+  for (const m of all) {
+    let r = run.get(m.product_id);
+    if (!r) { r = { q: m.balance !== null ? m.balance - m.qty : 0, v: 0 }; run.set(m.product_id, r); if (r.q > 0) r.v = null; }
+    const before = { q: r.q, v: r.v };
+    r.q += m.qty; r.v = r.v === null || m.value === null ? (r.q <= 0 ? 0 : null) : Math.round((r.v + m.value) * 100) / 100;
+    if (r.q <= 0 && r.v !== null && Math.abs(r.v) < 0.05) r.v = 0;
+    const d = m.created_at;
+    if (from && d < from) { if (pid) opening = { q: r.q, v: r.v }; continue; }
+    if (to && d >= to) continue;
+    if (pid && opening === null) opening = before;
+    if (kind && m.kind !== kind) continue;
+    out.push({ id: m.id, created_at: d, kind: m.kind, qty: m.qty, value: m.value, priced: m.priced, note: m.note, order_id: m.order_id,
+      product_id: m.product_id, code: m.code, name: m.name, bal_q: r.q, bal_v: r.v });
+  }
+  const rows = out.reverse().slice(0, 3000);
+  if (pid && !all.length) { const pr = db.prepare('SELECT stock, cost FROM products WHERE id = ?').get(pid); opening = { q: pr ? (pr.stock ?? 0) : 0, v: pr && pr.cost !== null && pr.stock ? Math.round(pr.stock * pr.cost * 100) / 100 : null }; }
+  res.json({ rows, opening: pid ? opening : null, total: out.length });
+});
+
 // შემოსვლები (ფასით / ფასის გარეშე) — თვითღირებულების კორექტირებისთვის
 const LATER_OUTS = db.prepare('SELECT COUNT(*) AS n FROM stock_moves WHERE product_id = ? AND id > ? AND qty < 0');
 app.get('/api/admin/stock/receipts', requireAdmin, (req, res) => {
