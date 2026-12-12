@@ -495,6 +495,7 @@ function renderDiscView() {
   const actList = PRODUCTS.filter(discOn), schList = PRODUCTS.filter(isSched);
   $('dvCntOn').textContent = actList.length; $('dvCntSched').textContent = schList.length;
   document.querySelectorAll('#dvTabs [data-dvt]').forEach(b => b.classList.toggle('on', b.dataset.dvt === DV_TAB));
+  if ($('dvPer')) $('dvPer').hidden = DV_TAB !== 'done';
   $('dvBadge').textContent = `${actList.length} აქტიური`;
   if (DV_TAB === 'done') return renderDiscDone();
   const on = DV_TAB === 'on' ? actList : schList, groups = new Map();
@@ -533,8 +534,10 @@ async function renderDiscDone() {
     if (DV_TAB !== 'done') return;
   }
   // ჯგუფური: ერთი სახელი + % + დასრულების წუთი = ერთი ბარათი
-  const cards = new Map(), singles = [];
-  for (const h of DV_HIST) {
+  const cards = new Map(), singles = [], PB = perBounds(DV_PER);
+  // პერიოდი: ფასდაკლება, რომელიც ამ პერიოდში ერთი წუთითაც მოქმედებდა
+  const hist = PB ? DV_HIST.filter(h => (h.ended_at || '') >= PB.from && (h.started_at || h.ended_at || '') < PB.to) : DV_HIST;
+  for (const h of hist) {
     if (!h.grp) { singles.push(h); continue; }
     const k = `${h.grp}|${h.discount}|${(h.ended_at || '').slice(0, 16)}`;
     if (!cards.has(k)) cards.set(k, []); cards.get(k).push(h);
@@ -790,7 +793,7 @@ addEventListener('scroll', () => { $('rowMenu').hidden = true; }, true);
 const MC = { pid: null, kind: '', q: '' };
 const KIND_CLS = { in: 'in', out: 'out', sale: 'sale', set: 'set', ret: 'in' };
 function openCard(pid) {
-  MC.pid = pid || null; MC.kind = ''; MC.q = ''; $('mcFind').value = ''; $('mcFrom').value = ''; $('mcTo').value = '';
+  MC.pid = pid || null; MC.kind = ''; MC.q = ''; $('mcFind').value = ''; $('mcFrom').value = ''; $('mcTo').value = ''; if (window.MC_PER) MC_PER.paint();
   $('mcModal').classList.add('open'); mcLoad();
 }
 async function mcLoad() {
@@ -1168,8 +1171,11 @@ $('saveProduct').addEventListener('click', async () => {
 /* ---------- orders ---------- */
 const OS_LBL = { res: '🔒 მარაგი დაჯავშნილია', sold: '✓ მარაგი ჩამოწერილია', rel: '↺ ჯავშანი მოხსნილია' };
 async function loadOrders() {
-  const rows = await api('/api/admin/orders');
-  if (!rows.length) { $('orderList').innerHTML = '<p class="muted-note">ჯერ შეკვეთები არ არის.</p>'; return; }
+  let rows = await api('/api/admin/orders');
+  const all = rows.length, B = perBounds(ORD_PER);
+  // created_at = „YYYY-MM-DD HH:MM“ (UTC)
+  if (B) rows = rows.filter(o => { const t = new Date(String(o.created_at).replace(' ', 'T') + 'Z').toISOString(); return t >= B.from && t < B.to; });
+  if (!rows.length) { $('orderList').innerHTML = `<p class="muted-note">${all ? 'ამ პერიოდში შეკვეთა არ არის.' : 'ჯერ შეკვეთები არ არის.'}</p>`; return; }
   $('orderList').innerHTML = `<table>
     <thead><tr>
       <th>#</th><th>თარიღი</th><th>კლიენტი</th><th>კონტაქტი</th><th>ნივთები</th><th>ჯამი</th><th>სტატუსი</th>
@@ -1199,7 +1205,7 @@ async function loadOrders() {
   }));
 }
 $('refreshOrders').addEventListener('click', loadOrders);
-$('exportBtn').addEventListener('click', () => { window.location = '/api/admin/orders/export.xlsx'; });
+$('exportBtn').addEventListener('click', () => { const B = perBounds(ORD_PER); window.location = '/api/admin/orders/export.xlsx' + (B ? `?from=${encodeURIComponent(B.from)}&to=${encodeURIComponent(B.to)}` : ''); });
 
 /* ---------- init ---------- */
 fillShapeSelect();
@@ -1406,3 +1412,112 @@ $('bnSave').addEventListener('click', async () => {
   try { await api('/api/admin/site', { method: 'PUT', body: JSON.stringify(body) }); toast('ბანერი შენახულია'); } catch (e) { toast(e.message); }
 });
 document.querySelector('.tab[data-tab="site"]').addEventListener('click', loadSite);
+
+/* ---------- პერიოდის ამრჩევი (dpr-web-დან): ღილაკი → ფანჯარა „დან/მდე“ + 3 წლის თვეების ბადე ----------
+   perPicker({ get, set, label }) → <button>. get() აბრუნებს {from,to} (YYYY-MM-DD) ან null; set(P) — არჩევისას. */
+const PER_MN = ['იანვარი', 'თებერვალი', 'მარტი', 'აპრილი', 'მაისი', 'ივნისი', 'ივლისი', 'აგვისტო', 'სექტემბერი', 'ოქტომბერი', 'ნოემბერი', 'დეკემბერი'];
+const p2 = n => String(n).padStart(2, '0');
+const perH = (tag, props, ...kids) => {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null) continue;
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'value') el.value = v;
+    else el.setAttribute(k, v);
+  }
+  kids.flat().forEach(c => c != null && el.append(c));
+  return el;
+};
+const dmy = iso => iso ? iso.slice(8, 10) + '.' + iso.slice(5, 7) + '.' + iso.slice(0, 4) : '';
+const todayLocal = () => { const d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+const monthEndOf = ym => { const [y, m] = ym.split('-').map(Number); return ym + '-' + p2(new Date(y, m, 0).getDate()); };
+// მთელი თვეები → „MM.YYYY – MM.YYYY“, თორემ ზუსტი დღეები
+const perShort = P => {
+  const whole = P.from.slice(8) === '01' && P.to === monthEndOf(P.to.slice(0, 7));
+  if (!whole) return dmy(P.from) + ' – ' + dmy(P.to);
+  const a = dmy(P.from).slice(3), b = dmy(P.to).slice(3);
+  return a === b ? a : a + ' – ' + b;
+};
+// ლოკალური დღის საზღვრები → ISO (UTC), სერვერთან შესადარებლად
+const perBounds = P => P ? { from: new Date(P.from + 'T00:00').toISOString(), to: new Date(new Date(P.to + 'T00:00').getTime() + 864e5).toISOString() } : null;
+const CAL_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+function perPicker(o) {
+  const btn = perH('button', { type: 'button', class: 'per-btn', title: 'პერიოდის არჩევა', onclick: () => openPerDialog(o, paint) });
+  function paint() {
+    const P = o.get();
+    btn.innerHTML = `<span class="ico">${CAL_ICO}</span><span class="per-l">${esc(o.label || 'პერიოდი')}:</span><b>${P ? perShort(P) : 'ყველა'}</b>`;
+    btn.classList.toggle('set', !!P);
+  }
+  paint(); btn.paint = paint;
+  return btn;
+}
+function openPerDialog(o, paint) {
+  const cur = o.get();
+  const st = { from: cur ? cur.from : null, to: cur ? cur.to : null, anchor: null, Y: +((cur ? cur.from : todayLocal()).slice(0, 4)) };
+  const close = () => { ov.remove(); document.removeEventListener('keydown', key, true); };
+  const key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  const fIn = perH('input', { type: 'date', class: 'per-inp', 'aria-label': 'საწყისი თარიღი', onchange: e => { st.from = e.target.value || null; if (st.from && st.to && st.to < st.from) st.to = st.from; st.anchor = null; draw(); } });
+  const tIn = perH('input', { type: 'date', class: 'per-inp', 'aria-label': 'საბოლოო თარიღი', onchange: e => { st.to = e.target.value || null; if (st.from && st.to && st.to < st.from) st.from = st.to; st.anchor = null; draw(); } });
+  const grid = perH('div', { class: 'per-grid' });
+  const pickM = ym => {
+    if (!st.anchor) { st.anchor = ym; st.from = ym + '-01'; st.to = monthEndOf(ym); }
+    else { const a = st.anchor < ym ? st.anchor : ym, b = st.anchor < ym ? ym : st.anchor; st.from = a + '-01'; st.to = monthEndOf(b); st.anchor = null; }
+    draw();
+  };
+  function draw() {
+    fIn.value = st.from || ''; tIn.value = st.to || '';
+    const inR = ym => st.from && st.to && ym >= st.from.slice(0, 7) && ym <= st.to.slice(0, 7);
+    const cover = ym => {
+      const n = +monthEndOf(ym).slice(8), d1 = st.from.slice(0, 7) === ym ? +st.from.slice(8) : 1, d2 = st.to.slice(0, 7) === ym ? +st.to.slice(8) : n;
+      return { full: d1 === 1 && d2 === n, a: Math.round((d1 - 1) / n * 100), b: Math.round(d2 / n * 100) };
+    };
+    grid.replaceChildren(
+      perH('button', { type: 'button', class: 'per-nav', 'aria-label': 'წინა წელი', onclick: () => { st.Y--; draw(); } }, '◂'),
+      ...[st.Y - 1, st.Y, st.Y + 1].map(y => perH('div', { class: 'per-year' }, perH('div', { class: 'per-yt' }, String(y)), perH('div', { class: 'per-ms' },
+        PER_MN.map((m, i) => {
+          const ym = y + '-' + p2(i + 1), part = inR(ym) ? cover(ym) : null;
+          const el = perH('button', { type: 'button', class: 'per-m' + (part && part.full ? ' on' : '') + (st.anchor === ym ? ' anc' : ''), title: m + ' ' + y, onclick: () => pickM(ym) }, m.slice(0, 3));
+          // თვე, რომელიც პერიოდში ნაწილობრივ შედის, მხოლოდ იმ ნაწილით იფერება
+          if (part && !part.full) el.style.background = `linear-gradient(90deg,#fff ${part.a}%,var(--per-on) ${part.a}%,var(--per-on) ${part.b}%,#fff ${part.b}%)`;
+          return el;
+        })))),
+      perH('button', { type: 'button', class: 'per-nav', 'aria-label': 'შემდეგი წელი', onclick: () => { st.Y++; draw(); } }, '▸'));
+  }
+  const box = perH('div', { class: 'per-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'პერიოდის არჩევა' },
+    perH('div', { class: 'per-h' }, perH('h3', null, 'პერიოდის არჩევა'), perH('button', { type: 'button', class: 'per-x', 'aria-label': 'დახურვა', onclick: close }, '✕')),
+    perH('div', { class: 'per-in' }, fIn, perH('span', null, '–'), tIn, perH('button', { type: 'button', class: 'per-clr', onclick: () => { st.from = st.to = st.anchor = null; draw(); } }, 'პერიოდის გასუფთავება')),
+    perH('div', { class: 'per-body' }, grid),
+    perH('div', { class: 'per-f' }, perH('span', { class: 'per-tip' }, 'აირჩიე საწყისი და საბოლოო თვე'),
+      perH('button', { type: 'button', class: 'per-ok', onclick: () => { o.set(st.from && st.to ? { from: st.from, to: st.to } : null); close(); paint(); } }, 'არჩევა'),
+      perH('button', { type: 'button', class: 'per-cancel', onclick: close }, 'გაუქმება')));
+  const ov = perH('div', { class: 'per-ov', onclick: e => { if (e.target === ov) close(); } }, box);
+  document.body.append(ov); document.addEventListener('keydown', key, true); draw();
+}
+
+/* მოძრაობის ბარათი: ძველი date ველები დამალულია, ამრჩევი მათ ავსებს */
+(() => {
+  const wrap = document.querySelector('.mc-per'); if (!wrap) return;
+  wrap.querySelectorAll('span, i').forEach(x => x.hidden = true);
+  $('mcFrom').hidden = true; $('mcTo').hidden = true;
+  const b = perPicker({
+    get: () => $('mcFrom').value && $('mcTo').value ? { from: $('mcFrom').value, to: $('mcTo').value } : null,
+    set: P => { $('mcFrom').value = P ? P.from : ''; $('mcTo').value = P ? P.to : ''; mcLoad(); }
+  });
+  wrap.append(b); window.MC_PER = b;
+})();
+
+/* შეკვეთები: სია და ექსელი პერიოდით */
+let ORD_PER = null;
+(() => {
+  const bar = $('refreshOrders').parentNode;
+  bar.insertBefore(perPicker({ get: () => ORD_PER, set: P => { ORD_PER = P; loadOrders(); } }), bar.firstChild);
+})();
+
+/* ფასდაკლებების ისტორია: დასრულებულები პერიოდით (გადაკვეთით) */
+let DV_PER = null;
+(() => {
+  const b = perPicker({ get: () => DV_PER, set: P => { DV_PER = P; if (DV_TAB === 'done') renderDiscView(); } });
+  b.id = 'dvPer'; b.hidden = true;
+  $('dvStats').parentNode.insertBefore(b, $('dvAdd'));
+})();

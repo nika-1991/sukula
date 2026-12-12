@@ -658,7 +658,10 @@ app.put('/api/admin/orders/:id/status', requireAdmin, (req, res) => {
 });
 
 app.get('/api/admin/orders/export.xlsx', requireAdmin, (req, res) => {
-  const rows = db.prepare('SELECT * FROM orders ORDER BY id DESC').all();
+  // პერიოდი (ISO საზღვრები) → created_at-ის ფორმატი „YYYY-MM-DD HH:MM“ (UTC)
+  const fmt = v => { const d = new Date(v); return isNaN(d) ? null : d.toISOString().replace('T', ' ').slice(0, 16); };
+  const from = req.query.from ? fmt(req.query.from) : null, to = req.query.to ? fmt(req.query.to) : null;
+  const rows = db.prepare('SELECT * FROM orders WHERE (? IS NULL OR created_at >= ?) AND (? IS NULL OR created_at < ?) ORDER BY id DESC').all(from, from, to, to);
   const data = rows.map(r => {
     const items = JSON.parse(r.items || '[]');
     const itemsStr = items.map(i => `${i.label} ×${i.qty} (₾${i.lineTotal})`).join('\n');
