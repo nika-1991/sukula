@@ -137,10 +137,13 @@ db.exec(`CREATE TABLE IF NOT EXISTS stock_moves (
   balance INTEGER, note TEXT, order_id INTEGER, created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS stock_moves_p ON stock_moves(product_id, id DESC);`);
-function logMove(pid, kind, qty, note, orderId) {
-  const b = db.prepare('SELECT stock FROM products WHERE id = ?').get(pid);
-  db.prepare('INSERT INTO stock_moves (product_id, kind, qty, balance, note, order_id, created_at) VALUES (?,?,?,?,?,?,?)')
-    .run(pid, kind, qty, b ? b.stock : null, note || null, orderId || null, new Date().toISOString());
+if (!db.prepare('PRAGMA table_info(stock_moves)').all().some(c => c.name === 'value')) db.exec('ALTER TABLE stock_moves ADD COLUMN value REAL'); // მოძრაობის ღირებულება (₾)
+function logMove(pid, kind, qty, note, orderId, value) {
+  const b = db.prepare('SELECT stock, cost FROM products WHERE id = ?').get(pid);
+  // ღირებულება: შემოსვლაზე — მითითებული; დანარჩენზე — საშუალო თვითღირებულებით
+  const val = value !== undefined && value !== null ? value : (b && b.cost !== null && b.cost !== undefined ? Math.round(qty * b.cost * 100) / 100 : null);
+  db.prepare('INSERT INTO stock_moves (product_id, kind, qty, balance, note, order_id, created_at, value) VALUES (?,?,?,?,?,?,?,?)')
+    .run(pid, kind, qty, b ? b.stock : null, note || null, orderId || null, new Date().toISOString(), val);
 }
 function saveImage(id, b) {
   if (b.removeImage) {
@@ -325,7 +328,7 @@ app.put('/api/admin/settings', requireAdmin, (req, res) => {
 
 app.get('/api/admin/products', requireAdmin, (req, res) => {
   sweepDiscounts();
-  const rows = db.prepare(`SELECT ${PRODUCT_COLS} FROM products ORDER BY type, sort, id`).all();
+  const rows = db.prepare(`SELECT ${PRODUCT_COLS},cost FROM products ORDER BY type, sort, id`).all();
   rows.forEach(shapeProduct);
   res.json(rows);
 });
@@ -446,21 +449,37 @@ app.post('/api/admin/stock/bulk', requireAdmin, (req, res) => {
     const id = Number(it && it.id), q = parseInt(it && it.qty, 10);
     if (!Number.isInteger(id)) continue;
     if (!(q > 0 && q <= 100000)) return res.status(400).json({ error: 'რაოდენობა უნდა იყოს დადებითი რიცხვი' });
-    sum.set(id, (sum.get(id) || 0) + q);
+    let v = null;
+    if (kind === 'in' && it.value !== undefined && it.value !== null && it.value !== '') {
+      v = Number(it.value);
+      if (!(v >= 0 && v <= 1e9)) return res.status(400).json({ error: 'ღირებულება არასწორია', id });
+    }
+    const o = sum.get(id) || { q: 0, v: 0, vKnown: true };
+    o.q += q; if (v === null) o.vKnown = false; else o.v += v;
+    sum.set(id, o);
   }
   if (!sum.size) return res.status(400).json({ error: 'პროდუქტი არ არის არჩეული' });
-  const get = db.prepare('SELECT id, name, stock FROM products WHERE id = ?');
+  const get = db.prepare('SELECT id, name, stock, cost FROM products WHERE id = ?');
   const rows = [];
-  for (const [id, q] of sum) {
+  for (const [id, o] of sum) {
     const p = get.get(id);
     if (!p) return res.status(404).json({ error: 'პროდუქტი ვერ მოიძებნა', id });
-    const cur = p.stock ?? 0;
+    const cur = p.stock ?? 0, q = o.q;
     if (kind === 'out' && q > cur) return res.status(400).json({ error: `„${p.name}“ — მარაგში მხოლოდ ${cur} ცალია`, id });
-    rows.push({ id, q, next: kind === 'in' ? cur + q : cur - q });
+    let cost = p.cost, value;
+    if (kind === 'in') {
+      // ღირებულება არ მიუთითეს → შემოდის არსებული საშუალო თვითღირებულებით
+      value = o.vKnown ? o.v : (p.cost !== null ? q * p.cost : null);
+      if (value !== null) {
+        const curVal = p.cost !== null ? Math.max(0, cur) * p.cost : 0, base = p.cost !== null ? Math.max(0, cur) : 0;
+        cost = Math.round((curVal + value) / (base + q) * 10000) / 10000;
+      }
+    } else value = p.cost !== null ? -q * p.cost : null;
+    rows.push({ id, q, next: kind === 'in' ? cur + q : cur - q, cost, value: value === null ? null : Math.round(value * 100) / 100 });
   }
-  const up = db.prepare('UPDATE products SET stock = ? WHERE id = ?');
-  db.transaction(() => rows.forEach(r => { up.run(r.next, r.id); logMove(r.id, kind, kind === 'in' ? r.q : -r.q, note || (kind === 'in' ? 'ჯგუფური შემოსვლა' : 'ჯგუფური ჩამოწერა')); }))();
-  res.json({ ok: true, changed: rows.length, qty: rows.reduce((a, r) => a + r.q, 0) });
+  const up = db.prepare('UPDATE products SET stock = ?, cost = ? WHERE id = ?');
+  db.transaction(() => rows.forEach(r => { up.run(r.next, r.cost, r.id); logMove(r.id, kind, kind === 'in' ? r.q : -r.q, note || (kind === 'in' ? 'ჯგუფური შემოსვლა' : 'ჯგუფური ჩამოწერა'), null, r.value); }))();
+  res.json({ ok: true, changed: rows.length, qty: rows.reduce((a, r) => a + r.q, 0), value: Math.round(rows.reduce((a, r) => a + Math.abs(r.value || 0), 0) * 100) / 100 });
 });
 app.get('/api/admin/products/:id/moves', requireAdmin, (req, res) => {
   res.json({ rows: db.prepare('SELECT * FROM stock_moves WHERE product_id = ? ORDER BY id DESC LIMIT 30').all(req.params.id) });

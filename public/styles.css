@@ -848,3 +848,51 @@ html body .rb-grp.rb-stk{z-index:6}
 .gr-t b{font-size:13.5px;font-weight:700;white-space:nowrap}
 .gr-t small{font-size:11px;color:#6F7B74;white-space:nowrap}
 .gr-game.on .gr-t b{color:#1E6B43}
+
+/* ჯგუფური შემოსვლა — ღირებულებით (ახლა / შემოსვლა / საბოლოო) */
+#bsModal .modal-box.bs-box{width:min(1180px,100%)}
+.bs-cols,.bs-row{grid-template-columns:28px minmax(190px,1fr) 52px 84px 76px 100px 104px 90px 52px 84px 76px 26px;gap:0}
+.bs-cols{padding:0 20px;row-gap:0;text-transform:none;letter-spacing:0;font-size:12px}
+.bs-cols>span{padding:8px 6px;text-align:center}
+.bs-h1.r2{grid-row:span 2;align-self:center}.bs-h1.l{text-align:left;padding-left:8px}
+.bs-h1.g{grid-column:span 3;font-size:13px;font-weight:700;color:#22332A;border-bottom:1px solid #E3E9E4}
+.bs-h2{font-weight:600;color:#7A867F;font-size:11.5px}
+.bs-h1.g,.bs-h2.s1,.bs-h2.s2,.bs-h2.s3{border-left:1px solid #E3E9E4}
+.bs-rows{padding:0 20px 8px}
+.bs-row{padding:0}
+.bs-row>*{align-self:stretch;display:flex;align-items:center}
+.bs-n{width:24px;height:24px;align-self:center!important;justify-content:center}
+.bs-pick{padding:8px 8px;display:block!important;align-self:center!important}
+.bs-c{justify-content:center;padding:8px 5px;font-size:13.5px;color:#22332A;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bs-c.s1,.bs-c.s2,.bs-c.s3{border-left:1px solid #EEF2EF}
+.bs-fq.pos{color:#1E8A4A;font-weight:700}.bs-fq.dn{color:#B5651D;font-weight:700}.bs-fq.neg{color:#C9382D;font-weight:700}
+.bs-stp{display:flex;align-items:stretch;height:38px;border:1.5px solid #D5DED7;border-radius:10px;overflow:hidden;background:#fff;width:86px}
+.bs-stp .bs-qty{border:0;height:100%;width:56px;border-radius:0;font-size:14.5px;padding:0;-moz-appearance:textfield}
+.bs-stp .bs-qty:focus{box-shadow:none}
+.bs-stp:focus-within{border-color:#1E8A4A;box-shadow:0 0 0 3px rgba(30,138,74,.12)}
+#bsModal.out .bs-stp:focus-within{border-color:#C9382D;box-shadow:0 0 0 3px rgba(201,56,45,.12)}
+.bs-row.bad .bs-stp{border-color:#C9382D;background:#FFF4F3}
+.bs-row.bad .bs-stp .bs-qty{background:transparent}
+.bs-stp .bs-qty::-webkit-inner-spin-button,.bs-stp .bs-qty::-webkit-outer-spin-button,.bs-mon input::-webkit-inner-spin-button,.bs-mon input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.bs-ar{display:flex;flex-direction:column;border-left:1px solid #E3E9E4}
+.bs-ar button{flex:1;width:26px;border:0;background:#F6F8F6;color:#5B6760;font-size:13px;line-height:1;cursor:pointer;padding:0}
+.bs-ar button:first-child{border-bottom:1px solid #E3E9E4}
+.bs-ar button:hover{background:#E6F4EB;color:#1E8A4A}
+.bs-mon{display:flex;align-items:center;height:38px;border:1.5px solid #D5DED7;border-radius:10px;background:#fff;padding:0 8px;width:96px;box-sizing:border-box}
+.bs-mon.sm{width:84px}
+.bs-mon i{font-style:normal;color:#5B6760;font-size:13.5px;margin-right:2px}
+.bs-mon input{border:0;outline:0;width:100%;min-width:0;font:inherit;font-size:14px;color:#14241A;background:transparent;-moz-appearance:textfield;padding:0}
+.bs-mon input::placeholder{color:#A9B3AD}
+.bs-mon:focus-within{border-color:#1E8A4A;box-shadow:0 0 0 3px rgba(30,138,74,.12)}
+.bs-mon:has(input:disabled){background:#F6F8F6;border-color:#EEF2EF}
+.bs-ov,.bs-ou{display:none}
+#bsModal.out .bs-mon{display:none}
+#bsModal.out .bs-ov,#bsModal.out .bs-ou{display:inline}
+.bs-sum{font-weight:400!important;color:#22332A}.bs-sum span{color:#6F7B74}
+.bs-x{align-self:center!important;justify-content:center}
+.bs-dd{max-width:420px}
+@media (max-width:900px){.bs-cols{display:none}.bs-row{min-width:1000px}}
+/* პროდუქტების ცხრილი: თვითღირებულება / მარჟა */
+.mut{color:#B0B8B3}
+.mg{white-space:nowrap;color:#1E6B43;font-weight:600}.mg small{font-weight:600;font-size:11px;opacity:.75;margin-left:2px}
+.mg.low{color:#B5651D}.mg.neg{color:#C9382D}

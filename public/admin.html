@@ -278,10 +278,16 @@
       <div class="bs-seg"><button type="button" data-bsk="in">+ შემოსვლა</button><button type="button" data-bsk="out">− ჩამოწერა</button></div>
       <button class="x" id="bsClose" aria-label="დახურვა">×</button>
     </div>
-    <div class="bs-cols"><span>#</span><span>პროდუქტი</span><span class="c">ახლა</span><span class="c">რაოდენობა</span><span class="c">შემდეგ</span><span></span></div>
+    <div class="bs-cols">
+      <span class="bs-h1 r2">#</span><span class="bs-h1 r2 l">პროდუქტი</span>
+      <span class="bs-h1 g g1">ახლა</span><span class="bs-h1 g g2" id="bsMvH">შემოსვლა</span><span class="bs-h1 g g3">საბოლოო</span><span class="bs-h1 r2"></span>
+      <span class="bs-h2 s1">რაოდ.</span><span class="bs-h2">ღირ.</span><span class="bs-h2">ერთ. ღირ.</span>
+      <span class="bs-h2 s2">რაოდ.</span><span class="bs-h2">ღირ.</span><span class="bs-h2">ერთ. ღირ.</span>
+      <span class="bs-h2 s3">რაოდ.</span><span class="bs-h2">ღირ.</span><span class="bs-h2">ერთ. ღირ.</span>
+    </div>
     <div class="bs-rows" id="bsRows"></div>
     <div class="bs-foot">
-      <input type="text" id="bsNote" maxlength="120" placeholder="შენიშვნა (არასავალდებულო) — მაგ. მომწოდებელი, მიზეზი">
+      <input type="text" id="bsNote" maxlength="120" placeholder="შენიშვნა (არასავალდებულო)">
       <span class="bs-sum" id="bsSum"></span>
       <span class="bs-err" id="bsErr"></span>
       <button type="button" class="dv-btn" id="bsCancel">გაუქმება</button>

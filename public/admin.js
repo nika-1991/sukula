@@ -95,6 +95,9 @@ function leftTxt(iso) {
   const h = Math.floor(ms / 36e5), dd = Math.floor(h / 24);
   return dd >= 1 ? `${dd} დღე${h % 24 ? ' ' + (h % 24) + ' სთ' : ''} დარჩა` : h >= 1 ? `${h} სთ დარჩა` : `${Math.max(1, Math.round(ms / 6e4))} წთ დარჩა`;
 }
+// თვითღირებულება / მარჟა (გასაყიდი ფასიდან — ფასდაკლების გათვალისწინებით)
+const GEL2 = n => (n < 0 ? '−' : '') + '₾' + Math.abs(n).toFixed(2);
+const marginOf = p => { if (p.cost === null || p.cost === undefined) return null; const sp = discOn(p) ? finalPrice(p) : p.price; if (!(sp > 0)) return null; const amt = Math.round((sp - p.cost) * 100) / 100; return { amt, pct: Math.round(amt / sp * 100) }; };
 // სვეტები: key, სათაური, მნიშვნელობა, ფილტრი (select | text | stock | vis | disc)
 const COLS = [
   { k: 'code', t: 'კოდი', v: p => p.code || '', f: 'text', num: true, fmt: p => `<span class="pcode">${esc(p.code || '')}</span>` },
@@ -105,6 +108,8 @@ const COLS = [
   { k: 'water', t: 'მორწყვა', v: p => p.type === 'plant' ? A(p).water || '' : '', f: 'select' },
   { k: 'light', t: 'განათება', v: p => p.type === 'plant' ? A(p).light || '' : '', f: 'select' },
   { k: 'price', t: 'ფასი', v: p => p.price, f: 'text', num: true, fmt: p => discOn(p) ? `<s>${GEL(p.price)}</s> <b>${GEL(finalPrice(p))}</b>` : (p.price ? GEL(p.price) : 'უფასო') },
+  { k: 'cost', t: 'თვითღ.', v: p => p.cost ?? '', f: 'text', num: true, fmt: p => p.cost === null || p.cost === undefined ? '<span class="mut">—</span>' : GEL2(p.cost) },
+  { k: 'margin', t: 'მარჟა', v: p => marginOf(p)?.pct ?? '', f: 'text', num: true, fmt: p => { const m = marginOf(p); return m ? `<span class="mg ${m.amt < 0 ? 'neg' : m.pct < 20 ? 'low' : ''}">${GEL2(m.amt)} <small>${m.pct}%</small></span>` : '<span class="mut">—</span>'; } },
   { k: 'disc', t: 'ფასდაკლება', v: p => p.discount || 0, f: 'disc', num: true, fmt: p => `<span class="dcell"><input type="number" min="0" max="90" step="1" value="${p.discount || ''}" placeholder="0" data-disc="${p.id}"><i>%</i></span>${p.discount > 0 && (p.discount_until || p.discount_group || p.discount_from) ? `<small class="dmeta" title="${esc(p.discount_group ? 'ჯგუფი: ' + p.discount_group : 'ინდივიდუალური (გამონაკლისი)')}">${p.discount_group ? '<i class="dg">●</i>' : '<i class="dx">◆</i>'}${p.discount_from && new Date(p.discount_from) > new Date() ? '⏳ ' + fmtUntil(p.discount_from) + '-დან ' : ''}${p.discount_until ? '⏱ ' + fmtUntil(p.discount_until, true) : 'უვადო'}</small>` : ''}` },
   { k: 'stock', t: 'მარაგი', v: p => p.stock ?? Infinity, f: 'stock', num: true, fmt: p => `<button class="stk-btn" data-stock="${p.id}" title="მარაგის კორექტირება">${stockBadge(p)}<small>±</small></button>` },
   { k: 'vis', t: 'ჩანს', v: p => p.active ? 1 : 0, f: 'vis', num: true, fmt: p => `<label class="vis" title="ჩანს მაღაზიაში"><input type="checkbox" data-vis="${p.id}" ${p.active ? 'checked' : ''}><i></i></label>` }
@@ -595,13 +600,19 @@ function bsKind(k) {
   document.querySelectorAll('#bsModal [data-bsk]').forEach(b => b.classList.toggle('on', b.dataset.bsk === k));
   bsCalc();
 }
+const money = n => n === null || n === undefined || isNaN(n) ? '—' : '₾' + (Math.round(n * 100) / 100).toFixed(2);
 function bsAddRow() {
-  const r = { p: null, el: document.createElement('div') }; BS.rows.push(r);
+  const r = { p: null, el: document.createElement('div'), edit: null }; BS.rows.push(r);
   r.el.className = 'bs-row empty';
   r.el.innerHTML = `<span class="bs-n"></span><div class="bs-pick"><div class="bs-sel" hidden></div><label class="bs-find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input class="bs-q" type="text" placeholder="კოდი ან სახელი…" autocomplete="off"></label></div>
-    <span class="bs-now c">—</span><input class="bs-qty" type="number" min="1" step="1" placeholder="0" disabled><span class="bs-next c">—</span><button type="button" class="bs-x" aria-label="წაშლა" hidden>×</button>`;
+    <span class="bs-c s1 bs-nq">—</span><span class="bs-c bs-nv">—</span><span class="bs-c bs-nu">—</span>
+    <span class="bs-c s2"><span class="bs-stp"><input class="bs-qty" type="number" min="1" step="1" placeholder="0" disabled><span class="bs-ar"><button type="button" tabindex="-1" data-st="1">+</button><button type="button" tabindex="-1" data-st="-1">−</button></span></span></span>
+    <span class="bs-c"><label class="bs-mon"><i>₾</i><input class="bs-val" type="number" min="0" step="0.01" disabled></label><span class="bs-ov">—</span></span>
+    <span class="bs-c"><label class="bs-mon sm"><i>₾</i><input class="bs-unit" type="number" min="0" step="0.01" disabled></label><span class="bs-ou">—</span></span>
+    <span class="bs-c s3 bs-fq">—</span><span class="bs-c bs-fv">—</span><span class="bs-c bs-fu">—</span>
+    <button type="button" class="bs-x" aria-label="წაშლა" hidden>×</button>`;
   $('bsRows').appendChild(r.el);
-  const q = r.el.querySelector('.bs-q'), qty = r.el.querySelector('.bs-qty');
+  const q = r.el.querySelector('.bs-q'), qty = r.el.querySelector('.bs-qty'), val = r.el.querySelector('.bs-val'), unit = r.el.querySelector('.bs-unit');
   q.addEventListener('input', () => bsSearch(r));
   q.addEventListener('focus', () => { if (q.value.trim()) bsSearch(r); });
   q.addEventListener('blur', () => setTimeout(() => { if (bsDDRow === r) bsDDHide(); }, 150));
@@ -611,8 +622,18 @@ function bsAddRow() {
     else if (e.key === 'Enter') { e.preventDefault(); if (bsDDList[bsDDIdx]) bsPick(r, bsDDList[bsDDIdx]); }
     else if (e.key === 'Escape') { e.stopPropagation(); bsDDHide(); }
   });
-  qty.addEventListener('input', bsCalc);
-  qty.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const nx = BS.rows[BS.rows.indexOf(r) + 1]; if (nx) nx.el.querySelector('.bs-q').focus(); } });
+  // ღირ. ↔ ერთ. ღირ.: ბოლოს რომელსაც შეცვლი, ის რჩება, მეორე ითვლება
+  const syncMoney = () => { const n = parseInt(qty.value, 10) || 0;
+    if (r.edit === 'unit' && unit.value !== '') val.value = n ? (Math.round(+unit.value * n * 100) / 100) : '';
+    else if (r.edit === 'val' && val.value !== '') unit.value = n ? (Math.round(+val.value / n * 100) / 100) : '';
+  };
+  qty.addEventListener('input', () => { syncMoney(); bsCalc(); });
+  val.addEventListener('input', () => { r.edit = val.value === '' ? null : 'val'; if (r.edit) syncMoney(); else unit.value = ''; bsCalc(); });
+  unit.addEventListener('input', () => { r.edit = unit.value === '' ? null : 'unit'; if (r.edit) syncMoney(); else val.value = ''; bsCalc(); });
+  r.el.querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => { if (qty.disabled) return; qty.value = Math.max(1, (parseInt(qty.value, 10) || 0) + +b.dataset.st); syncMoney(); bsCalc(); }));
+  const toNext = e => { if (e.key === 'Enter') { e.preventDefault(); const nx = BS.rows[BS.rows.indexOf(r) + 1]; if (nx) nx.el.querySelector('.bs-q').focus(); } };
+  qty.addEventListener('keydown', e => { if (e.key === 'Enter' && BS.kind === 'in') { e.preventDefault(); val.focus(); val.select(); } else toNext(e); });
+  val.addEventListener('keydown', toNext); unit.addEventListener('keydown', toNext);
   r.el.querySelector('.bs-x').addEventListener('click', () => { BS.rows.splice(BS.rows.indexOf(r), 1); r.el.remove(); if (!BS.rows.some(x => !x.p)) bsAddRow(); bsCalc(); });
   r.el.querySelector('.bs-sel').addEventListener('click', () => { r.el.querySelector('.bs-sel').hidden = true; r.el.querySelector('.bs-find').hidden = false; const i = r.el.querySelector('.bs-q'); i.value = ''; i.focus(); });
   bsCalc();
@@ -655,23 +676,40 @@ function bsPick(r, p) {
   sel.hidden = false; r.el.querySelector('.bs-find').hidden = true;
   r.el.classList.remove('empty'); r.el.querySelector('.bs-x').hidden = false;
   const qty = r.el.querySelector('.bs-qty'); qty.disabled = false; if (!qty.value) qty.value = 1;
+  r.el.querySelector('.bs-val').disabled = false; r.el.querySelector('.bs-unit').disabled = false;
   if (wasEmpty && !BS.rows.some(x => !x.p)) bsAddRow();   // შევსებულის ქვემოთ — ახალი ცარიელი სტრიქონი
   bsCalc(); qty.focus(); qty.select();
 }
 function bsCalc() {
-  let n = 0, tot = 0, bad = 0;
+  let n = 0, tot = 0, bad = 0, sumV = 0, sumKnown = true;
+  const out = BS.kind === 'out';
   BS.rows.forEach((r, i) => {
     r.el.querySelector('.bs-n').textContent = i + 1;
-    const now = r.el.querySelector('.bs-now'), nx = r.el.querySelector('.bs-next');
-    if (!r.p) { now.textContent = '—'; nx.textContent = '—'; nx.className = 'bs-next c'; r.el.classList.remove('bad'); return; }
-    const cur = bsStock(r.p), q = Math.max(0, parseInt(r.el.querySelector('.bs-qty').value, 10) || 0);
-    const after = BS.kind === 'in' ? (cur ?? 0) + q : (cur ?? 0) - q, isBad = !q || after < 0;
-    now.textContent = cur === null ? '∞' : cur;
-    nx.textContent = q ? after : '—'; nx.className = 'bs-next c ' + (after < 0 ? 'neg' : BS.kind);
-    r.el.classList.toggle('bad', q > 0 && after < 0);
-    if (q) { n++; tot += q; } if (isBad) bad++;
+    const $r = c => r.el.querySelector(c), setT = (c, t, cls) => { const e = $r(c); e.textContent = t; if (cls !== undefined) e.className = e.className.split(' ').filter(x => !['pos', 'neg', 'dn'].includes(x)).concat(cls ? [cls] : []).join(' '); };
+    const val = $r('.bs-val'), unit = $r('.bs-unit');
+    if (!r.p) { ['.bs-nq', '.bs-nv', '.bs-nu', '.bs-fq', '.bs-fv', '.bs-fu', '.bs-ov', '.bs-ou'].forEach(c => setT(c, '—', '')); r.el.classList.remove('bad'); return; }
+    const cur = bsStock(r.p), c0 = r.p.cost ?? null, base = Math.max(0, cur ?? 0);
+    const q = Math.max(0, parseInt($r('.bs-qty').value, 10) || 0);
+    setT('.bs-nq', cur === null ? '∞' : cur); setT('.bs-nv', c0 === null ? '—' : money(base * c0)); setT('.bs-nu', money(c0));
+    // მოძრაობის ღირებულება
+    let mv = null;
+    if (out) mv = c0 === null ? null : q * c0;
+    else mv = val.value !== '' ? +val.value : (c0 === null ? null : q * c0);
+    val.placeholder = c0 !== null && q ? (Math.round(q * c0 * 100) / 100).toFixed(2) : '0.00';
+    unit.placeholder = c0 !== null ? c0.toFixed(2) : '0.00';
+    setT('.bs-ov', q ? money(mv) : '—'); setT('.bs-ou', money(c0));
+    const fq = out ? base - q : base + q;
+    let fv = null, fu = c0;
+    if (out) { fv = c0 === null ? null : fq * c0; }
+    else if (mv !== null) { const cv = c0 === null ? 0 : base * c0, bq = c0 === null ? 0 : base; fv = cv + mv; fu = (bq + q) ? fv / (bq + q) : null; if (c0 === null && base) fv = null; }
+    setT('.bs-fq', q ? (cur === null && !out ? q : fq) : '—', q ? (fq < 0 ? 'neg' : out ? 'dn' : 'pos') : '');
+    setT('.bs-fv', q ? money(fv) : '—'); setT('.bs-fu', q ? money(fu) : '—');
+    r.el.classList.toggle('bad', q > 0 && fq < 0);
+    if (q) { n++; tot += q; if (mv === null) sumKnown = false; else sumV += mv; }
+    if (!q || fq < 0) bad++;
   });
-  $('bsSum').innerHTML = n ? `<b>${n}</b> პროდუქტი · <b>${tot}</b> ცალი` : '';
+  $('bsMvH').textContent = out ? 'ჩამოწერა' : 'შემოსვლა';
+  $('bsSum').innerHTML = n ? `${out ? 'ჩამოსაწერი' : 'ჯამური'} თვითღირებულება: ${sumKnown ? money(sumV) : '—'} <span>(${n} პროდუქტი · ${tot} ცალი)</span>` : '';
   $('bsErr').textContent = BS.rows.some(r => r.el.classList.contains('bad')) ? 'მარაგზე მეტს ვერ ჩამოწერ' : '';
   $('bsSave').disabled = !n || !!bad;
 }
@@ -683,12 +721,12 @@ $('bsClose').addEventListener('click', bsClose); $('bsCancel').addEventListener(
 $('bsModal').addEventListener('click', e => { if (e.target.id === 'bsModal') bsClose(); });
 $('bsRows').addEventListener('scroll', bsDDHide);
 $('bsSave').addEventListener('click', async () => {
-  const items = BS.rows.filter(r => r.p).map(r => ({ id: r.p.id, qty: parseInt(r.el.querySelector('.bs-qty').value, 10) || 0 })).filter(x => x.qty > 0);
+  const items = BS.rows.filter(r => r.p).map(r => { const v = r.el.querySelector('.bs-val').value; return { id: r.p.id, qty: parseInt(r.el.querySelector('.bs-qty').value, 10) || 0, value: BS.kind === 'in' && v !== '' ? +v : null }; }).filter(x => x.qty > 0);
   if (!items.length) return;
   $('bsSave').disabled = true;
   try {
     const d = await api('/api/admin/stock/bulk', { method: 'POST', body: JSON.stringify({ kind: BS.kind, note: $('bsNote').value, items }) });
-    toast(`${BS.kind === 'in' ? 'შემოვიდა' : 'ჩამოიწერა'}: ${d.changed} პროდუქტი · ${d.qty} ცალი`);
+    toast(`${BS.kind === 'in' ? 'შემოვიდა' : 'ჩამოიწერა'}: ${d.changed} პროდუქტი · ${d.qty} ცალი${d.value ? ' · ' + money(d.value) : ''}`);
     bsClose(); loadProducts();
   } catch (e) { $('bsErr').textContent = e.message; $('bsSave').disabled = false; }
 });
