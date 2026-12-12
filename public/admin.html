@@ -277,21 +277,37 @@
 <!-- bulk discount modal -->
 <div class="modal" id="discModal">
   <div class="modal-box dz-box">
-    <div class="mh"><h3>ფასდაკლება მოფილტრულებზე</h3><button class="x" id="dzClose">×</button></div>
-    <div class="mb">
-      <div class="dz-sum" id="dzSum"></div>
-      <div class="two">
-        <div class="field"><label>ფასდაკლება (%)</label><input id="dzPct" type="number" min="1" max="90" step="1" placeholder="მაგ. 15"></div>
-        <div class="field"><label>ჯგუფის სახელი</label><input id="dzName" maxlength="80" placeholder="მაგ. ახალი წლის აქცია"></div>
+    <div class="dz-head"><h3>ფასდაკლება მოფილტრულებზე</h3><span class="dz-badge" id="dzBadge"></span><button class="x" id="dzClose" aria-label="დახურვა">×</button></div>
+    <div class="dz-body">
+      <div class="dz-left">
+        <h4 class="dz-h">პარამეტრები</h4>
+        <div class="dz-row">
+          <div class="dz-f dz-name"><label for="dzName">აქციის / ჯგუფის სახელი</label><input id="dzName" maxlength="80" placeholder="ახალი წლის აქცია"></div>
+          <div class="dz-f dz-pctf"><label for="dzPct">ფასდაკლება (%)</label><div class="dz-pct"><input id="dzPct" type="number" min="1" max="90" step="1" placeholder="15"><i>%</i><span class="dz-step"><button type="button" data-st="1" aria-label="მომატება">▴</button><button type="button" data-st="-1" aria-label="დაკლება">▾</button></span></div></div>
+        </div>
+        <div class="dz-f"><label>მოქმედების ვადა</label>
+          <div class="dz-term" id="dzTerm">
+            <div class="dz-termbar">
+              <div class="dz-seg"><button type="button" data-mode="range" class="on">ვადის არჩევა</button><button type="button" data-mode="open">უვადო</button></div>
+              <label class="dz-dt" id="dzFromChip" title="დაწყება"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="dzFromTxt"></span><input type="text" id="dzFromTime" value="10:00" maxlength="5" inputmode="numeric" aria-label="დაწყების დრო"></label>
+              <label class="dz-dt" id="dzToChip" title="დასრულება"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="dzToTxt">აირჩიე დღე</span><input type="text" id="dzToTime" value="23:59" maxlength="5" inputmode="numeric" aria-label="დასრულების დრო"></label>
+            </div>
+            <div class="dz-cal" id="dzCal"></div>
+          </div>
+        </div>
+        <label class="dz-tog"><input type="checkbox" id="dzKeep"><i></i><span><b>უკვე ფასდაკლებიანების გამოტოვება</b><small id="dzKeepSub"></small></span></label>
       </div>
-      <div class="field"><label>მოქმედებს სანამდე</label>
-        <div class="dz-until"><input id="dzUntil" type="datetime-local"><button type="button" class="dz-x" id="dzNoEnd" title="უვადოდ">უვადოდ</button></div>
-        <div class="dz-chips" id="dzChips"><button type="button" data-h="24">1 დღე</button><button type="button" data-h="72">3 დღე</button><button type="button" data-h="168">1 კვირა</button><button type="button" data-h="336">2 კვირა</button><button type="button" data-m="end">თვის ბოლომდე</button></div>
+      <div class="dz-right">
+        <div class="dz-rh"><h4 class="dz-h">შედეგის წინასწარი ნახვა</h4><span class="dz-pill">ძველი → ახალი ფასი</span></div>
+        <div class="dz-prev" id="dzPrev"></div>
       </div>
-      <label class="dz-keep"><input type="checkbox" id="dzKeep"> <span>უკვე ფასდაკლებიანებს ნუ შეცვლი <small>(დარჩებიან გამონაკლისად)</small></span></label>
-      <div class="dz-prev" id="dzPrev"></div>
-      <p class="muted-note" id="dzErr" style="color:var(--danger);display:none"></p>
-      <div class="dz-btns"><button class="btn-primary" id="dzApply" type="button">ფასდაკლების მინიჭება</button><button class="dz-rm" id="dzRemove" type="button">ფასდაკლების მოხსნა მოფილტრულებზე</button></div>
+    </div>
+    <div class="dz-foot">
+      <span class="dz-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span id="dzInfo"></span></span>
+      <span class="dz-err" id="dzErr"></span>
+      <button type="button" class="dz-rm" id="dzRemove">ფასდაკლების მოხსნა</button>
+      <button type="button" class="dz-cancel" id="dzCancel">გაუქმება</button>
+      <button type="button" class="dz-apply" id="dzApply">ფასდაკლების მინიჭება</button>
     </div>
   </div>
 </div>

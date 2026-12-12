@@ -72,6 +72,7 @@ if (!cols.includes('stock')) db.exec('ALTER TABLE products ADD COLUMN stock INTE
 if (!cols.includes('code')) db.exec('ALTER TABLE products ADD COLUMN code INTEGER'); // 1001… / 2001… / 3001…
 if (!cols.includes('discount')) db.exec('ALTER TABLE products ADD COLUMN discount INTEGER NOT NULL DEFAULT 0'); // ფასდაკლება %
 if (!cols.includes('discount_until')) db.exec('ALTER TABLE products ADD COLUMN discount_until TEXT'); // ვადა (ISO, UTC); NULL = უვადო
+if (!cols.includes('discount_from')) db.exec('ALTER TABLE products ADD COLUMN discount_from TEXT'); // დაწყება (ISO, UTC); NULL = მაშინვე
 if (!cols.includes('discount_group')) db.exec('ALTER TABLE products ADD COLUMN discount_group TEXT'); // ჯგუფური ფასდაკლების სახელი; NULL = ინდივიდუალური
 
 function migrateOnce(key, fn) {
