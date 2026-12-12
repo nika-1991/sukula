@@ -264,6 +264,8 @@ app.post('/api/orders', async (req, res) => {
       lines.push({
         plant: plant.name, pot: pot.name, pkg: pkg.name,
         extras: extras.map(x => x.name), note: note || undefined,
+        // შემადგენლობა ფასებით (ფინანსების ანალიტიკისთვის)
+        parts: [plant, pot, pkg, ...extras].map(x => ({ id: x.id, type: x.type, name: x.name, unit: finalPrice(x) })),
         label: `${plant.name} · ${pot.name} · ${pkg.name}` + (extras.length ? ' + ' + extras.map(x => x.name).join(', ') : '') + (note ? ` — „${note}“` : ''),
         unit, qty, lineTotal
       });
@@ -289,7 +291,8 @@ app.post('/api/orders', async (req, res) => {
             if (x.stock !== null && x.stock - reservedOf(x.id) < need[x.id]) return res.status(400).json({ error: `საჩუქრისთვის მარაგში აღარ არის: ${x.name}` });
           }
         }
-        lines.push({ label: `🎁 საჩუქარი (${cl}): ${gp && gp.every(Boolean) ? gp.map(x => x.name).join(' · ') : 'დაზუსტდეს'}`, unit: 0, qty: 1, lineTotal: 0 });
+        lines.push({ label: `🎁 საჩუქარი (${cl}): ${gp && gp.every(Boolean) ? gp.map(x => x.name).join(' · ') : 'დაზუსტდეს'}`, unit: 0, qty: 1, lineTotal: 0, gift: true,
+          parts: gp && gp.every(Boolean) ? gp.map(x => ({ id: x.id, type: x.type, name: x.name, unit: 0 })) : [] });
       }
     }
 
@@ -649,12 +652,64 @@ app.put('/api/admin/orders/:id/status', requireAdmin, (req, res) => {
   }
   db.transaction(() => {
     db.prepare('UPDATE orders SET status = ?, stock_state = ? WHERE id = ?').run(status, to, o.id);
+    // გაყიდვის თარიღი: „დასრულდა“ → ახლა (თუ ჯერ არ ჰქონდა); სხვა სტატუსი → იშლება
+    if (status === ORDER_SOLD) db.prepare('UPDATE orders SET sold_at = COALESCE(sold_at, ?) WHERE id = ?').run(new Date().toISOString().replace('T', ' ').slice(0, 16), o.id);
+    else db.prepare('UPDATE orders SET sold_at = NULL WHERE id = ?').run(o.id);
     if (from === to || to === 'legacy') return;
     const upd = db.prepare('UPDATE products SET stock = stock + ? WHERE id = ? AND stock IS NOT NULL');
     if (to === 'sold') for (const it of items) { upd.run(-it.qty, it.product_id); logMove(it.product_id, 'sale', -it.qty, 'შეკვეთა ' + (o.code || '#' + o.id), o.id); }
     if (from === 'sold') for (const it of items) { upd.run(it.qty, it.product_id); logMove(it.product_id, 'ret', it.qty, 'დაბრუნება · შეკვეთა ' + (o.code || '#' + o.id), o.id); }
   })();
   res.json({ ok: true, stock_state: to });
+});
+
+/* ---------- ფინანსები: გაყიდვები (შემადგენლობით) + თვითღირებულება + ჩამოწერები ----------
+   შემოსავალი აღიარდება გაყიდვის თარიღით (sold_at = სტატუსი „დასრულდა“).
+   თვითღირებულება: შეკვეთის „გაყიდვის“ მოძრაობებიდან (საშუალო შეწონილი იმ მომენტში);
+   აღურიცხავ პროდუქტზე — მიმდინარე თვითღირებულება × რაოდენობა; უცნობი → known = false. */
+const toIso = v => { if (!v) return null; const t = String(v); return t.includes('T') ? t : t.replace(' ', 'T') + ':00Z'; };
+const fromIsoToOrderFmt = v => { const d = new Date(v); return isNaN(d) ? null : d.toISOString().replace('T', ' ').slice(0, 16); };
+app.get('/api/admin/finance', requireAdmin, (req, res) => {
+  const fromO = req.query.from ? fromIsoToOrderFmt(req.query.from) : null, toO = req.query.to ? fromIsoToOrderFmt(req.query.to) : null;
+  const fromI = req.query.from ? new Date(req.query.from).toISOString() : null, toI = req.query.to ? new Date(req.query.to).toISOString() : null;
+  const prods = new Map(db.prepare('SELECT id, type, name, price, cost FROM products').all().map(p => [p.id, p]));
+  const byName = new Map(); for (const p of prods.values()) byName.set(p.type + '|' + p.name, p);
+  const moveCost = db.prepare("SELECT product_id, -SUM(value) AS v, -SUM(qty) AS q, SUM(value IS NULL) AS nul FROM stock_moves WHERE order_id = ? AND kind IN ('sale','ret') GROUP BY product_id");
+  const orders = db.prepare(`SELECT id, code, created_at, sold_at, items, discount, subtotal, total FROM orders
+    WHERE sold_at IS NOT NULL AND (? IS NULL OR sold_at >= ?) AND (? IS NULL OR sold_at < ?) ORDER BY sold_at`).all(fromO, fromO, toO, toO);
+  const sales = [];
+  for (const o of orders) {
+    let items = []; try { items = JSON.parse(o.items || '[]'); } catch (e) {}
+    const parts = [];
+    for (const it of items) {
+      if (!(it.qty > 0) || (it.unit < 0)) continue; // კუპონის სტრიქონი → ცალკე (discount)
+      const qty = it.qty;
+      if (Array.isArray(it.parts)) { for (const x of it.parts) parts.push({ pid: x.id, type: x.type, name: x.name, qty, rev: Math.round(x.unit * qty * 100) / 100, gift: !!it.gift }); continue; }
+      // ძველი შეკვეთა: შემადგენლობა სახელებით, შემოსავალი — მიმდინარე ფასების პროპორციით (შეფასებითი)
+      const names = [['plant', it.plant], ['pot', it.pot], ['pkg', it.pkg], ...((it.extras || []).map(n => ['extra', n]))].filter(x => x[1]);
+      const found = names.map(([t, n]) => byName.get(t + '|' + n) || { id: null, type: t, name: n, price: 0 });
+      const sumP = found.reduce((a, p) => a + (p.price || 0), 0);
+      found.forEach(p => parts.push({ pid: p.id, type: p.type, name: p.name, qty, est: true, gift: !!it.gift,
+        rev: Math.round((it.lineTotal || 0) * (sumP ? (p.price || 0) / sumP : 1 / found.length) * 100) / 100 }));
+    }
+    // თვითღირებულება პროდუქტის მიხედვით, შემდეგ ნაწილებზე რაოდენობის პროპორციით
+    const mc = new Map(moveCost.all(o.id).map(r => [r.product_id, r]));
+    const qBy = {}; parts.forEach(x => { if (x.pid) qBy[x.pid] = (qBy[x.pid] || 0) + x.qty; });
+    for (const x of parts) {
+      const m = x.pid && mc.get(x.pid), p = x.pid && prods.get(x.pid);
+      if (m && m.q > 0 && !m.nul) { x.cost = Math.round(m.v * x.qty / qBy[x.pid] * 100) / 100; x.known = true; }
+      else if (p && p.cost !== null && p.cost !== undefined) { x.cost = Math.round(p.cost * x.qty * 100) / 100; x.known = true; x.costEst = true; }
+      else { x.cost = 0; x.known = false; }
+    }
+    sales.push({ id: o.id, code: o.code || '#' + o.id, at: toIso(o.sold_at), discount: o.discount || 0, parts });
+  }
+  const writeoffs = db.prepare(`SELECT m.created_at AS at, m.product_id AS pid, p.type, p.name, -m.qty AS qty, m.value, m.reason
+    FROM stock_moves m LEFT JOIN products p ON p.id = m.product_id
+    WHERE m.kind = 'out' AND (? IS NULL OR m.created_at >= ?) AND (? IS NULL OR m.created_at < ?) ORDER BY m.id`).all(fromI, fromI, toI, toI)
+    .map(w => ({ ...w, value: w.value === null ? null : Math.abs(w.value), known: w.value !== null, reason: w.reason || 'მიზეზის გარეშე' }));
+  // ღია (ჯერ გაუყიდავი) შეკვეთები — ინფორმაციისთვის
+  const open = db.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(total), 0) AS v FROM orders WHERE stock_state = 'res'").get();
+  res.json({ sales, writeoffs, open });
 });
 
 app.get('/api/admin/orders/export.xlsx', requireAdmin, (req, res) => {

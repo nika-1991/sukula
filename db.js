@@ -150,7 +150,9 @@ db.nextCode = nextCode;
 { const oc = db.prepare('PRAGMA table_info(orders)').all().map(c => c.name);
   if (!oc.includes('code')) db.exec('ALTER TABLE orders ADD COLUMN code TEXT');
   // მარაგის მდგომარეობა: res = დაჯავშნილი, sold = ჩამოწერილი (გაყიდული), rel = გათავისუფლებული; legacy = ძველი (უკვე ჩამოწერილი)
-  if (!oc.includes('stock_state')) { db.exec("ALTER TABLE orders ADD COLUMN stock_state TEXT"); db.exec("UPDATE orders SET stock_state = 'legacy'"); } }
+  if (!oc.includes('stock_state')) { db.exec("ALTER TABLE orders ADD COLUMN stock_state TEXT"); db.exec("UPDATE orders SET stock_state = 'legacy'"); }
+  // გაყიდვის თარიღი (ფინანსებისთვის): როცა სტატუსი „დასრულდა“ გახდა; ძველებზე — შეკვეთის თარიღი
+  if (!oc.includes('sold_at')) { db.exec('ALTER TABLE orders ADD COLUMN sold_at TEXT'); db.exec("UPDATE orders SET sold_at = created_at WHERE status = 'დასრულდა'"); } }
 db.exec('CREATE TABLE IF NOT EXISTS order_stock (order_id INTEGER NOT NULL, product_id INTEGER NOT NULL, qty INTEGER NOT NULL)');
 db.nextOrderCode = (d = new Date()) => {
   const ymd = d.toISOString().slice(0, 10).replace(/-/g, '');

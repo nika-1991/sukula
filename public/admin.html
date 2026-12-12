@@ -18,6 +18,7 @@
   <nav class="tabs" id="topTabs" hidden>
     <button class="tab on" data-tab="products"><span class="tl">პროდუქტები</span></button>
     <button class="tab" data-tab="orders"><span class="tl">შეკვეთები</span></button>
+    <button class="tab" data-tab="finance"><span class="tl">ფინანსები</span></button>
     <button class="tab" data-tab="games"><span class="tl">თამაშები</span></button>
     <button class="tab" data-tab="site"><span class="tl">საიტი</span><i class="tb-badge" id="fbBadge" hidden></i></button>
   </nav>
@@ -84,6 +85,32 @@
       </div>
     </div>
     <div id="orderList"></div>
+  </section>
+
+  <section class="panel" id="panel-finance">
+    <div class="bar fin-bar">
+      <h2>ფინანსები</h2>
+      <div class="fin-ctl" id="finCtl">
+        <div class="fin-seg" id="finGran"><button type="button" data-g="m" class="on">თვე</button><button type="button" data-g="q">კვარტალი</button><button type="button" data-g="y">წელი</button></div>
+        <button class="btn-sm" id="finRefresh">განახლება</button>
+      </div>
+    </div>
+    <div class="fin-kpis" id="finKpis"></div>
+    <div class="fin-card fin-chart-card">
+      <div class="fin-ch-head"><h3>შემოსავალი და მთლიანი მოგება</h3><div class="fin-legend"><span><i class="sw s1"></i>წმინდა შემოსავალი</span><span><i class="sw s2"></i>მთლიანი მოგება</span></div></div>
+      <div class="fin-chart" id="finChart"></div>
+    </div>
+    <div class="fin-card">
+      <div class="fin-tabs" id="finTabs">
+        <button type="button" data-v="pl" class="on">მოგება-ზარალი</button>
+        <button type="button" data-v="type">ტიპების ჭრილი</button>
+        <button type="button" data-v="prod">პროდუქტები</button>
+        <button type="button" data-v="wo">ჩამოწერები</button>
+        <span class="fin-tools" id="finTools"></span>
+      </div>
+      <div class="fin-view" id="finView"></div>
+      <div class="fin-notes" id="finNotes"></div>
+    </div>
   </section>
 
   <section class="panel" id="panel-games">
