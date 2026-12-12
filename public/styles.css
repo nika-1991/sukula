@@ -725,3 +725,20 @@ body.no-rb .topbar .tab.on::after{background:radial-gradient(circle at 100% 0,tr
 .dv-lnk:hover{background:#FFF1EF}
 .dv-empty{padding:18px;border:1px dashed #D6DED8;border-radius:12px;background:#fff;color:#6B7A70;font-size:13px}
 @media (max-width:700px){.dv-card{flex-wrap:wrap}.dv-ga{width:100%}.dv-row{grid-template-columns:60px 1fr auto;row-gap:4px}.dv-row .un{grid-column:2/4}}
+
+/* ფასდაკლების ღილაკები — დიდი იკონები, წარწერა მხოლოდ hover-ზე */
+html body .rb-dacts{flex-direction:row;gap:10px;align-items:center;padding-top:2px}
+html body .rb-dbtn{position:relative;width:46px;height:46px;padding:0;justify-content:center;border-radius:14px;color:#2E5A43;
+  background:linear-gradient(145deg,#FFFFFF,#E6EEE7);box-shadow:3px 3px 8px rgba(70,100,80,.32),-3px -3px 7px rgba(255,255,255,.95);transition:transform .15s,box-shadow .15s}
+html body .rb-dbtn svg{width:24px;height:24px}
+html body .rb-dbtn:hover{background:linear-gradient(145deg,#FFFFFF,#EEF5EF);transform:translateY(-2px);box-shadow:4px 6px 12px rgba(70,100,80,.35),-3px -3px 7px rgba(255,255,255,.95)}
+html body .rb-dbtn:active{transform:translateY(0) scale(.96)}
+html body .rb-dbtn.solid{color:#fff;background:linear-gradient(145deg,#F0668F,#C73A65);box-shadow:3px 4px 10px rgba(170,40,85,.4),-3px -3px 7px rgba(255,255,255,.85)}
+html body .rb-dbtn.solid:hover{background:linear-gradient(145deg,#F7789E,#D04570)}
+html body .rb-dbtn[data-tip]::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 9px);transform:translate(-50%,-4px);
+  padding:6px 11px;border-radius:8px;background:#1C2822;color:#fff;font-size:12px;font-weight:600;white-space:nowrap;pointer-events:none;
+  opacity:0;transition:opacity .15s,transform .15s;z-index:60;box-shadow:0 6px 16px -6px rgba(0,0,0,.45)}
+html body .rb-dbtn[data-tip]::before{content:"";position:absolute;left:50%;top:calc(100% + 3px);transform:translate(-50%,-4px);border:6px solid transparent;border-top:0;border-bottom-color:#1C2822;
+  opacity:0;transition:opacity .15s,transform .15s;z-index:60;pointer-events:none}
+html body .rb-dbtn[data-tip]:hover::after,html body .rb-dbtn[data-tip]:hover::before,
+html body .rb-dbtn[data-tip]:focus-visible::after,html body .rb-dbtn[data-tip]:focus-visible::before{opacity:1;transform:translate(-50%,0)}
