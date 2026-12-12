@@ -74,6 +74,7 @@ if (!cols.includes('discount')) db.exec('ALTER TABLE products ADD COLUMN discoun
 if (!cols.includes('discount_until')) db.exec('ALTER TABLE products ADD COLUMN discount_until TEXT'); // ვადა (ISO, UTC); NULL = უვადო
 if (!cols.includes('discount_from')) db.exec('ALTER TABLE products ADD COLUMN discount_from TEXT'); // დაწყება (ISO, UTC); NULL = მაშინვე
 if (!cols.includes('discount_group')) db.exec('ALTER TABLE products ADD COLUMN discount_group TEXT'); // ჯგუფური ფასდაკლების სახელი; NULL = ინდივიდუალური
+db.exec(`CREATE TABLE IF NOT EXISTS discount_history (id INTEGER PRIMARY KEY AUTOINCREMENT, product_id INTEGER, code INTEGER, name TEXT, discount INTEGER, grp TEXT, started_at TEXT, ended_at TEXT, reason TEXT)`); // დასრულებული ფასდაკლებები
 
 function migrateOnce(key, fn) {
   if (db.prepare('SELECT 1 FROM meta WHERE key = ?').get(key)) return;

@@ -726,19 +726,37 @@ body.no-rb .topbar .tab.on::after{background:radial-gradient(circle at 100% 0,tr
 .dv-empty{padding:18px;border:1px dashed #D6DED8;border-radius:12px;background:#fff;color:#6B7A70;font-size:13px}
 @media (max-width:700px){.dv-card{flex-wrap:wrap}.dv-ga{width:100%}.dv-row{grid-template-columns:60px 1fr auto;row-gap:4px}.dv-row .un{grid-column:2/4}}
 
-/* ფასდაკლების ღილაკები — დიდი იკონები, წარწერა მხოლოდ hover-ზე */
-html body .rb-dacts{flex-direction:row;gap:10px;align-items:center;padding-top:2px}
-html body .rb-dbtn{position:relative;width:46px;height:46px;padding:0;justify-content:center;border-radius:14px;color:#2E5A43;
-  background:linear-gradient(145deg,#FFFFFF,#E6EEE7);box-shadow:3px 3px 8px rgba(70,100,80,.32),-3px -3px 7px rgba(255,255,255,.95);transition:transform .15s,box-shadow .15s}
+/* ფასდაკლების ღილაკები — პატარა ფერადი იკონები ერთმანეთის ქვეშ, წარწერა მხოლოდ hover-ზე */
+html body .rb-dacts{flex-direction:column;gap:6px;align-items:center;padding-top:0}
+html body .rb-dbtn{position:relative;width:32px;height:32px;padding:0;justify-content:center;border-radius:9px;
+  background:linear-gradient(145deg,#FFFFFF,#EAF1EB);box-shadow:2px 2px 5px rgba(70,100,80,.28),-2px -2px 5px rgba(255,255,255,.95);transition:transform .15s,box-shadow .15s}
 html body .rb-dbtn svg{width:24px;height:24px}
-html body .rb-dbtn:hover{background:linear-gradient(145deg,#FFFFFF,#EEF5EF);transform:translateY(-2px);box-shadow:4px 6px 12px rgba(70,100,80,.35),-3px -3px 7px rgba(255,255,255,.95)}
-html body .rb-dbtn:active{transform:translateY(0) scale(.96)}
-html body .rb-dbtn.solid{color:#fff;background:linear-gradient(145deg,#F0668F,#C73A65);box-shadow:3px 4px 10px rgba(170,40,85,.4),-3px -3px 7px rgba(255,255,255,.85)}
-html body .rb-dbtn.solid:hover{background:linear-gradient(145deg,#F7789E,#D04570)}
-html body .rb-dbtn[data-tip]::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 9px);transform:translate(-50%,-4px);
+html body .rb-dbtn:hover{background:#fff;transform:translateY(-1px);box-shadow:3px 4px 9px rgba(70,100,80,.32),-2px -2px 5px rgba(255,255,255,.95)}
+html body .rb-dbtn:active{transform:scale(.94)}
+html body .rb-dbtn[data-tip]::after{content:attr(data-tip);position:absolute;left:calc(100% + 10px);top:50%;transform:translate(-4px,-50%);
   padding:6px 11px;border-radius:8px;background:#1C2822;color:#fff;font-size:12px;font-weight:600;white-space:nowrap;pointer-events:none;
   opacity:0;transition:opacity .15s,transform .15s;z-index:60;box-shadow:0 6px 16px -6px rgba(0,0,0,.45)}
-html body .rb-dbtn[data-tip]::before{content:"";position:absolute;left:50%;top:calc(100% + 3px);transform:translate(-50%,-4px);border:6px solid transparent;border-top:0;border-bottom-color:#1C2822;
+html body .rb-dbtn[data-tip]::before{content:"";position:absolute;left:calc(100% + 4px);top:50%;transform:translate(-4px,-50%);border:6px solid transparent;border-left:0;border-right-color:#1C2822;
   opacity:0;transition:opacity .15s,transform .15s;z-index:60;pointer-events:none}
 html body .rb-dbtn[data-tip]:hover::after,html body .rb-dbtn[data-tip]:hover::before,
-html body .rb-dbtn[data-tip]:focus-visible::after,html body .rb-dbtn[data-tip]:focus-visible::before{opacity:1;transform:translate(-50%,0)}
+html body .rb-dbtn[data-tip]:focus-visible::after,html body .rb-dbtn[data-tip]:focus-visible::before{opacity:1;transform:translate(0,-50%)}
+
+/* ფასდაკლებების ფანჯარა — აქტიური / დაგეგმილი / დასრულებული */
+.dv-tabs{display:flex;gap:8px;margin:12px 0 2px;flex-wrap:wrap}
+.dv-tabs button{display:flex;align-items:center;gap:7px;height:36px;padding:0 15px;border:0;border-radius:999px;background:#EEF2EF;color:#3C4A41;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s}
+.dv-tabs button svg{width:17px;height:17px}
+.dv-tabs button i{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#fff;color:#1E6B43;font-size:11.5px;font-weight:800;display:inline-grid;place-items:center}
+.dv-tabs button i:empty{display:none}
+.dv-tabs button:hover{background:#E2EAE4}
+.dv-tabs button.on{background:#1E6B43;color:#fff;box-shadow:0 4px 10px -4px rgba(30,107,67,.6)}
+.dv-tabs button.on i{background:rgba(255,255,255,.22);color:#fff}
+.dv-card.done .dv-pct{background:#E6EEE8;color:#1E6B43}
+.dv-per{display:inline-flex;align-items:center;gap:4px;font-style:normal}
+.dv-per svg,.dv-row.done .un svg{width:13px;height:13px;flex:none;vertical-align:-2px;margin-right:3px}
+.dv-why{flex:none;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600;background:#EEF1EF;color:#5B6760;white-space:nowrap}
+.dv-why.expired{background:#E8F3EC;color:#1E6B43}.dv-why.removed{background:#FDECEC;color:#B03A30}.dv-why.changed{background:#FFF4DE;color:#9A6A05}
+.dv-row.done .pc b{background:#E8F3EC;color:#1E6B43}
+html body .rb-grp.rb-disc{z-index:5}
+.dv-row.done{grid-template-columns:90px minmax(0,1.4fr) 70px minmax(0,1.6fr) 130px}
+.dv-row.done .dv-why{justify-self:end}
+@media (max-width:700px){.dv-row.done{grid-template-columns:60px 1fr auto}}
