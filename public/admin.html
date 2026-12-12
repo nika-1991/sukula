@@ -54,6 +54,8 @@
         <div class="rb-dacts">
           <button type="button" class="rb-dbtn sq-in" id="bsInBtn" data-tip="ჯგუფური შემოსვლა" aria-label="ჯგუფური შემოსვლა"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></button>
           <button type="button" class="rb-dbtn sq-out" id="bsOutBtn" data-tip="ჯგუფური ჩამოწერა" aria-label="ჯგუფური ჩამოწერა"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 12h12"/></svg></button>
+          <button type="button" class="rb-dbtn sq-rc" id="rcBtn" data-tip="შემოსვლები და ფასები" aria-label="შემოსვლები და ფასები"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9.5 12.5h6M9.5 16.5h4"/></svg><i class="rb-nb" id="rcBadge" hidden></i></button>
+          <button type="button" class="rb-dbtn sq-rl" id="recalcBtn" data-tip="თვითღირებულების გადათვლა" aria-label="თვითღირებულების გადათვლა"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg><i class="rb-nb" id="rlBadge" hidden></i></button>
         </div></div></div>
       <div class="rb-grp rb-disc"><span class="rb-h">ფასდაკლება</span><div class="rb-dwrap"><div class="rb-list" id="rbDisc"></div>
         <div class="rb-dacts">
@@ -296,6 +298,17 @@
   </div>
 </div>
 <div class="bs-dd" id="bsDD" hidden></div>
+<div class="modal" id="rcModal">
+  <div class="modal-box rc-box">
+    <div class="bs-head">
+      <span class="bs-ic rc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9.5 12.5h6M9.5 16.5h4"/></svg></span>
+      <div class="bs-ttl"><h3>შემოსვლები და ფასები</h3><p>მიუთითე ან შეასწორე შემოსვლის ღირებულება — თვითღირებულება გადაითვლება</p></div>
+      <div class="bs-seg rc-seg"><button type="button" data-rcf="unp" class="on">ფასის გარეშე <i id="rcCnt"></i></button><button type="button" data-rcf="all">ყველა</button></div>
+      <button class="x" id="rcClose" aria-label="დახურვა">×</button>
+    </div>
+    <div class="rc-body" id="rcBody"></div>
+  </div>
+</div>
 <div class="modal" id="stockModal">
   <div class="modal-box st-box">
     <div class="mh"><h3>მარაგი</h3><button class="x" id="stClose">×</button></div>

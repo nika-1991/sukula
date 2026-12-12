@@ -108,7 +108,7 @@ const COLS = [
   { k: 'water', t: 'მორწყვა', v: p => p.type === 'plant' ? A(p).water || '' : '', f: 'select' },
   { k: 'light', t: 'განათება', v: p => p.type === 'plant' ? A(p).light || '' : '', f: 'select' },
   { k: 'price', t: 'ფასი', v: p => p.price, f: 'text', num: true, fmt: p => discOn(p) ? `<s>${GEL(p.price)}</s> <b>${GEL(finalPrice(p))}</b>` : (p.price ? GEL(p.price) : 'უფასო') },
-  { k: 'cost', t: 'თვითღ.', v: p => p.cost ?? '', f: 'text', num: true, fmt: p => p.cost === null || p.cost === undefined ? '<span class="mut">—</span>' : GEL2(p.cost) },
+  { k: 'cost', t: 'თვითღ.', v: p => p.cost ?? '', f: 'text', num: true, fmt: p => (p.cost === null || p.cost === undefined ? '<span class="mut">—</span>' : GEL2(p.cost)) + (p.cost_dirty ? '<i class="cw dirty" title="შემოსვლის ფასი შეიცვალა — თვითღირებულება გადასათვლელია">↻</i>' : '') + (p.unpriced ? `<i class="cw unp" title="${p.unpriced} შემოსვლა ფასის გარეშე">₾?</i>` : '') },
   { k: 'margin', t: 'მარჟა', v: p => marginOf(p)?.pct ?? '', f: 'text', num: true, fmt: p => { const m = marginOf(p); return m ? `<span class="mg ${m.amt < 0 ? 'neg' : m.pct < 20 ? 'low' : ''}">${GEL2(m.amt)} <small>${m.pct}%</small></span>` : '<span class="mut">—</span>'; } },
   { k: 'disc', t: 'ფასდაკლება', v: p => p.discount || 0, f: 'disc', num: true, fmt: p => `<span class="dcell"><input type="number" min="0" max="90" step="1" value="${p.discount || ''}" placeholder="0" data-disc="${p.id}"><i>%</i></span>${p.discount > 0 && (p.discount_until || p.discount_group || p.discount_from) ? `<small class="dmeta" title="${esc(p.discount_group ? 'ჯგუფი: ' + p.discount_group : 'ინდივიდუალური (გამონაკლისი)')}">${p.discount_group ? '<i class="dg">●</i>' : '<i class="dx">◆</i>'}${p.discount_from && new Date(p.discount_from) > new Date() ? '⏳ ' + fmtUntil(p.discount_from) + '-დან ' : ''}${p.discount_until ? '⏱ ' + fmtUntil(p.discount_until, true) : 'უვადო'}</small>` : ''}` },
   { k: 'stock', t: 'მარაგი', v: p => p.stock ?? Infinity, f: 'stock', num: true, fmt: p => `<button class="stk-btn" data-stock="${p.id}" title="მარაგის კორექტირება">${stockBadge(p)}<small>±</small></button>` },
@@ -155,6 +155,7 @@ function ribbonOk(p) {
   if (f.vis && (f.vis === '1') !== !!p.active) return false;
   if (f.stock) { const st = stockState(p); if (f.stock === 'in' ? st === 'zero' : st !== f.stock) return false; }
   if (f.disc && (f.disc === '1') !== (p.discount > 0)) return false;
+  if (f.cst && !(f.cst === 'unp' ? p.unpriced > 0 : p.cost_dirty)) return false;
   if (f.dgroup && (f.dgroup === '∅' ? !(p.discount > 0 && !p.discount_group) : p.discount_group !== f.dgroup)) return false;
   return true;
 }
@@ -327,7 +328,11 @@ function renderRibbon() {
   $('rbStock').innerHTML = rbItem('stock', '', 'ყველა', IC.all)
     + rbItem('stock', 'zero', 'ამოიწურა', dot('#D64545'), n(p => stockState(p) === 'zero'))
     + rbItem('stock', 'low', `მცირე (1–<input class="rb-low" type="number" min="1" max="10000" value="${LOW}" title="მცირე მარაგის ზღვარი — ჩაწერე და Enter" aria-label="მცირე მარაგის ზღვარი">)`, dot('#E0A100'), n(p => stockState(p) === 'low'))
-    + rbItem('stock', 'in', 'მარაგშია', dot('#2E9E5B'), n(p => stockState(p) !== 'zero'));
+    + rbItem('stock', 'in', 'მარაგშია', dot('#2E9E5B'), n(p => stockState(p) !== 'zero'))
+    + (n(p => p.unpriced > 0) ? rbItem('cst', 'unp', 'ფასის გარეშე', dot('#8E5BD6'), n(p => p.unpriced > 0)) : '')
+    + (n(p => p.cost_dirty) ? rbItem('cst', 'dirty', 'გადასათვლელი', dot('#E06A2C'), n(p => p.cost_dirty)) : '');
+  const unpN = PRODUCTS.reduce((a, p) => a + (p.unpriced || 0), 0), dirN = n(p => p.cost_dirty);
+  $('rcBadge').hidden = !unpN; $('rcBadge').textContent = unpN; $('rlBadge').hidden = !dirN; $('rlBadge').textContent = dirN;
   const pct = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 5L5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>';
   $('rbDisc').innerHTML = rbItem('disc', '', 'ყველა', IC.all) + rbItem('disc', '1', 'აქვს', pct, n(p => p.discount > 0)) + rbItem('disc', '0', 'არ აქვს', IC.all, n(p => !(p.discount > 0)))
     + (TV.f.dgroup ? rbItem('dgroup', TV.f.dgroup, TV.f.dgroup === '∅' ? 'გამონაკლისები' : esc(TV.f.dgroup), '<i class="dot" style="background:#E2557F"></i>') : '');
@@ -347,7 +352,9 @@ function renderRibbon() {
   document.querySelectorAll('[data-rb]').forEach(b => b.addEventListener('click', () => {
     const i = b.dataset.rb.indexOf(':'), k = b.dataset.rb.slice(0, i), v = b.dataset.rb.slice(i + 1);
     if (k === 'dgroup') { TV.f.dgroup = ''; renderTable(); return; }
+    if (k === 'cst' && TV.f.cst === v) { TV.f.cst = ''; renderTable(); return; }   // მეორე დაჭერა — მოხსნა
     TV.f[k] = v;
+    if (k === 'stock' && !v) TV.f.cst = '';
     if (k === 'type') { TV.f.cat = ''; TV.f.size = ''; }
     renderTable();
   }));
@@ -361,6 +368,7 @@ function filterDesc() {
   if (f.type) out.push(f.type);
   if (f.vis) out.push(f.vis === '1' ? 'ჩანს' : 'დამალული');
   if (f.stock) out.push({ zero: 'ამოიწურა', low: 'მცირე მარაგი', in: 'მარაგშია' }[f.stock] || f.stock);
+  if (f.cst) out.push(f.cst === 'unp' ? 'ფასის გარეშე შემოსვლა' : 'გადასათვლელი');
   if (f.disc) out.push(f.disc === '1' ? 'ფასდაკლებით' : 'ფასდაკლების გარეშე');
   if (f.dgroup) out.push(f.dgroup === '∅' ? 'გამონაკლისები' : f.dgroup);
   if ((TV.q || '').trim()) out.push('„' + TV.q.trim() + '“');
@@ -729,6 +737,55 @@ $('bsSave').addEventListener('click', async () => {
     toast(`${BS.kind === 'in' ? 'შემოვიდა' : 'ჩამოიწერა'}: ${d.changed} პროდუქტი · ${d.qty} ცალი${d.value ? ' · ' + money(d.value) : ''}`);
     bsClose(); loadProducts();
   } catch (e) { $('bsErr').textContent = e.message; $('bsSave').disabled = false; }
+});
+
+/* ---------- შემოსვლები და ფასები / თვითღირებულების გადათვლა ---------- */
+let RC_F = 'unp';
+const fmtDT = iso => { const d = new Date(iso); return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+async function rcLoad() {
+  document.querySelectorAll('#rcModal [data-rcf]').forEach(b => b.classList.toggle('on', b.dataset.rcf === RC_F));
+  $('rcBody').innerHTML = '<div class="dv-empty">იტვირთება…</div>';
+  let rows; try { rows = await api('/api/admin/stock/receipts?filter=' + RC_F); } catch (e) { $('rcBody').innerHTML = `<div class="dv-empty">${esc(e.message)}</div>`; return; }
+  if (RC_F === 'unp') $('rcCnt').textContent = rows.length || '';
+  if (!rows.length) { $('rcBody').innerHTML = `<div class="dv-empty">${RC_F === 'unp' ? 'ყველა შემოსვლას ფასი აქვს 👍' : 'შემოსვლები ჯერ არ არის.'}</div>`; return; }
+  $('rcBody').innerHTML = `<table class="rc-t"><thead><tr><th>თარიღი</th><th>კოდი</th><th>პროდუქტი</th><th class="c">რაოდ.</th><th class="c">ღირ.</th><th class="c">ერთ. ღირ.</th><th>შენიშვნა</th><th></th></tr></thead><tbody>${rows.map(r => `
+    <tr data-mv="${r.id}" data-q="${r.qty}" data-pid="${r.product_id}" data-name="${esc(r.name)}" class="${r.priced ? '' : 'unp'}">
+      <td class="dt">${fmtDT(r.created_at)}</td><td class="id">${esc(r.code || '')}</td><td class="nm">${esc(r.name)}${r.kind === 'set' ? ' <small>ხელით შეცვლა</small>' : ''}</td>
+      <td class="c q">${r.qty}</td>
+      <td class="c"><label class="bs-mon"><i>₾</i><input class="rc-v" type="number" min="0" step="0.01" value="${r.priced && r.value !== null ? r.value : ''}" placeholder="${r.cost !== null && r.cost !== undefined ? (r.qty * r.cost).toFixed(2) : '0.00'}"></label></td>
+      <td class="c"><label class="bs-mon sm"><i>₾</i><input class="rc-u" type="number" min="0" step="0.01" value="${r.priced && r.value !== null ? (Math.round(r.value / r.qty * 100) / 100) : ''}" placeholder="${r.cost !== null && r.cost !== undefined ? (+r.cost).toFixed(2) : '0.00'}"></label></td>
+      <td class="nt">${esc(r.note || '')}${r.laterOuts ? ` <span class="rc-lo" title="ამ შემოსვლის შემდეგ ჩამოწერა/გაყიდვა">შემდეგ ${r.laterOuts} ჩამოწერა</span>` : ''}</td>
+      <td><button type="button" class="rc-save" disabled>შენახვა</button></td></tr>`).join('')}</tbody></table>`;
+  $('rcBody').querySelectorAll('tr[data-mv]').forEach(tr => {
+    const v = tr.querySelector('.rc-v'), u = tr.querySelector('.rc-u'), q = +tr.dataset.q, btn = tr.querySelector('.rc-save');
+    const dirty = () => { btn.disabled = false; tr.classList.add('ed'); };
+    v.addEventListener('input', () => { u.value = v.value === '' ? '' : Math.round(+v.value / q * 100) / 100; dirty(); });
+    u.addEventListener('input', () => { v.value = u.value === '' ? '' : Math.round(+u.value * q * 100) / 100; dirty(); });
+    [v, u].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter' && !btn.disabled) btn.click(); }));
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      try {
+        const d = await api('/api/admin/stock/moves/' + tr.dataset.mv, { method: 'PUT', body: JSON.stringify({ value: v.value === '' ? null : +v.value }) });
+        if (d.laterOuts && confirm(`„${tr.dataset.name}“ — ამ შემოსვლის შემდეგ არის ${d.laterOuts} ჩამოწერა/გაყიდვა, რომელთა ღირებულებაც ძველი ფასით დაითვალა.\n\nგადავთვალო ამ პროდუქტის თვითღირებულება ავტომატურად?`)) {
+          const r = await api('/api/admin/stock/recalc', { method: 'POST', body: JSON.stringify({ ids: [d.product_id] }) });
+          toast(`გადაითვალა · ${r.moves} მოძრაობა შესწორდა`);
+        } else toast(d.laterOuts ? 'შენახულია · პროდუქტი მონიშნულია „გადასათვლელად“' : 'შენახულია · თვითღირებულება განახლდა');
+        await loadProducts(); rcLoad();
+      } catch (e) { toast(e.message); btn.disabled = false; }
+    });
+  });
+}
+$('rcBtn').addEventListener('click', () => { RC_F = PRODUCTS.some(p => p.unpriced > 0) ? 'unp' : 'all'; $('rcModal').classList.add('open'); rcLoad(); });
+document.querySelectorAll('#rcModal [data-rcf]').forEach(b => b.addEventListener('click', () => { RC_F = b.dataset.rcf; rcLoad(); }));
+$('rcClose').addEventListener('click', () => $('rcModal').classList.remove('open'));
+$('rcModal').addEventListener('click', e => { if (e.target.id === 'rcModal') $('rcModal').classList.remove('open'); });
+$('recalcBtn').addEventListener('click', async () => {
+  const dirty = PRODUCTS.filter(p => p.cost_dirty);
+  const msg = dirty.length ? `${dirty.length} პროდუქტი მონიშნულია „გადასათვლელად“.\n\nგადავთვალო ყველა პროდუქტის თვითღირებულება და ჩამოწერების ღირებულება მოძრაობების მიხედვით (საშუალო შეწონილით)?`
+    : 'გადავთვალო ყველა პროდუქტის თვითღირებულება და ჩამოწერების ღირებულება მოძრაობების მიხედვით (საშუალო შეწონილით)?';
+  if (!confirm(msg)) return;
+  try { const r = await api('/api/admin/stock/recalc', { method: 'POST', body: JSON.stringify({}) }); toast(`გადაითვალა: ${r.products} პროდუქტი · ${r.moves} მოძრაობა შესწორდა`); loadProducts(); }
+  catch (e) { toast(e.message); }
 });
 
 async function delProduct(id) {

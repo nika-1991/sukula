@@ -896,3 +896,36 @@ html body .rb-grp.rb-stk{z-index:6}
 .mut{color:#B0B8B3}
 .mg{white-space:nowrap;color:#1E6B43;font-weight:600}.mg small{font-weight:600;font-size:11px;opacity:.75;margin-left:2px}
 .mg.low{color:#B5651D}.mg.neg{color:#C9382D}
+
+/* მარაგი: შემოსვლები და ფასები / გადათვლა */
+html body .rb-stk .rb-dacts{display:grid;grid-template-columns:32px 32px;gap:6px}
+html body .rb-dbtn.sq-rc{color:#6A3FB5}
+html body .rb-dbtn.sq-rl{color:#C2571E}
+html body .rb-dbtn.sq-rc svg,html body .rb-dbtn.sq-rl svg{width:18px;height:18px}
+.rb-nb{position:absolute;top:-5px;right:-6px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#E2365F;color:#fff;font-style:normal;font-size:10px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px #fff;pointer-events:none}
+.rb-nb[hidden]{display:none}
+.cw{font-style:normal;font-size:10.5px;font-weight:800;margin-left:5px;padding:1px 5px;border-radius:6px;cursor:help}
+.cw.dirty{background:#FDEBDD;color:#C2571E}
+.cw.unp{background:#EFE6FB;color:#6A3FB5}
+.bs-ic.rc{background:linear-gradient(145deg,#9C74E0,#6A3FB5);box-shadow:0 6px 14px -6px rgba(106,63,181,.6)}
+.rc-seg button.on{background:#6A3FB5!important;color:#fff!important}
+.rc-seg i{font-style:normal;margin-left:4px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.25);font-size:11px}
+.rc-seg i:empty{display:none}
+.rc-seg button:not(.on) i{background:#E2365F;color:#fff}
+#rcModal .modal-box.rc-box{width:min(1100px,100%);max-height:88vh;padding:0;display:flex;flex-direction:column;overflow:hidden;background:#fff;border-radius:16px;box-shadow:0 30px 70px -20px rgba(10,30,20,.45)}
+.rc-body{flex:1;overflow:auto;padding:6px 20px 16px}
+.rc-t{width:100%;border-collapse:collapse;font-size:13.5px}
+.rc-t th{position:sticky;top:0;background:#F6F8F6;font-size:11.5px;font-weight:600;color:#7A867F;text-align:left;padding:9px 8px;border-bottom:1px solid #E7ECE8;z-index:1}
+.rc-t th.c,.rc-t td.c{text-align:center}
+.rc-t td{padding:7px 8px;border-bottom:1px solid #EEF2EF;color:#22332A}
+.rc-t td .bs-mon{margin:0 auto}
+.rc-t tr.unp td:first-child{box-shadow:inset 3px 0 0 #8E5BD6}
+.rc-t tr.ed{background:#FBF8FF}
+.rc-t .dt{color:#5B6760;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rc-t .id{color:#8A968F;font-variant-numeric:tabular-nums}
+.rc-t .nm{font-weight:600}.rc-t .nm small{font-weight:500;color:#8A968F}
+.rc-t .q{font-weight:700;font-variant-numeric:tabular-nums}
+.rc-t .nt{color:#6F7B74;font-size:12.5px;max-width:220px}
+.rc-lo{display:inline-block;margin-top:2px;padding:2px 7px;border-radius:999px;background:#FDEBDD;color:#C2571E;font-size:11px;font-weight:600;white-space:nowrap}
+.rc-save{height:32px;padding:0 12px;border:0;border-radius:8px;background:#6A3FB5;color:#fff;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.rc-save:disabled{background:#E7E2F0;color:#A79DBA;cursor:default}

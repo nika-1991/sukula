@@ -75,6 +75,7 @@ if (!cols.includes('discount_until')) db.exec('ALTER TABLE products ADD COLUMN d
 if (!cols.includes('discount_from')) db.exec('ALTER TABLE products ADD COLUMN discount_from TEXT'); // დაწყება (ISO, UTC); NULL = მაშინვე
 if (!cols.includes('discount_group')) db.exec('ALTER TABLE products ADD COLUMN discount_group TEXT'); // ჯგუფური ფასდაკლების სახელი; NULL = ინდივიდუალური
 if (!cols.includes('cost')) db.exec('ALTER TABLE products ADD COLUMN cost REAL'); // საშუალო შეწონილი თვითღირებულება 1 ცალზე; NULL = უცნობი
+if (!cols.includes('cost_dirty')) db.exec('ALTER TABLE products ADD COLUMN cost_dirty INTEGER NOT NULL DEFAULT 0'); // 1 = შემოსვლის ფასი შეიცვალა, ჩამოწერები გადასათვლელია
 db.exec(`CREATE TABLE IF NOT EXISTS discount_history (id INTEGER PRIMARY KEY AUTOINCREMENT, product_id INTEGER, code INTEGER, name TEXT, discount INTEGER, grp TEXT, started_at TEXT, ended_at TEXT, reason TEXT)`); // დასრულებული ფასდაკლებები
 
 function migrateOnce(key, fn) {
