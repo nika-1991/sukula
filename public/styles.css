@@ -1411,3 +1411,27 @@ html body #panel-finance .fin-ty::before{content:"";display:inline-block;width:7
 html body #panel-finance .fin-ty.plant::before{background:#3E9B62} html body #panel-finance .fin-ty.pot::before{background:#C07A45}
 html body #panel-finance .fin-ty.pkg::before{background:#7C6BC4} html body #panel-finance .fin-ty.extra::before{background:#D0668F}
 html body #panel-finance .fin-notes p,html body #panel-finance .fin-hint{font-size:11.5px;color:#8A939B}
+
+/* პერიოდის ამრჩევი: ზოლით მონიშვნა (საწყისი/საბოლოო მუქი, შუა — ღია) */
+.per-body{padding:22px 12px}
+.per-grid{gap:26px}
+.per-ms{grid-template-columns:repeat(3,64px);row-gap:6px;border:0!important}
+.per-m{height:40px;border:0!important;background:transparent;padding:0;position:relative;color:#26302A;font-size:12.5px}
+.per-m .per-mi{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;line-height:1.1;border-radius:9px}
+.per-m .per-mi small{font-size:9.5px;font-weight:600;opacity:.85;margin-top:1px}
+.per-m:hover .per-mi{background:#EEF4F0}
+.per-m.now .per-mi{box-shadow:inset 0 0 0 1px #B9D3C2}
+/* ზოლი */
+.per-m.in{background:#EAF4EE;border-top:1px solid #BFDCC9!important;border-bottom:1px solid #BFDCC9!important}
+.per-m.in.l{border-radius:9px 0 0 9px;border-left:1px solid #BFDCC9!important}
+.per-m.in.r{border-radius:0 9px 9px 0;border-right:1px solid #BFDCC9!important}
+.per-m.in:hover .per-mi{background:#DCEDE3}
+/* საწყისი / საბოლოო */
+.per-m.rs,.per-m.re{background:#EAF4EE}
+.per-m.rs{border-radius:9px 0 0 9px}
+.per-m.re{border-radius:0 9px 9px 0}
+.per-m.rs.re{border-radius:9px;background:transparent;border:0!important}
+.per-m.rs .per-mi,.per-m.re .per-mi{background:#1F6B43!important;color:#fff;font-weight:700;box-shadow:none}
+.per-m.rs.r,.per-m.re.l{border-radius:9px}
+.per-m.anc .per-mi{background:#1F6B43!important;color:#fff;font-weight:700;box-shadow:0 0 0 2px #fff,0 0 0 4px #9CC9AD}
+.per-m.on{background:transparent}
