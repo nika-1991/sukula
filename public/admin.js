@@ -408,7 +408,9 @@ function dzMonth(y, m) {
     const d = new Date(y, m, n), past = d < today;
     const s = sameDay(d, DZ.from), e = sameDay(d, DZ.to), inR = DZ.from && DZ.to && d > DZ.from && d < DZ.to;
     const cls = ['dz-d', past && 'past', inR && 'in', (s || e) && 'end', s && 'rs', e && 'reN', s && DZ.to && 'hasR', sameDay(d, today) && 'today'].filter(Boolean).join(' ');
-    cells += `<button type="button" class="${cls}" data-day="${y}-${m}-${n}" ${past ? 'disabled' : ''}><span>${pad2(n)}</span></button>`;
+    // დასაწყისსა და დასასრულზე — დრო ქვემოთ
+    const tm = s && e ? `${normTime($('dzFromTime').value)}–${normTime($('dzToTime').value, true)}` : s ? normTime($('dzFromTime').value) : e ? normTime($('dzToTime').value, true) : '';
+    cells += `<button type="button" class="${cls}" data-day="${y}-${m}-${n}" ${past ? 'disabled' : ''}><span>${pad2(n)}${tm ? `<small class="dz-t">${tm}</small>` : ''}</span></button>`;
   }
   return `<div class="dz-m"><div class="dz-mh">${KA_MON[m]} ${y}</div><div class="dz-wd">${KA_WD.map(w => `<span>${w}</span>`).join('')}</div><div class="dz-days">${cells}</div></div>`;
 }
@@ -458,7 +460,12 @@ $('discBulkBtn').addEventListener('click', () => {
 document.querySelectorAll('.dz-step button').forEach(b => b.addEventListener('click', () => { const v = Math.round(Number($('dzPct').value) || 0) + (+b.dataset.st); $('dzPct').value = Math.min(90, Math.max(1, v)); dzRender(); }));
 document.querySelectorAll('.dz-seg button').forEach(b => b.addEventListener('click', () => { DZ.mode = b.dataset.mode; dzRenderCal(); dzRender(); }));
 ['dzFromChip', 'dzToChip'].forEach(id => $(id).addEventListener('click', () => { DZ.pick = id === 'dzFromChip' ? 'from' : 'to'; dzRenderCal(); }));
-['dzFromTime', 'dzToTime'].forEach(id => $(id).addEventListener('blur', () => { $(id).value = normTime($(id).value, id === 'dzToTime'); }));   // აქ კალენდარი არ ხელახლა იხატება — თორემ დღეზე დაწკაპება დაიკარგება
+['dzFromTime', 'dzToTime'].forEach(id => $(id).addEventListener('blur', () => { $(id).value = normTime($(id).value, id === 'dzToTime'); dzTimeLabels(); }));
+// დროის წარწერები კალენდარში — მხოლოდ ტექსტი იცვლება (ხელახლა ხატვა დღეზე დაწკაპებას დაკარგავდა)
+function dzTimeLabels() {
+  const f = normTime($('dzFromTime').value), t = normTime($('dzToTime').value, true);
+  document.querySelectorAll('#dzCal .dz-d.end .dz-t').forEach(el => { const b = el.closest('.dz-d'); el.textContent = b.classList.contains('rs') && b.classList.contains('reN') ? `${f}–${t}` : b.classList.contains('rs') ? f : t; });
+}   // აქ კალენდარი არ ხელახლა იხატება — თორემ დღეზე დაწკაპება დაიკარგება
 const dzClose = () => $('discModal').classList.remove('open');
 $('dzClose').addEventListener('click', dzClose); $('dzCancel').addEventListener('click', dzClose);
 $('discModal').addEventListener('click', e => { if (e.target.id === 'discModal') dzClose(); });
@@ -1495,8 +1502,10 @@ function openPerDialog(o, paint) {
           const rs = part && st.from.slice(0, 7) === ym, re = part && st.to.slice(0, 7) === ym, col = i % 3;
           // ზოლი: შიგნით — ღია ფონი; საწყისი/საბოლოო თვე — მუქი, მომრგვალებული; ნაწილობრივ თვეზე — დღეც ჩანს
           const cls = ['per-m', part && 'in', rs && 'rs', re && 're', part && !rs && col === 0 && 'l', part && !re && col === 2 && 'r', st.anchor === ym && 'anc', ym === todayLocal().slice(0, 7) && 'now'].filter(Boolean).join(' ');
-          const sub = rs && re ? (part.full ? '' : `${+st.from.slice(8)}–${+st.to.slice(8)}`) : rs && +st.from.slice(8) > 1 ? `${+st.from.slice(8)}-დან` : re && !part.full ? `${+st.to.slice(8)} ჩათვლით` : '';
-          return perH('button', { type: 'button', class: cls, title: m + ' ' + y, onclick: () => pickM(ym) }, perH('span', { class: 'per-mi' }, m.slice(0, 3), sub ? perH('small', null, sub) : null));
+          // ნაწილობრივ თვეზე — დღე + თვე (მაგ. „7 მარ“, „16 აგვ“), გამოკვეთილი ფერით
+          const d1 = rs ? +st.from.slice(8) : 1, d2 = re ? +st.to.slice(8) : 31;
+          const lbl = rs && re && !part.full ? `${d1}–${d2} ${m.slice(0, 3)}` : rs && d1 > 1 ? `${d1} ${m.slice(0, 3)}` : re && !part.full ? `${d2} ${m.slice(0, 3)}` : '';
+          return perH('button', { type: 'button', class: cls, title: m + ' ' + y, onclick: () => pickM(ym) }, perH('span', { class: 'per-mi' }, m.slice(0, 3), lbl ? perH('small', null, lbl) : null));
         })))),
       perH('button', { type: 'button', class: 'per-nav', 'aria-label': 'შემდეგი წელი', onclick: () => { st.Y++; draw(); } }, '▸'));
   }
