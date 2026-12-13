@@ -1582,3 +1582,4 @@ body.fin-full #panel-finance .fin-body{position:fixed;inset:0;z-index:50;backgro
 }
 html body #panel-finance #finRefresh{height:26px;border:0;background:none;box-shadow:none;border-radius:7px;color:#475569}
 html body #panel-finance #finRefresh:hover{background:#fff}
+html body #panel-finance .fin-kpis[hidden]{display:none!important}

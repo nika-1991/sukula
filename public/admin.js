@@ -1644,6 +1644,7 @@ function renderFinance() {
   const V = FIN_VIEWS[FIN.view] || FIN_VIEWS.pl;
   $('finTitle').innerHTML = `<small>სუკულა</small><span>${esc(V.t)} <em>(ფაქტი, ლარი)</em></span>`; $('finVh').textContent = V.h || '';
   $('finVwG').hidden = !V.chart;
+  $('finKpis').hidden = !!V.noKpi; // მოგება-ზარალსა და CF-ში დეშბორდი (KPI ბარათები) არ ჩანს
   document.querySelectorAll('#finVwG [data-vw]').forEach(b => b.classList.toggle('on', b.dataset.vw === FIN.vw));
   document.querySelectorAll('#finRibbon [data-fv]').forEach(b => b.classList.toggle('on', b.dataset.fv === FIN.view));
   const showCh = V.chart && FIN.vw === 'chart';
@@ -1907,7 +1908,7 @@ async function finExportXlsx() {
   a.download = `${name}${FIN.per ? '_' + FIN.per.from + '_' + FIN.per.to : ''}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 const FIN_VIEWS = {
-  pl: { t: 'მოგება-ზარალი', h: 'ფაქტი · P&L', fn: finPL, chart: true },
+  pl: { t: 'მოგება-ზარალი', h: 'ფაქტი · P&L', fn: finPL, chart: true, noKpi: true },
   sales: { t: 'გაყიდვები', h: 'ტიპების ჭრილი, ჩაშლით პროდუქტებამდე', fn: finByType },
   disc: { t: 'ფასდაკლებები', h: 'კუპონები და აქციის ფასები', fn: finDisc },
   wo: { t: 'ჩამოწერები', h: 'მიზეზების მიხედვით', fn: finWo },
