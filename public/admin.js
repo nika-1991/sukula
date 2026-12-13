@@ -1550,7 +1550,7 @@ let DV_PER = null;
 /* =====================================================================
    ფინანსები: მოგება-ზარალი პერიოდებით, ტიპების/პროდუქტების ჭრილი, ჩამოწერები
    ===================================================================== */
-const FIN = { per: null, gran: 'm', view: 'pl', data: null, open: new Set(), sort: { k: 'rev', d: -1 }, ptype: '' };
+const FIN = { vw: 'tbl', per: null, gran: 'm', view: 'pl', data: null, open: new Set(), sort: { k: 'rev', d: -1 }, ptype: '' };
 (() => { const y = new Date().getFullYear(); FIN.per = { from: y + '-01-01', to: y + '-12-31' }; })();
 const finMoney = v => (v < 0 ? '−' : '') + '₾' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const finMoney0 = v => (v < 0 ? '−' : '') + '₾' + Math.round(Math.abs(v)).toLocaleString('en-US');
@@ -1642,10 +1642,13 @@ function renderFinance() {
     kpi('საოპერაციო მოგება', finMoney0(T.op), 'მარჟა ' + finPct(T.op, T.net), T.op < 0 ? 'neg' : 'pos') +
     kpi('შეკვეთები', T.orders, T.orders ? 'საშუალო ' + finMoney(T.net / T.orders) : '—');
   const V = FIN_VIEWS[FIN.view] || FIN_VIEWS.pl;
-  $('finTitle').textContent = V.t; $('finVh').textContent = V.h || '';
+  $('finTitle').innerHTML = `<small>სუკულა</small><span>${esc(V.t)} <em>(ფაქტი, ლარი)</em></span>`; $('finVh').textContent = V.h || '';
+  $('finVwG').hidden = !V.chart;
+  document.querySelectorAll('#finVwG [data-vw]').forEach(b => b.classList.toggle('on', b.dataset.vw === FIN.vw));
   document.querySelectorAll('#finRibbon [data-fv]').forEach(b => b.classList.toggle('on', b.dataset.fv === FIN.view));
-  $('finChartCard').hidden = !V.chart;
-  if (V.chart) finChart(C);
+  const showCh = V.chart && FIN.vw === 'chart';
+  $('finChartCard').hidden = !showCh; $('finTblCard').hidden = showCh;
+  if (showCh) finChart(C);
   V.fn(C, T);
   const notes = [];
   if (C.unknownCost) notes.push(`⚠ ${C.unknownCost} გაყიდულ პოზიციას თვითღირებულება არ აქვს (ფასის გარეშე შემოსვლა) — მოგება გაზრდილად ჩანს.`);
@@ -1701,8 +1704,10 @@ function finChart(C) {
   });
 }
 /* ---------- ცხრილის დამხმარეები ---------- */
-const finCells = (keys, o, cls = '') => keys.map(k => `<td class="n ${cls}${(o[k] || 0) < -0.004 ? ' neg' : ''}">${Math.abs(o[k] || 0) < 0.005 ? '<span class="mut">—</span>' : finMoney(o[k])}</td>`).join('');
-const finTot = (o, cls = '') => { const v = Object.values(o).reduce((a, b) => a + b, 0); return `<td class="n tot ${cls}${v < -0.004 ? ' neg' : ''}">${Math.abs(v) < 0.005 ? '<span class="mut">—</span>' : finMoney(v)}</td>`; };
+// ფორმატი (dpr-web): უარყოფითი ფრჩხილებში, ნული „—“, ვალუტის ნიშნის გარეშე (სათაურშია „ლარი“)
+const finNum = v => Math.abs(v || 0) < 0.005 ? '<span class="mut">—</span>' : (v < 0 ? '(' : '') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + (v < 0 ? ')' : '');
+const finCells = (keys, o, cls = '') => keys.map(k => `<td class="n ${cls}${(o[k] || 0) < -0.004 ? ' neg' : ''}">${finNum(o[k])}</td>`).join('');
+const finTot = (o, cls = '') => { const v = Object.values(o).reduce((a, b) => a + b, 0); return `<td class="n tot ${cls}${v < -0.004 ? ' neg' : ''}">${finNum(v)}</td>`; };
 const finSumOf = (objs, keys) => Object.fromEntries(keys.map(k => [k, objs.reduce((a, o) => a + (o[k] || 0), 0)]));
 const finTog = (id, lvl, has) => has ? `<button type="button" class="fin-tg${FIN.open.has(id) ? ' on' : ''}" data-tg="${esc(id)}" style="margin-left:${lvl * 18}px">▸</button>` : `<span class="fin-tg-sp" style="margin-left:${lvl * 18}px"></span>`;
 function finBindToggles() {
@@ -1881,6 +1886,26 @@ function finTop(C, T) {
   const top = rows.filter(r => !FIN.ptype || r.t === FIN.ptype).sort((a, b) => b.gp - a.gp).slice(0, 10), mx = Math.max(1, ...top.map(r => Math.abs(r.gp)));
   if (top.length) $('finView').insertAdjacentHTML('afterbegin', `<div class="fin-top">${top.map((r, i) => `<div class="ft-r"><span class="ft-n">${i + 1}</span><span class="ft-l">${esc(C.prodInfo[r.pk].name)}</span><span class="ft-b"><i class="${r.gp < 0 ? 'neg' : ''}" style="width:${Math.abs(r.gp) / mx * 100}%"></i></span><b class="${r.gp < 0 ? 'neg' : ''}">${finMoney(r.gp)}</b></div>`).join('')}</div>`);
 }
+/* ---------- xlsx: ეკრანზე ნაჩვენები ცხრილ(ებ)ი ---------- */
+async function finExportXlsx() {
+  const tbls = [...$('finView').querySelectorAll('table')];
+  if (!tbls.length) return toast('ცხრილი არ არის');
+  const rows = [];
+  tbls.forEach((t, i) => {
+    if (i) rows.push([]);
+    t.querySelectorAll('tr').forEach(tr => rows.push([...tr.children].map(c => {
+      const tx = c.textContent.replace(/[▸▾]/g, '').trim();
+      if (c.tagName !== 'TD' || !c.classList.contains('n') || tx === '—') return tx === '—' ? '' : tx;
+      const neg = /^\(.*\)$/.test(tx) || /^[−-]/.test(tx), num = parseFloat(tx.replace(/[^\d.]/g, ''));
+      return /%$/.test(tx) || isNaN(num) ? tx : (neg ? -num : num);
+    })));
+  });
+  const name = (FIN_VIEWS[FIN.view] || FIN_VIEWS.pl).t;
+  const r = await fetch('/api/admin/xlsx', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, rows }) });
+  if (!r.ok) return toast('ექსპორტი ვერ მოხერხდა');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob());
+  a.download = `${name}${FIN.per ? '_' + FIN.per.from + '_' + FIN.per.to : ''}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
 const FIN_VIEWS = {
   pl: { t: 'მოგება-ზარალი', h: 'ფაქტი · P&L', fn: finPL, chart: true },
   sales: { t: 'გაყიდვები', h: 'ტიპების ჭრილი, ჩაშლით პროდუქტებამდე', fn: finByType },
@@ -1893,7 +1918,16 @@ const FIN_VIEWS = {
 /* ---------- მართვა ---------- */
 (() => {
   const ctl = $('finCtl');
-  ctl.insertBefore(perPicker({ get: () => FIN.per, set: P => { FIN.per = P; loadFinance(); } }), ctl.firstChild);
+  const pb = perPicker({ get: () => FIN.per, set: P => { FIN.per = P; loadFinance(); } }); pb.classList.add('ptg-i'); $('finPerG').appendChild(pb);
+  document.querySelectorAll('#finVwG [data-vw]').forEach(b => b.addEventListener('click', () => { FIN.vw = b.dataset.vw; renderFinance(); }));
+  $('finPrint').addEventListener('click', () => window.print());
+  $('finPdf').addEventListener('click', () => { toast('ბეჭდვის ფანჯარაში აირჩიე „Save as PDF“'); setTimeout(() => window.print(), 300); });
+  $('finXlsx').addEventListener('click', finExportXlsx);
+  $('finFull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else (document.documentElement.requestFullscreen ? document.documentElement.requestFullscreen() : Promise.reject()).catch(() => document.body.classList.toggle('fin-full'));
+  });
+  document.addEventListener('fullscreenchange', () => { document.body.classList.toggle('fin-full', !!document.fullscreenElement); if (FIN.data) renderFinance(); });
   document.querySelectorAll('#finGran [data-g]').forEach(b => b.addEventListener('click', () => {
     FIN.gran = b.dataset.g; document.querySelectorAll('#finGran [data-g]').forEach(x => x.classList.toggle('on', x === b)); renderFinance();
   }));

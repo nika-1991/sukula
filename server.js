@@ -713,6 +713,17 @@ app.get('/api/admin/finance', requireAdmin, (req, res) => {
   res.json({ sales, writeoffs, open });
 });
 
+// ზოგადი xlsx: ადმინის ეკრანზე ნაჩვენები ცხრილი (rows = [[...], ...])
+app.post('/api/admin/xlsx', requireAdmin, (req, res) => {
+  const rows = Array.isArray(req.body.rows) ? req.body.rows.slice(0, 20000).map(r => (Array.isArray(r) ? r.slice(0, 200).map(v => typeof v === 'number' ? v : String(v ?? '').slice(0, 500)) : [])) : [];
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [{ wch: 40 }, ...Array(Math.max(0, ...rows.map(r => r.length)) - 1).fill({ wch: 13 })];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, String(req.body.name || 'ცხრილი').replace(/[\\/?*\[\]:]/g, '').slice(0, 31) || 'ცხრილი');
+  res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  res.send(XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }));
+});
+
 app.get('/api/admin/orders/export.xlsx', requireAdmin, (req, res) => {
   // პერიოდი (ISO საზღვრები) → created_at-ის ფორმატი „YYYY-MM-DD HH:MM“ (UTC)
   const fmt = v => { const d = new Date(v); return isNaN(d) ? null : d.toISOString().replace('T', ' ').slice(0, 16); };
