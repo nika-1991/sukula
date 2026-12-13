@@ -1224,3 +1224,37 @@ html body #panel-finance{padding:16px 24px 30px}
 @media (max-width:640px){html body #panel-finance{padding:12px 12px 24px}}
 html body .fin-t th.srt{display:table-cell;padding:8px 10px;font-weight:700;color:#5E7065}
 html body .fin-t th.srt.on{color:#14241A}
+
+/* ===== პროდუქტების ცხრილი: ნათელი, კომპაქტური დიზაინი ===== */
+html body #panel-products .pcol{border-color:#E6EBE8;box-shadow:0 8px 24px -20px rgba(20,40,30,.35)}
+html body #panel-products .ptable{font-size:13px}
+html body #panel-products .ptable th,html body #panel-products .ptable td{border-right:0!important;border-bottom:1px solid #EEF1EF;padding:3px 9px;height:34px}
+html body #panel-products .ptable thead tr:first-child th{background:#F8FAF9;color:#1E2A23;font-weight:700;font-size:12px;border-bottom:1px solid #E6EBE8}
+html body #panel-products .ptable thead .frow th{background:#FCFDFC;border-bottom:1px solid #E1E7E3;box-shadow:0 4px 8px -8px rgba(20,40,30,.25);height:auto;padding:4px 7px}
+html body #panel-products .ptable tbody tr:hover td{background:#F7FBF8}
+/* იქონი — ღია მწვანე მომრგვალებულ ჩარჩოში */
+html body #panel-products .ptable td.c-img{padding:3px 4px 3px 10px;width:36px}
+html body #panel-products .pth{width:28px;height:28px;border-radius:8px;background:#F1F8F3;border:1px solid #D7EADC;display:flex;align-items:center;justify-content:center;overflow:hidden}
+html body #panel-products .pth svg,html body #panel-products .pth img{width:22px;height:22px;object-fit:cover}
+html body #panel-products .pth img{width:100%;height:100%}
+/* ტექსტები */
+html body #panel-products .pcode{font-family:inherit;font-weight:700;color:#14241A;font-size:13px}
+html body #panel-products .ptable td.main{font-weight:700;color:#0F1A13}
+html body #panel-products .ptable td.c-cat{color:#3E4A43}
+html body #panel-products .ptable td.c-size{color:#3E4A43}
+html body #panel-products .ptable td.c-price{font-weight:800;color:#0F1A13}
+html body #panel-products .tchip{padding:1px 9px;font-size:11.5px;font-weight:600;border:1px solid transparent}
+html body #panel-products .tchip.plant{background:#EEF8F1;color:#1F6B3E;border-color:#CFE8D7}
+html body #panel-products .tchip.pot{background:#FBF2EA;color:#8A4E22;border-color:#F0DCC8}
+html body #panel-products .tchip.pkg{background:#F3EFFB;color:#4D3E8A;border-color:#DFD6F2}
+html body #panel-products .tchip.extra{background:#FDF0F5;color:#93345A;border-color:#F3D3E0}
+/* მორწყვა / განათება — ფერადი ბეჯები */
+html body .care{display:inline-flex;align-items:center;gap:4px;padding:1px 8px 1px 6px;border-radius:7px;font-size:12px;font-weight:600;border:1px solid;line-height:18px;white-space:nowrap}
+html body .care i{font-style:normal;font-size:11px}
+html body .care.w{background:#EEF6FF;border-color:#CFE3FB;color:#1D5FA8}
+html body .care.l{background:#FFF8E6;border-color:#F6E2A8;color:#9A6700}
+/* ფასდაკლება / მარაგი — ღია, მომრგვალებული */
+html body #panel-products .dcell input{height:24px;width:48px;border-radius:7px;border-color:#E3E8E5;background:#F7F9F8;font-weight:700;color:#14241A}
+html body #panel-products .dcell input:not(:placeholder-shown){border-color:#E8A79E;background:#FFF5F3;color:#B5483B}
+html body #panel-products .stk-btn{height:24px;border-radius:7px;border-color:#E3E8E5;background:#F7F9F8;padding:0 7px}
+html body #panel-products .stk-btn:hover{border-color:#2F7A50;background:#F1F8F3}
