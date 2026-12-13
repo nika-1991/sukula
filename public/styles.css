@@ -1304,3 +1304,47 @@ html body #prodModal .tag-chips label{display:inline-flex!important;font-size:12
 html body #prodModal .tag-chips input{width:13px;height:13px;margin:0}
 html body #prodModal .fit-chip{padding:3px 9px;font-size:12px}
 html body #prodModal .fit-grp{margin:4px 0}
+
+/* ===== პროდუქტების ცხრილი: მინიმალისტური (სადა შრიფტი, ცოტა ფერი, თხელი ბადე) ===== */
+html body #panel-products .ptable{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Georgian",sans-serif;font-size:12.5px;color:#2B3137}
+html body #panel-products .ptable th,html body #panel-products .ptable td{height:28px;padding:2px 8px;border-bottom:1px solid #ECEEF0;border-right:1px solid #F1F2F4!important}
+html body #panel-products .ptable th:last-child,html body #panel-products .ptable td:last-child{border-right:0!important}
+html body #panel-products .ptable thead tr:first-child th{background:#E9ECEF;color:#3A4148;font-weight:600;font-size:12px;border-bottom:1px solid #DADEE2;border-right:1px solid #DADEE2!important}
+html body #panel-products .ptable thead .frow th{background:#F4F5F7;border-bottom:1px solid #DADEE2;box-shadow:none;padding:3px 6px}
+html body #panel-products .ptable tbody tr:hover td{background:#F7F8FA}
+html body #panel-products .ptable td,html body #panel-products .ptable td.main,html body #panel-products .ptable td.c-price,html body #panel-products .pcode{font-family:inherit}
+/* იქონი — პატარა, ჩარჩოს გარეშე */
+html body #panel-products .ptable td.c-img{padding:2px 4px 2px 8px;width:28px}
+html body #panel-products .pth{width:22px;height:22px;border:0;background:none;border-radius:5px}
+html body #panel-products .pth svg,html body #panel-products .pth img{width:20px;height:20px}
+/* ტექსტი — სადა */
+html body #panel-products .pcode{font-weight:500;color:#5B636B;font-size:12.5px}
+html body #panel-products .ptable td.main{font-weight:600;color:#1F252B}
+html body #panel-products .ptable td.c-price{font-weight:600;color:#1F252B}
+html body #panel-products .ptable td.c-cat,html body #panel-products .ptable td.c-size{color:#4A525A}
+/* „პროდუქტი“ — ბეჯის ნაცვლად ტექსტი პატარა ფერადი წერტილით */
+html body #panel-products .tchip{background:none!important;border:0!important;padding:0;font-size:12.5px;font-weight:500;color:#3A4148!important;border-radius:0}
+html body #panel-products .tchip::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:#9AA3AB}
+html body #panel-products .tchip.plant::before{background:#3E9B62} html body #panel-products .tchip.pot::before{background:#C07A45}
+html body #panel-products .tchip.pkg::before{background:#7C6BC4} html body #panel-products .tchip.extra::before{background:#D0668F}
+/* მორწყვა / განათება — სადა ტექსტი პატარა იქონით */
+html body #panel-products .care{background:none;border:0;padding:0;font-size:12.5px;font-weight:400;color:#3A4148}
+html body #panel-products .care i{font-size:10px;opacity:.85}
+/* ფასდაკლება / მარაგი — ჩარჩო მხოლოდ მიტანისას */
+html body #panel-products .dcell input{height:22px;width:44px;border:1px solid transparent;background:transparent;border-radius:4px;font-weight:500;color:#2B3137;font-size:12.5px}
+html body #panel-products .dcell input:hover,html body #panel-products .dcell input:focus{border-color:#CDD2D7;background:#fff}
+html body #panel-products .dcell input:not(:placeholder-shown){border-color:transparent;background:transparent;color:#C0392B;font-weight:600}
+html body #panel-products .dcell i{font-size:11px;color:#9AA3AB}
+html body #panel-products .stk-btn{height:22px;border:1px solid transparent;background:transparent;border-radius:4px;padding:0 5px}
+html body #panel-products .stk-btn:hover{border-color:#CDD2D7;background:#fff}
+html body #panel-products .stk-btn small{color:#9AA3AB}
+html body #panel-products .ptable .mut{color:#B5BCC2}
+/* ჩანს — პატარა გადამრთველი */
+html body #panel-products .vis{transform:scale(.8);transform-origin:center}
+html body #panel-products .pmenu button{font-size:12px;color:#8A939B}
+html body #panel-products .ptable th,html body #panel-products .ptable th *{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Georgian",sans-serif!important;letter-spacing:0}
+html body #panel-products .ptable th .srt{font-weight:600;color:#3A4148;font-size:12px}
+html body #panel-products .ptable th .srt.on{color:#1F252B}
+html body #panel-products .ptable td.main{font-weight:500}
+html body #panel-products .ptable tr.cur td,html body #panel-products .ptable tr.sel td{background:#EEF3F8!important}
+html body #panel-products .pcol-h{padding:8px 12px}
