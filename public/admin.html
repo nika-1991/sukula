@@ -448,110 +448,118 @@
 
 <!-- product modal -->
 <div class="modal" id="prodModal">
-  <div class="modal-box">
-    <div class="mh"><h3 id="modalTitle">ახალი პროდუქტი</h3><button class="x" id="modalClose">×</button></div>
-    <div class="mb">
+  <div class="modal-box pe-box">
+    <div class="mh pe-head">
+      <div class="pe-ttl"><h3 id="modalTitle">ახალი პროდუქტი</h3><span class="pe-sub" id="peSub"></span></div>
+      <button class="x" id="modalClose">×</button>
+    </div>
+    <div class="mb pe-body">
       <input type="hidden" id="fId">
-      <div class="field">
-        <label>ტიპი</label>
-        <select id="fType">
-          <option value="plant">მცენარე / ყვავილი</option>
-          <option value="pot">ქოთანი / ვაზა</option>
-          <option value="pkg">შეფუთვა</option>
-          <option value="extra">სხვა (ბარათი, შოკოლადი…)</option>
-        </select>
-      </div>
-      <div class="two">
-        <div class="field"><label>სახელი</label><input id="fName"></div>
-        <div class="field"><label>ფასი (₾)</label><input id="fPrice" type="number" min="0" step="1"></div>
-      </div>
-      <div class="two">
-        <div class="field"><label>ტიპი</label><input id="fCat" list="catList" placeholder="მაგ. სუკულენტი / კერამიკა"><datalist id="catList"></datalist></div>
-        <div class="field"><label>ფასდაკლება (%)</label><input id="fDiscount" type="number" min="0" max="90" step="1" placeholder="0"></div>
-      </div>
-      <div class="field" id="fDiscUntilRow"><label>ფასდაკლება მოქმედებს — სანამდე (ცარიელი = უვადოდ)</label><input id="fDiscountUntil" type="datetime-local"></div>
-
-      <!-- plant fields -->
-      <div id="grpPlant">
-        <div class="field">
-          <label>ნახატი (თუ ფოტო არ არის)</label>
-          <select id="fShapePlant"></select>
-        </div>
-        <div class="two">
-          <div class="field"><label>სიმაღლე</label><input id="fH" placeholder="მაგ. 12 სმ"></div>
-          <div class="field"><label>განათება</label><input id="fLight" placeholder="მაგ. მკვეთრი"></div>
-        </div>
-        <div class="field"><label>მორწყვა</label><input id="fWater" placeholder="მაგ. იშვიათი"></div>
-        <div class="field fit-box" id="fFitBox">
-          <div class="fit-head"><label>თავსებადობა — რომელ ქოთნებსა და შეფუთვებში ეტევა</label>
-            <button type="button" class="fit-auto" id="fFitAuto" title="ხელით მონიშვნების გაუქმება — მხოლოდ ზომით">ზომით</button></div>
-          <div class="fit-grp"><span class="fit-t">ქოთანი / ვაზა</span><div class="fit-list" id="fFitPot"></div></div>
-          <div class="fit-grp"><span class="fit-t">შეფუთვა</span><div class="fit-list" id="fFitPkg"></div></div>
-          <div class="fit-hint" id="fFitHint"></div>
-        </div>
-      </div>
-
-      <!-- pot fields -->
-      <div id="grpPot">
-        <div class="two">
-          <div class="field"><label>ფორმა</label><select id="fPotShape"><option value="pot">ქოთანი</option><option value="vase">ვაზა</option></select></div>
-          <div class="field"><label>ფერი</label><input id="fColor" type="color" value="#C77B53" style="height:46px;padding:4px"></div>
-        </div>
-        <div class="field"><label>ზომა</label><input id="fPotSize" placeholder="მაგ. Ø12 სმ / S, M, L"></div>
-      </div>
-
-      <!-- extra fields -->
-      <div id="grpExtra" style="display:none">
-        <div class="field"><label>ნახატი (თუ ფოტო არ არის)</label>
-          <select id="fShapeExtra"><option value="card">ბარათი</option><option value="choco">შოკოლადი</option><option value="candle">სანთელი</option><option value="balloon">ბუშტი</option><option value="teddy">დათუნია</option></select></div>
-      </div>
-      <!-- pkg fields -->
-      <div id="grpPkg">
-        <div class="field">
-          <label>შეფუთვის სტილი</label>
-          <select id="fShapePkg">
-            <option value="plain">უბრალო (ქოთანი)</option>
-            <option value="kraft">ქრაფტ ბაფთა</option>
-            <option value="premium">სასაჩუქრე ბაფთა + ყუთი</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="field" id="fMaxHRow"><label>მცენარე ეტევა სიმაღლემდე, სმ (ცარიელი = ნებისმიერი)</label><input id="fMaxH" type="number" min="1" step="1" placeholder="მაგ. 20"></div>
-      <div class="field"><label>მარაგი (ცარიელი = შეუზღუდავი)</label><input id="fStock" type="number" min="0" step="1" placeholder="შეუზღუდავი"></div>
-
-      <details class="qt" open>
-        <summary>🌸 თამაშის ტეგები — „რომელი ყვავილი შეგეფერება?“</summary>
-        <p class="muted-note">ამ ტეგებით არჩევს თამაში პროდუქტს მომხმარებლის პასუხების მიხედვით.</p>
-        <div class="field"><label>ხასიათი</label><div class="tag-chips" id="fTraits"></div></div>
-        <div id="grpQuizPlant">
-          <div class="field"><label>ფერები</label><div class="tag-chips" id="fColors"></div></div>
-          <div class="field"><label>ვისთვის უხდება</label><div class="tag-chips" id="fRecips"></div></div>
-          <div class="field"><label>ტიპი</label><select id="fKind"><option value="plant">ქოთნის მცენარე</option><option value="bouquet">თაიგული (ვაზით)</option></select></div>
-          <div class="field"><label>მოკლე აღწერა (შედეგის ეკრანზე)</label><textarea id="fDesc" rows="2"></textarea></div>
-        </div>
-      </details>
-
-      <div class="two">
-        <div class="field"><label>რიგი (sort)</label><input id="fSort" type="number" value="0"></div>
-        <div class="field"><label>აქტიური</label>
-          <select id="fActive"><option value="1">კი — ჩანს მაღაზიაში</option><option value="0">არა — დამალული</option></select>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>ფოტო</label>
-        <div class="photo-row">
+      <!-- მარცხენა სვეტი: ფოტო + სტატუსი -->
+      <aside class="pe-side">
+        <div class="pe-sec pe-photo">
           <div id="modalPreview" class="photo-prev"></div>
           <div class="photo-acts">
             <label class="btn-sm photo-pick">ფოტოს არჩევა<input id="fImage" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
-            <button type="button" class="btn-sm" id="fImageRemove">ფოტოს წაშლა</button>
-            <span class="muted-note">JPG, PNG ან WEBP. ავტომატურად დაპატარავდება.</span>
+            <button type="button" class="btn-sm" id="fImageRemove">წაშლა</button>
+          </div>
+          <span class="pe-hint">JPG, PNG ან WEBP — ავტომატურად დაპატარავდება</span>
+        </div>
+        <div class="pe-sec">
+          <h4>სტატუსი</h4>
+          <div class="field"><label>პროდუქტი</label>
+            <select id="fType">
+              <option value="plant">მცენარე / ყვავილი</option>
+              <option value="pot">ქოთანი / ვაზა</option>
+              <option value="pkg">შეფუთვა</option>
+              <option value="extra">სხვა (ბარათი, შოკოლადი…)</option>
+            </select></div>
+          <div class="field"><label>საიტზე</label>
+            <select id="fActive"><option value="1">ჩანს მაღაზიაში</option><option value="0">დამალული</option></select></div>
+          <div class="pe-2">
+            <div class="field"><label>მარაგი</label><input id="fStock" type="number" min="0" step="1" placeholder="∞"></div>
+            <div class="field"><label>რიგი</label><input id="fSort" type="number" value="0"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- შუა სვეტი: ძირითადი, ფასი, მახასიათებლები -->
+      <div class="pe-col">
+        <div class="pe-sec">
+          <h4>ძირითადი</h4>
+          <div class="field"><label>დასახელება</label><input id="fName" placeholder="მაგ. ექევერია"></div>
+          <div class="pe-2">
+            <div class="field"><label>ტიპი (კატეგორია)</label><input id="fCat" list="catList" placeholder="მაგ. სუკულენტი"><datalist id="catList"></datalist></div>
+            <div class="field"><label>ფასი, ₾</label><input id="fPrice" type="number" min="0" step="1"></div>
+          </div>
+        </div>
+        <div class="pe-sec">
+          <h4>ფასდაკლება</h4>
+          <div class="pe-2 pe-2a">
+            <div class="field"><label>%</label><input id="fDiscount" type="number" min="0" max="90" step="1" placeholder="0"></div>
+            <div class="field" id="fDiscUntilRow"><label>სანამდე (ცარიელი = უვადოდ)</label><input id="fDiscountUntil" type="datetime-local"></div>
+          </div>
+        </div>
+        <div class="pe-sec">
+          <h4>მახასიათებლები</h4>
+          <div id="grpPlant">
+            <div class="field"><label>ნახატი (თუ ფოტო არ არის)</label><select id="fShapePlant"></select></div>
+            <div class="pe-3">
+              <div class="field"><label>სიმაღლე</label><input id="fH" placeholder="12 სმ"></div>
+              <div class="field"><label>განათება</label><input id="fLight" placeholder="მკვეთრი"></div>
+              <div class="field"><label>მორწყვა</label><input id="fWater" placeholder="იშვიათი"></div>
+            </div>
+          </div>
+          <div id="grpPot">
+            <div class="pe-3">
+              <div class="field"><label>ფორმა</label><select id="fPotShape"><option value="pot">ქოთანი</option><option value="vase">ვაზა</option></select></div>
+              <div class="field"><label>ფერი</label><input id="fColor" type="color" value="#C77B53"></div>
+              <div class="field"><label>ზომა</label><input id="fPotSize" placeholder="Ø12 სმ / S, M, L"></div>
+            </div>
+          </div>
+          <div id="grpExtra" style="display:none">
+            <div class="field"><label>ნახატი (თუ ფოტო არ არის)</label>
+              <select id="fShapeExtra"><option value="card">ბარათი</option><option value="choco">შოკოლადი</option><option value="candle">სანთელი</option><option value="balloon">ბუშტი</option><option value="teddy">დათუნია</option></select></div>
+          </div>
+          <div id="grpPkg">
+            <div class="field"><label>შეფუთვის სტილი</label>
+              <select id="fShapePkg">
+                <option value="plain">უბრალო (ქოთანი)</option>
+                <option value="kraft">ქრაფტ ბაფთა</option>
+                <option value="premium">სასაჩუქრე ბაფთა + ყუთი</option>
+              </select></div>
+          </div>
+          <div class="field" id="fMaxHRow"><label>მცენარე ეტევა სიმაღლემდე, სმ (ცარიელი = ნებისმიერი)</label><input id="fMaxH" type="number" min="1" step="1" placeholder="მაგ. 20"></div>
+        </div>
+      </div>
+
+      <!-- მარჯვენა სვეტი: თავსებადობა, თამაშის ტეგები -->
+      <div class="pe-col">
+        <div class="pe-sec" id="grpFit">
+          <div class="field fit-box" id="fFitBox">
+            <div class="fit-head"><h4>თავსებადობა — რომელ ქოთნებსა და შეფუთვებში ეტევა</h4>
+              <button type="button" class="fit-auto" id="fFitAuto" title="ხელით მონიშვნების გაუქმება — მხოლოდ ზომით">ზომით</button></div>
+            <div class="fit-grp"><span class="fit-t">ქოთანი / ვაზა</span><div class="fit-list" id="fFitPot"></div></div>
+            <div class="fit-grp"><span class="fit-t">შეფუთვა</span><div class="fit-list" id="fFitPkg"></div></div>
+            <div class="fit-hint" id="fFitHint"></div>
+          </div>
+        </div>
+        <div class="pe-sec qt">
+          <h4>🌸 თამაშის ტეგები <small>„რომელი ყვავილი შეგეფერება?“</small></h4>
+          <div class="field"><label>ხასიათი</label><div class="tag-chips" id="fTraits"></div></div>
+          <div id="grpQuizPlant">
+            <div class="field"><label>ფერები</label><div class="tag-chips" id="fColors"></div></div>
+            <div class="field"><label>ვისთვის უხდება</label><div class="tag-chips" id="fRecips"></div></div>
+            <div class="field"><label>ტიპი</label><select id="fKind"><option value="plant">ქოთნის მცენარე</option><option value="bouquet">თაიგული (ვაზით)</option></select></div>
+            <div class="field"><label>მოკლე აღწერა (შედეგის ეკრანზე)</label><textarea id="fDesc" rows="2"></textarea></div>
           </div>
         </div>
       </div>
-      <button class="btn-primary" id="saveProduct" style="margin-top:14px">შენახვა</button>
+    </div>
+    <div class="pe-foot">
       <p class="muted-note" id="modalErr" style="color:var(--danger);display:none"></p>
+      <button type="button" class="btn-sm" id="peCancel">გაუქმება</button>
+      <button class="btn-primary" id="saveProduct">შენახვა</button>
     </div>
   </div>
 </div>

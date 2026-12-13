@@ -1258,3 +1258,49 @@ html body #panel-products .dcell input{height:24px;width:48px;border-radius:7px;
 html body #panel-products .dcell input:not(:placeholder-shown){border-color:#E8A79E;background:#FFF5F3;color:#B5483B}
 html body #panel-products .stk-btn{height:24px;border-radius:7px;border-color:#E3E8E5;background:#F7F9F8;padding:0 7px}
 html body #panel-products .stk-btn:hover{border-color:#2F7A50;background:#F1F8F3}
+.rowmenu .rm-dot{font-style:normal;color:#D08A00;font-size:10px;margin-left:auto}
+
+/* ===== პროდუქტის რედაქტირება: ფართო ფანჯარა, კომპაქტური განყოფილებები ===== */
+html body #prodModal .pe-box{width:min(1240px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;background:#F6F8F7;padding:0}
+html body #prodModal .pe-head{padding:12px 20px;background:#fff;border-bottom:1px solid #E3E9E5;flex:0 0 auto}
+html body #prodModal .pe-ttl{display:flex;align-items:baseline;gap:10px}
+html body #prodModal .pe-ttl h3{font-size:19px}
+html body #prodModal .pe-sub{font-size:12.5px;color:#6B7F73;font-weight:600;background:#EEF5F0;border-radius:999px;padding:2px 10px}
+html body #prodModal .pe-body{flex:1 1 auto;overflow:auto;padding:14px 16px;display:grid;grid-template-columns:250px minmax(0,1fr) minmax(0,1.05fr);gap:12px;align-items:start}
+html body #prodModal .pe-side,html body #prodModal .pe-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+html body #prodModal .pe-sec{background:#fff;border:1px solid #E3E9E5;border-radius:12px;padding:10px 12px 4px}
+html body #prodModal .pe-sec h4{margin:0 0 8px;font-size:12px;font-weight:800;color:#2F4A3C;text-transform:none;letter-spacing:.2px;display:flex;align-items:baseline;gap:6px}
+html body #prodModal .pe-sec h4 small{font-weight:500;color:#7C8D83;font-size:11.5px}
+html body #prodModal .field{margin-bottom:8px}
+html body #prodModal .field label{font-size:11.5px;font-weight:600;color:#5E7065;margin-bottom:3px;display:block}
+html body #prodModal .field input:not([type=checkbox]):not([type=radio]),html body #prodModal .field select,html body #prodModal .field textarea{height:34px;padding:5px 9px;font-size:13.5px;border-radius:8px;border:1px solid #D6DFD9;background:#fff;width:100%;box-sizing:border-box}
+html body #prodModal .field textarea{height:auto;min-height:52px}
+html body #prodModal .field input[type=color]{padding:3px;height:34px}
+html body #prodModal .field input:focus,html body #prodModal .field select:focus,html body #prodModal .field textarea:focus{outline:none;border-color:#2E8B57;box-shadow:0 0 0 3px rgba(46,139,87,.14)}
+html body #prodModal .pe-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html body #prodModal .pe-2a{grid-template-columns:90px 1fr}
+html body #prodModal .pe-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+/* ფოტო */
+html body #prodModal .pe-photo{padding:10px;display:flex;flex-direction:column;gap:8px;align-items:stretch}
+html body #prodModal .pe-photo .photo-prev{width:100%;aspect-ratio:1/1;height:auto;border-radius:10px;background:#F1F8F3;border:1px solid #D7EADC;display:flex;align-items:center;justify-content:center;overflow:hidden}
+html body #prodModal .pe-photo .photo-prev svg,html body #prodModal .pe-photo .photo-prev img{width:78%;height:78%;object-fit:contain}
+html body #prodModal .pe-photo .photo-prev img{width:100%;height:100%;object-fit:cover}
+html body #prodModal .pe-photo .photo-acts{display:flex;gap:6px}
+html body #prodModal .pe-photo .photo-acts > *{flex:1;text-align:center;justify-content:center;height:30px;font-size:12.5px}
+html body #prodModal .pe-hint{font-size:11px;color:#8A9A90;text-align:center}
+/* თავსებადობა / ტეგები სექციაში */
+html body #prodModal #grpFit{padding:10px 12px}
+html body #prodModal .fit-box{border:0;background:none;padding:0;margin:0}
+html body #prodModal .fit-head h4{margin:0}
+html body #prodModal .tag-chips{gap:5px}
+/* ქვედა ზოლი */
+html body #prodModal .pe-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:10px 20px;background:#fff;border-top:1px solid #E3E9E5}
+html body #prodModal .pe-foot #modalErr{margin:0 auto 0 0}
+html body #prodModal .pe-foot .btn-primary{margin:0!important;width:auto;min-width:150px;height:38px;padding:0 22px}
+html body #prodModal .pe-foot .btn-sm{height:38px}
+@media (max-width:1100px){html body #prodModal .pe-body{grid-template-columns:230px minmax(0,1fr)}html body #prodModal .pe-body > .pe-col:last-child{grid-column:1 / -1}}
+@media (max-width:720px){html body #prodModal .pe-body{grid-template-columns:1fr;padding:10px}html body #prodModal .pe-photo .photo-prev{max-width:220px;margin:0 auto}html body #prodModal .pe-3{grid-template-columns:1fr 1fr}}
+html body #prodModal .tag-chips label{display:inline-flex!important;font-size:12px;font-weight:600;padding:3px 9px;margin:0!important;color:#3E4A43;line-height:18px}
+html body #prodModal .tag-chips input{width:13px;height:13px;margin:0}
+html body #prodModal .fit-chip{padding:3px 9px;font-size:12px}
+html body #prodModal .fit-grp{margin:4px 0}

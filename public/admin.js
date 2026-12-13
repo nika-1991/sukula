@@ -772,6 +772,17 @@ $('recalcBtn').addEventListener('click', async () => {
   catch (e) { toast(e.message); }
 });
 
+// ერთი პროდუქტის თვითღირებულების გადათვლა მოძრაობების მიხედვით
+async function recalcOne(p) {
+  const before = p.cost;
+  try {
+    const r = await api('/api/admin/stock/recalc', { method: 'POST', body: JSON.stringify({ ids: [p.id] }) });
+    await loadProducts();
+    const q = PRODUCTS.find(x => x.id === p.id), after = q ? q.cost : null;
+    const f = v => v === null || v === undefined ? '—' : GEL2(v);
+    toast(`${p.name}: თვითღირებულება ${f(before)} → ${f(after)} · ${r.moves} მოძრაობა შესწორდა`);
+  } catch (e) { toast(e.message); }
+}
 /* ---------- მოძრაობის ბარათი ---------- */
 function openRowMenu(p, x, y) {
   if (!p) return;
@@ -779,12 +790,13 @@ function openRowMenu(p, x, y) {
   m.innerHTML = `<div class="rm-h"><span class="pth">${thumbFor(p)}</span><span><small>${esc(p.code || '')}</small><b>${esc(p.name)}</b></span></div>
     <button type="button" data-rm="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 4v16"/></svg>მოძრაობის ბარათის გახსნა</button>
     <button type="button" data-rm="stock"><span class="rm-pm">±</span>მარაგის კორექტირება</button>
+    <button type="button" data-rm="recalc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>თვითღირებულების გადათვლა${p.cost_dirty ? ' <i class="rm-dot" title="მონიშნულია გადასათვლელად">●</i>' : ''}</button>
     <button type="button" data-rm="edit"><span class="rm-pm">✎</span>რედაქტირება</button>`;
   m.hidden = false;
   const w = m.offsetWidth, h = m.offsetHeight;
   m.style.left = Math.min(x, innerWidth - w - 8) + 'px'; m.style.top = Math.min(y, innerHeight - h - 8) + 'px';
   m.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { m.hidden = true; const a = b.dataset.rm;
-    if (a === 'card') openCard(p.id); else if (a === 'stock') openStock(p); else openEdit(p); }));
+    if (a === 'card') openCard(p.id); else if (a === 'stock') openStock(p); else if (a === 'recalc') recalcOne(p); else openEdit(p); }));
 }
 addEventListener('mousedown', e => { const m = $('rowMenu'); if (!m.hidden && !m.contains(e.target)) m.hidden = true; });
 addEventListener('keydown', e => { if (e.key === 'Escape') $('rowMenu').hidden = true; });
@@ -1044,6 +1056,8 @@ function syncGroups() {
   $('fMaxHRow').style.display = t === 'pot' || t === 'pkg' ? 'block' : 'none';
   if (t === 'plant') fitRender();
   $('grpQuizPlant').style.display = t === 'plant' ? 'block' : 'none';
+  $('grpFit').style.display = t === 'plant' ? '' : 'none';
+  $('peSub').textContent = { plant: 'მცენარე / ყვავილი', pot: 'ქოთანი / ვაზა', pkg: 'შეფუთვა', extra: 'სხვა' }[t] || '';
   updateModalPreview();
 }
 function updateModalPreview() {
@@ -1135,6 +1149,7 @@ function openModal() { $('prodModal').classList.add('open'); }
 function closeModal() { $('prodModal').classList.remove('open'); BS_NEW = null; }
 $('addProductBtn').addEventListener('click', openCreate);
 $('modalClose').addEventListener('click', closeModal);
+$('peCancel').addEventListener('click', closeModal);
 $('prodModal').addEventListener('click', e => { if (e.target.id === 'prodModal') closeModal(); });
 
 $('saveProduct').addEventListener('click', async () => {
