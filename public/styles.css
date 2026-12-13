@@ -1435,3 +1435,26 @@ html body #panel-finance .fin-notes p,html body #panel-finance .fin-hint{font-si
 .per-m.rs.r,.per-m.re.l{border-radius:9px}
 .per-m.anc .per-mi{background:#1F6B43!important;color:#fff;font-weight:700;box-shadow:0 0 0 2px #fff,0 0 0 4px #9CC9AD}
 .per-m.on{background:transparent}
+
+/* ფასდაკლების კალენდარი: დღეები ზოლით (საწყისი/საბოლოო მუქი კვადრატი, შუა — ღია ზოლი) */
+html body .dz-cal{padding:12px 12px 10px}
+html body .dz-m{padding:0 8px}
+html body .dz-mh{font-size:14px;margin:2px 0 10px}
+html body .dz-wd{background:#F1F4F2;border-radius:7px;margin-bottom:6px}
+html body .dz-wd span{font-size:11px;font-weight:600;color:#5E6E64;padding:5px 0}
+html body .dz-days{row-gap:5px}
+html body .dz-d{height:34px;font-size:13px;font-weight:600;color:#26302A;border-top:1px solid transparent;border-bottom:1px solid transparent}
+html body .dz-d span{width:100%;height:32px;border-radius:8px}
+html body .dz-d:hover:not(:disabled) span{background:#E6F1EA}
+html body .dz-d.past{color:#C3CBC5;font-weight:500}
+html body .dz-d.today span{box-shadow:inset 0 0 0 1.5px #9FC9AE}
+html body .dz-d.in,html body .dz-d.rs.hasR,html body .dz-d.reN{background:#EEF6F1;border-top-color:#C3DFCC;border-bottom-color:#C3DFCC;border-radius:0}
+html body .dz-d.rs.reN{background:none;border-color:transparent}
+html body .dz-days .dz-d.in:nth-child(7n+1),html body .dz-days .dz-d.reN:nth-child(7n+1){border-radius:8px 0 0 8px;border-left:1px solid #C3DFCC}
+html body .dz-days .dz-d.in:nth-child(7n),html body .dz-days .dz-d.rs.hasR:nth-child(7n){border-radius:0 8px 8px 0;border-right:1px solid #C3DFCC}
+html body .dz-d.rs.hasR{border-radius:8px 0 0 8px}
+html body .dz-d.reN{border-radius:0 8px 8px 0}
+html body .dz-d.end span{background:#1F6B43!important;color:#fff;font-weight:700;border-radius:8px;box-shadow:none}
+html body .dz-vsep{margin:34px 4px 4px}
+html body .dz-days .dz-d.empty + .dz-d.in,html body .dz-days .dz-d.empty + .dz-d.reN{border-radius:8px 0 0 8px;border-left:1px solid #C3DFCC}
+html body .dz-days .dz-d.in:last-child,html body .dz-days .dz-d.rs.hasR:last-child{border-radius:0 8px 8px 0;border-right:1px solid #C3DFCC}
