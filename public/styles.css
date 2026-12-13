@@ -1593,14 +1593,12 @@ html body .rb-grp+.rb-grp::before{content:"";position:absolute;left:0;top:0;bott
 html body .rb-h{font-size:.68rem;font-weight:800;color:#334155;letter-spacing:0}
 html body .rb-fold{width:28px;height:28px;border-radius:10px;color:#64748b;background:none}
 html body .rb-fold:hover{background:rgba(255,255,255,.7)}
-/* აქტიური ჩანართი რიბონს ერწყმის: ერთი ფერი + მომრგვალებული გადასვლა ორივე მხარეს */
-html body .topbar .tab.on .tl{position:relative;z-index:2;background:#eef1f5;color:#0f2a2b;font-weight:800;border-radius:10px 10px 0 0;box-shadow:inset 0 4px 0 #2bc4a8,0 -2px 12px -2px rgba(0,0,0,.45)}
-html body .topbar .tab.on .tl::before,html body .topbar .tab.on .tl::after{content:"";position:absolute;bottom:0;width:12px;height:12px;pointer-events:none}
-html body .topbar .tab.on .tl::before{left:-12px;background:radial-gradient(circle at 0 0,transparent 11.5px,#eef1f5 12px)}
-html body .topbar .tab.on .tl::after{right:-12px;background:radial-gradient(circle at 100% 0,transparent 11.5px,#eef1f5 12px)}
+/* აქტიური ჩანართი (dpr-web): რიბონის ფერი, სწორი კუთხეები, ზემოთ ფირუზისფერი ზოლი, გვერდითი მომრგვალებების გარეშე */
+html body .topbar .tab.on .tl{position:relative;z-index:2;background:#eef1f5;color:#0f2a2b;font-weight:800;border-radius:0;box-shadow:inset 0 4px 0 #2bc4a8,0 -2px 12px -2px rgba(0,0,0,.45)}
+html body .topbar .tab.on .tl::before,html body .topbar .tab.on .tl::after{content:none}
 html body.no-rb .topbar .tab.on .tl{background:#fff}
-html body.no-rb .topbar .tab.on .tl::before{background:radial-gradient(circle at 0 0,transparent 11.5px,#fff 12px)}
-html body.no-rb .topbar .tab.on .tl::after{background:radial-gradient(circle at 100% 0,transparent 11.5px,#fff 12px)}
+html body .rb-h{font-size:10.88px;letter-spacing:.02em}
+html body .fr-it{font-size:11.84px;line-height:16px}
 /* ფინანსების რიბონის ღილაკები (rb-ro) */
 html body .fr-it{padding:3px 10px;height:auto;min-height:26px;border-radius:6px;font-size:.74rem;color:#334155;font-weight:400}
 html body .fr-it:hover:not(:disabled){background:rgba(255,255,255,.7)}
