@@ -1495,7 +1495,7 @@ function openPerDialog(o, paint) {
           const rs = part && st.from.slice(0, 7) === ym, re = part && st.to.slice(0, 7) === ym, col = i % 3;
           // ზოლი: შიგნით — ღია ფონი; საწყისი/საბოლოო თვე — მუქი, მომრგვალებული; ნაწილობრივ თვეზე — დღეც ჩანს
           const cls = ['per-m', part && 'in', rs && 'rs', re && 're', part && !rs && col === 0 && 'l', part && !re && col === 2 && 'r', st.anchor === ym && 'anc', ym === todayLocal().slice(0, 7) && 'now'].filter(Boolean).join(' ');
-          const sub = rs && re ? (part.full ? '' : `${+st.from.slice(8)}–${+st.to.slice(8)}`) : rs && +st.from.slice(8) > 1 ? `${+st.from.slice(8)}-დან` : re && !part.full ? `${+st.to.slice(8)}-მდე` : '';
+          const sub = rs && re ? (part.full ? '' : `${+st.from.slice(8)}–${+st.to.slice(8)}`) : rs && +st.from.slice(8) > 1 ? `${+st.from.slice(8)}-დან` : re && !part.full ? `${+st.to.slice(8)} ჩათვლით` : '';
           return perH('button', { type: 'button', class: cls, title: m + ' ' + y, onclick: () => pickM(ym) }, perH('span', { class: 'per-mi' }, m.slice(0, 3), sub ? perH('small', null, sub) : null));
         })))),
       perH('button', { type: 'button', class: 'per-nav', 'aria-label': 'შემდეგი წელი', onclick: () => { st.Y++; draw(); } }, '▸'));
