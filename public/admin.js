@@ -1650,7 +1650,7 @@ function renderFinance() {
   const showCh = V.chart && FIN.vw === 'chart';
   $('finChartCard').hidden = !showCh; $('finTblCard').hidden = showCh;
   if (showCh) finChart(C);
-  V.fn(C, T);
+  finLevels(null); V.fn(C, T);
   const notes = [];
   if (C.unknownCost) notes.push(`⚠ ${C.unknownCost} გაყიდულ პოზიციას თვითღირებულება არ აქვს (ფასის გარეშე შემოსვლა) — მოგება გაზრდილად ჩანს.`);
   if (C.estCost) notes.push(`ℹ ${C.estCost} პოზიციის თვითღირებულება აღებულია მიმდინარე საშუალოთი (აღურიცხავი მარაგი ან ძველი შეკვეთა).`);
@@ -1716,6 +1716,14 @@ function finBindToggles() {
     const id = b.dataset.tg; FIN.open.has(id) ? FIN.open.delete(id) : FIN.open.add(id); renderFinance();
   }));
 }
+/* ---------- დონეები (dpr-web: ფენების იქონი + 1 2 3) — levels[i] = გასაშლელი id-ები i+2 დონისთვის ---------- */
+function finLevels(levels) {
+  const box = $('finLv'); box.hidden = !levels;
+  if (!levels) return;
+  const all = [[], ...levels], same = ids => ids.length === FIN.open.size && ids.every(x => FIN.open.has(x));
+  $('finLvB').innerHTML = all.map((ids, i) => `<button type="button" class="fs-lb${same(ids) ? ' on' : ''}" data-lv="${i}" title="${i ? 'გაშლა ' + (i + 1) + ' დონემდე' : 'მხოლოდ ჯამები'}">${i + 1}</button>`).join('');
+  $('finLvB').querySelectorAll('[data-lv]').forEach(b => b.addEventListener('click', () => { FIN.open = new Set(all[+b.dataset.lv]); renderFinance(); }));
+}
 /* ---------- 1) მოგება-ზარალი ---------- */
 function finPL(C) {
   const { keys, M } = C;
@@ -1729,7 +1737,9 @@ function finPL(C) {
   const marg = (o, base) => `<tr class="pct"><td class="lbl"><span class="fin-tg-sp"></span>მარჟა</td>${keys.map(k => `<td class="n">${base[k] ? finPct(o[k], base[k]) : '<span class="mut">—</span>'}</td>`).join('')}<td class="n tot">${finPct(C.sum(o), C.sum(base))}</td></tr>`;
   const woKids = () => Object.entries(C.woR).sort((a, b) => C.sum(b[1]) - C.sum(a[1])).map(([r, o]) =>
     row('wo:' + r, 1, esc(r), neg(o), 'sub', () => Object.entries(C.woRP[r] || {}).map(([pk, x]) => row('', 2, `${esc(C.prodInfo[pk].name)} <span class="mut">· ${x.qty} ც.</span>`, neg(x.v), 'sub2')).join(''))).join('');
-  $('finTools').innerHTML = `<button type="button" class="fin-lnk" id="finExpand">${FIN.open.size ? 'ყველას აკეცვა' : 'ყველას გაშლა'}</button>`;
+  $('finTools').innerHTML = '';
+  const l2 = ['rev', 'cost'].concat(Object.keys(C.woR).length ? ['wo'] : []);
+  finLevels([l2, l2.concat(FIN_TYPES.flatMap(t => ['rev:' + t, 'cost:' + t]), Object.keys(C.woR).map(r => 'wo:' + r))]);
   $('finView').innerHTML = `<div class="fin-scroll"><table class="fin-t pl"><thead>${head}</thead><tbody>
     ${row('rev', 0, 'შემოსავალი (გაყიდვები)', M.rev, 'grp', typeRows('rev', C.revT, C.revP))}
     ${row('', 0, 'ფასდაკლება (კუპონები)', neg(M.disc), 'minus')}
@@ -1741,16 +1751,12 @@ function finPL(C) {
     ${row('', 0, 'საოპერაციო მოგება', opO, 'res big final')}
     ${marg(opO, netO)}
   </tbody></table></div>`;
-  $('finExpand').addEventListener('click', () => {
-    if (FIN.open.size) FIN.open.clear();
-    else { ['rev', 'cost', 'wo'].forEach(x => FIN.open.add(x)); FIN_TYPES.forEach(t => { FIN.open.add('rev:' + t); FIN.open.add('cost:' + t); }); Object.keys(C.woR).forEach(r => FIN.open.add('wo:' + r)); }
-    renderFinance();
-  });
   finBindToggles();
 }
 /* ---------- 2) ტიპების ჭრილი (ჩაშლით პროდუქტებამდე) ---------- */
 function finByType(C, T) {
   $('finTools').innerHTML = '';
+  finLevels([Object.keys(C.revP).map(t => 't:' + t)]);
   const tot = o => C.sum(o || {});
   const types = FIN_TYPES.concat(Object.keys(C.revT).filter(t => !FIN_TYPES.includes(t))).filter(t => C.revT[t] || C.costT[t]);
   const line = (id, lvl, label, qty, rev, cost, cls, has) => {
@@ -1788,6 +1794,7 @@ function finByProd(C, T) {
 /* ---------- 4) ჩამოწერები: მიზეზით, ჩაშლით პროდუქტებამდე ---------- */
 function finWo(C, T) {
   $('finTools').innerHTML = '';
+  finLevels(Object.keys(C.woR).length ? [Object.keys(C.woR).map(r => 'w:' + r)] : null);
   const rs = Object.entries(C.woR).sort((a, b) => C.sum(b[1]) - C.sum(a[1]));
   const body = rs.map(([r, o]) => {
     const ps = Object.entries(C.woRP[r] || {}), qty = ps.reduce((a, [, x]) => a + x.qty, 0), v = C.sum(o);
@@ -1801,6 +1808,7 @@ function finWo(C, T) {
 /* ---------- ფასდაკლებები: კუპონები + პროდუქტის ფასდაკლება ---------- */
 function finDisc(C, T) {
   $('finTools').innerHTML = '';
+  finLevels(Object.keys(C.cpn).length ? [['d:c']] : null);
   const { keys, M } = C, cp = Object.entries(C.cpn).sort((a, b) => C.sum(b[1].v) - C.sum(a[1].v));
   const pT = C.sum(M.pdisc), all = T.disc + pT;
   const head = `<tr><th class="lbl">სახეობა / კუპონი</th>${keys.map(k => `<th class="n">${finLabel(k)}</th>`).join('')}<th class="n tot">ჯამი</th></tr>`;
