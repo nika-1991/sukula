@@ -88,28 +88,47 @@
   </section>
 
   <section class="panel" id="panel-finance">
+    <div class="ribbon fin-ribbon" id="finRibbon">
+      <div class="rb-grp"><span class="rb-h">ფაქტი</span><div class="fr-cols"><div class="fr-col">
+        <button type="button" class="fr-it" data-fv="pl"><i class="fr-ic c-gr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M10 20V8M15 20v-6M20 20V5"/></svg></i><span>P&L</span></button>
+        <button type="button" class="fr-it" data-fv="sales"><i class="fr-ic c-gr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></i><span>გაყიდვები</span></button>
+        <button type="button" class="fr-it" data-fv="disc"><i class="fr-ic c-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5L5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></i><span>ფასდაკლებები</span></button>
+      </div><div class="fr-col">
+        <button type="button" class="fr-it" data-fv="wo"><i class="fr-ic c-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></i><span>ჩამოწერები</span></button>
+      </div></div></div>
+      <div class="rb-grp fr-plan"><span class="rb-h">გეგმა <em class="fr-soon">მალე</em></span><div class="fr-cols"><div class="fr-col">
+        <button type="button" class="fr-it off" disabled title="მალე"><i class="fr-ic c-gy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></i><span>P&L</span></button>
+        <button type="button" class="fr-it off" disabled title="მალე"><i class="fr-ic c-gy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v5M17.5 9.5v5"/></svg></i><span>CF</span></button>
+      </div><div class="fr-col">
+        <button type="button" class="fr-it off" disabled title="მალე"><i class="fr-ic c-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></i><span>გაყიდვების გეგმა</span></button>
+        <button type="button" class="fr-it off" disabled title="მალე"><i class="fr-ic c-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/></svg></i><span>სხვა ხარჯები</span></button>
+        <button type="button" class="fr-it off" disabled title="მალე"><i class="fr-ic c-gy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 2.7-1.1V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1.3z"/></svg></i><span>დაშვებები</span></button>
+      </div></div></div>
+      <div class="rb-grp"><span class="rb-h">ანალიტიკა</span><div class="fr-cols"><div class="fr-col">
+        <button type="button" class="fr-it" data-fv="cost"><i class="fr-ic c-gy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></i><span>ხარჯების სტრუქტურა</span></button>
+        <button type="button" class="fr-it" data-fv="dyn"><i class="fr-ic c-gy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/></svg></i><span>გაყიდვების დინამიკა</span></button>
+        <button type="button" class="fr-it" data-fv="top"><i class="fr-ic c-yl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></i><span>მომგებიანი პროდუქტები</span></button>
+      </div></div></div>
+      <button class="rb-fold" id="finFold" title="ჩაკეცვა" aria-label="ჩაკეცვა"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
+    </div>
+    <div class="fin-body">
     <div class="bar fin-bar">
-      <h2>ფინანსები</h2>
+      <h2 id="finTitle">ფინანსები</h2>
       <div class="fin-ctl" id="finCtl">
         <div class="fin-seg" id="finGran"><button type="button" data-g="m" class="on">თვე</button><button type="button" data-g="q">კვარტალი</button><button type="button" data-g="y">წელი</button></div>
         <button class="btn-sm" id="finRefresh">განახლება</button>
       </div>
     </div>
     <div class="fin-kpis" id="finKpis"></div>
-    <div class="fin-card fin-chart-card">
+    <div class="fin-card fin-chart-card" id="finChartCard">
       <div class="fin-ch-head"><h3>შემოსავალი და მთლიანი მოგება</h3><div class="fin-legend"><span><i class="sw s1"></i>წმინდა შემოსავალი</span><span><i class="sw s2"></i>მთლიანი მოგება</span></div></div>
       <div class="fin-chart" id="finChart"></div>
     </div>
     <div class="fin-card">
-      <div class="fin-tabs" id="finTabs">
-        <button type="button" data-v="pl" class="on">მოგება-ზარალი</button>
-        <button type="button" data-v="type">ტიპების ჭრილი</button>
-        <button type="button" data-v="prod">პროდუქტები</button>
-        <button type="button" data-v="wo">ჩამოწერები</button>
-        <span class="fin-tools" id="finTools"></span>
-      </div>
+      <div class="fin-tabs" id="finTabs"><h3 class="fin-vh" id="finVh"></h3><span class="fin-tools" id="finTools"></span></div>
       <div class="fin-view" id="finView"></div>
       <div class="fin-notes" id="finNotes"></div>
+    </div>
     </div>
   </section>
 

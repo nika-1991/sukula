@@ -39,7 +39,7 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
   document.querySelectorAll('.panel').forEach(x => x.classList.remove('on'));
   t.classList.add('on');
   $('panel-' + t.dataset.tab).classList.add('on');
-  document.body.classList.toggle('no-rb', t.dataset.tab !== 'products' && t.dataset.tab !== 'games');
+  document.body.classList.toggle('no-rb', !['products', 'games', 'finance'].includes(t.dataset.tab));
   window.scrollTo(0, 0);
 }));
 /* თამაშები: ერთი ჩანართი, თამაშები რიბონზე */
@@ -1594,12 +1594,14 @@ function finCompute() {
   const z = () => Object.fromEntries(keys.map(k => [k, 0]));
   const M = { rev: z(), disc: z(), cost: z(), wo: z(), orders: z() };
   const revT = {}, costT = {}, revP = {}, costP = {}, qtyP = {}, woR = {}, woRP = {};
+  const cpn = {}, pdP = {}; M.pdisc = z(); let noBase = 0;
   const prodInfo = {};
   let unknownCost = 0, estRev = 0, estCost = 0, giftCost = 0;
   const add = (o, a, b, k, v) => { o[a] = o[a] || {}; o[a][b] = o[a][b] || z(); o[a][b][k] = (o[a][b][k] || 0) + v; };
   for (const s of d.sales) {
     const k = finKey(s.at, g); if (!(k in M.rev)) continue;
     M.orders[k] += 1; M.disc[k] += s.discount;
+    if (s.discount > 0) { const c = s.coupon || 'კოდის გარეშე'; cpn[c] = cpn[c] || { n: 0, v: z(), rev: 0 }; cpn[c].n++; cpn[c].v[k] += s.discount; cpn[c].rev += s.parts.reduce((a, x) => a + x.rev, 0); }
     for (const x of s.parts) {
       const pk = x.pid ? String(x.pid) : 'n:' + x.type + ':' + x.name;
       prodInfo[pk] = prodInfo[pk] || { name: x.name, type: x.type };
@@ -1607,6 +1609,8 @@ function finCompute() {
       add(revT, x.type, '_', k, x.rev); add(costT, x.type, '_', k, x.cost);
       add(revP, x.type, pk, k, x.rev); add(costP, x.type, pk, k, x.cost);
       qtyP[pk] = (qtyP[pk] || 0) + x.qty;
+      if (!x.baseKnown && !x.gift) noBase++;
+      if (x.pdisc > 0) { M.pdisc[k] += x.pdisc; pdP[pk] = pdP[pk] || { qty: 0, v: 0, rev: 0 }; pdP[pk].qty += x.qty; pdP[pk].v += x.pdisc; pdP[pk].rev += x.rev; }
       if (!x.known) unknownCost++; if (x.est) estRev++; if (x.costEst) estCost++; if (x.gift) giftCost += x.cost;
     }
   }
@@ -1622,7 +1626,7 @@ function finCompute() {
   }
   const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
   const net = k => M.rev[k] - M.disc[k], gross = k => net(k) - M.cost[k], op = k => gross(k) - M.wo[k];
-  return { keys, M, revT, costT, revP, costP, qtyP, woR, woRP, prodInfo, sum, net, gross, op, unknownCost, unknownWo, estRev, estCost, giftCost };
+  return { keys, M, revT, costT, revP, costP, qtyP, woR, woRP, prodInfo, cpn, pdP, noBase, sum, net, gross, op, unknownCost, unknownWo, estRev, estCost, giftCost };
 }
 function renderFinance() {
   if (!FIN.data) return;
@@ -1637,9 +1641,12 @@ function renderFinance() {
     kpi('ჩამოწერები', finMoney0(T.wo), Object.keys(C.woR).length ? Object.keys(C.woR).length + ' მიზეზი' : 'არ ყოფილა', T.wo ? 'warn' : '') +
     kpi('საოპერაციო მოგება', finMoney0(T.op), 'მარჟა ' + finPct(T.op, T.net), T.op < 0 ? 'neg' : 'pos') +
     kpi('შეკვეთები', T.orders, T.orders ? 'საშუალო ' + finMoney(T.net / T.orders) : '—');
-  finChart(C);
-  document.querySelectorAll('#finTabs [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === FIN.view));
-  ({ pl: finPL, type: finByType, prod: finByProd, wo: finWo })[FIN.view](C, T);
+  const V = FIN_VIEWS[FIN.view] || FIN_VIEWS.pl;
+  $('finTitle').textContent = V.t; $('finVh').textContent = V.h || '';
+  document.querySelectorAll('#finRibbon [data-fv]').forEach(b => b.classList.toggle('on', b.dataset.fv === FIN.view));
+  $('finChartCard').hidden = !V.chart;
+  if (V.chart) finChart(C);
+  V.fn(C, T);
   const notes = [];
   if (C.unknownCost) notes.push(`⚠ ${C.unknownCost} გაყიდულ პოზიციას თვითღირებულება არ აქვს (ფასის გარეშე შემოსვლა) — მოგება გაზრდილად ჩანს.`);
   if (C.estCost) notes.push(`ℹ ${C.estCost} პოზიციის თვითღირებულება აღებულია მიმდინარე საშუალოთი (აღურიცხავი მარაგი ან ძველი შეკვეთა).`);
@@ -1785,6 +1792,104 @@ function finWo(C, T) {
     <tbody>${body}<tr class="res big"><td class="lbl"><span class="fin-tg-sp"></span>სულ</td><td class="n">${rs.reduce((a, [r]) => a + Object.values(C.woRP[r] || {}).reduce((b, x) => b + x.qty, 0), 0)}</td><td class="n neg">${finMoney(-T.wo)}</td><td class="n">${T.net ? finPct(T.wo, T.net) + ' შემოს.' : '—'}</td></tr></tbody></table></div>` : '<div class="dv-empty">ამ პერიოდში ჩამოწერა არ ყოფილა.</div>';
   finBindToggles();
 }
+/* ---------- ფასდაკლებები: კუპონები + პროდუქტის ფასდაკლება ---------- */
+function finDisc(C, T) {
+  $('finTools').innerHTML = '';
+  const { keys, M } = C, cp = Object.entries(C.cpn).sort((a, b) => C.sum(b[1].v) - C.sum(a[1].v));
+  const pT = C.sum(M.pdisc), all = T.disc + pT;
+  const head = `<tr><th class="lbl">სახეობა / კუპონი</th>${keys.map(k => `<th class="n">${finLabel(k)}</th>`).join('')}<th class="n tot">ჯამი</th></tr>`;
+  const neg = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, -v]));
+  const row = (id, lvl, label, o, cls, has) => `<tr class="${cls}"><td class="lbl">${finTog(id, lvl, has)}${label}</td>${finCells(keys, neg(o))}${finTot(neg(o))}</tr>`;
+  const pRows = Object.entries(C.pdP).sort((a, b) => b[1].v - a[1].v);
+  $('finView').innerHTML = (all ? `<div class="fin-scroll"><table class="fin-t pl"><thead>${head}</thead><tbody>
+    ${row('d:c', 0, 'კუპონები (შეკვეთის ფასდაკლება)', M.disc, 'grp', cp.length)}
+    ${FIN.open.has('d:c') ? cp.map(([c, x]) => row('', 1, `${esc(c)} <span class="mut">· ${x.n} შეკვ.</span>`, x.v, 'sub', false)).join('') : ''}
+    ${row('', 0, 'პროდუქტის ფასდაკლება (აქციის ფასი)', M.pdisc, 'grp', false)}
+    ${row('', 0, 'სულ ფასდაკლება', finSumOf([M.disc, M.pdisc], keys), 'res big', false)}
+  </tbody></table></div>` : '<div class="dv-empty">ამ პერიოდში ფასდაკლება არ ყოფილა.</div>') +
+  (pRows.length ? `<h4 class="fin-sub">პროდუქტები აქციის ფასით</h4><div class="fin-scroll"><table class="fin-t pr"><thead><tr><th class="lbl">პროდუქტი</th><th>ტიპი</th><th class="n">რაოდ.</th><th class="n">გაყიდვა</th><th class="n">ფასდაკლება</th><th class="n">% სრულ ფასზე</th></tr></thead><tbody>
+    ${pRows.map(([pk, x]) => `<tr><td class="lbl">${esc(C.prodInfo[pk].name)}</td><td><span class="fin-ty ${C.prodInfo[pk].type}">${esc(FIN_TYPE(C.prodInfo[pk].type))}</span></td><td class="n">${x.qty}</td><td class="n">${finMoney(x.rev)}</td><td class="n neg">${finMoney(-x.v)}</td><td class="n">${finPct(x.v, x.rev + x.v)}</td></tr>`).join('')}
+  </tbody></table></div>` : '') +
+  `<p class="fin-hint">სულ ფასდაკლება ${finMoney(all)} · ${finPct(all, T.rev + pT)} სრული ფასით გაყიდვიდან.${C.noBase ? ' ძველ შეკვეთებში (' + C.noBase + ' პოზიცია) აქციის ფასი არ ინახებოდა — მათი პროდუქტის ფასდაკლება არ ჩანს.' : ''}</p>`;
+  finBindToggles();
+}
+/* ---------- ხარჯების სტრუქტურა: დონატი + ცხრილი ---------- */
+function finCost(C, T) {
+  $('finTools').innerHTML = '';
+  const pT = C.sum(C.M.pdisc);
+  const items = [
+    ...FIN_TYPES.concat(Object.keys(C.costT).filter(t => !FIN_TYPES.includes(t))).filter(t => C.costT[t]).map(t => ({ g: 'თვითღირებულება', l: FIN_TYPE(t), v: C.sum(C.costT[t]._) })),
+    ...Object.entries(C.woR).map(([r, o]) => ({ g: 'ჩამოწერები', l: r, v: C.sum(o) })),
+    { g: 'ფასდაკლებები', l: 'კუპონები', v: T.disc }, { g: 'ფასდაკლებები', l: 'აქციის ფასი', v: pT }
+  ].filter(x => x.v > 0.004);
+  const tot = items.reduce((a, x) => a + x.v, 0);
+  if (!tot) { $('finView').innerHTML = '<div class="dv-empty">ამ პერიოდში ხარჯი არ ყოფილა.</div>'; return; }
+  const COL = { 'თვითღირებულება': ['#1F6B43', '#3E8E62', '#6DB08A', '#A3CFB4', '#CFE6D8'], 'ჩამოწერები': ['#C2410C', '#E06A2C', '#F09A62', '#F7C39C'], 'ფასდაკლებები': ['#3B6FC4', '#8DB0E6'] };
+  const gi = {}; items.forEach(x => { gi[x.g] = (gi[x.g] || 0); x.c = COL[x.g][Math.min(gi[x.g]++, COL[x.g].length - 1)]; });
+  let a0 = -Math.PI / 2; const R = 80, r0 = 50, cx = 95, cy = 95;
+  const arcs = items.map(x => {
+    const a1 = a0 + x.v / tot * Math.PI * 2, big = a1 - a0 > Math.PI ? 1 : 0, P = (rr, a) => `${cx + rr * Math.cos(a)},${cy + rr * Math.sin(a)}`;
+    const d = items.length === 1 ? `M${cx - R},${cy}a${R},${R} 0 1,0 ${2 * R},0a${R},${R} 0 1,0 ${-2 * R},0M${cx - r0},${cy}a${r0},${r0} 0 1,1 ${2 * r0},0a${r0},${r0} 0 1,1 ${-2 * r0},0`
+      : `M${P(R, a0)}A${R},${R} 0 ${big} 1 ${P(R, a1)}L${P(r0, a1)}A${r0},${r0} 0 ${big} 0 ${P(r0, a0)}Z`;
+    a0 = a1; return `<path d="${d}" fill="${x.c}" stroke="#fff" stroke-width="1.5" fill-rule="evenodd"><title>${esc(x.g + ' · ' + x.l)}: ${finMoney(x.v)}</title></path>`;
+  }).join('');
+  let lastG = '';
+  const rows = items.map(x => {
+    const gh = x.g !== lastG ? (lastG = x.g, `<tr class="grp"><td class="lbl" colspan="2">${esc(x.g)}</td><td class="n">${finMoney(items.filter(y => y.g === x.g).reduce((a, y) => a + y.v, 0))}</td><td class="n">${finPct(items.filter(y => y.g === x.g).reduce((a, y) => a + y.v, 0), tot)}</td><td class="n">${finPct(items.filter(y => y.g === x.g).reduce((a, y) => a + y.v, 0), T.net)}</td></tr>`) : '';
+    return gh + `<tr class="sub"><td class="sw-c"><i class="sw" style="background:${x.c}"></i></td><td class="lbl">${esc(x.l)}</td><td class="n">${finMoney(x.v)}</td><td class="n">${finPct(x.v, tot)}</td><td class="n">${finPct(x.v, T.net)}</td></tr>`;
+  }).join('');
+  $('finView').innerHTML = `<div class="fin-cost"><svg viewBox="0 0 190 190" width="190" height="190" role="img" aria-label="ხარჯების სტრუქტურა">${arcs}<text x="95" y="90" class="dn-l">სულ</text><text x="95" y="108" class="dn-v">${finMoney0(tot)}</text></svg>
+    <div class="fin-scroll"><table class="fin-t cs"><thead><tr><th></th><th class="lbl">მუხლი</th><th class="n">თანხა</th><th class="n">წილი</th><th class="n">% შემოს.</th></tr></thead><tbody>${rows}
+    <tr class="res big"><td></td><td class="lbl">სულ</td><td class="n">${finMoney(tot)}</td><td class="n">100%</td><td class="n">${finPct(tot, T.net)}</td></tr></tbody></table></div></div>`;
+}
+/* ---------- გაყიდვების დინამიკა: ტიპებით დაწყობილი სვეტები + ზრდა ---------- */
+function finDyn(C, T) {
+  $('finTools').innerHTML = '';
+  const { keys, M } = C;
+  if (!keys.length) { $('finView').innerHTML = '<div class="dv-empty">მონაცემი არ არის</div>'; return; }
+  const types = FIN_TYPES.filter(t => C.revT[t]), TC = { plant: '#2E7D4F', pot: '#C2571E', pkg: '#3B6FC4', extra: '#B08A1E' };
+  const W = Math.max(300, ($('finView').clientWidth || 900) - 4), H = 220, L = 56, R = 12, Tp = 10, Bt = 26;
+  const totK = k => types.reduce((a, t) => a + (C.revT[t]._[k] || 0), 0);
+  let mx = Math.max(1, ...keys.map(totK));
+  const step = (() => { const raw = mx / 4, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(s => s >= raw); })();
+  mx = Math.ceil(mx / step) * step;
+  const y = v => Tp + (mx - v) / mx * (H - Tp - Bt), bw = (W - L - R) / keys.length, barW = Math.max(4, Math.min(34, bw - 12));
+  let grid = ''; for (let v = 0; v <= mx + 1e-9; v += step) grid += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="${v ? 'gl' : 'zero'}"/><text x="${L - 8}" y="${y(v) + 4}" class="yl">${finMoney0(v)}</text>`;
+  const every = Math.ceil(keys.length / Math.max(3, Math.floor((W - L) / 60)));
+  const bars = keys.map((k, i) => {
+    let acc = 0; const x = L + bw * i + (bw - barW) / 2;
+    const seg = types.map(t => { const v = C.revT[t]._[k] || 0; if (v <= 0) return ''; const y1 = y(acc + v), y0 = y(acc); acc += v; return `<rect x="${x}" y="${y1}" width="${barW}" height="${Math.max(0, y0 - y1 - 1)}" fill="${TC[t]}"><title>${finLabel(k)} · ${FIN_TYPE(t)}: ${finMoney(v)}</title></rect>`; }).join('');
+    return seg + (i % every === 0 ? `<text x="${L + bw * i + bw / 2}" y="${H - 8}" class="xl">${finLabel(k)}</text>` : '');
+  }).join('');
+  const gr = (k, i) => { if (!i) return '<span class="mut">—</span>'; const a = C.net(keys[i - 1]), b = C.net(k); if (!a) return '<span class="mut">—</span>'; const g = (b - a) / Math.abs(a) * 100; return `<span class="${g < 0 ? 'neg' : 'pos'}">${g > 0 ? '+' : ''}${g.toFixed(1)}%</span>`; };
+  const tr = (l, f, cls) => `<tr class="${cls || ''}"><td class="lbl">${l}</td>${keys.map((k, i) => `<td class="n">${f(k, i)}</td>`).join('')}</tr>`;
+  $('finView').innerHTML = `<div class="fin-legend fin-dyn-lg">${types.map(t => `<span><i class="sw" style="background:${TC[t]}"></i>${FIN_TYPE(t)}</span>`).join('')}</div>
+    <div class="fin-chart"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="გაყიდვები ტიპებით">${grid}${bars}</svg></div>
+    <div class="fin-scroll"><table class="fin-t pl"><thead><tr><th class="lbl">მაჩვენებელი</th>${keys.map(k => `<th class="n">${finLabel(k)}</th>`).join('')}</tr></thead><tbody>
+    ${types.map(t => tr(esc(FIN_TYPE(t)), k => (C.revT[t]._[k] ? finMoney(C.revT[t]._[k]) : '<span class="mut">—</span>'), 'sub')).join('')}
+    ${tr('წმინდა შემოსავალი', k => (Math.abs(C.net(k)) > 0.004 ? finMoney(C.net(k)) : '<span class="mut">—</span>'), 'res')}
+    ${tr('ზრდა წინასთან', gr, 'pct')}
+    ${tr('შეკვეთები', k => M.orders[k] || '<span class="mut">—</span>')}
+    ${tr('საშუალო ჩეკი', k => (M.orders[k] ? finMoney(C.net(k) / M.orders[k]) : '<span class="mut">—</span>'))}
+    </tbody></table></div>`;
+}
+/* ---------- მომგებიანი პროდუქტები: ტოპ-10 ზოლები + სრული სია ---------- */
+function finTop(C, T) {
+  finByProd(C, T);
+  const tot = o => C.sum(o || {}), rows = [];
+  for (const t in C.revP) for (const pk in C.revP[t]) rows.push({ pk, t, gp: tot(C.revP[t][pk]) - tot((C.costP[t] || {})[pk]) });
+  const top = rows.filter(r => !FIN.ptype || r.t === FIN.ptype).sort((a, b) => b.gp - a.gp).slice(0, 10), mx = Math.max(1, ...top.map(r => Math.abs(r.gp)));
+  if (top.length) $('finView').insertAdjacentHTML('afterbegin', `<div class="fin-top">${top.map((r, i) => `<div class="ft-r"><span class="ft-n">${i + 1}</span><span class="ft-l">${esc(C.prodInfo[r.pk].name)}</span><span class="ft-b"><i class="${r.gp < 0 ? 'neg' : ''}" style="width:${Math.abs(r.gp) / mx * 100}%"></i></span><b class="${r.gp < 0 ? 'neg' : ''}">${finMoney(r.gp)}</b></div>`).join('')}</div>`);
+}
+const FIN_VIEWS = {
+  pl: { t: 'მოგება-ზარალი', h: 'ფაქტი · P&L', fn: finPL, chart: true },
+  sales: { t: 'გაყიდვები', h: 'ტიპების ჭრილი, ჩაშლით პროდუქტებამდე', fn: finByType },
+  disc: { t: 'ფასდაკლებები', h: 'კუპონები და აქციის ფასები', fn: finDisc },
+  wo: { t: 'ჩამოწერები', h: 'მიზეზების მიხედვით', fn: finWo },
+  cost: { t: 'ხარჯების სტრუქტურა', h: 'თვითღირებულება, ჩამოწერები, ფასდაკლებები', fn: finCost },
+  dyn: { t: 'გაყიდვების დინამიკა', h: 'შემოსავალი ტიპებით და ზრდა', fn: finDyn },
+  top: { t: 'მომგებიანი პროდუქტები', h: 'მოგების მიხედვით', fn: finTop }
+};
 /* ---------- მართვა ---------- */
 (() => {
   const ctl = $('finCtl');
@@ -1792,8 +1897,13 @@ function finWo(C, T) {
   document.querySelectorAll('#finGran [data-g]').forEach(b => b.addEventListener('click', () => {
     FIN.gran = b.dataset.g; document.querySelectorAll('#finGran [data-g]').forEach(x => x.classList.toggle('on', x === b)); renderFinance();
   }));
-  document.querySelectorAll('#finTabs [data-v]').forEach(b => b.addEventListener('click', () => { FIN.view = b.dataset.v; renderFinance(); }));
+  document.querySelectorAll('#finRibbon [data-fv]').forEach(b => b.addEventListener('click', () => {
+    FIN.view = b.dataset.fv; FIN.open.clear();
+    if (FIN.view === 'top') FIN.sort = { k: 'gp', d: -1 };
+    if (FIN.data) renderFinance(); else loadFinance();
+  }));
+  $('finFold').addEventListener('click', () => { const r = $('finRibbon'); r.classList.toggle('folded'); $('finFold').title = r.classList.contains('folded') ? 'გაშლა' : 'ჩაკეცვა'; });
   $('finRefresh').addEventListener('click', loadFinance);
   document.querySelector('.tab[data-tab="finance"]').addEventListener('click', loadFinance);
-  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if ($('panel-finance').classList.contains('on') && FIN.data) finChart(finCompute()); }, 150); });
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if ($('panel-finance').classList.contains('on') && FIN.data) renderFinance(); }, 150); });
 })();

@@ -265,7 +265,7 @@ app.post('/api/orders', async (req, res) => {
         plant: plant.name, pot: pot.name, pkg: pkg.name,
         extras: extras.map(x => x.name), note: note || undefined,
         // შემადგენლობა ფასებით (ფინანსების ანალიტიკისთვის)
-        parts: [plant, pot, pkg, ...extras].map(x => ({ id: x.id, type: x.type, name: x.name, unit: finalPrice(x) })),
+        parts: [plant, pot, pkg, ...extras].map(x => ({ id: x.id, type: x.type, name: x.name, unit: finalPrice(x), base: x.price })),
         label: `${plant.name} · ${pot.name} · ${pkg.name}` + (extras.length ? ' + ' + extras.map(x => x.name).join(', ') : '') + (note ? ` — „${note}“` : ''),
         unit, qty, lineTotal
       });
@@ -675,7 +675,7 @@ app.get('/api/admin/finance', requireAdmin, (req, res) => {
   const prods = new Map(db.prepare('SELECT id, type, name, price, cost FROM products').all().map(p => [p.id, p]));
   const byName = new Map(); for (const p of prods.values()) byName.set(p.type + '|' + p.name, p);
   const moveCost = db.prepare("SELECT product_id, -SUM(value) AS v, -SUM(qty) AS q, SUM(value IS NULL) AS nul FROM stock_moves WHERE order_id = ? AND kind IN ('sale','ret') GROUP BY product_id");
-  const orders = db.prepare(`SELECT id, code, created_at, sold_at, items, discount, subtotal, total FROM orders
+  const orders = db.prepare(`SELECT id, code, created_at, sold_at, items, discount, coupon, subtotal, total FROM orders
     WHERE sold_at IS NOT NULL AND (? IS NULL OR sold_at >= ?) AND (? IS NULL OR sold_at < ?) ORDER BY sold_at`).all(fromO, fromO, toO, toO);
   const sales = [];
   for (const o of orders) {
@@ -684,7 +684,8 @@ app.get('/api/admin/finance', requireAdmin, (req, res) => {
     for (const it of items) {
       if (!(it.qty > 0) || (it.unit < 0)) continue; // კუპონის სტრიქონი → ცალკე (discount)
       const qty = it.qty;
-      if (Array.isArray(it.parts)) { for (const x of it.parts) parts.push({ pid: x.id, type: x.type, name: x.name, qty, rev: Math.round(x.unit * qty * 100) / 100, gift: !!it.gift }); continue; }
+      if (Array.isArray(it.parts)) { for (const x of it.parts) parts.push({ pid: x.id, type: x.type, name: x.name, qty, rev: Math.round(x.unit * qty * 100) / 100, gift: !!it.gift,
+        pdisc: x.base > x.unit && !it.gift ? Math.round((x.base - x.unit) * qty * 100) / 100 : 0, baseKnown: x.base !== undefined }); continue; }
       // ძველი შეკვეთა: შემადგენლობა სახელებით, შემოსავალი — მიმდინარე ფასების პროპორციით (შეფასებითი)
       const names = [['plant', it.plant], ['pot', it.pot], ['pkg', it.pkg], ...((it.extras || []).map(n => ['extra', n]))].filter(x => x[1]);
       const found = names.map(([t, n]) => byName.get(t + '|' + n) || { id: null, type: t, name: n, price: 0 });
@@ -701,7 +702,7 @@ app.get('/api/admin/finance', requireAdmin, (req, res) => {
       else if (p && p.cost !== null && p.cost !== undefined) { x.cost = Math.round(p.cost * x.qty * 100) / 100; x.known = true; x.costEst = true; }
       else { x.cost = 0; x.known = false; }
     }
-    sales.push({ id: o.id, code: o.code || '#' + o.id, at: toIso(o.sold_at), discount: o.discount || 0, parts });
+    sales.push({ id: o.id, code: o.code || '#' + o.id, at: toIso(o.sold_at), discount: o.discount || 0, coupon: o.coupon || '', parts });
   }
   const writeoffs = db.prepare(`SELECT m.created_at AS at, m.product_id AS pid, p.type, p.name, -m.qty AS qty, m.value, m.reason
     FROM stock_moves m LEFT JOIN products p ON p.id = m.product_id
