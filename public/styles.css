@@ -1348,3 +1348,66 @@ html body #panel-products .ptable th .srt.on{color:#1F252B}
 html body #panel-products .ptable td.main{font-weight:500}
 html body #panel-products .ptable tr.cur td,html body #panel-products .ptable tr.sel td{background:#EEF3F8!important}
 html body #panel-products .pcol-h{padding:8px 12px}
+
+/* ===== ფინანსები: მინიმალისტური სტილი ===== */
+html body #panel-finance,html body #panel-finance *:not(svg):not(path){font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Georgian",sans-serif}
+html body #panel-finance{color:#2B3137}
+html body #panel-finance .fin-bar h2{font-size:18px;font-weight:600}
+html body #panel-finance .fin-seg{background:#EEF0F2;border-radius:6px;padding:2px}
+html body #panel-finance .fin-seg button{font-size:12px;font-weight:500;padding:4px 10px;border-radius:5px;color:#5B636B}
+html body #panel-finance .fin-seg button.on{box-shadow:0 1px 2px rgba(0,0,0,.12);color:#1F252B}
+html body #panel-finance .per-btn{height:30px;font-size:12px;border-radius:6px;border-color:#D5D9DD;background:#fff}
+html body #panel-finance .per-btn.set{border-color:#D5D9DD;background:#fff}
+html body #panel-finance #finRefresh{height:30px;font-size:12px;border-radius:6px;border:1px solid #D5D9DD;background:#fff;color:#2B3137}
+/* მაჩვენებლები — სადა, ფერის გარეშე */
+html body #panel-finance .fin-kpis{gap:0;border:1px solid #E3E6E9;border-radius:8px;background:#fff;overflow:hidden;margin:4px 0 12px}
+html body #panel-finance .fin-kpi{border:0;border-right:1px solid #ECEEF0;border-radius:0;padding:9px 12px;gap:1px;background:#fff}
+html body #panel-finance .fin-kpi:last-child{border-right:0}
+html body #panel-finance .fin-kpi.warn{background:#fff}
+html body #panel-finance .fin-kpi span{font-size:11.5px;font-weight:500;color:#6B737B}
+html body #panel-finance .fin-kpi b{font-size:17px;font-weight:600;color:#1F252B}
+html body #panel-finance .fin-kpi.pos b{color:#1F252B} html body #panel-finance .fin-kpi.neg b{color:#C0392B}
+html body #panel-finance .fin-kpi em{font-size:11.5px;color:#8A939B}
+@media (max-width:1180px){html body #panel-finance .fin-kpi{border-bottom:1px solid #ECEEF0}}
+/* ბარათები */
+html body #panel-finance .fin-card{border:1px solid #E3E6E9;border-radius:8px;padding:10px 12px;margin-bottom:12px;box-shadow:none}
+html body #panel-finance .fin-ch-head h3{font-size:13px;font-weight:600;color:#2B3137}
+html body #panel-finance .fin-legend{font-size:11.5px;color:#5B636B}
+html body #panel-finance .sw{width:8px;height:8px;border-radius:2px}
+html body #panel-finance .fin-chart .gl{stroke:#F0F1F3}
+html body #panel-finance .fin-chart .zero{stroke:#C9CED3}
+html body #panel-finance .fin-chart .yl,html body #panel-finance .fin-chart .xl{font-size:10.5px;fill:#8A939B}
+html body #panel-finance .fin-chart .fin-b.hov .hit{fill:#F5F6F8}
+html body #panel-finance .fin-tip{border-radius:6px;font-size:12px;border-color:#DADEE2;box-shadow:0 6px 18px -10px rgba(0,0,0,.3)}
+/* ხედების ჩანართები */
+html body #panel-finance .fin-tabs{margin:-2px -12px 8px;padding:0 8px;border-bottom:1px solid #E3E6E9}
+html body #panel-finance .fin-tabs button{font-size:12.5px;font-weight:500;color:#6B737B;padding:8px 10px;border-bottom-width:2px}
+html body #panel-finance .fin-tabs button.on{color:#1F252B;border-bottom-color:#2B3137}
+html body #panel-finance .fin-lnk{color:#4A6A8A;font-size:12px}
+html body #panel-finance .fin-sel{height:28px;font-size:12px;border-radius:6px;border-color:#D5D9DD}
+/* ცხრილები */
+html body #panel-finance .fin-t{font-size:12.5px;color:#2B3137}
+html body #panel-finance .fin-t th{background:#E9ECEF;color:#3A4148;font-weight:600;font-size:12px;padding:5px 8px;border-bottom:1px solid #DADEE2;border-right:1px solid #DADEE2}
+html body #panel-finance .fin-t td{padding:3px 8px;height:26px;border-bottom:1px solid #ECEEF0;border-right:1px solid #F1F2F4}
+html body #panel-finance .fin-t th:last-child,html body #panel-finance .fin-t td:last-child{border-right:0}
+html body #panel-finance .fin-t th.tot,html body #panel-finance .fin-t td.tot{background:#F4F5F7;font-weight:600;border-left:1px solid #DADEE2}
+html body #panel-finance .fin-t tr.grp td{font-weight:600}
+html body #panel-finance .fin-t tr.sub td{background:#fff;color:#3A4148;font-size:12.5px}
+html body #panel-finance .fin-t tr.sub2 td{background:#fff;color:#6B737B;font-size:12px}
+html body #panel-finance .fin-t tr.res td{background:#F7F8FA;font-weight:600;border-top:1px solid #DADEE2}
+html body #panel-finance .fin-t tr.res.big td{font-size:12.5px}
+html body #panel-finance .fin-t tr.res.final td{background:#EEF1F4;border-top:1px solid #C9CED3}
+html body #panel-finance .fin-t tr.pct td{font-size:11.5px;color:#8A939B}
+html body #panel-finance .fin-t tr:hover td{background-color:#F7F8FA}
+html body #panel-finance .fin-t .neg{color:#C0392B}
+html body #panel-finance .fin-t .mut{color:#C3C9CE}
+html body #panel-finance .fin-t b{font-weight:600}
+html body #panel-finance .fin-tg{color:#8A939B;font-size:10px}
+html body #panel-finance .fin-share{height:4px;width:60px;background:#EEF0F2}
+html body #panel-finance .fin-share i{background:#8FA6BE}
+html body #panel-finance .fin-share.wo i{background:#D9A39C}
+html body #panel-finance .fin-ty{background:none!important;padding:0;font-size:12px;font-weight:500;color:#3A4148!important}
+html body #panel-finance .fin-ty::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px;background:#9AA3AB}
+html body #panel-finance .fin-ty.plant::before{background:#3E9B62} html body #panel-finance .fin-ty.pot::before{background:#C07A45}
+html body #panel-finance .fin-ty.pkg::before{background:#7C6BC4} html body #panel-finance .fin-ty.extra::before{background:#D0668F}
+html body #panel-finance .fin-notes p,html body #panel-finance .fin-hint{font-size:11.5px;color:#8A939B}
