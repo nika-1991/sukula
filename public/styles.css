@@ -1619,3 +1619,7 @@ html body #panel-finance .fin-bar{margin-bottom:6px}
 .fs-lb.on{background:#0f5c4f;border-color:#0f5c4f;color:#fff}
 html body #panel-finance .fin-tabs:has(> .fin-tools:empty){display:none}
 html body #panel-finance #finTblCard{margin-top:0;padding-top:0}
+/* ჩანართი რიბონს ერწყმის: ზედა ზოლის ჩრდილი რიბონზე აღარ ეცემა, ჩრდილი რიბონის ბოლოშია (dpr-web: bar + ribbon ერთი ბლოკია) */
+html body:not(.no-rb) header.topbar{box-shadow:none}
+html body .ribbon{position:relative;z-index:5;box-shadow:0 6px 14px -8px rgba(60,80,100,.35),0 4px 14px -6px rgba(4,26,15,.55)}
+html body .topbar .tab.on .tl{clip-path:inset(-20px -20px 0 -20px)} /* ჩანართის ჩრდილი რიბონზე არ ეცემა */
