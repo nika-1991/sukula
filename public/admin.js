@@ -1642,7 +1642,7 @@ function renderFinance() {
     kpi('საოპერაციო მოგება', finMoney0(T.op), 'მარჟა ' + finPct(T.op, T.net), T.op < 0 ? 'neg' : 'pos') +
     kpi('შეკვეთები', T.orders, T.orders ? 'საშუალო ' + finMoney(T.net / T.orders) : '—');
   const V = FIN_VIEWS[FIN.view] || FIN_VIEWS.pl;
-  $('finTitle').innerHTML = `<small>სუკულა</small><span>${esc(V.t)} <em>(ფაქტი, ლარი)</em></span>`; $('finVh').textContent = V.h || '';
+  $('finTitle').innerHTML = `<small>სუკულა</small><span>${esc(V.t)} <em>(ფაქტი, ლარი)</em></span>`; $('finVh').textContent = ''; // სათაური ზემოთაა — ცხრილთან აღარ მეორდება
   $('finVwG').hidden = !V.chart;
   $('finKpis').hidden = !!V.noKpi; // მოგება-ზარალსა და CF-ში დეშბორდი (KPI ბარათები) არ ჩანს
   document.querySelectorAll('#finVwG [data-vw]').forEach(b => b.classList.toggle('on', b.dataset.vw === FIN.vw));
