@@ -758,8 +758,7 @@ function renderCart() {
       <button class="rm-btn" data-act="rm" data-i="${i}">×</button>
     </div>`).join('');
   const S0 = cartSums(), mo = minOrder(), need = mo > 0 ? r2(mo - S0.sub) : 0, en = lang === 'en';
-  const moBox = need > 0.004 ? `<div class="mo-box"><div class="mo-top"><span>🛒 ${en ? 'Minimum order' : 'მინიმალური შეკვეთა'} <b>${GEL(mo)}</b></span><b class="mo-need">${en ? GEL(need.toFixed(2)) + ' to go' : 'აკლია ' + GEL(need.toFixed(2))}</b></div><div class="mo-bar"><i style="width:${Math.min(100, Math.max(4, S0.sub / mo * 100))}%"></i></div><small>${en ? 'Add a little more to place the order 🌱' : 'დაამატე ცოტა და შეკვეთას გააფორმებ 🌱'}</small></div>` : '';
-  foot.innerHTML = totalsHTML(S0) + moBox + (need > 0.004
+  foot.innerHTML = totalsHTML(S0) + (need > 0.004
     ? `<button class="btn-primary mo-btn" id="toCheckout" disabled>${en ? 'Min. order ' + GEL(mo) : 'მინ. შეკვეთა ' + GEL(mo)}</button>`
     : `<button class="btn-primary" id="toCheckout">${T[lang].checkout}</button>`);
   giftPicker(body);
