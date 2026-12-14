@@ -3899,3 +3899,66 @@ html body .opt .nofit-tag[hidden]{display:none}
   html body .builder #viewer:not(.grow){aspect-ratio:1/.8!important;height:auto!important;min-height:0!important}
   html body .buy.buy-card{padding-top:4px!important;padding-bottom:6px!important}
 }
+
+/* ── პრევიუს ბარათი: შეხებით ტრიალდება, უკანა მხარეს მცენარის აღწერა და მოვლა ── */
+html body .builder #viewer.can-flip{cursor:pointer}
+html body .builder #viewer.can-flip:not(.grow){transition:transform .34s cubic-bezier(.22,1.2,.36,1)!important;transform:perspective(900px) rotateY(0) scale(1)}
+html body .builder #viewer.can-flip.flip-out:not(.grow){transition:transform .23s cubic-bezier(.55,0,.8,.4)!important;transform:perspective(900px) rotateY(90deg) scale(.94)!important}
+html body .builder #viewer.can-flip.flip-in:not(.grow){transition:none!important;transform:perspective(900px) rotateY(-90deg) scale(.94)!important}
+.pv-back{display:none}
+html body #viewer.flipped .pv-back{display:flex;position:absolute;inset:0;z-index:999!important;flex-direction:column;padding:12px 12px 8px;box-sizing:border-box;text-align:left;cursor:pointer;
+  background:radial-gradient(120% 70% at 0% 0%,#FFFFFF 0%,rgba(255,255,255,0) 60%),linear-gradient(160deg,#F3FAF2 0%,#E4F2E3 100%);color:#1F2A24;animation:pbIn .35s ease both}
+@keyframes pbIn{from{opacity:.6}to{opacity:1}}
+html body #viewer.flipped .pv-back::before{content:"";position:absolute;right:-18px;bottom:-22px;width:110px;height:110px;opacity:.08;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22c0-7 0-10 0-12M12 10C7 10 3 6.5 3 2c5 0 9 3.5 9 8Zm0 4c4.5 0 8-3 8-7.5-4.5 0-8 3-8 7.5Z' fill='%231F6B3A'/%3E%3C/svg%3E") center/contain no-repeat}
+.pv-back .pb-in{position:relative;flex:1 1 auto;min-height:0;overflow:auto;scrollbar-width:none}
+.pv-back .pb-in::-webkit-scrollbar{display:none}
+.pv-back h4{margin:0 0 4px;font-size:16px;font-weight:800;color:#1B5E36;line-height:1.2}
+.pv-back p{margin:0 0 8px;font-size:12.5px;line-height:1.4;color:#3B4A42}
+.pv-back ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:5px}
+.pv-back li{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:6px;align-items:center;padding:5px 7px;border-radius:10px;background:rgba(255,255,255,.85);box-shadow:0 1px 0 rgba(27,94,54,.12)}
+.pv-back li i{grid-row:1/3;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-style:normal}
+.pv-back li i svg{width:14px;height:14px}
+.pv-back li span{font-size:10px;line-height:1.1;color:#6B7B72}
+.pv-back li b{font-size:12px;line-height:1.2;font-weight:700;color:#1F2A24;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-back .pb-light i{background:#FFF3C4;color:#C98A00}
+.pv-back .pb-water i{background:#DDEFFF;color:#2A7BD1}
+.pv-back .pb-h i{background:#E6F4E4;color:#2E8B3A}
+.pv-back .pb-temp i{background:#FFE3DD;color:#D9573B}
+.pv-back .pb-care i{background:#FBE3EE;color:#C2185B}
+.pv-back .pb-back{position:relative;flex:none;align-self:center;margin-top:6px;font-size:10.5px;color:#6B7B72}
+.pv-flip-hint{display:none}
+html body #viewer.can-flip:not(.flipped):not(.grow) .pv-flip-hint{display:grid;place-items:center;position:absolute;left:8px;top:8px;z-index:6;width:26px;height:26px;border-radius:50%;pointer-events:none;
+  background:rgba(255,255,255,.92);color:#1B5E36;box-shadow:0 2px 6px -2px rgba(0,0,0,.35);animation:pfHint 2.4s ease-in-out infinite}
+.pv-flip-hint svg{width:17px;height:17px}
+@keyframes pfHint{0%,70%,100%{transform:rotateY(0)}80%{transform:rotateY(180deg)}90%{transform:rotateY(360deg)}}
+@media (min-width:1024px){
+  .pv-back{}
+  html body #viewer.flipped .pv-back{padding:22px 22px 14px}
+  .pv-back h4{font-size:22px;margin-bottom:8px}
+  .pv-back p{font-size:14.5px;margin-bottom:14px}
+  .pv-back ul{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+  .pv-back li{padding:8px 10px}
+  .pv-back li i{width:32px;height:32px}.pv-back li i svg{width:18px;height:18px}
+  .pv-back li span{font-size:12px}.pv-back li b{font-size:14px}
+  html body #viewer.can-flip:not(.flipped):not(.grow) .pv-flip-hint{left:12px;top:12px;width:32px;height:32px}
+}
+@media (max-width:1023px){
+  html body #viewer.flipped .pv-back{padding:10px 10px 6px}
+  .pv-back h4{font-size:14.5px;margin-bottom:3px}
+  .pv-back p{font-size:11.5px;line-height:1.35;margin-bottom:6px}
+  .pv-back ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  .pv-back li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;padding:4px 2px 5px;border-radius:9px}
+  .pv-back li i{width:20px;height:20px}.pv-back li i svg{width:12px;height:12px}
+  .pv-back li span{font-size:9px}
+  .pv-back li b{font-size:11px;max-width:100%}
+  .pv-back .pb-back{margin-top:3px;font-size:9.5px}
+}
+html body #viewer.flipped .cheer{display:none!important}
+html body #viewer.flipped .pv-360,html body #viewer.flipped .pv-stock,html body #viewer.flipped .pv-nav{visibility:hidden!important;opacity:0!important;animation:none!important}
+@media (min-width:1024px){
+  .pv-back .pb-in{display:flex;flex-direction:column;justify-content:center}
+  .pv-back ul{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pv-back li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:10px 4px}
+}
+html body.pv-flipped .cheer-fly{opacity:0!important;visibility:hidden!important;transition:opacity .15s}

@@ -616,6 +616,7 @@ const complete = c => c.plant && c.pot && c.pkg;
 
 function renderPreview(anim) {
   syncGrids();
+  pvBackSync(null);
   const c = cur();
   const N = NEED[lang] || NEED.ka;
   if (!DATA.plant.length || !DATA.pot.length) {
@@ -659,7 +660,63 @@ function renderPreview(anim) {
   $('mW').textContent = attrTxt(a.water);
   $('dimTag').textContent = attrTxt(a.h);
   $('total').textContent = GEL(curPrice());
+  pvBackSync(c.plant);
 }
+
+/* ---------- პრევიუს ბარათი: შეხებით ტრიალდება, უკანა მხარეს — მცენარის აღწერა და მოვლა ---------- */
+const PLANT_DESC = {
+  echeveria: ['ვარდისებრი როზეტის ფორმის სუკულენტი ხორციანი ფოთლებით. მზე უყვარს, წყალს ფოთლებში ინახავს და მოვლას თითქმის არ ითხოვს.', 'A rosette-shaped succulent with plump leaves. Loves sun, stores water in its leaves and needs almost no care.'],
+  cactus: ['ყველაზე მომთმენი მეგობარი — მზიან ფანჯარაზე კარგად გრძნობს თავს და მორწყვის დავიწყებასაც გაპატიებს.', 'The most patient friend — happy on a sunny windowsill and forgiving if you forget to water it.'],
+  aloe: ['სამკურნალო მცენარე სქელი, წვნიანი ფოთლებით. ნათელ ადგილას სწრაფად იზრდება, მორწყვა იშვიათად სჭირდება.', 'A healing plant with thick, juicy leaves. Grows fast in a bright spot and needs watering only rarely.'],
+  zebra: ['პატარა სუკულენტი თეთრი ზოლებით ფოთლებზე. ნახევრად ჩრდილსაც ეგუება — იდეალურია სამუშაო მაგიდისთვის.', 'A small succulent with white stripes on its leaves. Tolerates part shade — perfect for a desk.'],
+  pearls: ['ჩამოკიდებული ღეროები პატარა მწვანე „მარგალიტებით“. ლამაზია მაღალ თაროზე ან ჩამოსაკიდ ქოთანში.', 'Trailing stems covered in little green “pearls”. Looks great on a high shelf or in a hanging pot.'],
+  peony: ['ფუმფულა, სურნელოვანი ყვავილები — რომანტიკული საჩუქრის კლასიკა. წყალი ყოველდღე გამოუცვალე და ღეროები ირიბად წაჭერი.', 'Fluffy, fragrant blooms — the classic romantic gift. Change the water daily and trim the stems at an angle.'],
+  ranunculus: ['ფენებად დალაგებული ფურცლები, ნაზი და ელეგანტური ყვავილი. გრილ ადგილას დიდხანს ინარჩუნებს სილამაზეს.', 'Layer upon layer of delicate petals — an elegant flower that stays beautiful longer in a cool spot.'],
+  wildmix: ['მინდვრის ყვავილების ფერადი მიქსი — ბუნებრივი, მხიარული და ყოველდღიური სიხარულისთვის.', 'A colourful mix of wildflowers — natural, cheerful and made for everyday joy.']
+};
+const pvIco = {
+  h: '<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>',
+  light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
+  water: '<path d="M12 3c3.5 4.5 6 7.6 6 10.8A6 6 0 0 1 6 13.8C6 10.6 8.5 7.5 12 3Z"/>',
+  temp: '<path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0Z"/>',
+  care: '<path d="M12 21s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 8.4 4.3 4.3 0 0 1 19.5 11c0 5.4-7.5 10-7.5 10z"/>'
+};
+let pvBackFor = null;
+function pvBackSync(plant) {
+  const v = $('viewer'); if (!v) return;
+  let back = $('pvBack');
+  if (!back) { back = document.createElement('div'); back.id = 'pvBack'; back.className = 'pv-back'; back.setAttribute('aria-hidden', 'true'); v.appendChild(back);
+    const hint = document.createElement('span'); hint.className = 'pv-flip-hint'; hint.id = 'pvFlipHint'; hint.setAttribute('aria-hidden', 'true');
+    hint.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v.01M11 12h1v5h1"/><circle cx="12" cy="12" r="9.5"/></svg>';
+    v.appendChild(hint); }
+  v.classList.toggle('can-flip', !!plant);
+  if (!plant) { v.classList.remove('flipped'); document.body.classList.remove('pv-flipped'); pvBackFor = null; return; }
+  if (pvBackFor !== plant.id) { v.classList.remove('flipped'); document.body.classList.remove('pv-flipped'); }
+  pvBackFor = plant.id;
+  const en = lang === 'en', a = plant.attrs || {};
+  const d = (en ? a.descEn : a.desc) || (PLANT_DESC[plant.shape] || [])[en ? 1 : 0] || (!en && a.quiz && a.quiz.desc) || '';
+  const L = en ? { h: 'Height', light: 'Light', water: 'Watering', temp: 'Temperature', care: 'Care', back: 'Tap to flip back' }
+               : { h: 'სიმაღლე', light: 'განათება', water: 'მორწყვა', temp: 'ტემპერატურა', care: 'მოვლა', back: 'შეეხე დასაბრუნებლად' };
+  const rows = ['light', 'water', 'h', 'temp', 'care'].filter(k => a[k]).map(k =>
+    `<li class="pb-${k}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${pvIco[k]}</svg></i><span>${L[k]}</span><b>${esc(attrTxt(a[k]))}</b></li>`).join('');
+  back.innerHTML = `<div class="pb-in"><h4>${esc(pName(plant))}</h4>${d ? `<p>${esc(d)}</p>` : ''}${rows ? `<ul>${rows}</ul>` : ''}</div><span class="pb-back">↺ ${L.back}</span>`;
+}
+let pvFlipping = false;
+async function pvFlip() {
+  const v = $('viewer'); if (pvFlipping || !v.classList.contains('can-flip') || v.classList.contains('grow')) return;
+  pvFlipping = true;
+  try { Sfx.whoosh(); } catch (e) {}
+  v.classList.add('flip-out'); await sleep(230);
+  v.classList.toggle('flipped'); document.body.classList.toggle('pv-flipped', v.classList.contains('flipped'));
+  v.classList.remove('flip-out'); v.classList.add('flip-in'); void v.offsetWidth;
+  v.classList.remove('flip-in'); await sleep(320);
+  pvFlipping = false;
+}
+document.addEventListener('click', e => {
+  const v = e.target.closest('#viewer'); if (!v) return;
+  if (e.target.closest('button,a,input,select,.pv-dots,[data-goluck]') && !e.target.closest('.pv-back')) return;
+  pvFlip();
+});
 
 /* ---------- კალათა ---------- */
 function addToCart() {

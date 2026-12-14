@@ -1121,7 +1121,7 @@ function openCreate() {
   $('fId').value = ''; $('fType').value = 'plant'; $('fType').disabled = false;
   $('fName').value = ''; $('fPrice').value = '0'; $('fSort').value = '0'; $('fActive').value = '1';
   $('fShapePlant').value = FesviSVG.PLANT_SHAPES[0]; $('fShapePkg').value = 'plain';
-  $('fColor').value = '#C77B53'; $('fH').value = ''; $('fLight').value = ''; $('fWater').value = '';
+  $('fColor').value = '#C77B53'; $('fH').value = ''; $('fLight').value = ''; $('fWater').value = ''; $('fTemp').value = ''; $('fCare').value = ''; $('fPDesc').value = ''; $('fPDescEn').value = '';
   FIT_OV = {}; $('fMaxH').value = '';
   $('fPotShape').value = 'pot'; $('fPotSize').value = ''; $('fCat').value = ''; $('fDiscount').value = ''; $('fDiscountUntil').value = ''; $('fStock').value = '';
   fillQuiz(null, 'plant');
@@ -1136,6 +1136,7 @@ function openEdit(p) {
   if (p.type === 'plant') {
     $('fShapePlant').value = p.shape || FesviSVG.PLANT_SHAPES[0];
     $('fH').value = p.attrs.h || ''; $('fLight').value = p.attrs.light || ''; $('fWater').value = p.attrs.water || '';
+    $('fTemp').value = p.attrs.temp || ''; $('fCare').value = p.attrs.care || ''; $('fPDesc').value = p.attrs.desc || ''; $('fPDescEn').value = p.attrs.descEn || '';
   } else if (p.type === 'pot') {
     $('fColor').value = p.color || '#C77B53';
     $('fPotShape').value = p.shape === 'vase' ? 'vase' : 'pot';
@@ -1168,7 +1169,7 @@ $('saveProduct').addEventListener('click', async () => {
   };
   if (!body.name) { $('modalErr').textContent = 'სახელი სავალდებულოა'; $('modalErr').style.display = 'block'; return; }
   const maxh = Number($('fMaxH').value) > 0 ? Number($('fMaxH').value) : undefined;
-  if (type === 'plant') { body.shape = $('fShapePlant').value; body.attrs = { h: $('fH').value.trim(), light: $('fLight').value.trim(), water: $('fWater').value.trim() }; if (Object.keys(FIT_OV).length) body.attrs.fit = FIT_OV; }
+  if (type === 'plant') { body.shape = $('fShapePlant').value; body.attrs = { h: $('fH').value.trim(), light: $('fLight').value.trim(), water: $('fWater').value.trim() }; for (const [k, id] of [['temp', 'fTemp'], ['care', 'fCare'], ['desc', 'fPDesc'], ['descEn', 'fPDescEn']]) { const v = $(id).value.trim(); if (v) body.attrs[k] = v; } if (Object.keys(FIT_OV).length) body.attrs.fit = FIT_OV; }
   else if (type === 'pot') { body.shape = $('fPotShape').value; body.color = $('fColor').value; body.attrs = { size: $('fPotSize').value.trim(), maxh }; }
   else if (type === 'extra') { body.shape = $('fShapeExtra').value; }
   else { body.shape = $('fShapePkg').value; body.attrs = { maxh }; }
