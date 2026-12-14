@@ -701,6 +701,15 @@ function pvBackSync(plant) {
     `<li class="pb-${k}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${pvIco[k]}</svg></i><span>${L[k]}</span><b>${esc(attrTxt(a[k]))}</b></li>`).join('');
   back.innerHTML = `<div class="pb-in"><h4>${esc(pName(plant))}</h4>${d ? `<p>${esc(d)}</p>` : ''}${rows ? `<ul>${rows}</ul>` : ''}</div><span class="pb-back">↺ ${L.back}</span>`;
 }
+// უკანა მხარე: აღწერის შრიფტი პატარავდება, სანამ ყველაფერი ჩაეტევა — მოვლის ბარათები ყოველთვის სრულად ჩანს
+function pvBackFit() {
+  const p = document.querySelector('#pvBack .pb-in p'); if (!p) return;
+  p.style.removeProperty('font-size'); p.classList.remove('cut');
+  let fs = parseFloat(getComputedStyle(p).fontSize) || 12;
+  while (p.scrollHeight > p.clientHeight + 1 && fs > 9.5) { fs -= 0.5; p.style.setProperty('font-size', fs + 'px'); }
+  p.classList.toggle('cut', p.scrollHeight > p.clientHeight + 1);
+}
+addEventListener('resize', () => { if ($('viewer') && $('viewer').classList.contains('flipped')) pvBackFit(); });
 let pvFlipping = false;
 async function pvFlip() {
   const v = $('viewer'); if (pvFlipping || !v.classList.contains('can-flip') || v.classList.contains('grow')) return;
@@ -708,6 +717,7 @@ async function pvFlip() {
   try { Sfx.whoosh(); } catch (e) {}
   v.classList.add('flip-out'); await sleep(230);
   v.classList.toggle('flipped'); document.body.classList.toggle('pv-flipped', v.classList.contains('flipped'));
+  if (v.classList.contains('flipped')) pvBackFit();
   v.classList.remove('flip-out'); v.classList.add('flip-in'); void v.offsetWidth;
   v.classList.remove('flip-in'); await sleep(320);
   pvFlipping = false;

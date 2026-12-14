@@ -3972,3 +3972,44 @@ html body .picker .tabs .tab svg.tab-ic{display:block!important;flex:none;width:
 @media (max-width:350px){html body .picker .tabs .tab svg.tab-ic{display:none!important}}
 html body .picker .tabs.tabs-noic .tab svg.tab-ic{display:none!important}
 html body .picker .tabs .tab>span{white-space:nowrap}
+
+/* უკანა მხარე: მოვლის ბარათები ყოველთვის სრულად, აღწერა იკუმშება */
+html body #viewer.flipped .pv-back .pb-in{display:flex;flex-direction:column;overflow:hidden}
+.pv-back .pb-in h4,.pv-back .pb-in ul{flex:none}
+.pv-back .pb-in p{flex:0 1 auto;min-height:0;overflow:hidden}
+.pv-back .pb-in p.cut{-webkit-mask:linear-gradient(#000 calc(100% - 1.4em),transparent);mask:linear-gradient(#000 calc(100% - 1.4em),transparent)}
+.pv-back li{min-width:0}
+.pv-back li span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* დესკტოპი: ფასი, გული და „კალათაში“ — პრევიუს ბარათის ქვედა ნაწილში (როგორც მობილურზე) */
+@media (min-width:1024px){
+  html body .builder .spec-body>#viewer,html body .builder .spec-body>.viewer-ph{order:1}
+  html body .builder .spec-body>.chips{order:1}
+  html body .builder .spec-body>.buy.buy-card{order:2}
+  html body .builder .spec-body>.spec-row{order:3}
+  html body .builder .spec-body>.perks{order:4}
+  html body .builder #viewer:not(.grow){border-radius:12px 12px 0 0!important;border-bottom:0!important;box-shadow:none!important}
+  html body .specimen .spec-body>.buy.buy-card{position:relative!important;z-index:1;display:flex!important;align-items:center!important;justify-content:flex-start!important;
+    width:100%!important;max-width:var(--spec-vw,100%)!important;box-sizing:border-box;flex:none!important;
+    gap:8px!important;margin:-14px 0 0!important;padding:8px 12px 10px 16px!important;height:auto!important;min-height:0!important;
+    background:#fff!important;border:2px solid #1C2822!important;border-top:0!important;border-radius:0 0 12px 12px!important;box-shadow:0 4px 0 rgba(0,0,0,.35)!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important;transition:opacity .2s}
+  html body .buy.buy-card::before,html body .buy.buy-card::after{display:none!important;content:none!important}
+  html body .viewer-ph~.buy.buy-card{opacity:.35}
+  html body .buy.buy-card .price-wrap{flex:1 1 auto!important;min-width:0!important;width:auto!important;height:auto!important;padding:0!important;margin:0!important;background:none!important;
+    display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;transform:none!important}
+  html body .buy.buy-card .lab,html body .buy.buy-card .pqty,html body .buy.buy-card .leaf-pod,html body .buy.buy-card .pod-mini,html body .buy.buy-card .fav-3d{display:none!important}
+  html body .buy.buy-card .old-total{font-size:12px!important;line-height:1!important;margin:0!important;color:#94A3B8!important;order:-1}
+  html body .buy.buy-card .num{font-size:26px!important;line-height:1.05!important;font-weight:800!important;color:#1F2A24!important;text-shadow:none!important;transform:none!important;white-space:nowrap;margin:0!important}
+  html body .buy.buy-card .fav-btn{flex:none!important;width:38px!important;height:38px!important;margin:0!important;padding:0!important;display:grid!important;place-items:center!important;
+    background:#fff!important;border:1.5px solid #EAD9B6!important;border-radius:50%!important;box-shadow:none!important;color:#E39A2B!important;transition:transform .12s}
+  html body .buy.buy-card .fav-btn>svg:not(.fav-3d){display:block!important;width:18px!important;height:18px!important}
+  html body .buy.buy-card .fav-btn.on svg path{fill:#E53950!important;stroke:#B3122B!important}
+  html body .buy.buy-card .fav-btn:hover{transform:scale(1.06)}
+  html body .buy.buy-card .add-btn{flex:0 0 auto!important;height:38px!important;margin:0!important;padding:0 18px!important;gap:6px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    white-space:nowrap;font-size:14.5px!important;font-weight:700!important;background:linear-gradient(180deg,#FFD84D 0%,#F6B92B 100%)!important;color:#3A2600!important;
+    border:1.5px solid #E5A21C!important;border-radius:19px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)!important;text-shadow:none!important;transition:transform .12s,filter .12s}
+  html body .buy.buy-card .add-btn::before{display:none!important}
+  html body .buy.buy-card .add-btn svg{display:block!important;width:16px!important;height:16px!important;color:#3A2600!important}
+  html body .buy.buy-card .add-btn:hover{filter:brightness(1.04);transform:translateY(-1px)}
+}
