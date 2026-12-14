@@ -3,7 +3,7 @@
 (function () {
   const $ = id => document.getElementById(id);
   let SITE = { phone: '', whatsapp: '', messenger: '', email: '', address: 'თბილისი', hours: '', about: 'სუკულა — პატარა ყვავილების სტუდია თბილისში. ვაგროვებთ სუკულენტებს, კაქტუსებს და სეზონურ ყვავილებს, ვარჩევთ ქოთანს და ვფუთავთ ისე, რომ საჩუქარი მზად იყოს.', freeFrom: 80 };
-  fetch('/api/site').then(r => r.ok ? r.json() : null).then(d => { if (d) { SITE = d; window.SITE_GAMES = d.games; if (window.applyGames) window.applyGames(d.games); syncChat(); syncVm(); const f = document.getElementById('dlFree'); if (f && d.freeFrom) f.textContent = d.freeFrom; document.querySelectorAll('.vbFree').forEach(x => { if (d.freeFrom) x.textContent = d.freeFrom; }); syncBanner(); } }).catch(() => {});
+  fetch('/api/site').then(r => r.ok ? r.json() : null).then(d => { if (d) { SITE = d; window.SITE_CFG = d; window.SITE_GAMES = d.games; if (window.renderCart && document.getElementById('drawer') && document.getElementById('drawer').classList.contains('open') && document.getElementById('toCheckout')) window.renderCart(); if (window.applyGames) window.applyGames(d.games); syncChat(); syncVm(); const f = document.getElementById('dlFree'); if (f && d.freeFrom) f.textContent = d.freeFrom; document.querySelectorAll('.vbFree').forEach(x => { if (d.freeFrom) x.textContent = d.freeFrom; }); syncBanner(); } }).catch(() => {});
 
   const digits = v => String(v || '').replace(/[^\d+]/g, '');
   const waLink = () => { const d = digits(SITE.whatsapp || SITE.phone).replace(/^\+/, ''); return d ? 'https://wa.me/' + (d.length === 9 ? '995' + d : d) : ''; };

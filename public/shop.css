@@ -3791,3 +3791,22 @@ html body .opt .nofit-tag[hidden]{display:none}
 @media (min-width:1024px){
   html body.vase-spin .builder #viewer{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 }
+/* ===== კალათა: ფასდაკლებული ფასი, საჩუქარი სიის თავში, მინიმალური შეკვეთა ===== */
+.citem-price .c-old{display:block;font-size:11px;font-weight:500;color:#9AA39D;text-decoration:line-through;text-decoration-color:#C9372C;text-align:right;line-height:1.1}
+.citem-price .c-new{color:#E03B3B;font-weight:800}
+.citem-price .c-free{color:#E03B3B;font-weight:800;font-size:15px}
+.drawer .citem.gift-item{margin:8px -10px 4px;padding:12px 10px;border:1px solid #EBD3FA;border-radius:14px;background:linear-gradient(135deg,#F8EEFF 0%,#FFF3F7 60%,#FFF9EA 100%);border-bottom:1px solid #EBD3FA}
+.citem.gift-item .citem-thumb{background:#fff}
+.gi-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:#fff;border:1px solid #E3C6F7;color:#7A2BB0;font-size:12px;font-weight:700}
+.citem.gift-item.reveal{animation:giReveal .5s ease-out}
+@keyframes giReveal{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+.drawer .gift-chest{margin:8px 0 6px}
+.sum-c b.cp-need{color:#C2410C;font-weight:700}
+.mo-box{margin:10px 0 10px;padding:10px 12px;border-radius:14px;background:#FFF6EC;border:1px solid #FBD8B4}
+.mo-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:#5A4632}
+.mo-top b{color:#2B2B2B}
+.mo-top .mo-need{color:#C2410C;font-size:14px;white-space:nowrap}
+.mo-bar{height:8px;margin:8px 0 6px;border-radius:999px;background:#FDE6CF;overflow:hidden}
+.mo-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#FDBA74,#F97316);transition:width .35s ease}
+.mo-box small{font-size:12px;color:#8A6E55}
+.btn-primary.mo-btn[disabled]{opacity:1;background:#E9E3DC;color:#7A6A5B;box-shadow:none;cursor:not-allowed}

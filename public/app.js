@@ -699,14 +699,17 @@ const itemName = (type, id, fallback) => { const p = byId(type, id); return p ? 
 
 // ჯამები: თანხა → სხვა ფასდაკლება → კუპონი (Catch Sale) → გადასახდელი
 const r2 = v => Math.round(v * 100) / 100;
+// ერთი ცალის სრული (ფასდაკლებამდე) ფასი
+function lineOrig(c) {
+  const parts = [byId('plant', c.plantId), byId('pot', c.potId), byId('pkg', c.pkgId), ...(c.extras || []).map(id => byId('extra', id))];
+  const o = parts.every(Boolean) ? parts.reduce((a, p) => a + (p.oldPrice || p.price), 0) : c.price;
+  return Math.max(r2(o), c.price);
+}
+// მინიმალური შეკვეთა (საიტის პარამეტრი; 0 = არ არის)
+const minOrder = () => Number((window.SITE_CFG || {}).minOrder) || 0;
 function cartSums() {
   let sub = 0, orig = 0;
-  for (const c of cart) {
-    sub += c.price * c.qty;
-    const parts = [byId('plant', c.plantId), byId('pot', c.potId), byId('pkg', c.pkgId), ...(c.extras || []).map(id => byId('extra', id))];
-    const o = parts.every(Boolean) ? parts.reduce((a, p) => a + (p.oldPrice || p.price), 0) : c.price;
-    orig += Math.max(o, c.price) * c.qty;
-  }
+  for (const c of cart) { sub += c.price * c.qty; orig += lineOrig(c) * c.qty; }
   sub = r2(sub); orig = r2(orig);
   const cp = window.SK_COUPON || null;
   let cd = 0, ok = false;
@@ -718,13 +721,13 @@ function totalsHTML(S) {
   const L = lang === 'en' ? { sum: 'Amount', disc: 'Discount', from: 'from' } : { sum: 'თანხა', disc: 'ფასდაკლება', from: '-დან' };
   let h = '<div class="sums">';
   h += `<div class="sum-r"><span>${L.sum}</span><b>${GEL(S.orig)}</b></div>`;
-  if (S.other > 0.004) h += `<div class="sum-r sum-d"><span>${L.disc} <i>${pctTxt(S.other / S.orig * 100)}</i></span><b>−${GEL(S.other)}</b></div>`;
+  if (S.other > 0.004) h += `<div class="sum-r sum-d"><span>${L.disc}</span><b>−${GEL(S.other)}</b></div>`;
   if (S.cp && S.sub > 0) {
     const lbl = esc(S.cp.label || 'Catch Sale'), pc = S.cp.percent > 0 ? `<i>${pctTxt(S.cp.percent)}</i>` : '';
     const gift = S.cp.gift ? ' <em>🎁+1</em>' : '';
     h += S.ok
       ? `<div class="sum-r sum-c"><span><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M9 6v12" stroke-dasharray="2 2"/></svg>${lbl} ${pc}${gift}</span><b>${S.cd > 0 ? '−' + GEL(S.cd) : ''}</b></div>`
-      : `<div class="sum-r sum-c off"><span><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/></svg>${lbl} ${pc}</span><b>${lang === 'en' ? L.from + ' ₾' + S.cp.min_order : '₾' + S.cp.min_order + L.from}</b></div>`;
+      : `<div class="sum-r sum-c off"><span><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/></svg>${lbl} ${pc}</span><b class="cp-need">${lang === 'en' ? GEL(r2(S.cp.min_order - S.sub).toFixed(2)) + ' to go' : 'აკლია ' + GEL(r2(S.cp.min_order - S.sub).toFixed(2))}</b></div>`;
   }
   h += `<div class="total-row"><span class="total-label">${T[lang].payable}</span><span class="total-amount" id="payTotal">${GEL(S.pay)}</span></div></div>`;
   return h;
@@ -749,12 +752,16 @@ function renderCart() {
             <span>${c.qty}</span>
             <button data-act="inc" data-i="${i}">+</button>
           </div>
-          <div class="citem-price">${GEL(c.price * c.qty)}</div>
+          <div class="citem-price">${lineOrig(c) > c.price + 0.004 ? `<s class="c-old">${GEL(r2(lineOrig(c) * c.qty))}</s><b class="c-new">${GEL(r2(c.price * c.qty))}</b>` : GEL(r2(c.price * c.qty))}</div>
         </div>
       </div>
       <button class="rm-btn" data-act="rm" data-i="${i}">×</button>
     </div>`).join('');
-  foot.innerHTML = totalsHTML(cartSums()) + `<button class="btn-primary" id="toCheckout">${T[lang].checkout}</button>`;
+  const S0 = cartSums(), mo = minOrder(), need = mo > 0 ? r2(mo - S0.sub) : 0, en = lang === 'en';
+  const moBox = need > 0.004 ? `<div class="mo-box"><div class="mo-top"><span>🛒 ${en ? 'Minimum order' : 'მინიმალური შეკვეთა'} <b>${GEL(mo)}</b></span><b class="mo-need">${en ? GEL(need.toFixed(2)) + ' to go' : 'აკლია ' + GEL(need.toFixed(2))}</b></div><div class="mo-bar"><i style="width:${Math.min(100, Math.max(4, S0.sub / mo * 100))}%"></i></div><small>${en ? 'Add a little more to place the order 🌱' : 'დაამატე ცოტა და შეკვეთას გააფორმებ 🌱'}</small></div>` : '';
+  foot.innerHTML = totalsHTML(S0) + moBox + (need > 0.004
+    ? `<button class="btn-primary mo-btn" id="toCheckout" disabled>${en ? 'Min. order ' + GEL(mo) : 'მინ. შეკვეთა ' + GEL(mo)}</button>`
+    : `<button class="btn-primary" id="toCheckout">${T[lang].checkout}</button>`);
   giftPicker(body);
   body.querySelectorAll('button[data-act]').forEach(b => b.addEventListener('click', () => {
     const i = +b.dataset.i, act = b.dataset.act;
@@ -763,7 +770,7 @@ function renderCart() {
     else cart.splice(i, 1);
     save(); renderCart(); bumpCnt();
   }));
-  $('toCheckout').addEventListener('click', renderCheckout);
+  if (!$('toCheckout').disabled) $('toCheckout').addEventListener('click', renderCheckout);
 }
 
 /* ---------- შეკვეთა ---------- */
@@ -832,11 +839,13 @@ function giftPicker(body) {
   const S = cartSums();
   if (!S.cp || !S.cp.gift || !S.ok) return;
   const P = giftPick(), en = lang === 'en';
-  const box = document.createElement('div'); box.className = 'gift-chest' + (P ? ' open done' : '');
+  const box = document.createElement('div'); box.className = P ? 'citem gift-item' : 'gift-chest';
+  const full = P ? r2([P.plant, P.pot, P.pkg].reduce((a, x) => a + (x.oldPrice || x.price), 0)) : 0;
   box.innerHTML = P
-    ? `<div class="gc-art">${giftArt(P)}</div><div class="gc-txt"><b>🎁 ${en ? 'Your gift' : 'შენი საჩუქარი'}</b><span>${giftNames(P)}</span></div><i class="gc-free">${en ? 'free' : 'უფასოდ'}</i>`
+    ? `<div class="citem-thumb">${giftArt(P)}</div><div style="flex:1"><div class="citem-name">${esc(pName(P.plant))}</div><div class="citem-detail">${esc(pName(P.pot))} · ${esc(pName(P.pkg))}</div>
+        <div class="citem-row"><span class="gi-tag">🎁 ${en ? 'Gift' : 'საჩუქარი'}</span><div class="citem-price"><s class="c-old">${GEL(full)}</s><b class="c-free">₾0</b></div></div></div>`
     : `<button type="button" class="gc-btn">${CHEST}<span class="gc-txt"><small>${en ? 'Catch Sale bonus' : 'Catch Sale-ის ბონუსი'}</small><b>${en ? 'A gift is waiting!' : 'საჩუქარი გელოდება!'}</b><span>${en ? 'Flower + pot + wrap' : 'ყვავილი + ქოთანი + შეფუთვა'}</span><em class="gc-cta">${en ? 'Open' : 'გახსენი'} 🎁</em></span></button>`;
-  body.appendChild(box);
+  body.insertBefore(box, body.firstChild); // საჩუქარი — სიის თავში
   const btn = box.querySelector('.gc-btn'); if (!btn) return;
   btn.addEventListener('click', async () => {
     if (box.classList.contains('busy')) return; box.classList.add('busy', 'shake');
