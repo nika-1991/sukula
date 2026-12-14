@@ -3866,3 +3866,36 @@ html body .opt .nofit-tag[hidden]{display:none}
   html body .buy.buy-card .fav-btn{width:28px!important;height:28px!important}
   html body .buy.buy-card .add-btn{padding:0 4px!important;font-size:11px!important;letter-spacing:-.2px}
 }
+
+/* მობილური: ბარათის ფასის ზოლი — მსუბუქი სტილი (შავი კონტურების გარეშე), ფასს მეტი ადგილი */
+@media (max-width:1023px){
+  html body .buy.buy-card{gap:6px!important;padding:6px 8px 8px 10px!important}
+  html body .buy.buy-card .price-wrap{flex:1 1 auto!important;min-width:44px!important}
+  html body .buy.buy-card .num{font-size:20px!important;color:#1F2A24!important}
+  html body .buy.buy-card .fav-btn{width:30px!important;height:30px!important;margin:0!important;background:#fff!important;border:1.5px solid #EAD9B6!important;box-shadow:none!important;color:#E39A2B!important}
+  html body .buy.buy-card .fav-btn>svg:not(.fav-3d){width:15px!important;height:15px!important}
+  html body .buy.buy-card .fav-btn:active{transform:scale(.92)}
+  html body .buy.buy-card .add-btn{flex:0 0 auto!important;height:30px!important;padding:0 12px!important;gap:5px!important;font-size:12.5px!important;font-weight:700!important;
+    background:linear-gradient(180deg,#FFD84D 0%,#F6B92B 100%)!important;color:#3A2600!important;border:1.5px solid #E5A21C!important;border-radius:15px!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55)!important}
+  html body .buy.buy-card .add-btn svg{display:block!important;width:14px!important;height:14px!important;color:#3A2600!important}
+  html body .buy.buy-card .add-btn:active{transform:scale(.96)}
+}
+@media (max-width:400px){
+  html body .buy.buy-card{gap:5px!important;padding:6px 6px 7px 8px!important}
+  html body .buy.buy-card .num{font-size:18px!important}
+  html body .buy.buy-card .fav-btn{width:28px!important;height:28px!important}
+  html body .buy.buy-card .add-btn{flex:0 1 auto!important;height:28px!important;padding:0 9px!important;font-size:12px!important}
+  html body .buy.buy-card .add-btn svg{width:12px!important;height:12px!important}
+}
+@media (max-width:340px){
+  html body .buy.buy-card .num{font-size:16px!important}
+  html body .buy.buy-card .add-btn{padding:0 6px!important;font-size:11px!important}
+  html body .buy.buy-card .add-btn svg{display:none!important}
+}
+@media (max-width:400px){html body .buy.buy-card .add-btn svg{display:none!important}}
+/* მობილური: პრევიუ სიმაღლეში ნაკლებად გაწელილი — ფანჯარა ოდნავ დაბალია, ბარათი „როგორ შევქმნა“-ს სიმაღლისაა */
+@media (max-width:1023px){
+  html body .builder #viewer:not(.grow){aspect-ratio:1/.8!important;height:auto!important;min-height:0!important}
+  html body .buy.buy-card{padding-top:4px!important;padding-bottom:6px!important}
+}
