@@ -3787,3 +3787,7 @@ html body .opt .nofit-tag{position:absolute;left:50%;top:38%;transform:translate
   background:rgba(120,120,120,.9);color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;pointer-events:none}
 html body .opt .nofit-tag[hidden]{display:none}
 @media (max-width:760px){html body .opt .nofit-tag{font-size:9px;padding:3px 5px}}
+/* დესკტოპი, იღბლის დატრიალება: პრევიუს თეთრი ჩარჩო ქრება — მთელი ლარნაკი იბინდება და 3-2-1 მთელ ლარნაკზე ჩანს (როგორც ადრე) */
+@media (min-width:1024px){
+  html body.vase-spin .builder #viewer{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+}
