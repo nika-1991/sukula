@@ -3962,3 +3962,11 @@ html body #viewer.flipped .pv-360,html body #viewer.flipped .pv-stock,html body 
   .pv-back li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:10px 4px}
 }
 html body.pv-flipped .cheer-fly{opacity:0!important;visibility:hidden!important;transition:opacity .15s}
+
+/* ჩანართების ხატულები (იგივე, რაც „როგორ შექმნა?“-ში) */
+html body .picker .tabs .tab svg.tab-ic{display:block!important;flex:none;width:17px!important;height:17px!important;stroke-width:1.9}
+@media (max-width:1023px){
+  html body .picker .tabs .tab{gap:3px!important}
+  html body .picker .tabs .tab svg.tab-ic{width:15px!important;height:15px!important}
+}
+@media (max-width:350px){html body .picker .tabs .tab svg.tab-ic{display:none!important}}
