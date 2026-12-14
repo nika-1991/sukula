@@ -4013,3 +4013,8 @@ html body #viewer.flipped .pv-back .pb-in{display:flex;flex-direction:column;ove
   html body .buy.buy-card .add-btn svg{display:block!important;width:16px!important;height:16px!important;color:#3A2600!important}
   html body .buy.buy-card .add-btn:hover{filter:brightness(1.04);transform:translateY(-1px)}
 }
+
+/* შეხებისას ბრაუზერის ლურჯი ოთხკუთხედი აღარ ჩანს; ღილაკები/ბარათები შეხებაზე დაუყოვნებლივ რეაგირებს */
+*,*::before,*::after{-webkit-tap-highlight-color:transparent!important}
+:focus:not(:focus-visible){outline:none!important}
+button,a,[role="tab"],[role="button"],.opt,.tab,label,summary{touch-action:manipulation}

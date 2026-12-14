@@ -151,3 +151,8 @@
   .mem-count span{font-size:80px}
 }
 @media (prefers-reduced-motion:reduce){.cin{transition:none}.mem-screen{animation:none}}
+
+/* შეხებისას ბრაუზერის ლურჯი ოთხკუთხედი აღარ ჩანს; ღილაკები/ბარათები შეხებაზე დაუყოვნებლივ რეაგირებს */
+*,*::before,*::after{-webkit-tap-highlight-color:transparent!important}
+:focus:not(:focus-visible){outline:none!important}
+button,a,[role="tab"],[role="button"],.opt,.tab,label,summary{touch-action:manipulation}
