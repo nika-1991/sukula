@@ -3970,3 +3970,5 @@ html body .picker .tabs .tab svg.tab-ic{display:block!important;flex:none;width:
   html body .picker .tabs .tab svg.tab-ic{width:15px!important;height:15px!important}
 }
 @media (max-width:350px){html body .picker .tabs .tab svg.tab-ic{display:none!important}}
+html body .picker .tabs.tabs-noic .tab svg.tab-ic{display:none!important}
+html body .picker .tabs .tab>span{white-space:nowrap}

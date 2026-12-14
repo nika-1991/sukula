@@ -593,3 +593,33 @@
   document.addEventListener('contextmenu', e => { if (st || e.target.closest('.pick-grid .opt')) e.preventDefault(); });
   document.addEventListener('click', e => { if (Date.now() < muteClick && e.isTrusted && e.target.closest('.pick-grid .opt')) { e.stopPropagation(); e.preventDefault(); } }, true);
 })();
+
+// არჩევის პანელის ჩანართები: თუ წარწერა ჩანართს არ ეტევა (მომხმარებლის შრიფტი/ზომა განსხვავდება),
+// ჯერ ხატულები იმალება, მერე შრიფტი პატარავდება — ტექსტი ჩარჩოდან არასდროს გადის
+(() => {
+  const bar = document.querySelector('.picker .tabs'); if (!bar) return;
+  const tabs = () => [...bar.querySelectorAll('.tab')].filter(t => t.offsetParent);
+  const over = () => tabs().some(t => {
+    const cs = getComputedStyle(t), pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    const kids = [...t.children].filter(k => getComputedStyle(k).display !== 'none' && getComputedStyle(k).position !== 'absolute');
+    const gap = parseFloat(cs.columnGap) || 0;
+    const w = kids.reduce((a, k) => a + (k.tagName === 'SPAN' ? k.scrollWidth : k.getBoundingClientRect().width), 0) + gap * Math.max(0, kids.length - 1);
+    return w + pad > t.clientWidth + 0.5 || t.scrollWidth > t.clientWidth + 0.5;
+  });
+  let busy = false;
+  const fit = () => {
+    if (busy) return; busy = true;
+    bar.classList.remove('tabs-noic'); tabs().forEach(t => t.style.removeProperty('font-size'));
+    if (over()) {
+      bar.classList.add('tabs-noic');
+      let fs = parseFloat(getComputedStyle(tabs()[0] || bar).fontSize) || 14;
+      while (over() && fs > 10) { fs -= 0.5; tabs().forEach(t => t.style.setProperty('font-size', fs + 'px', 'important')); }
+    }
+    requestAnimationFrame(() => { busy = false; });
+  };
+  let tm; const later = () => { clearTimeout(tm); tm = setTimeout(fit, 60); };
+  fit(); addEventListener('load', fit); addEventListener('resize', later);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  if (window.ResizeObserver) new ResizeObserver(later).observe(bar);
+  new MutationObserver(later).observe(bar, { subtree: true, characterData: true, childList: true });
+})();
