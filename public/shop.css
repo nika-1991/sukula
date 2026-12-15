@@ -4330,9 +4330,6 @@ html body #logoImg.logo-new{height:46px!important;width:auto!important;transform
   html body .ss-box ol li[data-step="pkg"]>i::before{content:"🎁"}
   html body .ss-box ol li[data-step="cart"]>i::before{content:"🛒"}
   /* „სცადე იღბალი“ — იისფერი წრე კამათლით */
-  html body .ss-luck .ss-hd{background:linear-gradient(160deg,#7B4FD0,#5A31A8)!important;border-radius:50%!important;display:grid!important;place-items:center!important;box-shadow:0 3px 8px -3px rgba(80,40,160,.6)!important}
-  html body .ss-luck .ss-hd .h{display:none!important}
-  html body .ss-luck .ss-hd .d{position:static!important;color:#fff!important;width:60%!important;height:60%!important;transform:none!important;inset:auto!important}
   html body .ss-luck b{color:#5A31A8!important}
 }
 @media (max-width:1023px){
