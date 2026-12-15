@@ -4140,3 +4140,16 @@ button,a,[role="tab"],[role="button"],.opt,.tab,label,summary{touch-action:manip
 html body #logoImg.logo-new{height:46px!important;width:auto!important;transform:none!important;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))!important}
 @media (max-width:1023px){html body #logoImg.logo-new{height:34px!important}}
 @media (max-width:380px){html body #logoImg.logo-new{height:28px!important}}
+
+/* მობილური: კონტაქტის კუთხის ღილაკი — თეთრი, წითელი ხატულებით */
+@media (max-width:1023px){
+  html body .qf-btn{background:radial-gradient(circle at 100% 100%,#30455B 0 27px,rgba(20,34,50,.35) 27px 28.5px,#FFFFFF 29.5px,#F4F7FA 52px,#DCE3EA 72px,rgba(20,34,50,.35) 72.5px,transparent 73.5px)!important;
+    box-shadow:none!important;filter:drop-shadow(-2px -3px 6px rgba(10,20,35,.35))}
+  html body .qf-icons svg,html body .qf-icons .q3{color:#D4122D!important;filter:none!important}
+  html body .qf-ic{background:#fff!important;border:2px solid #fff!important;box-shadow:0 0 0 1px rgba(20,34,50,.15),0 8px 16px -6px rgba(10,20,35,.55)!important}
+  html body .qf-ic svg,html body [data-qf="feedback"] .qf-ic svg,html body [data-qf] .qf-ic svg{color:#D4122D!important}
+  html body .qf-item.on .qf-ic{background:linear-gradient(180deg,#E6223D,#C90F2B)!important;border-color:#E6223D!important}
+  html body .qf-item.on .qf-ic svg{color:#fff!important}
+  html body .qf-x{color:#D4122D!important}
+  html body .qf-menu::before{background:radial-gradient(circle at 100% 100%,#5F7D98 0,#3F566E 70%,#34495F 100%)!important;border-color:rgba(160,190,216,.55)!important;box-shadow:-6px -6px 24px rgba(10,20,35,.45)!important}
+}
