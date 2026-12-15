@@ -2,7 +2,7 @@
    app.js-ის გლობალურ ცვლადებს იყენებს (DATA, select, showTab, GEL, esc, lang). */
 (function () {
   const $ = id => document.getElementById(id);
-  const FBQ = [['quality', 'ყვავილების ხარისხი'], ['delivery', 'მიწოდება'], ['site', 'საიტის სიმარტივე'], ['service', 'მომსახურება']];
+  const FBQ = [['quality', 'ხარისხი'], ['delivery', 'მიწოდება'], ['site', 'საიტის სიმარტივე']];
   let SITE = { phone: '', whatsapp: '', messenger: '', email: '', address: 'თბილისი', hours: '', about: 'სუკულა — პატარა ყვავილების სტუდია თბილისში. ვაგროვებთ სუკულენტებს, კაქტუსებს და სეზონურ ყვავილებს, ვარჩევთ ქოთანს და ვფუთავთ ისე, რომ საჩუქარი მზად იყოს.', freeFrom: 80 };
   fetch('/api/site').then(r => r.ok ? r.json() : null).then(d => { if (d) { SITE = d; window.SITE_CFG = d; window.SITE_GAMES = d.games; if (window.renderCart && document.getElementById('drawer') && document.getElementById('drawer').classList.contains('open') && document.getElementById('toCheckout')) window.renderCart(); if (window.applyGames) window.applyGames(d.games); syncChat(); syncVm(); const f = document.getElementById('dlFree'); if (f && d.freeFrom) f.textContent = d.freeFrom; document.querySelectorAll('.vbFree').forEach(x => { if (d.freeFrom) x.textContent = d.freeFrom; }); syncBanner(); } }).catch(() => {});
 
@@ -30,15 +30,15 @@
         const mo = Number(SITE.minOrder) || 0, ff = Number(SITE.freeFrom) || 0;
         const vmHTML = document.querySelector('.qf .qf-vm').innerHTML;
         sheet.innerHTML = `
-          <section class="qs-card qs-ct" data-k="contact"><h4>${ico('chat')}დაგვიკავშირდი</h4>
+          <section class="qs-card qs-ct" data-k="contact"><h4>დაგვიკავშირდი</h4>
             <div class="qs-vm">${vmHTML}</div>
             ${SITE.phone ? `<a class="qs-tel" href="tel:${esc(digits(SITE.phone))}">${esc(SITE.phone)}</a>` : ''}</section>
-          <section class="qs-card qs-dl" data-k="delivery">${BIKE}<h4>${ico('truck')}მიწოდების პირობები</h4>
+          <section class="qs-card qs-dl" data-k="delivery">${BIKE}<h4>მიწოდების პირობები</h4>
             <ul><li>${ico('truck')}<span>თბილისში — <em class="qs-pill">იმავე დღეს</em></span></li>
             ${ff ? `<li>${ico('gift')}<span>უფასო მიწოდება <strong>₾${esc(ff)}</strong>-დან</span></li>` : ''}
             ${mo ? `<li>${ico('bill')}<span>მინიმალური შეკვეთა <strong>₾${esc(mo)}</strong></span></li>` : ''}
             ${SITE.hours ? `<li>${ico('clock')}<span>${esc(SITE.hours)}</span></li>` : ''}</ul></section>
-          <section class="qs-card qs-fb" data-k="feedback"><h4>${ROSE}<span class="qs-ht">შეგვაფასე<small>გაგვიზიარეთ თქვენი შთაბეჭდილება</small></span></h4>
+          <section class="qs-card qs-fb" data-k="feedback"><h4>შეგვაფასე</h4>
             <form id="qsForm" novalidate>
               <div class="qs-qs">${FBQ.map(([k, t]) => `<div class="qs-q" data-q="${k}"><span>${t}</span><div class="qs-stars" role="radiogroup" aria-label="${t}">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-r="${i}" aria-label="${i}">★</button>`).join('')}</div></div>`).join('')}</div>
               <textarea name="message" rows="2" maxlength="2000" placeholder="დაგვიწერე, რა მოგეწონა ან რა გავაუმჯობესოთ…"></textarea>

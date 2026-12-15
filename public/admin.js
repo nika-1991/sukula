@@ -1401,7 +1401,7 @@ async function loadSite() {
   } catch (e) { if (e.message !== 'auth') toast(e.message); }
 }
 let FB = [];
-const FB_Q = { quality: 'ყვავილების ხარისხი', delivery: 'მიწოდება', site: 'საიტის სიმარტივე', service: 'მომსახურება' };
+const FB_Q = { quality: 'ხარისხი', delivery: 'მიწოდება', site: 'საიტის სიმარტივე', service: 'მომსახურება' };
 function fbRatings(js) {
   let o; try { o = JSON.parse(js || 'null'); } catch (e) { o = null; }
   if (!o) return '';

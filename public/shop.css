@@ -4698,3 +4698,20 @@ html body #logoImg.logo-new{height:46px!important;width:auto!important;transform
 }
 /* hide contact corner while the cart drawer is open */
 body.drawer-on .qf,body:has(#drawer.open) .qf{display:none!important}
+/* contact overlay v5: clean white cards, bold navy headings without icons, navy text */
+@media (max-width:1023px){
+  html body .qs-card,html body .qs-fb,html body .qs-dl{background:#fff!important;background-image:none!important;border:1.5px solid #DCE4EE!important;border-radius:20px!important;
+    box-shadow:0 14px 28px -16px rgba(4,12,30,.75)!important;color:#1E3557!important}
+  html body .qs-card h4{color:#14284A!important;font-size:17px!important;font-weight:800!important;gap:0!important;margin-bottom:8px!important}
+  html body .qs-fb h4{font-size:18px!important}
+  html body .qs-q span,html body .qs-dl li,html body .qs-dl li span,html body .qs-vm .vm{color:#1E3557!important}
+  html body .qs-q{border-bottom-color:#E4EAF1!important;padding:8px 2px!important}
+  html body .qs-q .qs-stars button{color:#DFE5EC!important;text-shadow:none!important;font-size:25px!important}
+  html body .qs-q .qs-stars button.on{color:#F5B521!important;text-shadow:0 1px 0 #D69A12!important}
+  html body .qs-fb textarea{background:#fff!important;border:1.5px solid #D6DFE9!important;color:#1E3557!important}
+  html body .qs-fb textarea::placeholder{color:#7F8FA6}
+  html body .qs-dl strong{color:#9E1B34!important}
+  html body .qf-sheet .qs-fb::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Cpath d='M140 30C140 37 135 40 131 40.4A100 100 0 0 0 40.4 131C40 135 37 140 30 140' fill='none' stroke='%23DCE4EE' stroke-width='3.2'/%3E%3C/svg%3E") center/100% 100% no-repeat!important}
+}
+@media (max-width:1023px) and (max-height:700px){html body .qs-q{padding:5px 2px!important}html body .qs-q .qs-stars button{font-size:21px!important}}
+@media (max-width:1023px){html body .qf-sheet .qs-fb .qs-send{border:0!important;background:linear-gradient(180deg,#C4314C,#9C1832)!important;box-shadow:0 4px 0 #74101F,0 10px 18px -8px rgba(120,10,30,.6)!important}html body .qs-send svg{color:#fff!important}}
