@@ -699,7 +699,7 @@ function pvBackSync(plant) {
                : { h: 'სიმაღლე', light: 'განათება', water: 'მორწყვა', temp: 'ტემპერატურა', care: 'მოვლა' };
   const rows = ['light', 'water', 'h', 'temp', 'care'].filter(k => a[k]).map(k =>
     `<li class="pb-${k}" title="${L[k]}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${pvIco[k]}</svg></i><span>${L[k]}</span><b>${esc(attrTxt(a[k]))}</b></li>`).join('');
-  back.innerHTML = `<div class="pb-in"><h4>${esc(pName(plant))}</h4>${d ? `<p>${esc(d)}</p>` : ''}${rows ? `<ul>${rows}</ul>` : ''}</div>`;
+  back.innerHTML = `<div class="pb-in"><h4>${esc(pName(plant))}</h4>${d ? `<p>${esc(d)}</p>` : ''}</div>${rows ? `<ul class="pb-band">${rows}</ul>` : ''}`;
 }
 // უკანა მხარე: აღწერის შრიფტი პატარავდება, სანამ ყველაფერი ჩაეტევა — მოვლის ბარათები ყოველთვის სრულად ჩანს
 function pvBackFit() {
