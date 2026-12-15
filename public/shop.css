@@ -4304,11 +4304,6 @@ html body #logoImg.logo-new{height:46px!important;width:auto!important;transform
   html body .panel-game .slots>.game-wheel{background:linear-gradient(180deg,#F7F9FB 0%,#EEF2F5 100%)!important;border:1.5px solid #fff!important;
     box-shadow:0 6px 14px -8px rgba(20,34,50,.35)!important;-webkit-mask-image:none!important;mask-image:none!important;border-radius:22px!important}
   html body .panel-game .slots>.game-wheel .mg-lbl{color:#3A4856!important}
-  html body .panel-game .slots>.game-wheel .gw-item .spin-face{background:linear-gradient(160deg,#7B4FD0,#5A31A8)!important;border-radius:30%!important;color:#fff!important;
-    transform:rotate(-6deg);box-shadow:0 8px 16px -6px rgba(80,40,160,.6),inset 0 2px 0 rgba(255,255,255,.25)!important}
-  html body .panel-game .slots>.game-wheel .gw-item .spin-face .heart{display:none!important}
-  html body .panel-game .slots>.game-wheel .gw-item .spin-face .dice{color:#fff!important;transform:rotate(6deg)}
-  html body .panel-game .slots>.game-wheel .spin-lbl{color:#5A31A8!important;text-shadow:none!important}
 
   /* „კალათაში“ — მარჯნისფერი აბრა, გული ვარდისფერ წრეში */
   html body .buy.buy-card .add-btn{background:linear-gradient(180deg,#F05360 0%,#DC3445 100%)!important;border-radius:999px!important;box-shadow:0 5px 12px -5px rgba(220,52,69,.65),inset 0 1px 0 rgba(255,255,255,.3)!important}
@@ -4345,3 +4340,12 @@ html body #logoImg.logo-new{height:46px!important;width:auto!important;transform
   html body .picker .opt.sel .opt-price .new{color:#fff!important;-webkit-text-fill-color:#fff!important}
   html body .picker .opt .opt-price .old{color:#8695A3!important}
 }
+@media (max-width:1023px){
+  /* „შეარჩიე/ჩაასახლე/გაპრანჭე“ — 3 სვეტი, თითქმის მრგვალი კენჭები */
+  html body .picker .pick-grid{grid-template-columns:repeat(3,1fr)!important;gap:14px 12px!important}
+  html body .picker .pick-grid .opt.gcard{height:auto!important;min-height:0!important;aspect-ratio:1/1.02;justify-content:center!important}
+  /* იღბალი: ✓ გარე წრეზე, როგორც სხვა ტაბებში */
+  html body .panel-game .reel .opt{overflow:visible!important}
+  html body .panel-game .reel .opt .check-mark{top:-5px!important;right:-3px!important}
+}
+@media (max-width:1023px){html body .panel-game .slots>.game-wheel .spin-lbl{color:#5A31A8!important;-webkit-text-fill-color:#5A31A8!important;text-shadow:none!important}}
