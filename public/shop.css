@@ -4257,3 +4257,91 @@ html body #logoImg.logo-new{height:46px!important;width:auto!important;transform
   html body .wrap.builder{padding-top:10px!important}
   html body .spec-body{padding-bottom:0!important}
 }
+
+/* ══ მობილური: ახალი დიზაინი (მომხმარებლის ნიმუში) — ღია პანელი, ფერადი აბრა-ტაბები, კენჭისებრი ბარათები ══ */
+@media (max-width:1023px){
+  /* არჩევის პანელი — ღია ნაცრისფერ-თეთრი */
+  html body .wrap.builder>.picker{background:linear-gradient(180deg,#EEF1F4 0%,#E6EAEE 55%,#DFE4E9 100%)!important;border:2px solid rgba(255,255,255,.75)!important;
+    box-shadow:0 16px 30px -14px rgba(8,18,30,.7),inset 0 1px 0 #fff!important;border-radius:26px 26px 0 26px!important}
+  html body .wrap.builder>.picker::after{filter:brightness(1.6)}
+  html body .picker .tabs{background:transparent!important;border:0!important;box-shadow:none!important;gap:7px!important;padding:9px 9px 6px!important}
+  /* ტაბები — მრგვალი აბრები, თითო თავისი ფერით, აქტიური წითელი */
+  html body .picker .tabs .tab{border-radius:999px!important;border:0!important;color:#fff!important;font-weight:800!important;text-shadow:0 1px 1px rgba(10,20,35,.3)!important;
+    box-shadow:0 3px 0 rgba(20,34,50,.25),0 6px 10px -6px rgba(10,20,35,.55),inset 0 1px 0 rgba(255,255,255,.25)!important}
+  html body .picker .tabs .tab[data-tab="game"]{background:linear-gradient(180deg,#6F8DA5,#5B7891)!important}
+  html body .picker .tabs .tab[data-tab="plant"]{background:linear-gradient(180deg,#6A8AA2,#55748D)!important}
+  html body .picker .tabs .tab[data-tab="pot"]{background:linear-gradient(180deg,#5C7D93,#48687E)!important}
+  html body .picker .tabs .tab[data-tab="pkg"]{background:linear-gradient(180deg,#46A09A,#2F807B)!important}
+  html body .picker .tabs .tab.on{background:linear-gradient(180deg,#F05360 0%,#DC3445 100%)!important;
+    box-shadow:0 3px 0 #A81E2E,0 8px 14px -6px rgba(200,40,60,.6),inset 0 1px 0 rgba(255,255,255,.35)!important}
+  html body .picker .tabs .tab.on::after{display:none!important}
+  html body .picker .tabs .tab:not(.on) .tab-ic{display:none!important}
+
+  /* ბარათები — თეთრი კენჭები, არაპროპორციული მოხაზულობით */
+  html body .picker .pick-grid{gap:12px 10px!important}
+  html body .picker .pick-grid .opt.gcard,html body .panel-game .reel .opt{background:radial-gradient(120% 90% at 40% 25%,#FFFFFF 0%,#FFFFFF 60%,#F3F6F8 100%)!important;
+    border:2px solid #D3DBE2!important;box-shadow:0 6px 12px -8px rgba(20,34,50,.45)!important;
+    border-radius:47% 53% 44% 56% / 52% 46% 54% 48%!important;padding-top:10px!important}
+  html body .picker .pick-grid .opt.gcard:nth-child(3n+2),html body .panel-game .reel .opt:nth-child(3n+2){border-radius:55% 45% 52% 48% / 46% 54% 46% 54%!important}
+  html body .picker .pick-grid .opt.gcard:nth-child(3n),html body .panel-game .reel .opt:nth-child(3n){border-radius:44% 56% 50% 50% / 55% 48% 52% 45%!important}
+  html body .picker .pick-grid .opt.gcard:nth-child(4n+1),html body .panel-game .reel .opt:nth-child(4n+1){border-radius:52% 48% 57% 43% / 49% 55% 45% 51%!important}
+  html body .picker .pick-grid .opt.gcard.sel,html body .panel-game .reel .opt.sel{border:3.5px solid #E23B4B!important;background:#fff!important;
+    box-shadow:0 0 0 3px rgba(226,59,75,.14),0 8px 16px -8px rgba(200,40,60,.5)!important}
+  html body .picker .pick-grid .opt.gcard .opt-thumb,html body .panel-game .reel .opt .opt-thumb{background:transparent!important;border:0!important;box-shadow:none!important}
+  html body .picker .pick-grid .opt.gcard .opt-name,html body .panel-game .reel .opt .opt-name{color:#22303D!important;font-weight:700!important}
+  html body .picker .pick-grid .opt.gcard .opt-price,html body .panel-game .reel .opt .opt-price{background:#DFE7EE!important;color:#2B3B4A!important;border:0!important;
+    box-shadow:inset 0 -1px 0 rgba(20,34,50,.08)!important;text-shadow:none!important;border-radius:999px!important;font-weight:800!important}
+  html body .picker .pick-grid .opt.gcard.sel .opt-price,html body .panel-game .reel .opt.sel .opt-price{background:linear-gradient(180deg,#F05360,#D93242)!important;color:#fff!important;box-shadow:0 2px 0 #A81E2E!important}
+  /* მონიშვნის ნიშანი — თეთრი წრე, მუქი ✓ */
+  html body .picker .opt .check-mark{position:absolute!important;top:-3px!important;right:2px!important;width:22px!important;height:22px!important;border-radius:50%!important;
+    background:#fff!important;border:2px solid #8E9DAA!important;color:#2E3D4B!important;display:none;place-items:center!important;font-size:12px!important;font-weight:900!important;
+    box-shadow:0 2px 4px rgba(20,34,50,.25)!important;line-height:1!important;z-index:3}
+  html body .picker .opt.sel .check-mark{display:grid!important;opacity:1!important}
+  /* იღბლის რულეტი: ყველა ბარათი მკაფიო, სვეტების ფონი არა */
+  html body .panel-game .reel .opt,html body .reel-col.idle .reel .opt{opacity:1!important;filter:none!important}
+  html body .panel-game .reel-col{background:transparent!important;border:0!important;box-shadow:none!important}
+  /* იღბლის გვერდითა სვეტი — ღია, თეთრი */
+  html body .panel-game .slots>.game-wheel{background:linear-gradient(180deg,#F7F9FB 0%,#EEF2F5 100%)!important;border:1.5px solid #fff!important;
+    box-shadow:0 6px 14px -8px rgba(20,34,50,.35)!important;-webkit-mask-image:none!important;mask-image:none!important;border-radius:22px!important}
+  html body .panel-game .slots>.game-wheel .mg-lbl{color:#3A4856!important}
+  html body .panel-game .slots>.game-wheel .gw-item .spin-face{background:linear-gradient(160deg,#7B4FD0,#5A31A8)!important;border-radius:30%!important;color:#fff!important;
+    transform:rotate(-6deg);box-shadow:0 8px 16px -6px rgba(80,40,160,.6),inset 0 2px 0 rgba(255,255,255,.25)!important}
+  html body .panel-game .slots>.game-wheel .gw-item .spin-face .heart{display:none!important}
+  html body .panel-game .slots>.game-wheel .gw-item .spin-face .dice{color:#fff!important;transform:rotate(6deg)}
+  html body .panel-game .slots>.game-wheel .spin-lbl{color:#5A31A8!important;text-shadow:none!important}
+
+  /* „კალათაში“ — მარჯნისფერი აბრა, გული ვარდისფერ წრეში */
+  html body .buy.buy-card .add-btn{background:linear-gradient(180deg,#F05360 0%,#DC3445 100%)!important;border-radius:999px!important;box-shadow:0 5px 12px -5px rgba(220,52,69,.65),inset 0 1px 0 rgba(255,255,255,.3)!important}
+  html body .buy.buy-card .add-btn svg{display:none!important}
+  html body .buy.buy-card .fav-btn{border-radius:50%!important;border:1.5px solid #F3B5BD!important;background:#FFF6F7!important;color:#E23B4B!important;box-shadow:none!important}
+  html body .buy.buy-card .num{font-weight:800!important}
+  /* „როგორ შექმნა“ — ციფრები წითლად, „სცადე იღბალი“ იისფრად */
+  html body .ss-box .ss-n,html body .ss-box ol li::marker{color:#E23B4B!important}
+}
+@media (max-width:1023px){
+  /* ბარათები: კენჭები px-რადიუსებით — ნაკლებად კვერცხისებრი, უფრო „ხელით დახატული“ */
+  html body .picker .pick-grid .opt.gcard,html body .panel-game .reel .opt{border-radius:40px 48px 38px 52px / 46px 40px 50px 42px!important}
+  html body .picker .pick-grid .opt.gcard:nth-child(3n+2),html body .panel-game .reel .opt:nth-child(3n+2){border-radius:50px 40px 48px 42px / 42px 50px 40px 48px!important}
+  html body .picker .pick-grid .opt.gcard:nth-child(3n),html body .panel-game .reel .opt:nth-child(3n){border-radius:38px 52px 44px 46px / 50px 42px 46px 40px!important}
+  html body .picker .pick-grid .opt.gcard:nth-child(4n+1),html body .panel-game .reel .opt:nth-child(4n+1){border-radius:46px 42px 54px 38px / 44px 50px 40px 48px!important}
+  /* ფასი ბარათის შიგნით */
+  html body .picker .pick-grid .opt.gcard{padding-bottom:10px!important}
+  html body .picker .pick-grid .opt.gcard .opt-price{position:static!important;transform:none!important;margin:4px auto 0!important;display:inline-block}
+  /* „როგორ შექმნა“ — ემოჯი-ხატულები */
+  html body .ss-box ol li>i svg{display:none!important}
+  html body .ss-box ol li>i{font-style:normal!important;background:none!important;border:0!important;box-shadow:none!important;width:auto!important;font-size:15px;line-height:1}
+  html body .ss-box ol li[data-step="plant"]>i::before{content:"🌱"}
+  html body .ss-box ol li[data-step="pot"]>i::before{content:"🪴"}
+  html body .ss-box ol li[data-step="pkg"]>i::before{content:"🎁"}
+  html body .ss-box ol li[data-step="cart"]>i::before{content:"🛒"}
+  /* „სცადე იღბალი“ — იისფერი წრე კამათლით */
+  html body .ss-luck .ss-hd{background:linear-gradient(160deg,#7B4FD0,#5A31A8)!important;border-radius:50%!important;display:grid!important;place-items:center!important;box-shadow:0 3px 8px -3px rgba(80,40,160,.6)!important}
+  html body .ss-luck .ss-hd .h{display:none!important}
+  html body .ss-luck .ss-hd .d{position:static!important;color:#fff!important;width:60%!important;height:60%!important;transform:none!important;inset:auto!important}
+  html body .ss-luck b{color:#5A31A8!important}
+}
+@media (max-width:1023px){
+  html body .picker .opt .opt-price .new{color:#D93242!important;-webkit-text-fill-color:#D93242!important;text-shadow:none!important}
+  html body .picker .opt.sel .opt-price .new{color:#fff!important;-webkit-text-fill-color:#fff!important}
+  html body .picker .opt .opt-price .old{color:#8695A3!important}
+}
