@@ -4250,3 +4250,10 @@ html body #logoImg.logo-new{height:46px!important;width:auto!important;transform
 }
 @media (max-width:400px){html body .hbar{--hb:36px;gap:6px!important}}
 @media (max-width:350px){html body .hbar{--hb:32px;gap:4px!important}}
+/* მობილური: პრევიუს ზედა კუთხეები ერთნაირი; პანელი ძველ ზომაზე — სივრცე ზედმეტი დაშორებებიდან */
+@media (max-width:1023px){
+  html body .builder #viewer,html body .builder #viewer #previewWrap{border-top-left-radius:20px!important;border-top-right-radius:20px!important}
+  html body .builder #viewer:not(.grow){aspect-ratio:1/.82!important}
+  html body .wrap.builder{padding-top:10px!important}
+  html body .spec-body{padding-bottom:0!important}
+}
