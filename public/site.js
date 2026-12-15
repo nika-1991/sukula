@@ -16,7 +16,13 @@
       const IC = {
         truck: '<path d="M2 7h12v9H2z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
         chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
-        star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>' };
+        star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+        gift: '<rect x="4" y="10" width="16" height="10" rx="1"/><path d="M3 7h18v3H3zM12 7v13"/><path d="M12 7c-2-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3-2-5 1"/>',
+        bill: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+        clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+        plane: '<path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="M21 3 10 13"/>' };
+      const ROSE = '<svg class="qs-rose" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="qsRg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6B9A6"/><stop offset="1" stop-color="#D9776A"/></linearGradient></defs><path d="M20 2l4.2 6.2 7.5-1-1 7.5L37 19l-6.3 4.2 1 7.5-7.5-1L20 36l-4.2-6.3-7.5 1 1-7.5L3 19l6.3-4.3-1-7.5 7.5 1z" fill="url(#qsRg)" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/><circle cx="20" cy="19" r="9.5" fill="#FFF4EE" stroke="#E7A08F" stroke-width="1.2"/><path d="M20 13.2l1.8 3.8 4.1.5-3 2.8.8 4.1-3.7-2-3.7 2 .8-4.1-3-2.8 4.1-.5z" fill="#E0695C"/></svg>';
+      const BIKE = '<svg class="qs-bike" viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="26" cy="58" r="16"/><circle cx="94" cy="58" r="16"/><path d="M26 58l18-26h30L94 58M44 32l16 26 14-26M60 58H26M40 24h10M74 32l-4-12h-8"/><path d="M8 34h28l-3 14H11z"/><path d="M12 34c-2-6 2-10 6-8 1-5 7-6 9-2 4-3 9 0 8 5 4 0 5 4 3 5"/><circle cx="17" cy="29" r="2"/><circle cx="27" cy="27" r="2"/><path d="M80 22h22l-3 10H83z"/><path d="M84 22c-1-5 3-8 6-6 2-4 7-3 8 1 3 0 4 3 3 5"/><path d="M92 14c2-3 5-3 6-1"/></svg>';
       const ico = k => `<i class="qs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></i>`;
       let sheet = null;
       const build = () => {
@@ -24,18 +30,18 @@
         const mo = Number(SITE.minOrder) || 0, ff = Number(SITE.freeFrom) || 0;
         const vmHTML = document.querySelector('.qf .qf-vm').innerHTML;
         sheet.innerHTML = `
-          <section class="qs-card qs-fb" data-k="feedback"><h4>${ico('star')}შეგვაფასე</h4>
+          <section class="qs-card qs-fb" data-k="feedback"><h4>${ROSE}<span class="qs-ht">შეგვაფასე<small>გაგვიზიარეთ თქვენი შთაბეჭდილება</small></span></h4>
             <form id="qsForm" novalidate>
               <div class="qs-qs">${FBQ.map(([k, t]) => `<div class="qs-q" data-q="${k}"><span>${t}</span><div class="qs-stars" role="radiogroup" aria-label="${t}">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-r="${i}" aria-label="${i}">★</button>`).join('')}</div></div>`).join('')}</div>
               <textarea name="message" rows="2" maxlength="2000" placeholder="დაგვიწერე, რა მოგეწონა ან რა გავაუმჯობესოთ…"></textarea>
               <input name="website" class="hp" tabindex="-1" autocomplete="off">
-              <button class="qs-send" type="submit">გაგზავნა</button>
+              <button class="qs-send" type="submit">გაგზავნა<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC.plane}</svg></button>
             </form></section>
-          <section class="qs-card qs-dl" data-k="delivery"><h4>${ico('truck')}მიწოდების პირობები</h4>
-            <ul><li><b>🚚</b><span>თბილისში — <strong>იმავე დღეს</strong></span></li>
-            ${ff ? `<li><b>🎁</b><span>უფასო მიწოდება <strong>₾${esc(ff)}</strong>-დან</span></li>` : ''}
-            ${mo ? `<li><b>🧾</b><span>მინიმალური შეკვეთა <strong>₾${esc(mo)}</strong></span></li>` : ''}
-            ${SITE.hours ? `<li><b>🕘</b><span>${esc(SITE.hours)}</span></li>` : ''}</ul></section>
+          <section class="qs-card qs-dl" data-k="delivery">${BIKE}<h4>${ico('truck')}მიწოდების პირობები</h4>
+            <ul><li>${ico('truck')}<span>თბილისში — <em class="qs-pill">იმავე დღეს</em></span></li>
+            ${ff ? `<li>${ico('gift')}<span>უფასო მიწოდება <strong>₾${esc(ff)}</strong>-დან</span></li>` : ''}
+            ${mo ? `<li>${ico('bill')}<span>მინიმალური შეკვეთა <strong>₾${esc(mo)}</strong></span></li>` : ''}
+            ${SITE.hours ? `<li>${ico('clock')}<span>${esc(SITE.hours)}</span></li>` : ''}</ul></section>
           <section class="qs-card qs-ct" data-k="contact"><h4>${ico('chat')}დაგვიკავშირდი</h4>
             <div class="qs-vm">${vmHTML}</div>
             ${SITE.phone ? `<a class="qs-tel" href="tel:${esc(digits(SITE.phone))}">${esc(SITE.phone)}</a>` : ''}</section>`;
