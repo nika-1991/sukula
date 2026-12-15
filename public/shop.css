@@ -4366,3 +4366,11 @@ html body #logoImg.logo-new{height:46px!important;width:auto!important;transform
   html body .panel-game .reel-col:nth-child(2) .reel .opt{rotate:1.4deg}
   html body .panel-game .reel-col:nth-child(2) .reel .opt:nth-child(2n){rotate:-1.7deg}
 }
+@media (max-width:1023px){
+  /* ტაბები: ყველა ერთი ფერის, აქტიური წითელი + ისარი ქვემოთ */
+  html body .picker .tabs .tab[data-tab]{background:linear-gradient(180deg,#6A8AA2,#55748D)!important}
+  html body .picker .tabs .tab[data-tab].on{background:linear-gradient(180deg,#F05360 0%,#DC3445 100%)!important}
+  html body .picker .tabs .tab.on::after{display:block!important;border-color:#C82A3B transparent transparent transparent!important;filter:drop-shadow(0 2px 2px rgba(120,10,25,.3))!important}
+  html body .picker .tabs{padding-bottom:12px!important}
+}
+@media (max-width:1023px){html body .picker .tabs .tab:not(.on) svg{display:none!important}}
