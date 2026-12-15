@@ -695,14 +695,20 @@ function pvBackSync(plant) {
   pvBackFor = plant.id;
   const en = lang === 'en', a = plant.attrs || {};
   const d = (en ? a.descEn : a.desc) || (PLANT_DESC[plant.shape] || [])[en ? 1 : 0] || (!en && a.quiz && a.quiz.desc) || '';
-  const L = en ? { h: 'Height', light: 'Light', water: 'Watering', temp: 'Temperature', care: 'Care', back: 'Tap to flip back' }
-               : { h: 'სიმაღლე', light: 'განათება', water: 'მორწყვა', temp: 'ტემპერატურა', care: 'მოვლა', back: 'შეეხე დასაბრუნებლად' };
+  const L = en ? { h: 'Height', light: 'Light', water: 'Watering', temp: 'Temperature', care: 'Care' }
+               : { h: 'სიმაღლე', light: 'განათება', water: 'მორწყვა', temp: 'ტემპერატურა', care: 'მოვლა' };
   const rows = ['light', 'water', 'h', 'temp', 'care'].filter(k => a[k]).map(k =>
-    `<li class="pb-${k}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${pvIco[k]}</svg></i><span>${L[k]}</span><b>${esc(attrTxt(a[k]))}</b></li>`).join('');
-  back.innerHTML = `<div class="pb-in"><h4>${esc(pName(plant))}</h4>${d ? `<p>${esc(d)}</p>` : ''}${rows ? `<ul>${rows}</ul>` : ''}</div><span class="pb-back">↺ ${L.back}</span>`;
+    `<li class="pb-${k}" title="${L[k]}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${pvIco[k]}</svg></i><span>${L[k]}</span><b>${esc(attrTxt(a[k]))}</b></li>`).join('');
+  back.innerHTML = `<div class="pb-in"><h4>${esc(pName(plant))}</h4>${d ? `<p>${esc(d)}</p>` : ''}${rows ? `<ul>${rows}</ul>` : ''}</div>`;
 }
 // უკანა მხარე: აღწერის შრიფტი პატარავდება, სანამ ყველაფერი ჩაეტევა — მოვლის ბარათები ყოველთვის სრულად ჩანს
 function pvBackFit() {
+  // მოვლის ზოლი (ერთ ხაზზე): თუ მნიშვნელობა არ ეტევა, ასოები პატარავდება
+  const ul = document.querySelector('#pvBack ul');
+  if (ul) { const bs = [...ul.querySelectorAll('b')]; bs.forEach(b => b.style.removeProperty('font-size'));
+    if (innerWidth < 1024 && bs.length) { let f = parseFloat(getComputedStyle(bs[0]).fontSize) || 10;
+      const cut = () => ul.scrollWidth > ul.clientWidth + 0.5;
+      while (cut() && f > 8.5) { f -= 0.25; bs.forEach(b => b.style.setProperty('font-size', f + 'px', 'important')); } } }
   const p = document.querySelector('#pvBack .pb-in p'); if (!p) return;
   p.style.removeProperty('font-size'); p.classList.remove('cut');
   let fs = parseFloat(getComputedStyle(p).fontSize) || 12;

@@ -4018,3 +4018,30 @@ html body #viewer.flipped .pv-back .pb-in{display:flex;flex-direction:column;ove
 *,*::before,*::after{-webkit-tap-highlight-color:transparent!important}
 :focus:not(:focus-visible){outline:none!important}
 button,a,[role="tab"],[role="button"],.opt,.tab,label,summary{touch-action:manipulation}
+
+/* მობილური, უკანა მხარე: მოვლა — ერთ ხაზზე, მხოლოდ ხატულა + მნიშვნელობა პატარა ასოებით */
+@media (max-width:1023px){
+  html body .pv-back ul{display:flex!important;flex-wrap:nowrap;gap:4px!important}
+  html body .pv-back li{flex:1 1 0;min-width:0;flex-direction:row!important;align-items:center;justify-content:center;gap:3px!important;padding:3px 5px!important;border-radius:999px!important;text-align:left}
+  html body .pv-back li span{display:none!important}
+  html body .pv-back li i{flex:none;width:16px!important;height:16px!important}
+  html body .pv-back li i svg{width:10px!important;height:10px!important}
+  html body .pv-back li b{font-size:10.5px!important;font-weight:700;min-width:0}
+  html body .pv-back h4{font-size:15px}
+  html body .pv-back p{font-size:12px}
+}
+@media (max-width:1023px){
+  html body .pv-back ul{justify-content:space-between;gap:3px!important}
+  html body .pv-back li{flex:0 1 auto!important;gap:2px!important;padding:2px 6px 2px 2px!important}
+  html body .pv-back li i{width:15px!important;height:15px!important}
+  html body .pv-back li i svg{width:9px!important;height:9px!important}
+  html body .pv-back li b{font-size:10px!important}
+}
+@media (max-width:1023px){html body .pv-back li{flex:none!important}html body .pv-back li b{overflow:visible!important;text-overflow:clip!important}html body .pv-back ul{overflow:hidden}}
+@media (max-width:400px){
+  html body #viewer.flipped .pv-back{padding:9px 8px 6px}
+  html body .pv-back ul{gap:4px!important}
+  html body .pv-back li{padding:0!important;background:none!important;box-shadow:none!important;gap:2px!important}
+  html body .pv-back li i{width:14px!important;height:14px!important}
+  html body .pv-back li i svg{width:9px!important;height:9px!important}
+}
