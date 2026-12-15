@@ -2,6 +2,7 @@
    app.js-ის გლობალურ ცვლადებს იყენებს (DATA, select, showTab, GEL, esc, lang). */
 (function () {
   const $ = id => document.getElementById(id);
+  const FBQ = [['quality', 'ყვავილების ხარისხი'], ['delivery', 'მიწოდება'], ['site', 'საიტის სიმარტივე'], ['service', 'მომსახურება']];
   let SITE = { phone: '', whatsapp: '', messenger: '', email: '', address: 'თბილისი', hours: '', about: 'სუკულა — პატარა ყვავილების სტუდია თბილისში. ვაგროვებთ სუკულენტებს, კაქტუსებს და სეზონურ ყვავილებს, ვარჩევთ ქოთანს და ვფუთავთ ისე, რომ საჩუქარი მზად იყოს.', freeFrom: 80 };
   fetch('/api/site').then(r => r.ok ? r.json() : null).then(d => { if (d) { SITE = d; window.SITE_CFG = d; window.SITE_GAMES = d.games; if (window.renderCart && document.getElementById('drawer') && document.getElementById('drawer').classList.contains('open') && document.getElementById('toCheckout')) window.renderCart(); if (window.applyGames) window.applyGames(d.games); syncChat(); syncVm(); const f = document.getElementById('dlFree'); if (f && d.freeFrom) f.textContent = d.freeFrom; document.querySelectorAll('.vbFree').forEach(x => { if (d.freeFrom) x.textContent = d.freeFrom; }); syncBanner(); } }).catch(() => {});
 
@@ -25,7 +26,7 @@
         sheet.innerHTML = `
           <section class="qs-card qs-fb" data-k="feedback"><h4>${ico('star')}შეგვაფასე</h4>
             <form id="qsForm" novalidate>
-              <div class="qs-stars" role="radiogroup" aria-label="შეფასება">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-r="${i}" aria-label="${i}">★</button>`).join('')}</div>
+              <div class="qs-qs">${FBQ.map(([k, t]) => `<div class="qs-q" data-q="${k}"><span>${t}</span><div class="qs-stars" role="radiogroup" aria-label="${t}">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-r="${i}" aria-label="${i}">★</button>`).join('')}</div></div>`).join('')}</div>
               <textarea name="message" rows="2" maxlength="2000" placeholder="დაგვიწერე, რა მოგეწონა ან რა გავაუმჯობესოთ…"></textarea>
               <input name="website" class="hp" tabindex="-1" autocomplete="off">
               <button class="qs-send" type="submit">გაგზავნა</button>
@@ -38,13 +39,13 @@
           <section class="qs-card qs-ct" data-k="contact"><h4>${ico('chat')}დაგვიკავშირდი</h4>
             <div class="qs-vm">${vmHTML}</div>
             ${SITE.phone ? `<a class="qs-tel" href="tel:${esc(digits(SITE.phone))}">${esc(SITE.phone)}</a>` : ''}</section>`;
-        const f = sheet.querySelector('#qsForm'); let rating = 0;
-        f.querySelectorAll('[data-r]').forEach(b => b.addEventListener('click', () => { rating = +b.dataset.r; f.querySelectorAll('[data-r]').forEach(x => x.classList.toggle('on', +x.dataset.r <= rating)); }));
+        const f = sheet.querySelector('#qsForm'); const ratings = {};
+        f.querySelectorAll('.qs-q').forEach(q => q.querySelectorAll('[data-r]').forEach(b => b.addEventListener('click', () => { const v = +b.dataset.r; ratings[q.dataset.q] = v; q.querySelectorAll('[data-r]').forEach(x => x.classList.toggle('on', +x.dataset.r <= v)); })));
         f.addEventListener('submit', async e => {
           e.preventDefault();
-          const d = Object.fromEntries(new FormData(f)); d.rating = rating;
-          if (!rating && String(d.message || '').trim().length < 3) { toast('მონიშნე ვარსკვლავები ან დაწერე შეტყობინება'); return; }
-          if (String(d.message || '').trim().length < 3) d.message = '★'.repeat(rating);
+          const d = Object.fromEntries(new FormData(f)), rv = Object.values(ratings); d.ratings = ratings;
+          if (rv.length) d.rating = rv.reduce((a, c) => a + c, 0) / rv.length;
+          if (!rv.length && String(d.message || '').trim().length < 3) { toast('მონიშნე ვარსკვლავები ან დაწერე შეტყობინება'); return; }
           const btn = f.querySelector('[type=submit]'); btn.disabled = true;
           try {
             const r = await fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });

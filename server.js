@@ -814,22 +814,29 @@ db.exec(`CREATE TABLE IF NOT EXISTS feedback (
   id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL, name TEXT, contact TEXT, rating INTEGER,
   message TEXT NOT NULL, ip TEXT, status TEXT NOT NULL DEFAULT 'new'
 )`);
+if (!db.prepare('PRAGMA table_info(feedback)').all().some(c => c.name === 'ratings')) db.exec('ALTER TABLE feedback ADD COLUMN ratings TEXT');
+const FB_QS = ['quality', 'delivery', 'site', 'service'];
 app.post('/api/feedback', (req, res) => {
   const b = req.body || {};
-  const message = String(b.message || '').trim().slice(0, 2000);
-  if (message.length < 3) return res.status(400).json({ error: 'დაწერე შეტყობინება' });
+  const ratings = {};
+  if (b.ratings && typeof b.ratings === 'object') for (const k of FB_QS) { const v = Math.round(Number(b.ratings[k])); if (v >= 1 && v <= 5) ratings[k] = v; }
+  const rv = Object.values(ratings);
+  if (rv.length && !(Number(b.rating) >= 1)) b.rating = rv.reduce((a, c) => a + c, 0) / rv.length;
+  let message = String(b.message || '').trim().slice(0, 2000);
+  if (message.length < 3 && rv.length) message = '';
+  else if (message.length < 3) return res.status(400).json({ error: 'დაწერე შეტყობინება' });
   if (String(b.website || '')) return res.json({ ok: true });                     // ბოტების ხაფანგი
   const hourAgo = new Date(Date.now() - 3600e3).toISOString();
   if (db.prepare('SELECT COUNT(*) c FROM feedback WHERE ip = ? AND created_at > ?').get(req.ip, hourAgo).c >= 5)
     return res.status(429).json({ error: 'ძალიან ბევრი შეტყობინება. სცადე მოგვიანებით' });
   const rating = Math.round(Number(b.rating));
-  db.prepare('INSERT INTO feedback (created_at, name, contact, rating, message, ip) VALUES (?,?,?,?,?,?)')
+  db.prepare('INSERT INTO feedback (created_at, name, contact, rating, message, ip, ratings) VALUES (?,?,?,?,?,?,?)')
     .run(new Date().toISOString(), String(b.name || '').trim().slice(0, 80) || null, String(b.contact || '').trim().slice(0, 120) || null,
-      rating >= 1 && rating <= 5 ? rating : null, message, req.ip);
+      rating >= 1 && rating <= 5 ? rating : null, message, req.ip, rv.length ? JSON.stringify(ratings) : null);
   res.json({ ok: true });
 });
 app.get('/api/admin/feedback', requireAdmin, (req, res) => {
-  res.json({ rows: db.prepare('SELECT id, created_at, name, contact, rating, message, status FROM feedback ORDER BY id DESC LIMIT 300').all() });
+  res.json({ rows: db.prepare('SELECT id, created_at, name, contact, rating, ratings, message, status FROM feedback ORDER BY id DESC LIMIT 300').all() });
 });
 app.put('/api/admin/feedback/:id', requireAdmin, (req, res) => {
   const st = ['new', 'done'].includes(req.body.status) ? req.body.status : 'done';

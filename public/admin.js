@@ -1401,6 +1401,12 @@ async function loadSite() {
   } catch (e) { if (e.message !== 'auth') toast(e.message); }
 }
 let FB = [];
+const FB_Q = { quality: 'ყვავილების ხარისხი', delivery: 'მიწოდება', site: 'საიტის სიმარტივე', service: 'მომსახურება' };
+function fbRatings(js) {
+  let o; try { o = JSON.parse(js || 'null'); } catch (e) { o = null; }
+  if (!o) return '';
+  return `<div class="fbi-rs">${Object.keys(FB_Q).filter(k => o[k]).map(k => `<span>${FB_Q[k]}: <b class="fbi-st">${'★'.repeat(o[k])}<i>${'★'.repeat(5 - o[k])}</i></b></span>`).join('')}</div>`;
+}
 function renderFb() {
   const flt = $('fbFilter').value, rows = FB.filter(r => !flt || r.status === flt);
   const n = FB.filter(r => r.status === 'new').length;
@@ -1408,7 +1414,8 @@ function renderFb() {
   $('fbList').innerHTML = rows.length ? rows.map(r => `<div class="fbi ${r.status}">
       <div class="fbi-h"><b>${esc(r.name || 'სტუმარი')}</b>${r.rating ? `<span class="fbi-st">${'★'.repeat(r.rating)}<i>${'★'.repeat(5 - r.rating)}</i></span>` : ''}<small>${esc(r.created_at.slice(0, 16).replace('T', ' '))}</small></div>
       ${r.contact ? `<div class="fbi-c">${esc(r.contact)}</div>` : ''}
-      <p>${esc(r.message)}</p>
+      ${fbRatings(r.ratings)}
+      ${r.message ? `<p>${esc(r.message)}</p>` : ''}
       <button class="btn-sm" data-fb="${r.id}" data-st="${r.status === 'new' ? 'done' : 'new'}">${r.status === 'new' ? '✓ წაკითხულია' : 'ახალად მონიშვნა'}</button>
     </div>`).join('') : '<p class="muted-note">შეტყობინებები არ არის.</p>';
   document.querySelectorAll('[data-fb]').forEach(b => b.addEventListener('click', async () => {
