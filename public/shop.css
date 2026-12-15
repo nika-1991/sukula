@@ -4662,3 +4662,19 @@ html body #logoImg.logo-new{height:46px!important;width:auto!important;transform
   html body .added-box.show .ab-card{transform:scale(var(--abs,1))}
 }
 @media (max-width:380px){html body .ab-t{white-space:normal!important;line-height:1.15}html body .ab-card{column-gap:7px!important;padding:9px 10px!important}}
+/* added box v3: always inside the preview with margin, green theme */
+@media (max-width:1023px){
+  html body #viewer{position:relative!important}
+  html body .added-box{position:absolute!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important;inset:auto;
+    display:flex!important;align-items:center!important;justify-content:center!important;padding:10% 9%!important;box-sizing:border-box!important;overflow:hidden!important;
+    background:rgba(240,250,243,.6)!important}
+  html body .ab-card{box-sizing:border-box!important;width:100%!important;max-width:100%!important;max-height:100%!important;min-width:0!important;overflow:hidden!important;
+    padding:8px 10px!important;column-gap:8px!important;border-radius:16px!important;
+    background:linear-gradient(180deg,#FFFFFF 0%,#F1FAF3 100%)!important;border:2px solid #A9DDB8!important;box-shadow:0 3px 0 #8CCB9F,0 12px 22px -12px rgba(20,110,50,.45)!important}
+  html body .ab-ok{width:30px!important;height:30px!important;background:linear-gradient(180deg,#45C774,#249A51)!important;box-shadow:0 2px 0 #1B7A3E,0 0 0 4px rgba(60,190,110,.16)!important}
+  html body .ab-ok svg{width:17px!important;height:17px!important}
+  html body .ab-t{color:#1E8447!important;font-size:clamp(12px,3.4vw,14px)!important;white-space:normal!important;line-height:1.15!important;min-width:0}
+  html body .ab-n{min-width:0;font-size:clamp(10.5px,2.9vw,12px)!important;color:#3F5A48!important}
+  html body .ab-go{min-width:0;font-size:clamp(11px,3.1vw,13px)!important;padding:6px 10px!important;background:linear-gradient(180deg,#45C774,#249A51)!important;box-shadow:0 3px 0 #1B7A3E!important;white-space:nowrap}
+  html body .ab-go:active{box-shadow:0 1px 0 #1B7A3E!important}
+}
