@@ -4235,3 +4235,18 @@ html body #logoImg.logo-new{height:46px!important;width:auto!important;transform
   html body .qs-vm .vm{flex:1 1 0!important;min-width:0!important;font-size:11px!important;white-space:nowrap}
 }
 @media (max-width:380px){html body .qs-vm .vm{font-size:10px!important;letter-spacing:-.2px}html body .qs-vm .vm-ic{width:36px!important;height:36px!important}}
+/* მობილური: პრევიუ პანელის კიდეებზე, მეტი სიმაღლე, ვიწრო ჩაჭრა, მრგვალი ზედა ღილაკები */
+@media (max-width:1023px){
+  html body .spec-body{padding-left:0!important;padding-right:0!important}
+  html body .builder #viewer:not(.grow){aspect-ratio:1/.95!important}
+  html body .wrap.builder>.picker{
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Cpath d='M0 0H140V40C140 47 135 50 131 50.4A90 90 0 0 0 50.4 131C50 135 47 140 40 140H0Z'/%3E%3C/svg%3E") right bottom/140px 140px no-repeat,linear-gradient(#000,#000) left top/100% calc(100% - 139px) no-repeat,linear-gradient(#000,#000) left bottom/calc(100% - 139px) 140px no-repeat!important;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Cpath d='M0 0H140V40C140 47 135 50 131 50.4A90 90 0 0 0 50.4 131C50 135 47 140 40 140H0Z'/%3E%3C/svg%3E") right bottom/140px 140px no-repeat,linear-gradient(#000,#000) left top/100% calc(100% - 139px) no-repeat,linear-gradient(#000,#000) left bottom/calc(100% - 139px) 140px no-repeat!important}
+  html body .wrap.builder>.picker::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Cpath d='M140 40C140 47 135 50 131 50.4A90 90 0 0 0 50.4 131C50 135 47 140 40 140' fill='none' stroke='%23B4CCE2' stroke-opacity='.7' stroke-width='2.4'/%3E%3C/svg%3E") center/100% 100% no-repeat!important}
+  html body .hbar>#soundBtn,html body .hbar>#langBtn,html body .hbar>.hic,html body .hbar>#openCart{flex:none!important;width:var(--hb,40px)!important;height:var(--hb,40px)!important;min-width:0!important;padding:0!important;aspect-ratio:1;border-radius:50%!important}
+  html body .hbar{gap:8px!important}
+  html body .hbar>.brand{flex:0 1 auto!important;min-width:0!important}
+  html body .hbar>.brand img{max-width:100%!important;height:auto!important;max-height:34px}
+}
+@media (max-width:400px){html body .hbar{--hb:36px;gap:6px!important}}
+@media (max-width:350px){html body .hbar{--hb:32px;gap:4px!important}}
