@@ -9,21 +9,83 @@
   const waLink = () => { const d = digits(SITE.whatsapp || SITE.phone).replace(/^\+/, ''); return d ? 'https://wa.me/' + (d.length === 9 ? '995' + d : d) : ''; };
   const msLink = () => { const m = String(SITE.messenger || '').trim(); return !m ? '' : /^https?:/.test(m) ? m : 'https://m.me/' + m.replace(/^@/, ''); };
 
-  // ტელეფონი: ქვედა მარჯვენა კუთხის ღილაკი — მიწოდება / კონტაქტი / უკუკავშირი
+  // ტელეფონი: ქვედა მარჯვენა კუთხის ღილაკი — ერთი ღილაკი; დაჭერისას ბინდი და სამი ბარათი: მიწოდება / კონტაქტი / შეფასება
   { const qf = $('qf');
     if (qf) {
-      const setOpen = o => { qf.classList.toggle('open', o); $('qfBtn').setAttribute('aria-expanded', o); if (!o) qf.querySelectorAll('.qf-item.on').forEach(x => x.classList.remove('on')); };
+      const IC = {
+        truck: '<path d="M2 7h12v9H2z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+        chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
+        star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>' };
+      const ico = k => `<i class="qs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></i>`;
+      let sheet = null;
+      const build = () => {
+        if (!sheet) { sheet = document.createElement('div'); sheet.className = 'qf-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'მიწოდება, კონტაქტი, შეფასება'); qf.appendChild(sheet); }
+        const mo = Number(SITE.minOrder) || 0, ff = Number(SITE.freeFrom) || 0;
+        const vmHTML = document.querySelector('.qf .qf-vm').innerHTML;
+        sheet.innerHTML = `
+          <section class="qs-card qs-fb" data-k="feedback"><h4>${ico('star')}შეგვაფასე</h4>
+            <form id="qsForm" novalidate>
+              <div class="qs-stars" role="radiogroup" aria-label="შეფასება">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-r="${i}" aria-label="${i}">★</button>`).join('')}</div>
+              <textarea name="message" rows="2" maxlength="2000" placeholder="დაგვიწერე, რა მოგეწონა ან რა გავაუმჯობესოთ…"></textarea>
+              <input name="website" class="hp" tabindex="-1" autocomplete="off">
+              <button class="qs-send" type="submit">გაგზავნა</button>
+            </form></section>
+          <section class="qs-card qs-dl" data-k="delivery"><h4>${ico('truck')}მიწოდების პირობები</h4>
+            <ul><li><b>🚚</b><span>თბილისში — <strong>იმავე დღეს</strong></span></li>
+            ${ff ? `<li><b>🎁</b><span>უფასო მიწოდება <strong>₾${esc(ff)}</strong>-დან</span></li>` : ''}
+            ${mo ? `<li><b>🧾</b><span>მინიმალური შეკვეთა <strong>₾${esc(mo)}</strong></span></li>` : ''}
+            ${SITE.hours ? `<li><b>🕘</b><span>${esc(SITE.hours)}</span></li>` : ''}</ul></section>
+          <section class="qs-card qs-ct" data-k="contact"><h4>${ico('chat')}დაგვიკავშირდი</h4>
+            <div class="qs-vm">${vmHTML}</div>
+            ${SITE.phone ? `<a class="qs-tel" href="tel:${esc(digits(SITE.phone))}">${esc(SITE.phone)}</a>` : ''}</section>`;
+        const f = sheet.querySelector('#qsForm'); let rating = 0;
+        f.querySelectorAll('[data-r]').forEach(b => b.addEventListener('click', () => { rating = +b.dataset.r; f.querySelectorAll('[data-r]').forEach(x => x.classList.toggle('on', +x.dataset.r <= rating)); }));
+        f.addEventListener('submit', async e => {
+          e.preventDefault();
+          const d = Object.fromEntries(new FormData(f)); d.rating = rating;
+          if (!rating && String(d.message || '').trim().length < 3) { toast('მონიშნე ვარსკვლავები ან დაწერე შეტყობინება'); return; }
+          if (String(d.message || '').trim().length < 3) d.message = '★'.repeat(rating);
+          const btn = f.querySelector('[type=submit]'); btn.disabled = true;
+          try {
+            const r = await fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+            const j = await r.json().catch(() => ({}));
+            if (!r.ok) throw new Error(j.error || 'ვერ გაიგზავნა');
+            f.outerHTML = '<p class="qs-thx">💚 <strong>მადლობა!</strong> შენი შეფასება მივიღეთ.</p>';
+            try { Sfx.chime(); } catch (er) {}
+          } catch (er) { toast(er.message); btn.disabled = false; }
+        });
+      };
+      // ხაზები: ბარათი → თავისი ხატულა რკალზე
+      let lines = null, lt = 0;
+      const drawLines = () => {
+        if (!sheet || !qf.classList.contains('open')) return;
+        if (!lines) { lines = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); lines.setAttribute('class', 'qs-lines'); qf.appendChild(lines); }
+        lines.setAttribute('viewBox', `0 0 ${innerWidth} ${innerHeight}`);
+        let h = '';
+        sheet.querySelectorAll('.qs-card').forEach(cd => {
+          const ic = qf.querySelector(`.qf-item[data-qf="${cd.dataset.k}"] .qf-ic`); if (!ic) return;
+          const r = cd.getBoundingClientRect(), q = ic.getBoundingClientRect();
+          const x1 = r.right, y1 = Math.max(r.top + 24, Math.min(r.bottom - 24, r.top + r.height / 2));
+          const cx = q.left + q.width / 2, cy = q.top + q.height / 2, ang = Math.atan2(y1 - cy, x1 - cx), ex = cx + Math.cos(ang) * (q.width / 2 + 3), ey = cy + Math.sin(ang) * (q.height / 2 + 3);
+          const d = `M${x1} ${y1}C${x1 + (ex - x1) * .55} ${y1} ${ex - (ex - x1) * .1} ${ey - (ey - y1) * .45} ${ex} ${ey}`;
+          h += `<path d="${d}" pathLength="1"/><circle cx="${x1}" cy="${y1}" r="4.5"/><circle class="e" cx="${ex}" cy="${ey}" r="3"/>`;
+        });
+        lines.innerHTML = h;
+      };
+      addEventListener('resize', drawLines);
+      const setOpen = o => {
+        clearTimeout(lt); if (lines) lines.classList.remove('on');
+        if (o) { syncVm(); build(); lt = setTimeout(() => { drawLines(); lines && lines.classList.add('on'); }, 380); if (!sheet.dataset.sc) { sheet.dataset.sc = 1; sheet.addEventListener('scroll', drawLines, { passive: true }); } }
+        qf.classList.toggle('open', o); $('qfBtn').setAttribute('aria-expanded', o);
+        document.body.classList.toggle('qf-on', o);
+      };
       $('qfBtn').addEventListener('click', () => setOpen(!qf.classList.contains('open')));
       qf.addEventListener('click', e => {
         if (e.target.closest('[data-qf-close]')) return setOpen(false);
-        const vm = e.target.closest('[data-vm]');
+        const vm = e.target.closest('.qf-sheet [data-vm]');
         if (vm) { const k = vm.dataset.vm; if (k === 'chat') { e.preventDefault(); setOpen(false); $('chatFab').click(); }
           else if (vm.getAttribute('href') === '#') { e.preventDefault(); setOpen(false); const x = document.querySelector('.edge [data-info="contact"]'); if (x) x.click(); }
           return; }
-        const row = e.target.closest('.qf-row'); if (!row) return;
-        const it = row.parentNode, k = it.dataset.qf;
-        if (k === 'feedback') { setOpen(false); const x = document.querySelector('.edge [data-info="feedback"]'); if (x) x.click(); return; }
-        const on = !it.classList.contains('on'); qf.querySelectorAll('.qf-item.on').forEach(x => x.classList.remove('on')); it.classList.toggle('on', on); qf.classList.toggle('open', on); $('qfBtn').setAttribute('aria-expanded', on);
       });
       document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
     } }
