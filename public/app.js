@@ -780,6 +780,9 @@ function showAddedBox(plant, sum) {
   b.querySelector('.ab-go').onclick = e => { e.stopPropagation(); hide(); openDrawer(); };
   const hide = () => { clearTimeout(addedT); b.classList.remove('show'); };
   b.onclick = hide;
+  const cd = b.querySelector('.ab-card'); cd.style.removeProperty('--abs');
+  const fit = Math.min(1, (v.clientHeight - 12) / cd.offsetHeight, (v.clientWidth - 12) / Math.max(cd.offsetWidth, cd.scrollWidth));
+  if (fit < 1) cd.style.setProperty('--abs', fit.toFixed(3));
   requestAnimationFrame(() => b.classList.add('show'));
   clearTimeout(addedT); addedT = setTimeout(hide, 2800);
 }
