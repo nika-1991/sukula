@@ -4470,3 +4470,16 @@ html body #logoImg.logo-new{height:46px!important;width:auto!important;transform
   html body .buy.buy-card .add-btn svg{color:#E03A4A!important}
   html body .buy.buy-card .add-btn:active{box-shadow:0 1px 0 #EBA3AD!important}
 }
+/* contact overlay: staircase — feedback full width, delivery narrower, contact narrowest */
+@media (max-width:1023px){
+  html body .qf-sheet{right:12px!important}
+  html body .qf-sheet .qs-card[data-k="delivery"]{margin-right:44px!important}
+  html body .qf-sheet .qs-card[data-k="contact"]{margin-right:84px!important}
+}
+@media (max-width:380px){
+  html body .qf-sheet .qs-card[data-k="contact"]{padding-left:6px!important;padding-right:6px!important}
+  html body .qf-sheet .qs-card[data-k="contact"] h4{padding-left:6px}
+  html body .qs-vm .vm{font-size:9.5px!important;letter-spacing:-.2px}
+  html body .qs-vm .vm-ic{width:36px!important;height:36px!important}
+  html body .qs-vm .vm-ic svg{width:18px!important;height:18px!important}
+}
