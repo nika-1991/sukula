@@ -23,7 +23,7 @@
         const row = e.target.closest('.qf-row'); if (!row) return;
         const it = row.parentNode, k = it.dataset.qf;
         if (k === 'feedback') { setOpen(false); const x = document.querySelector('.edge [data-info="feedback"]'); if (x) x.click(); return; }
-        const on = !it.classList.contains('on'); qf.querySelectorAll('.qf-item.on').forEach(x => x.classList.remove('on')); it.classList.toggle('on', on);
+        const on = !it.classList.contains('on'); qf.querySelectorAll('.qf-item.on').forEach(x => x.classList.remove('on')); it.classList.toggle('on', on); qf.classList.toggle('open', on); $('qfBtn').setAttribute('aria-expanded', on);
       });
       document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
     } }

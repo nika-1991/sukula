@@ -4141,15 +4141,33 @@ html body #logoImg.logo-new{height:46px!important;width:auto!important;transform
 @media (max-width:1023px){html body #logoImg.logo-new{height:34px!important}}
 @media (max-width:380px){html body #logoImg.logo-new{height:28px!important}}
 
-/* მობილური: კონტაქტის კუთხის ღილაკი — თეთრი, წითელი ხატულებით */
+/* მობილური: კონტაქტი — მოხრილი მინის კაფსულა კუთხეში, სამი თეთრი ღილაკი წითელი ხატულებით (ყოველთვის ჩანს) */
 @media (max-width:1023px){
-  html body .qf-btn{background:radial-gradient(circle at 100% 100%,#30455B 0 27px,rgba(20,34,50,.35) 27px 28.5px,#FFFFFF 29.5px,#F4F7FA 52px,#DCE3EA 72px,rgba(20,34,50,.35) 72.5px,transparent 73.5px)!important;
-    box-shadow:none!important;filter:drop-shadow(-2px -3px 6px rgba(10,20,35,.35))}
-  html body .qf-icons svg,html body .qf-icons .q3{color:#D4122D!important;filter:none!important}
-  html body .qf-ic{background:#fff!important;border:2px solid #fff!important;box-shadow:0 0 0 1px rgba(20,34,50,.15),0 8px 16px -6px rgba(10,20,35,.55)!important}
-  html body .qf-ic svg,html body [data-qf="feedback"] .qf-ic svg,html body [data-qf] .qf-ic svg{color:#D4122D!important}
-  html body .qf-item.on .qf-ic{background:linear-gradient(180deg,#E6223D,#C90F2B)!important;border-color:#E6223D!important}
+  html body .qf-btn{display:none!important}
+  html body .qf-menu{pointer-events:none!important}
+  html body .qf-item,html body .qf-sub{pointer-events:auto}
+  html body .qf-menu::before{content:""!important;position:fixed!important;right:0!important;bottom:env(safe-area-inset-bottom)!important;width:140px!important;height:140px!important;border:0!important;border-radius:0!important;
+    background:linear-gradient(135deg,rgba(255,255,255,.30),rgba(255,255,255,.10) 55%,rgba(255,255,255,.18))!important;box-shadow:none!important;
+    -webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Cpath d='M32.6 106.8A105 105 0 0 1 106.8 32.6A23 23 0 0 1 118.7 77A59 59 0 0 0 77 118.7A23 23 0 0 1 32.6 106.8Z'/%3E%3C/svg%3E") center/100% 100% no-repeat!important;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Cpath d='M32.6 106.8A105 105 0 0 1 106.8 32.6A23 23 0 0 1 118.7 77A59 59 0 0 0 77 118.7A23 23 0 0 1 32.6 106.8Z'/%3E%3C/svg%3E") center/100% 100% no-repeat!important;
+    transform:none!important;opacity:1!important;transition:none!important}
+  html body .qf-menu::after{content:""!important;position:fixed!important;right:0!important;bottom:env(safe-area-inset-bottom)!important;width:140px!important;height:140px!important;border:0!important;border-radius:0!important;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.7'/%3E%3Cstop offset='.5' stop-color='%23FFC9A0' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='.7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32.6 106.8A105 105 0 0 1 106.8 32.6A23 23 0 0 1 118.7 77A59 59 0 0 0 77 118.7A23 23 0 0 1 32.6 106.8Z' fill='none' stroke='url(%23g)' stroke-width='1.6'/%3E%3C/svg%3E") center/100% 100% no-repeat!important;transform:none!important;opacity:1!important;transition:none!important;
+    filter:drop-shadow(0 6px 10px rgba(10,20,35,.35))}
+  html body .qf-item{right:calc(var(--r) - 19px)!important;bottom:calc(var(--b) - 19px + env(safe-area-inset-bottom))!important;opacity:1!important;transform:none!important;transition:none!important}
+  html body .qf-item[data-qf="contact"]{--r:85.2px!important;--b:27.2px!important}
+  html body .qf-item[data-qf="delivery"]{--r:64px!important;--b:64px!important}
+  html body .qf-item[data-qf="feedback"]{--r:27.2px!important;--b:85.2px!important}
+  html body .qf-ic{width:38px!important;height:38px!important;border:0!important;background:radial-gradient(circle at 35% 28%,#fff 0,#fff 45%,#E9EDF2 100%)!important;
+    box-shadow:0 0 0 1px rgba(255,255,255,.9),0 6px 12px -4px rgba(10,20,35,.55),inset 0 -2px 3px rgba(20,34,50,.12)!important}
+  html body .qf-ic svg,html body [data-qf] .qf-ic svg{width:19px!important;height:19px!important;color:#D4122D!important}
+  html body .qf-item.on .qf-ic{background:linear-gradient(180deg,#E6223D,#C90F2B)!important;box-shadow:0 0 0 3px rgba(255,255,255,.85),0 8px 16px -6px rgba(10,20,35,.6)!important;transform:none}
   html body .qf-item.on .qf-ic svg{color:#fff!important}
-  html body .qf-x{color:#D4122D!important}
-  html body .qf-menu::before{background:radial-gradient(circle at 100% 100%,#5F7D98 0,#3F566E 70%,#34495F 100%)!important;border-color:rgba(160,190,216,.55)!important;box-shadow:-6px -6px 24px rgba(10,20,35,.45)!important}
+  html body .qf-scrim{background:rgba(20,32,46,.55)!important}
+  /* პანელის ჩაჭრა — კაფსულის გარშემო */
+  html body .wrap.builder>.picker{
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Cpath d='M0 0H140V8Q140 20 128 21A114 114 0 0 0 21 128Q20 140 8 140H0Z'/%3E%3C/svg%3E") right bottom/140px 140px no-repeat,linear-gradient(#000,#000) left top/100% calc(100% - 139px) no-repeat,linear-gradient(#000,#000) left bottom/calc(100% - 139px) 140px no-repeat!important;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Cpath d='M0 0H140V8Q140 20 128 21A114 114 0 0 0 21 128Q20 140 8 140H0Z'/%3E%3C/svg%3E") right bottom/140px 140px no-repeat,linear-gradient(#000,#000) left top/100% calc(100% - 139px) no-repeat,linear-gradient(#000,#000) left bottom/calc(100% - 139px) 140px no-repeat!important}
+  html body .wrap.builder>.picker::after{width:140px!important;height:140px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Cpath d='M140 8Q140 20 128 21A114 114 0 0 0 21 128Q20 140 8 140' fill='none' stroke='%23B4CCE2' stroke-opacity='.7' stroke-width='2.4'/%3E%3C/svg%3E") center/100% 100% no-repeat!important}
+  html body .picker .pick-grid{padding-bottom:130px!important}
 }
