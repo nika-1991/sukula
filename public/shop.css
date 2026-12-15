@@ -4462,3 +4462,11 @@ html body #logoImg.logo-new{height:46px!important;width:auto!important;transform
 @media (max-width:1023px){
   html body .ss-box{background:linear-gradient(180deg,#FFF1F4 0%,#FADDE4 100%)!important;border:1px solid rgba(255,255,255,.8)!important}
 }
+/* add-to-cart: white button with red label */
+@media (max-width:1023px){
+  html body .buy.buy-card .add-btn{background:#fff!important;color:#E03A4A!important;-webkit-text-fill-color:#E03A4A!important;text-shadow:none!important;border:2px solid #F3B5BD!important;
+    box-shadow:0 3px 0 #EBA3AD,0 8px 14px -8px rgba(200,40,60,.45)!important}
+  html body .buy.buy-card .add-btn span{color:#E03A4A!important}
+  html body .buy.buy-card .add-btn svg{color:#E03A4A!important}
+  html body .buy.buy-card .add-btn:active{box-shadow:0 1px 0 #EBA3AD!important}
+}
