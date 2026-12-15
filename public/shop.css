@@ -4452,3 +4452,13 @@ html body #logoImg.logo-new{height:46px!important;width:auto!important;transform
 @media (max-width:340px){html body .spec-body{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important;column-gap:8px!important}}
 @media (max-width:340px){html body .ss-box .ss-h{font-size:11.5px!important;white-space:nowrap}html body .ss-box .ss-h svg{width:12px!important;height:12px!important}html body .picker .tabs .tab{font-size:10.5px!important;padding-left:3px!important;padding-right:3px!important}html body .picker .tabs{gap:5px!important}}
 @media (max-width:340px){html body .ss-box .ss-h{white-space:normal!important;font-size:11px!important;line-height:1.15!important}}
+/* side steps: plain line icons, no numbers, smaller text, more spacing */
+@media (max-width:1023px){
+  html body .ss-box ol{list-style:none!important;padding-left:0!important;counter-reset:none!important;gap:clamp(8px,3vw,14px)!important}
+  html body .ss-box ol li::marker{content:""!important}
+  html body .ss-box ol li::before,html body .ss-box .ss-n{display:none!important;content:none!important}
+  html body .ss-box ol li{display:flex!important;align-items:center!important;gap:6px!important;font-size:clamp(11px,3vw,12.5px)!important;font-weight:600!important;color:#3D4A57!important}
+  html body .ss-box ol li>i::before{content:none!important}
+  html body .ss-box ol li>i{display:inline-grid!important;place-items:center;flex:none;width:clamp(15px,4.2vw,18px)!important;height:clamp(15px,4.2vw,18px)!important;margin:0!important;color:#3E8E5A!important}
+  html body .ss-box ol li>i svg{display:block!important;width:100%!important;height:100%!important;color:#3E8E5A!important;stroke-width:1.9}
+}
