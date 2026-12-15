@@ -4374,3 +4374,29 @@ html body #logoImg.logo-new{height:46px!important;width:auto!important;transform
   html body .picker .tabs{padding-bottom:12px!important}
 }
 @media (max-width:1023px){html body .picker .tabs .tab:not(.on) svg{display:none!important}}
+@media (max-width:1023px){
+  /* ბარათები ნიმუშის მიხედვით: მკაფიო ჩარჩო, დიდი სურათი, ბუნდოვანი ჩრდილების/გაფერმკრთალების გარეშე */
+  html body .picker .pick-grid .opt.gcard,html body .panel-game .reel .opt{background:#fff!important;border:2px solid #BFCAD4!important;
+    box-shadow:0 3px 0 rgba(30,48,66,.10),0 4px 8px -4px rgba(30,48,66,.25)!important;filter:none!important;opacity:1!important}
+  html body .picker .pick-grid .opt.gcard.sel,html body .panel-game .reel .opt.sel{border:3px solid #E03A4A!important;box-shadow:0 3px 0 rgba(180,30,45,.18)!important}
+  html body .picker .pick-grid .opt.gcard{aspect-ratio:auto!important;padding:8px 6px 9px!important;gap:3px!important}
+  html body .picker .pick-grid .opt.gcard .opt-thumb{width:100%!important;height:62px!important;border-radius:0!important;display:flex!important;align-items:center;justify-content:center;margin:0 auto 2px!important}
+  html body .picker .pick-grid .opt.gcard .opt-thumb svg,html body .picker .pick-grid .opt.gcard .opt-thumb img{width:100%!important;height:100%!important;max-width:none!important;transform:scale(1.25)}
+  html body .picker .pick-grid .opt.gcard .opt-name{font-size:13.5px!important}
+  /* იღბალი: უფრო ფართო ბარათები, დიდი სურათი, გაფერმკრთალების ნიღბის გარეშე */
+  html body .panel-game .reel{-webkit-mask-image:none!important;mask-image:none!important}
+  html body .panel-game .reel .opt{width:96%!important;padding:6px 3px 6px!important}
+  html body .panel-game .reel .opt .opt-thumb{width:100%!important;height:40px!important;border-radius:0!important;display:flex!important;align-items:center;justify-content:center}
+  html body .panel-game .reel .opt .opt-thumb svg,html body .panel-game .reel .opt .opt-thumb img{width:100%!important;height:100%!important;max-width:none!important;transform:scale(1.3)}
+  html body .panel-game .reel .opt .opt-name{font-size:12px!important}
+}
+@media (max-width:1023px){
+  html body .picker .pick-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  html body .picker .pick-grid .opt.gcard{min-width:0!important;overflow:visible!important;justify-content:flex-start!important}
+  html body .picker .pick-grid .opt.gcard .opt-thumb{height:58px!important;overflow:visible}
+  html body .picker .pick-grid .opt.gcard .opt-thumb svg,html body .picker .pick-grid .opt.gcard .opt-thumb img{transform:none!important}
+  html body .picker .pick-grid .opt.gcard .opt-txt{width:100%!important;min-width:0!important;position:static!important}
+  html body .picker .pick-grid .opt.gcard .opt-name{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%}
+  html body .picker .pick-grid .opt.gcard .opt-price{position:static!important;bottom:auto!important;left:auto!important;transform:none!important;margin:3px auto 0!important}
+}
+@media (max-width:1023px){html body .picker .pick-grid .opt.gcard{min-height:max-content!important;flex-shrink:0!important}html body .picker .pick-grid{grid-auto-rows:max-content!important;align-content:start!important}}
