@@ -1015,7 +1015,7 @@ function removeWhiteBg(img) {
 (function () {
   const img = $('logoImg');
   img.addEventListener('error', () => { img.style.display = 'none'; $('logoFallback').style.display = 'flex'; }, { once: true });
-  if (/logo-sticker/.test(img.getAttribute('src') || '')) return;          // სტიკერს თეთრი კიდე უნდა შერჩეს
+  if (/logo-(sticker|sukula)/.test(img.getAttribute('src') || '')) return;  // გამჭვირვალე ლოგო/სტიკერი — თეთრს არ ვშლით
   if (img.complete && img.naturalWidth) removeWhiteBg(img);
   else img.addEventListener('load', () => removeWhiteBg(img), { once: true });
 })();

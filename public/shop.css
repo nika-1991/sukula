@@ -4135,3 +4135,8 @@ button,a,[role="tab"],[role="button"],.opt,.tab,label,summary{touch-action:manip
   html body .panel-game .reel .opt,html body .panel-game .reel .opt.sel{border-color:rgba(44,61,80,.4)!important}
   html body .panel-game .reel .opt.sel{background:#fff!important}
 }
+
+/* ახალი ლოგო (გამჭვირვალე ფონი, თეთრი წარწერა) */
+html body #logoImg.logo-new{height:46px!important;width:auto!important;transform:none!important;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))!important}
+@media (max-width:1023px){html body #logoImg.logo-new{height:34px!important}}
+@media (max-width:380px){html body #logoImg.logo-new{height:28px!important}}
