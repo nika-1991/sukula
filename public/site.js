@@ -685,3 +685,37 @@
   if (window.ResizeObserver) new ResizeObserver(later).observe(bar);
   new MutationObserver(later).observe(bar, { subtree: true, characterData: true, childList: true });
 })();
+
+/* ტელეფონი: ფასის ზოლი — გრძელი ფასიც (მაგ. ₾174.50) სრულად ჩანდეს და „კალათაში“ ღილაკში წარწერაც დაეტიოს */
+(function () {
+  const buy = document.querySelector('.buy'), total = document.getElementById('total');
+  if (!buy || !total) return;
+  const add = buy.querySelector('.add-btn');
+  if (!add) return;
+  const over = () => {
+    const ar = add.getBoundingClientRect();
+    return [...add.childNodes].some(n => {
+      if (n.nodeType === 1 && getComputedStyle(n).display === 'none') return false;
+      const g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect();
+      return r.width && (r.left < ar.left + 3 || r.right > ar.right - 3);
+    });
+  };
+  let busy = false;
+  const fit = () => {
+    if (busy) return; busy = true;
+    buy.classList.remove('buy-tight', 'buy-xtight'); total.style.removeProperty('font-size');
+    if (innerWidth < 1024 && over()) {
+      buy.classList.add('buy-tight');
+      let fs = parseFloat(getComputedStyle(total).fontSize);
+      while (over() && fs > 15) { fs -= 1; total.style.setProperty('font-size', fs + 'px', 'important'); }
+      if (over()) buy.classList.add('buy-xtight');
+    }
+    busy = false;
+  };
+  addEventListener('resize', fit);
+  new MutationObserver(fit).observe(total, { childList: true, characterData: true, subtree: true });
+  const old = document.getElementById('oldTotal'); if (old) new MutationObserver(fit).observe(old, { attributes: true, childList: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  addEventListener('load', fit); fit();
+  if (window.ResizeObserver) { let lw = 0; new ResizeObserver(() => { const w = add.offsetWidth; if (w !== lw) { lw = w; requestAnimationFrame(fit); } }).observe(buy); }
+})();
