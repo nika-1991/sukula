@@ -4397,7 +4397,7 @@ html body #logoImg.logo-new{height:46px!important;width:auto!important;transform
   html body .picker .pick-grid .opt.gcard .opt-price{position:static!important;bottom:auto!important;left:auto!important;transform:none!important;margin:3px auto 0!important}
 }
 @media (max-width:1023px){html body .picker .pick-grid .opt.gcard{min-height:max-content!important;flex-shrink:0!important}html body .picker .pick-grid{grid-auto-rows:max-content!important;align-content:start!important}}
-@media (max-width:1023px){html body .panel-game .reel-col .reel .opt,html body .panel-game .reel-col:nth-child(n) .reel .opt:nth-child(n){rotate:-2.5deg!important}}
+@media (max-width:1023px){html body .panel-game .reel-col .reel .opt,html body .panel-game .reel-col:nth-child(n) .reel .opt:nth-child(n){rotate:0deg!important}}
 @media (max-width:1023px){html body .picker .pick-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px 8px!important}html body .picker .pick-grid .opt.gcard{padding:7px 4px 8px!important}html body .picker .pick-grid .opt.gcard .opt-thumb{height:48px!important}html body .picker .pick-grid .opt.gcard .opt-name{font-size:12px!important}html body .picker .pick-grid .opt.gcard .opt-price{font-size:12px!important;padding:1px 8px!important}}
 @media (max-width:1023px){
   /* „კალათაში“ — როგორც აქტიური ტაბი: წითელი აბრა 3D ქვედა ზოლით, კალათის ხატულით, უფრო გრძელი მარცხნივ */
@@ -4696,3 +4696,5 @@ html body #logoImg.logo-new{height:46px!important;width:auto!important;transform
   html body .qs-vm .vm-ic svg{width:17px!important;height:17px!important}
   html body .qs-dl ul{gap:3px!important}
 }
+/* hide contact corner while the cart drawer is open */
+body.drawer-on .qf,body:has(#drawer.open) .qf{display:none!important}
