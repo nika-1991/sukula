@@ -4483,3 +4483,15 @@ html body #logoImg.logo-new{height:46px!important;width:auto!important;transform
   html body .qs-vm .vm-ic{width:36px!important;height:36px!important}
   html body .qs-vm .vm-ic svg{width:18px!important;height:18px!important}
 }
+@media (max-width:1023px){
+  html body .qf-sheet{top:calc(14px + env(safe-area-inset-top))!important;bottom:auto!important;max-height:calc(100dvh - 120px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;gap:12px!important}
+}
+/* feedback card grows: big text area fills free height */
+@media (max-width:1023px){
+  html body .qf-sheet{bottom:calc(14px + env(safe-area-inset-bottom))!important;max-height:none!important}
+  html body .qf-sheet .qs-card{flex:none}
+  html body .qf-sheet .qs-fb{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;min-height:0}
+  html body .qf-sheet .qs-fb form{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+  html body .qf-sheet .qs-fb textarea{flex:1 1 auto;min-height:80px;height:auto}
+  html body .qf-sheet .qs-fb .qs-send{flex:none}
+}

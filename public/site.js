@@ -65,9 +65,9 @@
         sheet.querySelectorAll('.qs-card').forEach(cd => {
           const ic = qf.querySelector(`.qf-item[data-qf="${cd.dataset.k}"] .qf-ic`); if (!ic) return;
           const r = cd.getBoundingClientRect(), q = ic.getBoundingClientRect();
-          const x1 = r.right, y1 = Math.max(r.top + 24, Math.min(r.bottom - 24, r.top + r.height / 2));
+          const rad = parseFloat(getComputedStyle(cd).borderBottomRightRadius) || 0, x1 = r.right - rad * .29, y1 = r.bottom - rad * .29;
           const cx = q.left + q.width / 2, cy = q.top + q.height / 2, ang = Math.atan2(y1 - cy, x1 - cx), ex = cx + Math.cos(ang) * (q.width / 2 + 3), ey = cy + Math.sin(ang) * (q.height / 2 + 3);
-          const d = `M${x1} ${y1}C${x1 + (ex - x1) * .55} ${y1} ${ex - (ex - x1) * .1} ${ey - (ey - y1) * .45} ${ex} ${ey}`;
+          const d = `M${x1} ${y1}C${x1 + (ex - x1) * .15} ${y1 + (ey - y1) * .55} ${ex - (ex - x1) * .05} ${ey - (ey - y1) * .35} ${ex} ${ey}`;
           h += `<path d="${d}" pathLength="1"/><circle cx="${x1}" cy="${y1}" r="4.5"/><circle class="e" cx="${ex}" cy="${ey}" r="3"/>`;
         });
         lines.innerHTML = h;
