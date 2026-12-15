@@ -763,7 +763,25 @@ function addComboToCart(plant, pot, pkg, n = 1, extras = [], note = '') {
   });
   save(); renderCart(); bumpCnt();
   Sfx.chime();
-  toast(T[lang].added + GEL(Math.round(price * n * 100) / 100) + (n > 1 ? ` (×${n})` : ''));
+  const sum = GEL(Math.round(price * n * 100) / 100) + (n > 1 ? ` (×${n})` : '');
+  if (innerWidth < 1024 && $('viewer')) showAddedBox(plant, sum); else toast(T[lang].added + sum);
+}
+// მობილური: „დაემატა კალათაში“ — ლამაზი ბოქსი პრევიუს ადგილას
+let addedT;
+function showAddedBox(plant, sum) {
+  const v = $('viewer'); let b = v.querySelector('.added-box');
+  if (!b) { b = document.createElement('div'); b.className = 'added-box'; v.appendChild(b); }
+  const en = lang === 'en';
+  b.innerHTML = `<div class="ab-card" role="status">
+    <span class="ab-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+    <b class="ab-t">${en ? 'Added to cart!' : 'დაემატა კალათაში!'}</b>
+    <span class="ab-n">${esc(pName(plant))} · <strong>${sum}</strong></span>
+    <button type="button" class="ab-go">${en ? 'View cart' : 'კალათის ნახვა'}</button></div>`;
+  b.querySelector('.ab-go').onclick = e => { e.stopPropagation(); hide(); openDrawer(); };
+  const hide = () => { clearTimeout(addedT); b.classList.remove('show'); };
+  b.onclick = hide;
+  requestAnimationFrame(() => b.classList.add('show'));
+  clearTimeout(addedT); addedT = setTimeout(hide, 2800);
 }
 function bumpCnt() { $('cartCount').textContent = cart.reduce((a, c) => a + c.qty, 0); }
 
