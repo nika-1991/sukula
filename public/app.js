@@ -31,7 +31,7 @@ const T = {
     loadFail: 'პროდუქტები ვერ ჩაიტვირთა',
     delivery: '↳ <b>უფასო მიწოდება</b>&nbsp;₾80-დან', contact: 'კონტაქტი',
     plantS: 'შეარჩიე', potS: 'ჩაასახლე', pkgS: 'გაპრანჭე', extraS: 'დამატებები', navCat: 'კატალოგი', spin: 'იღბალი', game: 'იღბალი', gameSlot: '🎰 იღბლის სლოტი', gameQuiz: '🌸 რომელი ყვავილია შესაფერისი?', gameQuizShort: 'რომელი ყვავილია შესაფერისი?', gameSoon: 'მალე', gameMemory: 'იპოვე წყვილები', gameCatch: 'დაიჭირე ფასდაკლება', gamePipes: 'გადაარჩინე ყვავილი', livePrev: 'ცოცხალი პრევიუ', soldOut: 'მარაგში არაა', navAbout: 'ჩვენ შესახებ', navHome: 'მთავარი', navContact: 'კონტაქტი', navDisc: 'აქციები', navOffers: 'შეთავაზებები', feedback: 'უკუკავშირი',
-    sumLabel: 'სულ', mH_lbl: 'სიმაღლე', mL_lbl: 'განათება', mW_lbl: 'მორწყვა', livePrev: 'ცოცხალი პრევიუ'
+    sumLabel: 'ჯამი', mH_lbl: 'სიმაღლე', mL_lbl: 'განათება', mW_lbl: 'მორწყვა', livePrev: 'ცოცხალი პრევიუ'
   },
   en: {
     plant: 'Plants & Flowers', pot: 'Pots & Vases', pkg: 'Packaging', free: 'Free',

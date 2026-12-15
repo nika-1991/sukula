@@ -4074,3 +4074,64 @@ button,a,[role="tab"],[role="button"],.opt,.tab,label,summary{touch-action:manip
   html body .pv-back>ul.pb-band li i svg{width:15px!important;height:15px!important}
   html body .pv-back>ul.pb-band li b{font-size:13.5px!important;overflow:visible!important;text-overflow:clip!important}
 }
+
+/* ══ მობილური: ფოლადისფერ-ლურჯი თემა, წითელი აქცენტებით (მომხმარებლის ნიმუშით) ══ */
+@media (max-width:1023px){
+  html body{background:
+      radial-gradient(85% 45% at 8% 42%,rgba(128,160,190,.38) 0%,rgba(128,160,190,0) 70%),
+      radial-gradient(70% 40% at 100% 0%,rgba(30,48,68,.35) 0%,rgba(30,48,68,0) 70%),
+      linear-gradient(180deg,#465F79 0%,#4A6681 38%,#3F5770 72%,#30455B 100%) fixed!important;background-color:#3B536B!important}
+  html body .sound-btn,html body .lang-btn{background:rgba(255,255,255,.13)!important;border:1px solid rgba(220,232,244,.28)!important;color:#EEF4FA!important;box-shadow:0 4px 10px -6px rgba(10,20,35,.5)!important}
+
+  /* პრევიუს ბარათი: თეთრი, მუქი ჩარჩოს გარეშე, რბილი ჩრდილი */
+  html body .builder #viewer:not(.grow){border:0!important;box-shadow:none!important}
+  html body .buy.buy-card{border:0!important;border-top:1px solid #EEF1F5!important;box-shadow:0 12px 22px -10px rgba(12,24,40,.55)!important}
+  html body .builder #viewer:not(.grow){box-shadow:0 -2px 14px -8px rgba(12,24,40,.35)!important}
+  html body .buy.buy-card .price-wrap{flex-direction:column!important}
+  html body .buy.buy-card .lab{display:block!important;order:2;font-size:10.5px!important;line-height:1.1;color:#7A8594!important;font-weight:500;margin:1px 0 0!important;text-transform:none!important;letter-spacing:0!important}
+  html body .buy.buy-card .num{color:#141B24!important}
+  html body .buy.buy-card .fav-btn{border-radius:10px!important;border:1.5px solid #DCE2E9!important;color:#5E6875!important;background:#fff!important;box-shadow:0 2px 4px -2px rgba(12,24,40,.18)!important}
+  html body .buy.buy-card .add-btn{background:linear-gradient(180deg,#E4203B 0%,#C90F2B 100%)!important;color:#fff!important;border:0!important;border-radius:10px!important;
+    box-shadow:0 5px 12px -4px rgba(201,15,43,.55),inset 0 1px 0 rgba(255,255,255,.25)!important;text-shadow:none!important}
+  html body .buy.buy-card .add-btn svg{color:#fff!important}
+
+  /* „როგორ შექმნა“ — ღია ნაცრისფერ-თეთრი; „დაიჭირე ფასდაკლება“ — გამჭვირვალე ლურჯი */
+  html body .ss-box{background:linear-gradient(180deg,#F6F8FA 0%,#EBEFF3 100%)!important;border:1px solid rgba(255,255,255,.7)!important;box-shadow:0 10px 20px -12px rgba(12,24,40,.55)!important}
+  html body .ss-catch{background:linear-gradient(135deg,rgba(132,160,186,.55) 0%,rgba(104,132,158,.55) 100%)!important;border:1px solid rgba(200,218,236,.45)!important;
+    box-shadow:0 8px 16px -10px rgba(10,20,35,.55),inset 0 1px 0 rgba(255,255,255,.12)!important;color:#fff!important}
+
+  /* არჩევის პანელი */
+  html body .wrap.builder>.picker{background:linear-gradient(180deg,#6886A1 0%,#5B7790 40%,#516A81 75%,#4C647B 100%)!important;
+    border:1px solid rgba(160,190,216,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 14px 28px -12px rgba(10,20,35,.6)!important}
+  html body .wrap.builder>.picker::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M100 24C100 35 92.5 39 88 40C70 44 44 70 40 88C38.8 93.4 35 100 24 100' fill='none' stroke='%23B4CCE2' stroke-opacity='.7' stroke-width='2.4'/%3E%3C/svg%3E") center/100% 100% no-repeat!important}
+  html body .picker .tabs{background:linear-gradient(180deg,#384F68 0%,#2F4459 100%)!important;border:0!important;border-bottom:1px solid rgba(15,28,42,.5)!important;
+    box-shadow:inset 0 -1px 0 rgba(255,255,255,.06),0 2px 6px -2px rgba(10,20,35,.45)!important}
+  html body .picker .tabs .tab{background:linear-gradient(180deg,#67829A 0%,#58728B 100%)!important;color:#fff!important;border:0!important;border-radius:10px!important;
+    box-shadow:0 2px 0 rgba(18,30,44,.45),inset 0 1px 0 rgba(255,255,255,.16)!important;text-shadow:0 1px 1px rgba(10,20,35,.35)}
+  html body .picker .tabs .tab.on{background:linear-gradient(180deg,#E6223D 0%,#CC102C 100%)!important;color:#fff!important;border:0!important;
+    box-shadow:0 3px 0 #8F0C24,0 8px 14px -6px rgba(170,10,35,.6),inset 0 1px 0 rgba(255,255,255,.32)!important;text-shadow:0 1px 1px rgba(90,0,15,.45)}
+  html body .picker .tabs .tab.on::after{border-color:#B30D28 transparent transparent transparent!important;filter:drop-shadow(0 2px 2px rgba(90,0,15,.35))!important}
+
+  /* ბარათები */
+  html body .picker .pick-grid .opt.gcard{background:#fff!important;border:0!important;border-radius:12px!important;box-shadow:0 6px 12px -6px rgba(12,24,40,.5),0 1px 0 rgba(12,24,40,.08)!important}
+  html body .picker .pick-grid .opt.gcard.sel{box-shadow:0 0 0 3px #E01C38,0 8px 16px -6px rgba(170,10,35,.45)!important}
+  html body .picker .pick-grid .opt.gcard .opt-thumb{background:radial-gradient(circle at 35% 30%,#3E566E 0%,#263A4F 70%,#1F3043 100%)!important;border:2px solid #1C2B3C!important;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.6)!important}
+  html body .picker .pick-grid .opt.gcard .opt-name{color:#1B2533!important}
+  html body .picker .pick-grid .opt.gcard .opt-price{background:linear-gradient(180deg,#E7343F 0%,#C41F2B 100%)!important;color:#fff!important;border:1.5px solid #EBA53C!important;
+    box-shadow:0 2px 0 #8C1420,0 4px 8px -3px rgba(150,15,30,.5),inset 0 1px 0 rgba(255,255,255,.3)!important;text-shadow:0 1px 1px rgba(90,0,15,.5)!important}
+}
+@media (max-width:1023px){html body .ss-catch .sc-t,html body .ss-catch .sc-t b{color:#fff!important}}
+@media (max-width:1023px){
+  html body .ss-catch .sc-t b{-webkit-text-fill-color:#fff!important;background:none!important}
+  /* იღბლის სლოტის ბარათები — იგივე თემა */
+  html body .panel-game .reel .opt{background:linear-gradient(180deg,#FFFFFF 0%,#E8EDF2 100%)!important;border-color:#2C3D50!important}
+  html body .panel-game .reel .opt.sel{box-shadow:0 0 0 3px #E01C38,0 8px 16px -6px rgba(170,10,35,.45)!important}
+  html body .panel-game .reel .opt .opt-thumb{background:radial-gradient(circle at 35% 30%,#3E566E 0%,#263A4F 70%,#1F3043 100%)!important;border-color:#1C2B3C!important}
+  html body .panel-game .reel .opt .opt-price{background:linear-gradient(180deg,#E7343F 0%,#C41F2B 100%)!important;color:#fff!important;border:1.5px solid #EBA53C!important;
+    box-shadow:0 2px 0 #8C1420,inset 0 1px 0 rgba(255,255,255,.3)!important;text-shadow:0 1px 1px rgba(90,0,15,.5)!important}
+}
+@media (max-width:1023px){
+  html body .panel-game .reel .opt,html body .panel-game .reel .opt.sel{border-color:rgba(44,61,80,.4)!important}
+  html body .panel-game .reel .opt.sel{background:#fff!important}
+}
