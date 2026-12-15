@@ -4349,3 +4349,20 @@ html body #logoImg.logo-new{height:46px!important;width:auto!important;transform
   html body .panel-game .reel .opt .check-mark{top:-5px!important;right:-3px!important}
 }
 @media (max-width:1023px){html body .panel-game .slots>.game-wheel .spin-lbl{color:#5A31A8!important;-webkit-text-fill-color:#5A31A8!important;text-shadow:none!important}}
+@media (max-width:1023px){
+  /* ბარათები: „არაზუსტი“ ოთხკუთხედები — ოდნავ განსხვავებული კუთხეები */
+  html body .picker .pick-grid .opt.gcard,html body .panel-game .reel .opt{border-radius:20px 26px 18px 24px / 24px 18px 26px 20px!important}
+  html body .picker .pick-grid .opt.gcard:nth-child(3n+2),html body .panel-game .reel .opt:nth-child(3n+2){border-radius:26px 18px 24px 20px / 18px 26px 20px 24px!important}
+  html body .picker .pick-grid .opt.gcard:nth-child(3n),html body .panel-game .reel .opt:nth-child(3n){border-radius:18px 24px 22px 26px / 22px 20px 24px 18px!important}
+  html body .picker .pick-grid .opt.gcard:nth-child(4n+1),html body .panel-game .reel .opt:nth-child(4n+1){border-radius:24px 20px 27px 17px / 20px 25px 18px 23px!important}
+  html body .picker .pick-grid .opt.gcard{aspect-ratio:1/1.08}
+  html body .picker .pick-grid .opt.gcard.sel,html body .panel-game .reel .opt.sel{border-width:3px!important}
+}
+@media (max-width:1023px){
+  /* იღბალი: ბარათები ოდნავ ცერად (rotate თვისება არ ერევა რულეტის transform-ს) */
+  html body .panel-game .reel .opt{rotate:-1.8deg}
+  html body .panel-game .reel .opt:nth-child(2n){rotate:1.6deg}
+  html body .panel-game .reel .opt:nth-child(3n){rotate:-1deg}
+  html body .panel-game .reel-col:nth-child(2) .reel .opt{rotate:1.4deg}
+  html body .panel-game .reel-col:nth-child(2) .reel .opt:nth-child(2n){rotate:-1.7deg}
+}
