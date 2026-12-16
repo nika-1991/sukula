@@ -4847,3 +4847,55 @@ body.drawer-on .qf,body:has(#drawer.open) .qf{display:none!important}
   html body .qf .qs-fb .qs-q .qs-stars button{font-size:22px!important}
   html body .qf .qs-dl ul{font-size:14.5px!important}
 }
+/* ══ contact v7 (mobile): no fan — the corner ring grows outward with bigger buttons on an arc ══ */
+@media (max-width:1023px){
+  html body .qf-fan{display:none!important}
+  html body .qf-item{transition:right .5s cubic-bezier(.2,1.25,.35,1),bottom .5s cubic-bezier(.2,1.25,.35,1)!important}
+  html body .qf-ic{transition:width .45s cubic-bezier(.2,1.25,.35,1),height .45s cubic-bezier(.2,1.25,.35,1),transform .3s!important;animation:none!important}
+  html body .qf.open:not(.full) .qf-item{pointer-events:auto!important;z-index:65!important}
+  html body .qf.open:not(.full) .qf-item .qf-row{pointer-events:auto!important;cursor:pointer}
+  html body .qf.open .qf-item{right:calc(var(--r) * 1.9 - 27px)!important;bottom:calc(var(--b) * 1.9 - 27px + env(safe-area-inset-bottom))!important}
+  html body .qf.open .qf-item[data-qf="delivery"]{transition-delay:.05s!important}
+  html body .qf.open .qf-item[data-qf="feedback"]{transition-delay:.1s!important}
+  html body .qf.open .qf-ic{width:54px!important;height:54px!important;transform:none!important;box-shadow:0 0 0 3px rgba(255,255,255,.35),0 10px 18px -8px rgba(10,20,35,.6)!important}
+  html body .qf.open .qf-ic svg,html body .qf.open [data-qf] .qf-ic svg{width:26px!important;height:26px!important}
+  html body .qf.open .qf-item .qf-row::after{content:attr(aria-label);display:none}
+  /* blob corner */
+  html body .qf.open .qf-menu::before{width:118px!important;height:118px!important;border-radius:0!important;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23E0405C'/%3E%3Cstop offset='1' stop-color='%23A3142F'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M120 6C104 4 96 16 84 22C70 29 60 30 52 42C44 54 46 66 34 76C22 86 12 90 8 104C6 112 6 116 6 120H120Z' fill='url(%23g)'/%3E%3C/svg%3E") right bottom/100% 100% no-repeat!important;
+    animation:qfBlob .45s cubic-bezier(.2,1.4,.35,1) both!important}
+  /* arc line through the buttons */
+  html body .qf.open .qf-menu::after{width:128px!important;height:128px!important;border-radius:128px 0 0 0!important;border-top:2px solid rgba(255,255,255,.7)!important;border-left:2px solid rgba(255,255,255,.7)!important;
+    transition:width .45s cubic-bezier(.2,1.25,.35,1),height .45s cubic-bezier(.2,1.25,.35,1)!important;z-index:-1}
+  html body .qf.full .qf-menu::before,html body .qf.full .qf-menu::after{animation:none!important}
+  /* full pages: more room under the illustration */
+  html body .qs-art{margin-bottom:22px!important}
+}
+@keyframes qfBlob{from{transform:scale(.72);transform-origin:100% 100%}to{transform:scale(1);transform-origin:100% 100%}}
+/* full page: ring returns to its normal size and stays on top; page is cut along the arc like the picker */
+@media (max-width:1023px){
+  html body .qf.full .qf-menu{opacity:1!important;z-index:67!important}
+  html body .qf.full .qf-btn{opacity:1!important;pointer-events:auto!important;z-index:68!important}
+  html body .qf.full .qf-item{opacity:1!important;pointer-events:auto!important;right:calc(var(--r) - 15px)!important;bottom:calc(var(--b) - 15px + env(safe-area-inset-bottom))!important;transition-delay:0s!important}
+  html body .qf.full .qf-item .qf-row{pointer-events:auto!important}
+  html body .qf.full .qf-ic{width:30px!important;height:30px!important;box-shadow:0 4px 10px -4px rgba(10,20,35,.5)!important}
+  html body .qf.full .qf-ic svg,html body .qf.full [data-qf] .qf-ic svg{width:16px!important;height:16px!important}
+  html body .qf.full[data-view="contact"] .qf-item[data-qf="contact"] .qf-ic,html body .qf.full[data-view="delivery"] .qf-item[data-qf="delivery"] .qf-ic,html body .qf.full[data-view="feedback"] .qf-item[data-qf="feedback"] .qf-ic{background:#14284A!important}
+  html body .qf.full[data-view="contact"] .qf-item[data-qf="contact"] .qf-ic svg,html body .qf.full[data-view="delivery"] .qf-item[data-qf="delivery"] .qf-ic svg,html body .qf.full[data-view="feedback"] .qf-item[data-qf="feedback"] .qf-ic svg{color:#fff!important}
+  html body .qf.full .qf-menu::before{width:92px!important;height:92px!important;border-radius:92px 0 0 0!important;
+    background:radial-gradient(circle at 100% 100%,transparent 0 43px,rgba(80,6,20,.5) 43px 44.5px,#D02848 45.5px,#BC1C3D 66px,#A3142F 91px,rgba(80,6,20,.55) 91.5px)!important}
+  html body .qf.full .qf-menu::after{width:88px!important;height:88px!important;border-radius:88px 0 0 0!important;border-top:1.5px solid rgba(255,255,255,.4)!important;border-left:1.5px solid rgba(255,255,255,.4)!important}
+  html body .qf[data-view] .qf-sheet .qs-card[data-k]{
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Cpath d='M0 0H140V30C140 37 135 40 131 40.4A100 100 0 0 0 40.4 131C40 135 37 140 30 140H0Z'/%3E%3C/svg%3E") right bottom/116px 116px no-repeat,linear-gradient(#000,#000) left top/100% calc(100% - 115px) no-repeat,linear-gradient(#000,#000) left bottom/calc(100% - 115px) 116px no-repeat!important;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Cpath d='M0 0H140V30C140 37 135 40 131 40.4A100 100 0 0 0 40.4 131C40 135 37 140 30 140H0Z'/%3E%3C/svg%3E") right bottom/116px 116px no-repeat,linear-gradient(#000,#000) left top/100% calc(100% - 115px) no-repeat,linear-gradient(#000,#000) left bottom/calc(100% - 115px) 116px no-repeat!important}
+  html body .qf .qf-sheet .qs-fb .qs-send{align-self:flex-start!important;padding:13px 34px!important;margin-top:18px!important}
+  html body .qf .qs-fb textarea{margin-bottom:12px}
+}
+@media (max-width:1023px){html body .qf.full .qf-item{z-index:69!important}}
+@media (max-width:1023px){html body .qf.full .qf-btn{width:44px!important;height:44px!important;min-width:0!important;min-height:0!important}}
+@media (max-width:1023px){
+  html body .qf[data-view] .qf-sheet .qs-card[data-k="delivery"],html body .qf[data-view] .qf-sheet .qs-card[data-k="contact"]{padding-bottom:64px!important}
+  html body .qf .qs-ct .qs-vm{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;width:100%!important}
+  html body .qf .qs-ct .qs-vm .vm{min-width:0!important;width:auto!important;overflow:hidden}
+  html body .qf .qs-ct .qs-vm .vm span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+}

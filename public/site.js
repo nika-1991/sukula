@@ -22,15 +22,8 @@
         clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
         plane: '<path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="M21 3 10 13"/>' };
       const ico = k => `<i class="qs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></i>`;
-      let sheet = null, fan = null;
+      let sheet = null;
       const TOP = '<div class="qs-top"><button type="button" class="qs-back" aria-label="უკან"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="qs-close" data-qf-close aria-label="დახურვა"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>';
-      const FAN = [['contact', 'დაგვიკავშირდი', 'chat'], ['delivery', 'მიწოდება', 'truck'], ['feedback', 'შეგვაფასე', 'star']];
-      const buildFan = () => {
-        if (fan) return;
-        fan = document.createElement('div'); fan.className = 'qf-fan';
-        fan.innerHTML = '<p class="qf-fan-h">რით დაგეხმაროთ?</p>' + FAN.map(([k, t, ic], i) => `<button type="button" class="qf-fan-b" data-k="${k}" style="--i:${i}"><span class="ff-ic ff-${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[ic]}</svg></span><span class="ff-t">${t}</span></button>`).join('');
-        qf.appendChild(fan);
-      };
       const build = () => {
         if (!sheet) { sheet = document.createElement('div'); sheet.className = 'qf-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'მიწოდება, კონტაქტი, შეფასება'); qf.appendChild(sheet); }
         const mo = Number(SITE.minOrder) || 0, ff = Number(SITE.freeFrom) || 0;
@@ -75,7 +68,7 @@
         else { qf.classList.remove('full'); vt = setTimeout(() => { delete qf.dataset.view; }, 320); }
       };
       const setOpen = o => {
-        if (o) { syncVm(); build(); buildFan(); clearTimeout(vt); qf.classList.remove('full'); delete qf.dataset.view; void sheet.offsetWidth; }
+        if (o) { syncVm(); build(); clearTimeout(vt); qf.classList.remove('full'); delete qf.dataset.view; void sheet.offsetWidth; }
         else { qf.classList.remove('full'); clearTimeout(vt); vt = setTimeout(() => { delete qf.dataset.view; }, 320); }
         qf.classList.toggle('open', o); $('qfBtn').setAttribute('aria-expanded', o);
         document.body.classList.toggle('qf-on', o);
@@ -84,7 +77,7 @@
       qf.addEventListener('click', e => {
         if (e.target.closest('[data-qf-close]')) return setOpen(false);
         if (e.target.closest('.qs-back')) return setView('');
-        const fb = e.target.closest('.qf-fan-b'); if (fb) return setView(fb.dataset.k);
+        const it = e.target.closest('.qf-item'); if (it && qf.classList.contains('open')) { if (qf.dataset.view === it.dataset.qf && qf.classList.contains('full')) return; if (qf.classList.contains('full')) { qf.dataset.view = it.dataset.qf; return; } return setView(it.dataset.qf); }
         const vm = e.target.closest('.qf-sheet [data-vm]');
         if (vm) { const k = vm.dataset.vm; if (k === 'chat') { e.preventDefault(); setOpen(false); $('chatFab').click(); }
           else if (vm.getAttribute('href') === '#') { e.preventDefault(); setOpen(false); const x = document.querySelector('.edge [data-info="contact"]'); if (x) x.click(); }
