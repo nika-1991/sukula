@@ -5231,3 +5231,10 @@ html body .qf .qf-sheet.qf-measure .qs-card[data-k]{transform:none!important;tra
 }
 html body .qf.qf.qf[data-view] .qf-sheet.qf-measure .qs-card[data-k]:not(.x):not(.y):not(.z){transform:none!important;transition:none!important}
 @media (max-width:340px){html body .qf[data-view="all"] .qf-sheet .qs-fb .qs-q:not(.x) span{font-size:10.5px!important}html body .qf[data-view="all"] .qf-sheet .qs-fb .qs-stars button:not(.x){font-size:13px!important}}
+/* close control = the same blue ring as the open button, with the X in its corner */
+@media (max-width:1023px){
+  html body .qf.open .qf-menu:not(.x)::before{opacity:1!important}
+  html body .qf.open .qf-x:not(.x),html body .qf .qf-x:not(.x){width:30px!important;height:30px!important;padding:6px!important;right:6px!important;bottom:calc(6px + env(safe-area-inset-bottom))!important;background:none!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 0 4px rgba(80,160,255,.8))}
+  html body .qf.open .qf-btn:not(.x){width:74px!important;height:74px!important}
+  html body .qf[data-view="all"] .qf-sheet .qs-card.qs-dl[data-k]:not(.x):not(.y){-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Cpath d='M0 0H140V40C140 47 135 50 131 50.4A90 90 0 0 0 50.4 131C50 135 47 140 40 140H0Z'/%3E%3C/svg%3E") right bottom/104px 104px no-repeat,linear-gradient(#000,#000) left top/100% calc(100% - 103px) no-repeat,linear-gradient(#000,#000) left bottom/calc(100% - 103px) 104px no-repeat!important;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Cpath d='M0 0H140V40C140 47 135 50 131 50.4A90 90 0 0 0 50.4 131C50 135 47 140 40 140H0Z'/%3E%3C/svg%3E") right bottom/104px 104px no-repeat,linear-gradient(#000,#000) left top/100% calc(100% - 103px) no-repeat,linear-gradient(#000,#000) left bottom/calc(100% - 103px) 104px no-repeat!important}
+}
