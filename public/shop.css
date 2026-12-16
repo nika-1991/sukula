@@ -4725,3 +4725,30 @@ body.drawer-on .qf,body:has(#drawer.open) .qf{display:none!important}
   html body .qf-ic svg,html body [data-qf] .qf-ic svg{color:#B81C3B!important}
   html body .qs-vm .vm-ic{border:0!important;box-shadow:0 6px 12px -6px rgba(10,20,35,.5)!important}
 }
+/* contact overlay: cards fly out of the corner button; background reveals as a circle from the corner */
+@media (max-width:1023px){
+  html body .qf-scrim{clip-path:circle(0px at 100% 100%);-webkit-clip-path:circle(0px at 100% 100%);opacity:1!important;
+    transition:clip-path .35s cubic-bezier(.5,0,.75,0),-webkit-clip-path .35s cubic-bezier(.5,0,.75,0),visibility 0s .35s!important;visibility:hidden}
+  html body .qf.open .qf-scrim{clip-path:circle(160vmax at 100% 100%);-webkit-clip-path:circle(160vmax at 100% 100%);visibility:visible;
+    transition:clip-path .6s cubic-bezier(.25,.8,.3,1),-webkit-clip-path .6s cubic-bezier(.25,.8,.3,1),visibility 0s!important}
+  html body .qf-sheet{opacity:1!important;visibility:hidden;transition:visibility 0s .3s!important}
+  html body .qf.open .qf-sheet{visibility:visible;transition:visibility 0s!important}
+  html body .qf-sheet .qs-card{transform-origin:100% 100%!important;opacity:0!important;
+    transition:transform .28s cubic-bezier(.5,0,.8,.4),opacity .22s ease-in!important;transition-delay:0s!important}
+  html body .qf-sheet .qs-card[data-k="feedback"]{transform:translate(4px,6vh) scale(.14)!important}
+  html body .qf-sheet .qs-card[data-k="delivery"]{transform:translate(4px,42vh) scale(.12)!important}
+  html body .qf-sheet .qs-card[data-k="contact"]{transform:translate(4px,64vh) scale(.1)!important}
+  html body .qf.open .qf-sheet .qs-card{transform:none!important;opacity:1!important;
+    transition:transform .62s cubic-bezier(.2,1.18,.35,1),opacity .3s ease-out!important}
+  html body .qf.open .qf-sheet .qs-card[data-k="feedback"]{transition-delay:.06s!important}
+  html body .qf.open .qf-sheet .qs-card[data-k="delivery"]{transition-delay:.14s!important}
+  html body .qf.open .qf-sheet .qs-card[data-k="contact"]{transition-delay:.22s!important}
+  html body .qf-ic{transition:transform .35s cubic-bezier(.3,1.6,.5,1)!important}
+  html body .qf.open .qf-item .qf-ic{animation:qfPing .5s ease-out both}
+  html body .qf.open .qf-item[data-qf="delivery"] .qf-ic{animation-delay:.08s}
+  html body .qf.open .qf-item[data-qf="contact"] .qf-ic{animation-delay:.16s}
+}
+@keyframes qfPing{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(.92)}}
+@media (max-width:1023px) and (prefers-reduced-motion:reduce){
+  html body .qf-sheet .qs-card,html body .qf.open .qf-sheet .qs-card,html body .qf-scrim,html body .qf.open .qf-scrim{transition-duration:.01s!important;transition-delay:0s!important}
+}

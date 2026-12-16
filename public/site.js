@@ -82,7 +82,7 @@
       addEventListener('resize', drawLines);
       const setOpen = o => {
         clearTimeout(lt); if (lines) lines.classList.remove('on');
-        if (o) { syncVm(); build(); lt = setTimeout(() => { drawLines(); lines && lines.classList.add('on'); }, 380); if (!sheet.dataset.sc) { sheet.dataset.sc = 1; sheet.addEventListener('scroll', drawLines, { passive: true }); } }
+        if (o) { syncVm(); build(); void sheet.offsetWidth; lt = setTimeout(() => { drawLines(); lines && lines.classList.add('on'); }, 380); if (!sheet.dataset.sc) { sheet.dataset.sc = 1; sheet.addEventListener('scroll', drawLines, { passive: true }); } }
         qf.classList.toggle('open', o); $('qfBtn').setAttribute('aria-expanded', o);
         document.body.classList.toggle('qf-on', o);
       };
