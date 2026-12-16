@@ -75,13 +75,22 @@
       const fit = () => {
         const arts = [...sheet.querySelectorAll('.qs-art')], ta = sheet.querySelector('textarea');
         arts.forEach(a => a.style.removeProperty('max-height')); if (ta) ta.style.removeProperty('height');
-        const over = () => { const l = sheet.lastElementChild; return l && l.offsetTop + l.offsetHeight > sheet.clientHeight + 1; };
+        const over = () => {
+          sheet.classList.add('qf-measure');
+          const cs = [...sheet.querySelectorAll('.qs-card')], gap = parseFloat(getComputedStyle(sheet).rowGap) || 0; let need = gap * (cs.length - 1);
+          cs.forEach((c, i) => { const r = c.getBoundingClientRect(); if (i < cs.length - 1) { need += r.height; return; }
+            let b = r.top; [...c.children].forEach(k => { if (getComputedStyle(k).display !== 'none') b = Math.max(b, k.getBoundingClientRect().bottom); });
+            need += b - r.top + (parseFloat(getComputedStyle(c).paddingBottom) || 0) * ((parseFloat(c.style.zoom) || 1)); });
+          sheet.classList.remove('qf-measure'); return need > sheet.clientHeight + 1; };
         for (let i = 0; i < 14 && over(); i++) arts.forEach(a => { const h = a.getBoundingClientRect().height; if (h > 54) a.style.setProperty('max-height', Math.max(54, Math.floor(h * .88)) + 'px', 'important'); });
         if (ta && over()) ta.style.setProperty('height', '48px', 'important');
+        // still too tall (big system font, short screen): scale the cards down as a last resort
+        const cards = [...sheet.querySelectorAll('.qs-card')]; cards.forEach(c => { c.style.removeProperty('zoom'); c.style.removeProperty('width'); });
+        for (let z = .95; z >= .6 && over(); z -= .05) cards.forEach(c => c.style.setProperty('zoom', z.toFixed(2)));
       };
       addEventListener('resize', () => { if (qf.classList.contains('full') && sheet) fit(); });
       const setOpen = o => {
-        if (o) { syncVm(); build(); clearTimeout(vt); qf.classList.remove('full'); qf.dataset.view = 'all'; qf.dataset.act = 'contact'; sheet.scrollTop = 0; void sheet.offsetWidth; qf.classList.add('full'); fit(); sheet.querySelectorAll('.qs-art').forEach(a => { if (!a.complete) a.addEventListener('load', fit, { once: true }); }); if (document.fonts) document.fonts.ready.then(() => { if (qf.classList.contains('full')) fit(); }); }
+        if (o) { syncVm(); build(); clearTimeout(vt); qf.classList.remove('full'); qf.dataset.view = 'all'; qf.dataset.act = 'contact'; sheet.scrollTop = 0; void sheet.offsetWidth; qf.classList.add('full'); setTimeout(fit, 60); sheet.querySelectorAll('.qs-art').forEach(a => { if (!a.complete) a.addEventListener('load', fit, { once: true }); }); if (document.fonts) document.fonts.ready.then(() => { if (qf.classList.contains('full')) fit(); }); setTimeout(() => { if (qf.classList.contains('full')) fit(); }, 900); }
         else { qf.classList.remove('full'); clearTimeout(vt); vt = setTimeout(() => { delete qf.dataset.view; }, 320); }
         qf.classList.toggle('open', o); $('qfBtn').setAttribute('aria-expanded', o);
         document.body.classList.toggle('qf-on', o);

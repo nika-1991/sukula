@@ -5134,3 +5134,4 @@ body.drawer-on .qf,body:has(#drawer.open) .qf{display:none!important}
 @media (max-width:1023px) and (prefers-reduced-motion:reduce){html body .qf-scrim,html body .qf.open .qf-scrim,html body .qf[data-view="all"] .qf-sheet .qs-card[data-k]:not(.x){transition-duration:.01s!important;transition-delay:0s!important}}
 @media (max-width:400px){html body .qf[data-view="all"] .qf-sheet .qs-fb > .qs-art:not(.x){max-height:90px!important}}
 @media (max-width:1023px){html body .qf[data-view="all"] .qs-fb form > textarea{line-height:1.3!important}}
+html body .qf .qf-sheet.qf-measure .qs-card[data-k]{transform:none!important;transition:none!important}
