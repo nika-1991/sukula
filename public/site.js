@@ -25,7 +25,7 @@
       let sheet = null;
       const TOP = '<div class="qs-top"><button type="button" class="qs-back" aria-label="უკან"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="qs-close" data-qf-close aria-label="დახურვა"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>';
       const build = () => {
-        if (!sheet) { sheet = document.createElement('div'); sheet.className = 'qf-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'მიწოდება, კონტაქტი, შეფასება'); qf.appendChild(sheet); }
+        if (!sheet) { sheet = document.createElement('div'); sheet.className = 'qf-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'მიწოდება, კონტაქტი, შეფასება'); qf.appendChild(sheet); sheet.addEventListener('scroll', onScroll, { passive: true }); }
         const mo = Number(SITE.minOrder) || 0, ff = Number(SITE.freeFrom) || 0;
         const vmHTML = document.querySelector('.qf .qf-vm').innerHTML;
         sheet.innerHTML = `
@@ -61,14 +61,18 @@
           } catch (er) { toast(er.message); btn.disabled = false; }
         });
       };
-      let vt = 0;
+      let vt = 0, lockAct = 0;
+      // the card nearest the top of the list lights its ring button
+      const onScroll = () => { if (Date.now() - lockAct < 700) return; const cards = [...sheet.querySelectorAll('.qs-card')]; if (!cards.length) return;
+        const atEnd = sheet.scrollTop + sheet.clientHeight >= sheet.scrollHeight - 4; let k = atEnd ? cards[cards.length - 1].dataset.k : cards[0].dataset.k;
+        if (!atEnd) for (const c of cards) if (c.offsetTop - sheet.scrollTop < sheet.clientHeight * .35) k = c.dataset.k; qf.dataset.act = k; };
       const setView = k => {
         clearTimeout(vt);
         if (k) { qf.dataset.view = k; const cd = sheet.querySelector(`.qs-card[data-k="${k}"]`); if (cd) cd.scrollTop = 0; void sheet.offsetWidth; qf.classList.add('full'); }
         else { qf.classList.remove('full'); vt = setTimeout(() => { delete qf.dataset.view; }, 320); }
       };
       const setOpen = o => {
-        if (o) { syncVm(); build(); clearTimeout(vt); qf.classList.remove('full'); delete qf.dataset.view; void sheet.offsetWidth; }
+        if (o) { syncVm(); build(); clearTimeout(vt); qf.classList.remove('full'); qf.dataset.view = 'all'; qf.dataset.act = 'contact'; sheet.scrollTop = 0; void sheet.offsetWidth; qf.classList.add('full'); }
         else { qf.classList.remove('full'); clearTimeout(vt); vt = setTimeout(() => { delete qf.dataset.view; }, 320); }
         qf.classList.toggle('open', o); $('qfBtn').setAttribute('aria-expanded', o);
         document.body.classList.toggle('qf-on', o);
@@ -77,13 +81,13 @@
       qf.addEventListener('click', e => {
         if (e.target.closest('[data-qf-close]')) return setOpen(false);
         if (e.target.closest('.qs-back')) return setView('');
-        const it = e.target.closest('.qf-item'); if (it && qf.classList.contains('open')) { if (qf.dataset.view === it.dataset.qf && qf.classList.contains('full')) return; if (qf.classList.contains('full')) { qf.dataset.view = it.dataset.qf; return; } return setView(it.dataset.qf); }
+        const it = e.target.closest('.qf-item'); if (it && qf.classList.contains('open')) { const cd = sheet.querySelector(`.qs-card[data-k="${it.dataset.qf}"]`); qf.dataset.act = it.dataset.qf; lockAct = Date.now(); if (cd) sheet.scrollTo({ top: cd.offsetTop - 2, behavior: 'smooth' }); return; }
         const vm = e.target.closest('.qf-sheet [data-vm]');
         if (vm) { const k = vm.dataset.vm; if (k === 'chat') { e.preventDefault(); setOpen(false); $('chatFab').click(); }
           else if (vm.getAttribute('href') === '#') { e.preventDefault(); setOpen(false); const x = document.querySelector('.edge [data-info="contact"]'); if (x) x.click(); }
           return; }
       });
-      document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (qf.classList.contains('full')) setView(''); else setOpen(false); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && qf.classList.contains('open')) setOpen(false); });
     } }
   function syncVm() {
     const tel = digits(SITE.phone), set = (k, h) => document.querySelectorAll(`[data-vm="${k}"]`).forEach(a => { a.href = h || '#'; });
