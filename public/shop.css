@@ -5118,3 +5118,17 @@ body.drawer-on .qf,body:has(#drawer.open) .qf{display:none!important}
   html body .qf[data-view="all"] .qf-sheet .qs-dl > .qs-art:not(.x){max-height:clamp(70px,14vh,150px)!important}
 }
 @media (max-width:1023px) and (max-height:700px){html body .qf[data-view="all"] .qf-sheet .qs-dl > .qs-art:not(.x){max-height:66px!important}}
+/* contact opening: page fades away leaving the background, then the three panels appear one by one */
+@media (max-width:1023px){
+  html body .qf-scrim,html body .qf.open .qf-scrim{clip-path:none!important;-webkit-clip-path:none!important}
+  html body .qf-scrim{opacity:0!important;visibility:hidden;transition:opacity .3s ease .12s,visibility 0s .45s!important}
+  html body .qf.open .qf-scrim{opacity:1!important;visibility:visible;transition:opacity .35s ease,visibility 0s!important}
+  html body .qf[data-view="all"] .qf-sheet .qs-card[data-k]:not(.x){opacity:0!important;transform:translateY(18px) scale(.97)!important;transition:opacity .16s ease,transform .16s ease!important;transition-delay:0s!important}
+  html body .qf.full[data-view="all"] .qf-sheet .qs-card[data-k]:not(.x){opacity:1!important;transform:none!important;transition:opacity .45s ease,transform .55s cubic-bezier(.2,.9,.3,1)!important}
+  html body .qf.full[data-view="all"] .qf-sheet .qs-card:nth-of-type(1):not(.x){transition-delay:.3s!important}
+  html body .qf.full[data-view="all"] .qf-sheet .qs-card:nth-of-type(2):not(.x){transition-delay:.48s!important}
+  html body .qf.full[data-view="all"] .qf-sheet .qs-card:nth-of-type(3):not(.x){transition-delay:.66s!important}
+  html body .qf .qf-sheet,html body .qf.full .qf-sheet{transition:opacity 0s,visibility 0s .2s!important}
+  html body .qf.full .qf-sheet{transition:opacity 0s,visibility 0s!important}
+}
+@media (max-width:1023px) and (prefers-reduced-motion:reduce){html body .qf-scrim,html body .qf.open .qf-scrim,html body .qf[data-view="all"] .qf-sheet .qs-card[data-k]:not(.x){transition-duration:.01s!important;transition-delay:0s!important}}
