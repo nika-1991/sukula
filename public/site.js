@@ -32,18 +32,18 @@
           <section class="qs-card qs-ct" data-k="contact">${TOP}<img class="qs-art" src="art-contact.webp" alt=""><h4>დაგვიკავშირდი</h4>
             <div class="qs-vm">${vmHTML}</div>
             ${SITE.phone ? `<a class="qs-tel" href="tel:${esc(digits(SITE.phone))}">${esc(SITE.phone)}</a>` : ''}</section>
-          <section class="qs-card qs-dl" data-k="delivery">${TOP}<img class="qs-art" src="art-delivery.webp" alt=""><h4>მიწოდების პირობები</h4>
-            <ul><li>${ico('truck')}<span>თბილისში — <em class="qs-pill">იმავე დღეს</em></span></li>
-            ${ff ? `<li>${ico('gift')}<span>უფასო მიწოდება <strong>₾${esc(ff)}</strong>-დან</span></li>` : ''}
-            ${mo ? `<li>${ico('bill')}<span>მინიმალური შეკვეთა <strong>₾${esc(mo)}</strong></span></li>` : ''}
-            ${SITE.hours ? `<li>${ico('clock')}<span>${esc(SITE.hours)}</span></li>` : ''}</ul></section>
           <section class="qs-card qs-fb" data-k="feedback">${TOP}<img class="qs-art" src="art-feedback.webp" alt=""><h4>შეგვაფასე</h4>
             <form id="qsForm" novalidate>
               <div class="qs-qs">${FBQ.map(([k, t]) => `<div class="qs-q" data-q="${k}"><span>${t}</span><div class="qs-stars" role="radiogroup" aria-label="${t}">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-r="${i}" aria-label="${i}">★</button>`).join('')}</div></div>`).join('')}</div>
               <textarea name="message" rows="2" maxlength="2000" placeholder="დაგვიწერე, რა მოგეწონა ან რა გავაუმჯობესოთ…"></textarea>
               <input name="website" class="hp" tabindex="-1" autocomplete="off">
               <button class="qs-send" type="submit">გაგზავნა<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC.plane}</svg></button>
-            </form></section>`;
+            </form></section>
+          <section class="qs-card qs-dl" data-k="delivery">${TOP}<img class="qs-art" src="art-delivery.webp" alt=""><h4>მიწოდების პირობები</h4>
+            <ul><li>${ico('truck')}<span>თბილისში — <em class="qs-pill">იმავე დღეს</em></span></li>
+            ${ff ? `<li>${ico('gift')}<span>უფასო მიწოდება <strong>₾${esc(ff)}</strong>-დან</span></li>` : ''}
+            ${mo ? `<li>${ico('bill')}<span>მინიმალური შეკვეთა <strong>₾${esc(mo)}</strong></span></li>` : ''}
+            ${SITE.hours ? `<li>${ico('clock')}<span>${esc(SITE.hours)}</span></li>` : ''}</ul></section>`;
         const f = sheet.querySelector('#qsForm'); const ratings = {};
         f.querySelectorAll('.qs-q').forEach(q => q.querySelectorAll('[data-r]').forEach(b => b.addEventListener('click', () => { const v = +b.dataset.r; ratings[q.dataset.q] = v; q.querySelectorAll('[data-r]').forEach(x => x.classList.toggle('on', +x.dataset.r <= v)); })));
         f.addEventListener('submit', async e => {
