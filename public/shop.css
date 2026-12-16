@@ -5010,3 +5010,47 @@ body.drawer-on .qf,body:has(#drawer.open) .qf{display:none!important}
   html body .qf[data-view="all"] .qf-sheet .qs-card.qs-fb > h4:not(.x){align-self:center!important;margin:0!important}
 }
 @media (max-width:1023px){html body .qf[data-view="all"] .qs-fb .qs-q span{font-size:clamp(11px,2.95vw,14px)!important}html body .qf[data-view="all"] .qs-fb .qs-stars button{font-size:clamp(14px,3.6vw,17px)!important}}
+/* ══ contact v10 (mobile): small glowing blue corner from the start, no expanding; X when open ══ */
+@media (max-width:1023px){
+  html body .qf .qf-menu::before,html body .qf.open .qf-menu::before{width:96px!important;height:96px!important;border-radius:96px 0 0 0!important;border:0!important;transform:none!important;animation:none!important;opacity:1!important;
+    background:
+      radial-gradient(circle at 100% 100%,transparent 0 67px,rgba(80,170,255,.95) 67.5px 69px,transparent 69.5px),
+      radial-gradient(circle at 100% 100%,#061038 0,#081650 62px,#0d2a92 86px,#1f5cff 93px,#4a8dff 95.5px,transparent 96px)!important;
+    box-shadow:0 0 22px 2px rgba(35,105,255,.6),-4px -4px 30px rgba(25,80,230,.35)!important}
+  html body .qf .qf-menu::after,html body .qf.open .qf-menu::after{width:46px!important;height:46px!important;border-radius:46px 0 0 0!important;border:0!important;transform:none!important;opacity:1!important;
+    background:radial-gradient(circle at 100% 100%,#081a5c 0,#0b2378 30px,#1d5cf0 42px,#4a90ff 45px,transparent 46px)!important;box-shadow:0 0 16px rgba(45,130,255,.6)!important;z-index:0}
+  /* buttons stay put; when open they give way to the X */
+  html body .qf .qf-item,html body .qf.open .qf-item,html body .qf.full .qf-item{right:calc(var(--r) - 15px)!important;bottom:calc(var(--b) - 15px + env(safe-area-inset-bottom))!important;transition:opacity .2s!important}
+  html body .qf.open .qf-item,html body .qf.full .qf-item{opacity:0!important;pointer-events:none!important}
+  html body .qf .qf-ic,html body .qf.open .qf-ic,html body .qf.full[data-act] .qf-item .qf-ic{width:30px!important;height:30px!important;
+    background:radial-gradient(circle at 32% 30%,#5fd6ff 0,#1f8bff 38%,#1446e6 72%,#0c30c0 100%)!important;border:1px solid rgba(170,220,255,.85)!important;
+    box-shadow:0 0 12px 1px rgba(40,150,255,.75),inset 0 1px 2px rgba(255,255,255,.55)!important}
+  html body .qf .qf-ic svg,html body .qf [data-qf] .qf-ic svg{color:#fff!important;width:16px!important;height:16px!important}
+  html body .qf.open .qf-x{width:40px!important;height:40px!important;padding:11px!important;right:7px!important;bottom:calc(7px + env(safe-area-inset-bottom))!important}
+  /* the page is cut along the small corner */
+  html body .qf[data-view="all"] .qf-sheet{padding-bottom:100px!important;
+    -webkit-mask:radial-gradient(circle at calc(100% + 10px) calc(100% + 10px),transparent 104px,#000 105px)!important;
+    mask:radial-gradient(circle at calc(100% + 10px) calc(100% + 10px),transparent 104px,#000 105px)!important}
+  /* contact icons on a gentle arc */
+  html body .qf[data-view="all"] .qs-ct .qs-vm{align-items:start!important;padding-bottom:10px}
+  html body .qf[data-view="all"] .qs-ct .qs-vm > .vm:nth-child(1),html body .qf[data-view="all"] .qs-ct .qs-vm > .vm:nth-child(4){transform:translateY(12px)!important}
+  html body .qf[data-view="all"] .qs-ct .qs-vm > .vm:nth-child(2),html body .qf[data-view="all"] .qs-ct .qs-vm > .vm:nth-child(3){transform:translateY(0)!important}
+  /* delivery: each line on one row */
+  html body .qf[data-view="all"] .qs-dl{grid-template-columns:33% minmax(0,1fr)!important}
+  html body .qf[data-view="all"] .qs-dl li{white-space:nowrap!important;font-size:clamp(9.5px,2.85vw,13px)!important;gap:6px!important;flex-wrap:nowrap!important}
+  html body .qf[data-view="all"] .qs-dl li span{white-space:nowrap!important}
+  html body .qf[data-view="all"] .qs-dl .qs-ic{width:clamp(22px,6.5vw,28px)!important;height:clamp(22px,6.5vw,28px)!important}
+  html body .qf[data-view="all"] .qs-dl .qs-ic svg{width:14px!important;height:14px!important}
+  html body .qf[data-view="all"] .qs-dl .qs-pill{padding:2px 7px!important;font-size:.92em!important}
+  /* rating text box: bottom-right corner cut on an arc like the page */
+  html body .qf[data-view="all"] .qs-fb textarea{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Cpath d='M0 0H140V30C140 37 135 40 131 40.4A100 100 0 0 0 40.4 131C40 135 37 140 30 140H0Z'/%3E%3C/svg%3E") right bottom/52px 52px no-repeat,linear-gradient(#000,#000) left top/100% calc(100% - 51px) no-repeat,linear-gradient(#000,#000) left bottom/calc(100% - 51px) 52px no-repeat!important;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Cpath d='M0 0H140V30C140 37 135 40 131 40.4A100 100 0 0 0 40.4 131C40 135 37 140 30 140H0Z'/%3E%3C/svg%3E") right bottom/52px 52px no-repeat,linear-gradient(#000,#000) left top/100% calc(100% - 51px) no-repeat,linear-gradient(#000,#000) left bottom/calc(100% - 51px) 52px no-repeat!important;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Cpath d='M140 30C140 37 135 40 131 40.4A100 100 0 0 0 40.4 131C40 135 37 140 30 140' fill='none' stroke='%23DCE4EE' stroke-width='7'/%3E%3C/svg%3E") right bottom/52px 52px no-repeat,#fff!important;padding-right:18px!important}
+}
+@media (max-width:1023px) and (max-height:700px){
+  html body .qf[data-view="all"] .qf-sheet{padding-bottom:100px!important;
+    -webkit-mask:radial-gradient(circle at calc(100% + 10px) calc(100% + 10px),transparent 104px,#000 105px)!important;
+    mask:radial-gradient(circle at calc(100% + 10px) calc(100% + 10px),transparent 104px,#000 105px)!important}
+  html body .qf.open .qf-menu::before{width:96px!important;height:96px!important}
+  html body .qf.open .qf-menu::after{width:46px!important;height:46px!important;border-radius:46px 0 0 0!important}
+  html body .qf.open .qf-x{width:40px!important;height:40px!important;padding:11px!important;right:7px!important;bottom:calc(7px + env(safe-area-inset-bottom))!important}
+}
