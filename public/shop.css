@@ -5099,3 +5099,22 @@ body.drawer-on .qf,body:has(#drawer.open) .qf{display:none!important}
   html body .qf[data-view="all"] .qs-fb form > textarea{height:62px!important;font-size:13px!important;padding:7px 10px!important}
 }
 @media (max-width:1023px) and (max-height:700px){html body .qf[data-view="all"] .qs-fb form > textarea{height:46px!important;font-size:12px!important}}
+/* delivery: title beside the picture, the terms below it across the card */
+@media (max-width:1023px){
+  html body .qf[data-view="all"] .qf-sheet .qs-dl:not(.x){grid-template-rows:auto auto!important;align-content:start!important}
+  html body .qf[data-view="all"] .qf-sheet .qs-dl > .qs-art:not(.x){grid-row:1!important}
+  html body .qf[data-view="all"] .qf-sheet .qs-dl > h4:not(.x){grid-row:1!important;align-self:center!important;margin:0!important}
+  html body .qf[data-view="all"] .qf-sheet .qs-dl > ul:not(.x){grid-column:1 / -1!important;grid-row:2!important;margin:10px 0 0 8px!important;gap:8px!important}
+  html body .qf[data-view="all"] .qf-sheet .qs-dl li:not(.x){font-size:clamp(12px,3.5vw,14.5px)!important}
+  html body .qf[data-view="all"] .qf-sheet .qs-dl .qs-ic:not(.x){width:clamp(26px,7.5vw,32px)!important;height:clamp(26px,7.5vw,32px)!important}
+}
+@media (max-width:1023px) and (max-height:700px){
+  html body .qf[data-view="all"] .qf-sheet .qs-dl > .qs-art:not(.x){max-height:78px!important}
+  html body .qf[data-view="all"] .qf-sheet .qs-dl > ul:not(.x){margin-top:6px!important;gap:5px!important}
+}
+@media (max-width:1023px){
+  html body .qf[data-view="all"] .qf-sheet .qs-card.qs-dl[data-k="delivery"]:not(.x){padding-bottom:16px!important}
+  html body .qf[data-view="all"] .qf-sheet .qs-dl > h4:not(.x){align-self:start!important;margin-top:6px!important}
+  html body .qf[data-view="all"] .qf-sheet .qs-dl > .qs-art:not(.x){max-height:clamp(70px,14vh,150px)!important}
+}
+@media (max-width:1023px) and (max-height:700px){html body .qf[data-view="all"] .qf-sheet .qs-dl > .qs-art:not(.x){max-height:66px!important}}
