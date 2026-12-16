@@ -5238,3 +5238,7 @@ html body .qf.qf.qf[data-view] .qf-sheet.qf-measure .qs-card[data-k]:not(.x):not
   html body .qf.open .qf-btn:not(.x){width:74px!important;height:74px!important}
   html body .qf[data-view="all"] .qf-sheet .qs-card.qs-dl[data-k]:not(.x):not(.y){-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Cpath d='M0 0H140V40C140 47 135 50 131 50.4A90 90 0 0 0 50.4 131C50 135 47 140 40 140H0Z'/%3E%3C/svg%3E") right bottom/104px 104px no-repeat,linear-gradient(#000,#000) left top/100% calc(100% - 103px) no-repeat,linear-gradient(#000,#000) left bottom/calc(100% - 103px) 104px no-repeat!important;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Cpath d='M0 0H140V40C140 47 135 50 131 50.4A90 90 0 0 0 50.4 131C50 135 47 140 40 140H0Z'/%3E%3C/svg%3E") right bottom/104px 104px no-repeat,linear-gradient(#000,#000) left top/100% calc(100% - 103px) no-repeat,linear-gradient(#000,#000) left bottom/calc(100% - 103px) 104px no-repeat!important}
 }
+/* mobile: picker panel 15% see-through */
+@media (max-width:1023px){
+  html body .wrap.builder>.picker:not(.x){background:linear-gradient(180deg,rgba(238,241,244,.85) 0%,rgba(230,234,238,.85) 55%,rgba(223,228,233,.85) 100%)!important}
+}
