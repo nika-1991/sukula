@@ -21,24 +21,30 @@
         bill: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
         clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
         plane: '<path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="M21 3 10 13"/>' };
-      const ROSE = '<svg class="qs-rose" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="qsRg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6B9A6"/><stop offset="1" stop-color="#D9776A"/></linearGradient></defs><path d="M20 2l4.2 6.2 7.5-1-1 7.5L37 19l-6.3 4.2 1 7.5-7.5-1L20 36l-4.2-6.3-7.5 1 1-7.5L3 19l6.3-4.3-1-7.5 7.5 1z" fill="url(#qsRg)" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/><circle cx="20" cy="19" r="9.5" fill="#FFF4EE" stroke="#E7A08F" stroke-width="1.2"/><path d="M20 13.2l1.8 3.8 4.1.5-3 2.8.8 4.1-3.7-2-3.7 2 .8-4.1-3-2.8 4.1-.5z" fill="#E0695C"/></svg>';
-      const BIKE = '<svg class="qs-bike" viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="26" cy="58" r="16"/><circle cx="94" cy="58" r="16"/><path d="M26 58l18-26h30L94 58M44 32l16 26 14-26M60 58H26M40 24h10M74 32l-4-12h-8"/><path d="M8 34h28l-3 14H11z"/><path d="M12 34c-2-6 2-10 6-8 1-5 7-6 9-2 4-3 9 0 8 5 4 0 5 4 3 5"/><circle cx="17" cy="29" r="2"/><circle cx="27" cy="27" r="2"/><path d="M80 22h22l-3 10H83z"/><path d="M84 22c-1-5 3-8 6-6 2-4 7-3 8 1 3 0 4 3 3 5"/><path d="M92 14c2-3 5-3 6-1"/></svg>';
       const ico = k => `<i class="qs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></i>`;
-      let sheet = null;
+      let sheet = null, fan = null;
+      const TOP = '<div class="qs-top"><button type="button" class="qs-back" aria-label="უკან"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="qs-close" data-qf-close aria-label="დახურვა"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>';
+      const FAN = [['contact', 'დაგვიკავშირდი', 'chat'], ['delivery', 'მიწოდება', 'truck'], ['feedback', 'შეგვაფასე', 'star']];
+      const buildFan = () => {
+        if (fan) return;
+        fan = document.createElement('div'); fan.className = 'qf-fan';
+        fan.innerHTML = '<p class="qf-fan-h">რით დაგეხმაროთ?</p>' + FAN.map(([k, t, ic], i) => `<button type="button" class="qf-fan-b" data-k="${k}" style="--i:${i}"><span class="ff-ic ff-${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[ic]}</svg></span><span class="ff-t">${t}</span></button>`).join('');
+        qf.appendChild(fan);
+      };
       const build = () => {
         if (!sheet) { sheet = document.createElement('div'); sheet.className = 'qf-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'მიწოდება, კონტაქტი, შეფასება'); qf.appendChild(sheet); }
         const mo = Number(SITE.minOrder) || 0, ff = Number(SITE.freeFrom) || 0;
         const vmHTML = document.querySelector('.qf .qf-vm').innerHTML;
         sheet.innerHTML = `
-          <section class="qs-card qs-ct" data-k="contact"><h4>დაგვიკავშირდი</h4>
+          <section class="qs-card qs-ct" data-k="contact">${TOP}<img class="qs-art" src="art-contact.webp" alt=""><h4>დაგვიკავშირდი</h4>
             <div class="qs-vm">${vmHTML}</div>
             ${SITE.phone ? `<a class="qs-tel" href="tel:${esc(digits(SITE.phone))}">${esc(SITE.phone)}</a>` : ''}</section>
-          <section class="qs-card qs-dl" data-k="delivery">${BIKE}<h4>მიწოდების პირობები</h4>
+          <section class="qs-card qs-dl" data-k="delivery">${TOP}<img class="qs-art" src="art-delivery.webp" alt=""><h4>მიწოდების პირობები</h4>
             <ul><li>${ico('truck')}<span>თბილისში — <em class="qs-pill">იმავე დღეს</em></span></li>
             ${ff ? `<li>${ico('gift')}<span>უფასო მიწოდება <strong>₾${esc(ff)}</strong>-დან</span></li>` : ''}
             ${mo ? `<li>${ico('bill')}<span>მინიმალური შეკვეთა <strong>₾${esc(mo)}</strong></span></li>` : ''}
             ${SITE.hours ? `<li>${ico('clock')}<span>${esc(SITE.hours)}</span></li>` : ''}</ul></section>
-          <section class="qs-card qs-fb" data-k="feedback"><h4>შეგვაფასე</h4>
+          <section class="qs-card qs-fb" data-k="feedback">${TOP}<img class="qs-art" src="art-feedback.webp" alt=""><h4>შეგვაფასე</h4>
             <form id="qsForm" novalidate>
               <div class="qs-qs">${FBQ.map(([k, t]) => `<div class="qs-q" data-q="${k}"><span>${t}</span><div class="qs-stars" role="radiogroup" aria-label="${t}">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-r="${i}" aria-label="${i}">★</button>`).join('')}</div></div>`).join('')}</div>
               <textarea name="message" rows="2" maxlength="2000" placeholder="დაგვიწერე, რა მოგეწონა ან რა გავაუმჯობესოთ…"></textarea>
@@ -62,39 +68,29 @@
           } catch (er) { toast(er.message); btn.disabled = false; }
         });
       };
-      // ხაზები: ბარათი → თავისი ხატულა რკალზე
-      let lines = null, lt = 0;
-      const drawLines = () => {
-        if (!sheet || !qf.classList.contains('open')) return;
-        if (!lines) { lines = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); lines.setAttribute('class', 'qs-lines'); qf.appendChild(lines); }
-        lines.setAttribute('viewBox', `0 0 ${innerWidth} ${innerHeight}`);
-        let h = '';
-        sheet.querySelectorAll('.qs-card').forEach(cd => {
-          const ic = qf.querySelector(`.qf-item[data-qf="${cd.dataset.k}"] .qf-ic`); if (!ic) return;
-          const r = cd.getBoundingClientRect(), q = ic.getBoundingClientRect();
-          const rad = parseFloat(getComputedStyle(cd).borderBottomRightRadius) || 0, x1 = r.right - rad * .29, y1 = r.bottom - rad * .29;
-          const cx = q.left + q.width / 2, cy = q.top + q.height / 2, ang = Math.atan2(y1 - cy, x1 - cx), ex = cx + Math.cos(ang) * (q.width / 2 + 3), ey = cy + Math.sin(ang) * (q.height / 2 + 3);
-          const d = `M${x1} ${y1}C${x1 + (ex - x1) * .15} ${y1 + (ey - y1) * .55} ${ex - (ex - x1) * .05} ${ey - (ey - y1) * .35} ${ex} ${ey}`;
-          h += `<path d="${d}" pathLength="1"/><circle cx="${x1}" cy="${y1}" r="4.5"/><circle class="e" cx="${ex}" cy="${ey}" r="3"/>`;
-        });
-        lines.innerHTML = h;
+      let vt = 0;
+      const setView = k => {
+        clearTimeout(vt);
+        if (k) { qf.dataset.view = k; const cd = sheet.querySelector(`.qs-card[data-k="${k}"]`); if (cd) cd.scrollTop = 0; void sheet.offsetWidth; qf.classList.add('full'); }
+        else { qf.classList.remove('full'); vt = setTimeout(() => { delete qf.dataset.view; }, 320); }
       };
-      addEventListener('resize', drawLines);
       const setOpen = o => {
-        clearTimeout(lt); if (lines) lines.classList.remove('on');
-        if (o) { syncVm(); build(); void sheet.offsetWidth; lt = setTimeout(() => { drawLines(); lines && lines.classList.add('on'); }, 380); if (!sheet.dataset.sc) { sheet.dataset.sc = 1; sheet.addEventListener('scroll', drawLines, { passive: true }); } }
+        if (o) { syncVm(); build(); buildFan(); clearTimeout(vt); qf.classList.remove('full'); delete qf.dataset.view; void sheet.offsetWidth; }
+        else { qf.classList.remove('full'); clearTimeout(vt); vt = setTimeout(() => { delete qf.dataset.view; }, 320); }
         qf.classList.toggle('open', o); $('qfBtn').setAttribute('aria-expanded', o);
         document.body.classList.toggle('qf-on', o);
       };
       $('qfBtn').addEventListener('click', () => setOpen(!qf.classList.contains('open')));
       qf.addEventListener('click', e => {
         if (e.target.closest('[data-qf-close]')) return setOpen(false);
+        if (e.target.closest('.qs-back')) return setView('');
+        const fb = e.target.closest('.qf-fan-b'); if (fb) return setView(fb.dataset.k);
         const vm = e.target.closest('.qf-sheet [data-vm]');
         if (vm) { const k = vm.dataset.vm; if (k === 'chat') { e.preventDefault(); setOpen(false); $('chatFab').click(); }
           else if (vm.getAttribute('href') === '#') { e.preventDefault(); setOpen(false); const x = document.querySelector('.edge [data-info="contact"]'); if (x) x.click(); }
           return; }
       });
-      document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+      document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (qf.classList.contains('full')) setView(''); else setOpen(false); });
     } }
   function syncVm() {
     const tel = digits(SITE.phone), set = (k, h) => document.querySelectorAll(`[data-vm="${k}"]`).forEach(a => { a.href = h || '#'; });
