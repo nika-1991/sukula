@@ -32,10 +32,10 @@
         const mo = Number(SITE.minOrder) || 0, ff = Number(SITE.freeFrom) || 0;
         const vmHTML = document.querySelector('.qf .qf-vm').innerHTML;
         sheet.innerHTML = `
-          <section class="qs-card qs-ct" data-k="contact">${TOP}<img class="qs-art" src="art-contact.webp" alt=""><h4>დაგვიკავშირდი</h4>
+          <section class="qs-card qs-ct" data-k="contact">${TOP}<img class="qs-art" src="art-contact.webp" alt=""><h4>დაგვიკავშირდი</h4><p class="qs-sub">მოგვწერე ან დაგვირეკე</p>
             <div class="qs-vm">${vmHTML}</div>
             ${SITE.phone ? `<a class="qs-tel" href="tel:${esc(digits(SITE.phone))}">${esc(SITE.phone)}</a>` : ''}</section>
-          <section class="qs-card qs-fb" data-k="feedback">${TOP}<img class="qs-art" src="art-feedback.webp" alt=""><h4>შეგვაფასე</h4>
+          <section class="qs-card qs-fb" data-k="feedback">${TOP}<img class="qs-art" src="art-feedback.webp" alt=""><h4>შეგვაფასე</h4><p class="qs-sub">გაგვიზიარე შენი აზრი</p>
             <form id="qsForm" novalidate>
               <div class="qs-qs">${FBQ.map(([k, t]) => `<div class="qs-q" data-q="${k}"><span>${t}</span><div class="qs-stars" role="radiogroup" aria-label="${t}">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-r="${i}" aria-label="${i}">★</button>`).join('')}</div></div>`).join('')}</div>
               <textarea name="message" rows="2" maxlength="2000" placeholder="დაგვიწერე, რა მოგეწონა ან რა გავაუმჯობესოთ…"></textarea>
