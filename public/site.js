@@ -24,7 +24,10 @@
       const ico = k => `<i class="qs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></i>`;
       let sheet = null;
       const TOP = '<div class="qs-top"><button type="button" class="qs-back" aria-label="უკან"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="qs-close" data-qf-close aria-label="დახურვა"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>';
+      if (matchMedia('(max-width:1023px)').matches) ['art-contact.webp', 'art-feedback.webp', 'art-delivery.webp'].forEach(u => { const im = new Image(); im.src = u; });
+      let builtKey = '';
       const build = () => {
+        const key = JSON.stringify([SITE.phone, SITE.whatsapp, SITE.messenger, SITE.minOrder, SITE.freeFrom, SITE.hours]); if (sheet && key === builtKey) return; builtKey = key;
         if (!sheet) { sheet = document.createElement('div'); sheet.className = 'qf-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'მიწოდება, კონტაქტი, შეფასება'); qf.appendChild(sheet); sheet.addEventListener('scroll', onScroll, { passive: true }); }
         const mo = Number(SITE.minOrder) || 0, ff = Number(SITE.freeFrom) || 0;
         const vmHTML = document.querySelector('.qf .qf-vm').innerHTML;
@@ -90,7 +93,7 @@
       };
       addEventListener('resize', () => { if (qf.classList.contains('full') && sheet) fit(); });
       const setOpen = o => {
-        if (o) { syncVm(); build(); clearTimeout(vt); qf.classList.remove('full'); qf.dataset.view = 'all'; qf.dataset.act = 'contact'; sheet.scrollTop = 0; void sheet.offsetWidth; qf.classList.add('full'); setTimeout(fit, 60); sheet.querySelectorAll('.qs-art').forEach(a => { if (!a.complete) a.addEventListener('load', fit, { once: true }); }); if (document.fonts) document.fonts.ready.then(() => { if (qf.classList.contains('full')) fit(); }); setTimeout(() => { if (qf.classList.contains('full')) fit(); }, 900); }
+        if (o) { syncVm(); build(); clearTimeout(vt); qf.classList.remove('full'); qf.dataset.view = 'all'; qf.dataset.act = 'contact'; sheet.scrollTop = 0; void sheet.offsetWidth; qf.classList.add('full'); setTimeout(fit, 60); sheet.querySelectorAll('.qs-art').forEach(a => { if (!a.complete) a.addEventListener('load', fit, { once: true }); }); }
         else { qf.classList.remove('full'); clearTimeout(vt); vt = setTimeout(() => { delete qf.dataset.view; }, 320); }
         qf.classList.toggle('open', o); $('qfBtn').setAttribute('aria-expanded', o);
         document.body.classList.toggle('qf-on', o);
