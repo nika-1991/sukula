@@ -773,6 +773,8 @@ const SITE_DEFAULT = {
   phone: '', whatsapp: '', messenger: '', email: '', address: 'თბილისი', hours: 'ყოველდღე 10:00–20:00',
   about: 'სუკულა — პატარა ყვავილების სტუდია თბილისში. ვაგროვებთ სუკულენტებს, კაქტუსებს და სეზონურ ყვავილებს, ვარჩევთ ქოთანს და ვფუთავთ ისე, რომ საჩუქარი მზად იყოს. შენ თავად აწყობ კომპოზიციას — ჩვენ ვზრუნავთ, რომ ცოცხალი და ჯანსაღი ჩაგაბაროთ.',
   freeFrom: 80,
+  // მობილურზე არჩევის პანელის გამჭვირვალობა (%)
+  pickerAlpha: 65,
   // მინიმალური შეკვეთა (₾, ფასდაკლებების შემდეგ, კუპონამდე); 0 = არ არის
   minOrder: 0,
   // ბანერი კონფიგურატორის ქვეშ
@@ -798,6 +800,7 @@ app.put('/api/admin/site', requireAdmin, (req, res) => {
   for (const k of ['phone', 'whatsapp', 'messenger', 'email', 'address', 'hours']) if (b[k] !== undefined) c[k] = String(b[k]).trim().slice(0, 160);
   if (b.about !== undefined) c.about = String(b.about).trim().slice(0, 2000);
   if (b.freeFrom !== undefined) { const n = Number(b.freeFrom); if (Number.isFinite(n) && n >= 0) c.freeFrom = n; }
+  if (b.pickerAlpha !== undefined) { const n = Number(b.pickerAlpha); if (Number.isFinite(n) && n >= 0 && n <= 95) c.pickerAlpha = Math.round(n); }
   if (b.minOrder !== undefined) { const n = Number(b.minOrder); if (Number.isFinite(n) && n >= 0) c.minOrder = Math.round(n * 100) / 100; }
   if (b.games && typeof b.games === 'object') for (const g of Object.keys(SITE_DEFAULT.games)) if (b.games[g] !== undefined) c.games[g] = b.games[g] === true || b.games[g] === 'true';
   if (b.bnOn !== undefined) c.bnOn = !!b.bnOn && b.bnOn !== 'false';

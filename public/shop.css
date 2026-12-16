@@ -5240,5 +5240,5 @@ html body .qf.qf.qf[data-view] .qf-sheet.qf-measure .qs-card[data-k]:not(.x):not
 }
 /* mobile: picker panel 65% see-through */
 @media (max-width:1023px){
-  html body .wrap.builder>.picker:not(.x){background:linear-gradient(180deg,rgba(238,241,244,.35) 0%,rgba(230,234,238,.35) 55%,rgba(223,228,233,.35) 100%)!important}
+  html body .wrap.builder>.picker:not(.x){background:linear-gradient(180deg,rgba(238,241,244,var(--pk-o,.35)) 0%,rgba(230,234,238,var(--pk-o,.35)) 55%,rgba(223,228,233,var(--pk-o,.35)) 100%)!important}
 }
