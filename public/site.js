@@ -71,8 +71,17 @@
         if (k) { qf.dataset.view = k; const cd = sheet.querySelector(`.qs-card[data-k="${k}"]`); if (cd) cd.scrollTop = 0; void sheet.offsetWidth; qf.classList.add('full'); }
         else { qf.classList.remove('full'); vt = setTimeout(() => { delete qf.dataset.view; }, 320); }
       };
+      // shrink the pictures (then the text box) until all three cards fit on one screen
+      const fit = () => {
+        const arts = [...sheet.querySelectorAll('.qs-art')], ta = sheet.querySelector('textarea');
+        arts.forEach(a => a.style.removeProperty('max-height')); if (ta) ta.style.removeProperty('height');
+        const over = () => { const l = sheet.lastElementChild; return l && l.offsetTop + l.offsetHeight > sheet.clientHeight + 1; };
+        for (let i = 0; i < 14 && over(); i++) arts.forEach(a => { const h = a.getBoundingClientRect().height; if (h > 54) a.style.setProperty('max-height', Math.max(54, Math.floor(h * .88)) + 'px', 'important'); });
+        if (ta && over()) ta.style.setProperty('height', '48px', 'important');
+      };
+      addEventListener('resize', () => { if (qf.classList.contains('full') && sheet) fit(); });
       const setOpen = o => {
-        if (o) { syncVm(); build(); clearTimeout(vt); qf.classList.remove('full'); qf.dataset.view = 'all'; qf.dataset.act = 'contact'; sheet.scrollTop = 0; void sheet.offsetWidth; qf.classList.add('full'); }
+        if (o) { syncVm(); build(); clearTimeout(vt); qf.classList.remove('full'); qf.dataset.view = 'all'; qf.dataset.act = 'contact'; sheet.scrollTop = 0; void sheet.offsetWidth; qf.classList.add('full'); fit(); sheet.querySelectorAll('.qs-art').forEach(a => { if (!a.complete) a.addEventListener('load', fit, { once: true }); }); if (document.fonts) document.fonts.ready.then(() => { if (qf.classList.contains('full')) fit(); }); }
         else { qf.classList.remove('full'); clearTimeout(vt); vt = setTimeout(() => { delete qf.dataset.view; }, 320); }
         qf.classList.toggle('open', o); $('qfBtn').setAttribute('aria-expanded', o);
         document.body.classList.toggle('qf-on', o);
