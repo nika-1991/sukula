@@ -24,7 +24,7 @@
       const ico = k => `<i class="qs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></i>`;
       let sheet = null;
       const TOP = '<div class="qs-top"><button type="button" class="qs-back" aria-label="უკან"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="qs-close" data-qf-close aria-label="დახურვა"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>';
-      if (matchMedia('(max-width:1023px)').matches) ['art-contact.webp', 'art-feedback.webp', 'art-delivery.webp'].forEach(u => { const im = new Image(); im.src = u; });
+      if (matchMedia('(max-width:1023px)').matches) ['art-contact-pencil.webp', 'art-feedback-pencil.webp', 'art-delivery-pencil.webp'].forEach(u => { const im = new Image(); im.src = u; });
       let builtKey = '';
       const build = () => {
         const key = JSON.stringify([SITE.phone, SITE.whatsapp, SITE.messenger, SITE.minOrder, SITE.freeFrom, SITE.hours]); if (sheet && key === builtKey) return; builtKey = key;
@@ -32,17 +32,17 @@
         const mo = Number(SITE.minOrder) || 0, ff = Number(SITE.freeFrom) || 0;
         const vmHTML = document.querySelector('.qf .qf-vm').innerHTML;
         sheet.innerHTML = `
-          <section class="qs-card qs-ct" data-k="contact">${TOP}<img class="qs-art" src="art-contact.webp" alt=""><h4>დაგვიკავშირდი</h4><p class="qs-sub">მოგვწერე ან დაგვირეკე</p>
+          <section class="qs-card qs-ct" data-k="contact">${TOP}<img class="qs-art" src="art-contact-pencil.webp" alt=""><h4>დაგვიკავშირდი</h4><p class="qs-sub">მოგვწერე ან დაგვირეკე</p>
             <div class="qs-vm">${vmHTML}</div>
             ${SITE.phone ? `<a class="qs-tel" href="tel:${esc(digits(SITE.phone))}">${esc(SITE.phone)}</a>` : ''}</section>
-          <section class="qs-card qs-fb" data-k="feedback">${TOP}<img class="qs-art" src="art-feedback.webp" alt=""><h4>შეგვაფასე</h4><p class="qs-sub">გაგვიზიარე შენი აზრი</p>
+          <section class="qs-card qs-fb" data-k="feedback">${TOP}<img class="qs-art" src="art-feedback-pencil.webp" alt=""><h4>შეგვაფასე</h4><p class="qs-sub">გაგვიზიარე შენი აზრი</p>
             <form id="qsForm" novalidate>
               <div class="qs-qs">${FBQ.map(([k, t]) => `<div class="qs-q" data-q="${k}"><span>${t}</span><div class="qs-stars" role="radiogroup" aria-label="${t}">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-r="${i}" aria-label="${i}">★</button>`).join('')}</div></div>`).join('')}</div>
               <textarea name="message" rows="2" maxlength="2000" placeholder="დაგვიწერე, რა მოგეწონა ან რა გავაუმჯობესოთ…"></textarea>
               <input name="website" class="hp" tabindex="-1" autocomplete="off">
               <button class="qs-send" type="submit">გაგზავნა<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC.plane}</svg></button>
             </form></section>
-          <section class="qs-card qs-dl" data-k="delivery">${TOP}<img class="qs-art" src="art-delivery.webp" alt=""><h4>მიწოდების პირობები</h4>
+          <section class="qs-card qs-dl" data-k="delivery">${TOP}<img class="qs-art" src="art-delivery-pencil.webp" alt=""><h4>მიწოდების პირობები</h4>
             <ul><li>${ico('truck')}<span>თბილისში — <em class="qs-pill">იმავე დღეს</em></span></li>
             ${ff ? `<li>${ico('gift')}<span>უფასო მიწოდება <strong>₾${esc(ff)}</strong>-დან</span></li>` : ''}
             ${mo ? `<li>${ico('bill')}<span>მინიმალური შეკვეთა <strong>₾${esc(mo)}</strong></span></li>` : ''}
@@ -74,6 +74,39 @@
         if (k) { qf.dataset.view = k; const cd = sheet.querySelector(`.qs-card[data-k="${k}"]`); if (cd) cd.scrollTop = 0; void sheet.offsetWidth; qf.classList.add('full'); }
         else { qf.classList.remove('full'); vt = setTimeout(() => { delete qf.dataset.view; }, 320); }
       };
+      // hand-drawn pencil frames: wobbly double strokes drawn to each element's real size
+      const rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const roughPath = (x, y, w, h, r, R) => {
+        r = Math.min(r, w / 2, h / 2); const pts = [], step = 5, ph = [R() * 6.3, R() * 6.3, R() * 6.3], amp = .55 + R() * .5;
+        const seg = (ax, ay, bx, by) => { const L = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.round(L / step)); for (let i = 0; i < n; i++) pts.push([ax + (bx - ax) * i / n, ay + (by - ay) * i / n]); };
+        const arc = (cx, cy, a0) => { for (let i = 0; i < 6; i++) { const a = a0 + Math.PI / 2 * i / 6; pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } };
+        seg(x + r, y, x + w - r, y); arc(x + w - r, y + r, -Math.PI / 2); seg(x + w, y + r, x + w, y + h - r); arc(x + w - r, y + h - r, 0);
+        seg(x + w - r, y + h, x + r, y + h); arc(x + r, y + h - r, Math.PI / 2); seg(x, y + h - r, x, y + r); arc(x + r, y + r, Math.PI);
+        const N = pts.length, cx0 = x + w / 2, cy0 = y + h / 2;
+        const p = pts.map(([px, py], i) => { const t = i / N * 6.283, d = amp * (Math.sin(t * 3 + ph[0]) + .6 * Math.sin(t * 7 + ph[1]) + .35 * Math.sin(t * 13 + ph[2])), dx = px - cx0, dy = py - cy0, l = Math.hypot(dx, dy) || 1; return [px + dx / l * d, py + dy / l * d]; });
+        const o = Math.floor(R() * N), q = p.slice(o).concat(p.slice(0, o)); q.push(q[0], q[1], q[2]);   // start anywhere, overshoot a little
+        return 'M' + q.map(([a, b]) => a.toFixed(1) + ' ' + b.toFixed(1)).join('L');
+      };
+      const sketch = () => {
+        if (!sheet || innerWidth >= 1024) return;
+        sheet.querySelectorAll('.qs-sk').forEach(n => n.remove());
+        let seed = 7;
+        sheet.querySelectorAll('.qs-card').forEach(card => {
+          const cr = card.getBoundingClientRect(); if (!cr.width) return; const k = card.offsetWidth / cr.width;
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'qs-sk'); svg.setAttribute('aria-hidden', 'true');
+          let d1 = '', d2 = '';
+          const add = (el, r, pad = 0) => { const b = el.getBoundingClientRect(); if (!b.width) return; const x = (b.left - cr.left) * k - pad, y = (b.top - cr.top) * k - pad, w = b.width * k + pad * 2, h = b.height * k + pad * 2;
+            const R = rnd(++seed * 9973); d1 += roughPath(x, y, w, h, r === 'c' ? w / 2 : r, R); d2 += roughPath(x + .6, y + .4, w - 1, h - .8, r === 'c' ? w / 2 : r, R); };
+          add(card, 22, -1.5);
+          card.querySelectorAll('.vm-ic').forEach(e => add(e, 'c'));
+          card.querySelectorAll('.qs-q').forEach(e => add(e, 10));
+          card.querySelectorAll('textarea').forEach(e => add(e, 14));
+          card.querySelectorAll('.qs-dl .qs-ic').forEach(e => add(e, 9));
+          card.querySelectorAll('.qs-pill').forEach(e => add(e, 12));
+          svg.innerHTML = `<path d="${d1}" fill="none" stroke="#2b2b2b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><path d="${d2}" fill="none" stroke="#3a3a3a" stroke-width=".8" stroke-linecap="round" opacity=".45"/>`;
+          card.appendChild(svg);
+        });
+      };
       // shrink the pictures (then the text box) until all three cards fit on one screen
       const fit = () => {
         const arts = [...sheet.querySelectorAll('.qs-art')], ta = sheet.querySelector('textarea');
@@ -90,6 +123,7 @@
         // still too tall (big system font, short screen): scale the cards down as a last resort
         const cards = [...sheet.querySelectorAll('.qs-card')]; cards.forEach(c => { c.style.removeProperty('zoom'); c.style.removeProperty('width'); });
         for (let z = .95; z >= .6 && over(); z -= .05) cards.forEach(c => c.style.setProperty('zoom', z.toFixed(2)));
+        sketch();
       };
       addEventListener('resize', () => { if (qf.classList.contains('full') && sheet) fit(); });
       const setOpen = o => {
