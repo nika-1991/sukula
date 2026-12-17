@@ -18,7 +18,7 @@ const save = () => { try { localStorage.setItem('sukula_cart', JSON.stringify(ca
 const T = {
   ka: {
     plant: 'მცენარე და ყვავილი', pot: 'ქოთანი და ვაზა', pkg: 'შეფუთვა', free: 'უფასო',
-    addCart: 'კალათაში', added: 'დაემატა კალათაში · ',
+    addCart: 'კალათაში', addCartM: 'გააქანე', added: 'დაემატა კალათაში · ',
     cartTitle: 'კალათა', orderTitle: 'შეკვეთა',
     checkout: 'შეკვეთის გაფორმება', confirm: 'დადასტურება', backCart: '← კალათა',
     total: 'ჯამი', payable: 'გადასახდელი',
@@ -35,7 +35,7 @@ const T = {
   },
   en: {
     plant: 'Plants & Flowers', pot: 'Pots & Vases', pkg: 'Packaging', free: 'Free',
-    addCart: 'Add to cart', added: 'Added to cart · ',
+    addCart: 'Add to cart', addCartM: 'Add to cart', added: 'Added to cart · ',
     cartTitle: 'Cart', orderTitle: 'Order',
     checkout: 'Place Order', confirm: 'Confirm', backCart: '← Cart',
     total: 'Total', payable: 'Total',

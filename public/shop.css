@@ -5276,3 +5276,9 @@ html body .qf.qf.qf[data-view] .qf-sheet.qf-measure .qs-card[data-k]:not(.x):not
   html body .added-box.ab-fav .ab-t:not(.x){color:#C8355C!important}
   html body .added-box.ab-fav .ab-n:not(.x){color:#7A5662!important}
 }
+/* add button label: desktop „კალათაში“, mobile „გააქანე“ */
+#addBtn .ac-m{display:none}
+@media (max-width:1023px){
+  html body #addBtn .ac-d{display:none!important}
+  html body #addBtn .ac-m{display:inline!important}
+}
