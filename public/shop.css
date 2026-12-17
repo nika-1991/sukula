@@ -5267,3 +5267,12 @@ html body .qf.qf.qf[data-view] .qf-sheet.qf-measure .qs-card[data-k]:not(.x):not
   html body .readout .metric:not(.x)>div{overflow:visible!important;min-width:0!important}
   html body .viewer .readout:not(.x){justify-content:space-evenly!important;gap:2px!important;padding-left:6px!important;padding-right:6px!important}
 }
+/* mobile: "added to favorites" box — pink version */
+@media (max-width:1023px){
+  html body .added-box.ab-fav:not(.x){background:rgba(255,240,244,.6)!important}
+  html body .added-box.ab-fav .ab-card:not(.x){background:linear-gradient(180deg,#FFFFFF 0%,#FFF0F4 100%)!important;border-color:#F4B6C6!important;box-shadow:0 3px 0 #F4B6C6,0 12px 22px -12px rgba(180,40,80,.45)!important}
+  html body .added-box.ab-fav .ab-ok:not(.x){background:linear-gradient(180deg,#F5728E,#E0436A)!important;color:#fff!important;box-shadow:0 2px 0 #B8304F,0 0 0 4px rgba(240,90,130,.16)!important}
+  html body .added-box.ab-fav .ab-ok svg{width:58%!important;height:58%!important}
+  html body .added-box.ab-fav .ab-t:not(.x){color:#C8355C!important}
+  html body .added-box.ab-fav .ab-n:not(.x){color:#7A5662!important}
+}

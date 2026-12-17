@@ -474,7 +474,9 @@
   $('pvFav').addEventListener('click', () => {
     if (!(state.plant && state.pot && state.pkg)) { toast('ჯერ შეარჩიე ყვავილები და ქოთანი'); return; }
     const k = favKey(state), L = favList(), i = L.findIndex(f => favKey(f) === k);
-    if (i >= 0) { L.splice(i, 1); toast('რჩეულებიდან ამოიშალა'); } else { L.unshift({ plant: state.plant, pot: state.pot, pkg: state.pkg }); toast('დაემატა რჩეულებში ♡'); }
+    const box = innerWidth < 1024 && $('viewer') && typeof showAddedBox === 'function';
+    if (i >= 0) { L.splice(i, 1); if (box) showAddedBox(byId('plant', state.plant), '', 'unfav'); else toast('რჩეულებიდან ამოიშალა'); }
+    else { L.unshift({ plant: state.plant, pot: state.pot, pkg: state.pkg }); if (box) showAddedBox(byId('plant', state.plant), '', 'fav'); else toast('დაემატა რჩეულებში ♡'); }
     saveFavs(L);
     const b = $('pvFav'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
     try { Sfx.pop(3); } catch (e) {}

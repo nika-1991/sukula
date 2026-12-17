@@ -768,14 +768,21 @@ function addComboToCart(plant, pot, pkg, n = 1, extras = [], note = '') {
 }
 // მობილური: „დაემატა კალათაში“ — ლამაზი ბოქსი პრევიუს ადგილას
 let addedT;
-function showAddedBox(plant, sum) {
+function showAddedBox(plant, sum, kind) {
   const v = $('viewer'); let b = v.querySelector('.added-box');
   if (!b) { b = document.createElement('div'); b.className = 'added-box'; v.appendChild(b); }
-  const en = lang === 'en';
+  const en = lang === 'en', fav = kind === 'fav' || kind === 'unfav';
+  b.classList.toggle('ab-fav', fav);
+  const ico = fav
+    ? `<svg viewBox="0 0 24 24" fill="${kind === 'fav' ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>`
+    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+  const title = kind === 'fav' ? (en ? 'Added to favorites!' : 'დაემატა რჩეულებში!')
+    : kind === 'unfav' ? (en ? 'Removed from favorites' : 'ამოიშალა რჩეულებიდან')
+    : (en ? 'Added to cart!' : 'დაემატა კალათაში!');
   b.innerHTML = `<div class="ab-card" role="status">
-    <span class="ab-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-    <b class="ab-t">${en ? 'Added to cart!' : 'დაემატა კალათაში!'}</b>
-    <span class="ab-n">${esc(pName(plant))} · <strong>${sum}</strong></span></div>`;
+    <span class="ab-ok">${ico}</span>
+    <b class="ab-t">${title}</b>
+    <span class="ab-n">${esc(pName(plant))}${sum ? ` · <strong>${sum}</strong>` : ''}</span></div>`;
   const hide = () => { clearTimeout(addedT); b.classList.remove('show'); };
   b.onclick = hide;
   const cd = b.querySelector('.ab-card'); cd.style.removeProperty('--abs');
