@@ -5282,3 +5282,8 @@ html body .qf.qf.qf[data-view] .qf-sheet.qf-measure .qs-card[data-k]:not(.x):not
   html body #addBtn .ac-d{display:none!important}
   html body #addBtn .ac-m{display:inline!important}
 }
+/* mobile: shorter „გააქანე“ button — no longer stretches */
+@media (max-width:1023px){
+  html body .buy-card #addBtn.add-btn:not(.x):not(.y):not(.z){flex:0 0 auto!important;width:auto!important;padding:0 14px!important}
+  html body .buy-card #pvFav:not(.x):not(.y){margin-left:auto!important}
+}
