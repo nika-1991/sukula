@@ -5257,3 +5257,13 @@ html body .qf.qf.qf[data-view] .qf-sheet.qf-measure .qs-card[data-k]:not(.x):not
   html body .added-box .ab-t:not(.x){color:#45637B!important}
   html body .added-box .ab-n:not(.x){color:#5A6B78!important}
 }
+/* mobile: height / light / water — icon and value on one line */
+@media (max-width:1023px){
+  html body .readout .metric:not(.x):not(.y){display:flex!important;flex-direction:row!important;align-items:center!important;gap:4px!important;white-space:nowrap!important}
+  html body .readout .metric:not(.x) .ico{margin:0!important;flex:none!important}
+  html body .readout .metric:not(.x) .v{white-space:nowrap!important;max-width:none!important;overflow:visible!important;text-overflow:clip!important;font-size:clamp(9px,2.7vw,11px)!important}
+  html body .readout .metric:not(.x) .ico{width:16px!important;height:16px!important;border-radius:5px!important}
+  html body .readout .metric:not(.x) .ico svg{width:10px!important;height:10px!important}
+  html body .readout .metric:not(.x)>div{overflow:visible!important;min-width:0!important}
+  html body .viewer .readout:not(.x){justify-content:space-evenly!important;gap:2px!important;padding-left:6px!important;padding-right:6px!important}
+}
