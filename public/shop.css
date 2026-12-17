@@ -5246,3 +5246,14 @@ html body .qf.qf.qf[data-view] .qf-sheet.qf-measure .qs-card[data-k]:not(.x):not
 @media (max-width:1023px){
   html body .wrap.builder>.picker:not(.x):not(.y){margin-top:16px!important}
 }
+/* mobile: add-to-cart + "added" box in the site's navy blue */
+@media (max-width:1023px){
+  html body #addBtn.add-btn:not(.x):not(.y){background:linear-gradient(180deg,#2F5A92 0%,#173563 100%)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 3px 0 #0E2244,0 8px 16px -8px rgba(19,41,74,.7)!important}
+  html body .added-box:not(.x){background:rgba(232,239,248,.6)!important}
+  html body .added-box .ab-card:not(.x){background:linear-gradient(180deg,#FFFFFF 0%,#EEF3FA 100%)!important;border-color:#9DB4D6!important;box-shadow:0 3px 0 #9DB4D6,0 12px 22px -12px rgba(19,41,74,.5)!important}
+  html body .added-box .ab-ok:not(.x),html body .added-box .ab-go:not(.x){background:linear-gradient(180deg,#2F5A92,#173563)!important;color:#fff!important;border-color:transparent!important}
+  html body .added-box .ab-ok:not(.x){box-shadow:0 2px 0 #0E2244,0 0 0 4px rgba(47,90,146,.16)!important}
+  html body .added-box .ab-go:not(.x){box-shadow:0 3px 0 #0E2244!important}
+  html body .added-box .ab-t:not(.x){color:#1E4378!important}
+  html body .added-box .ab-n:not(.x){color:#4A5D78!important}
+}
