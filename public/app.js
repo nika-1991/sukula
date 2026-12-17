@@ -775,9 +775,7 @@ function showAddedBox(plant, sum) {
   b.innerHTML = `<div class="ab-card" role="status">
     <span class="ab-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
     <b class="ab-t">${en ? 'Added to cart!' : 'დაემატა კალათაში!'}</b>
-    <span class="ab-n">${esc(pName(plant))} · <strong>${sum}</strong></span>
-    <button type="button" class="ab-go">${en ? 'View cart' : 'კალათის ნახვა'}</button></div>`;
-  b.querySelector('.ab-go').onclick = e => { e.stopPropagation(); hide(); openDrawer(); };
+    <span class="ab-n">${esc(pName(plant))} · <strong>${sum}</strong></span></div>`;
   const hide = () => { clearTimeout(addedT); b.classList.remove('show'); };
   b.onclick = hide;
   const cd = b.querySelector('.ab-card'); cd.style.removeProperty('--abs');
