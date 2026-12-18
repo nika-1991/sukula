@@ -5350,3 +5350,48 @@ html body .qf.qf.qf[data-view] .qf-sheet.qf-measure .qs-card[data-k]:not(.x):not
   /* contact rail */
   html body .vbar .vb-i:not(.x){background:rgba(19,41,74,.7)!important;border:1px solid rgba(120,170,255,.45)!important;color:#fff!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 }
+
+/* ===== desktop v2: closer to the mockup (darker navy, slate glass picker, soft cards) ===== */
+@media (min-width:1024px){
+  html body{background:#0F2140!important}
+  html body::before{background:radial-gradient(ellipse 55% 50% at 50% 42%,rgba(52,86,130,.42),rgba(52,86,130,0) 70%),linear-gradient(180deg,rgba(12,26,50,.72),rgba(9,20,40,.82)),url("bg-night.webp") center/cover no-repeat #0F2140!important}
+  html body .deco .pt{display:none!important}
+
+  /* layout: preview a bit wider, no empty gap before the picker */
+  html body .wrap.builder:not(.x):not(.y){grid-template-columns:clamp(280px,27vw,360px) minmax(0,1fr)!important;column-gap:24px!important}
+  html body .wrap.builder>.stage:not(.x){width:auto!important;max-width:none!important}
+  html body .spec-body>.viewer:not(.x):not(.y):not(.z),html body .spec-body>.buy-card:not(.x):not(.y):not(.z){width:100%!important;max-width:none!important;align-self:stretch!important}
+  html body .spec-body>.spec-row:not(.x):not(.y):not(.z){width:100%!important;max-width:none!important}
+  html body .wrap.builder>.picker:not(.x):not(.y){grid-template-columns:minmax(0,1fr) clamp(180px,16.5vw,220px)!important;column-gap:24px!important}
+  html body .vbar{right:6px!important}
+
+  /* preview card: no dark outline, soft shadow */
+  html body .stage .viewer:not(.x):not(.y){border:0!important;border-radius:18px 18px 0 0!important;box-shadow:none!important;outline:0!important;background:#fff!important}
+  html body .stage .buy-card:not(.x):not(.y){border:0!important;border-top:1px solid #EEF1F4!important;border-radius:0 0 18px 18px!important;outline:0!important;background:#fff!important;box-shadow:0 22px 40px -18px rgba(0,0,0,.65)!important}
+  html body .stage .viewer::before,html body .stage .viewer::after,html body .stage .buy-card::before,html body .stage .buy-card::after{border:0!important;box-shadow:none!important}
+  html body .stage:not(.x){filter:none!important}
+
+  /* picker: one slate-glass panel */
+  html body .picker>.tabs:not(.x):not(.y),html body .picker>.tab-panels:not(.x):not(.y){background:rgba(98,122,152,calc(var(--pk-o,.35) + .2))!important;border:1.5px solid rgba(255,255,255,.22)!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important}
+  html body .picker>.tabs:not(.x):not(.y){border-bottom:0!important;border-radius:24px 24px 0 0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important}
+  html body .picker>.tab-panels:not(.x):not(.y){border-top:0!important;border-radius:0 0 24px 24px!important;box-shadow:0 24px 44px -20px rgba(0,0,0,.7)!important}
+  html body .picker .tab:not(.on):not(.x):not(.y){background:rgba(84,108,136,.85)!important;border:1px solid rgba(255,255,255,.2)!important;color:#EEF3F8!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 10px -6px rgba(0,0,0,.5)!important}
+  html body .picker .tab:not(.on):not(.x) *{color:inherit!important}
+  html body .picker .tab.on:not(.x):not(.y){background:linear-gradient(180deg,#F25C68,#D93445)!important;border:1px solid rgba(255,255,255,.25)!important;box-shadow:0 6px 16px -6px rgba(230,60,80,.75),inset 0 1px 0 rgba(255,255,255,.3)!important}
+  html body .picker .pick-grid .opt.gcard:not(.x):not(.y){background:linear-gradient(180deg,#F7F9FB,#E9EEF3)!important;border:1px solid rgba(255,255,255,.7)!important;border-radius:22px!important;box-shadow:0 8px 18px -10px rgba(0,0,0,.55),inset 0 1px 0 #fff!important}
+  html body .picker .pick-grid .opt.gcard.sel:not(.x):not(.y){border-color:#E5484D!important;box-shadow:0 0 0 2px #E5484D,0 8px 18px -10px rgba(0,0,0,.55)!important}
+  html body .picker .pick-grid .opt.gcard:not(.x) .opt-thumb{background:#fff!important;box-shadow:0 2px 6px -2px rgba(40,60,85,.25)!important}
+  html body .picker .pick-grid .opt.gcard:not(.x) .opt-price{background:#DCE3EA!important;color:#3A4B5C!important;box-shadow:none!important}
+  html body .picker .pick-grid .opt.gcard:not(.x) .opt-name,html body .picker .pick-grid .opt.gcard:not(.x) b{color:#2E3D4D!important}
+
+  /* left: metrics + note */
+  html body .spec-row .readout .ico{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.35)!important;border-radius:50%!important}
+  html body .pv-info:not(.x):not(.y){background:rgba(70,96,128,.38)!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:10px!important;transform:rotate(-1.5deg)}
+
+  /* right: deep-purple glass */
+  html body .howto:not(.x):not(.y),html body .hw-bns .hw-catch:not(.x):not(.y){background:rgba(76,62,98,.72)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:18px!important;-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;box-shadow:0 18px 34px -18px rgba(0,0,0,.7)!important}
+  html body .howto .howto-end:not(.x):not(.y){height:44px!important;min-height:0!important;padding:0 16px!important;gap:8px!important;justify-content:center!important;background:linear-gradient(180deg,#8A5CF0,#6A35D6)!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:0 8px 18px -8px rgba(120,70,230,.8),inset 0 1px 0 rgba(255,255,255,.25)!important}
+  html body .howto .howto-end .ss-hd{width:22px!important;height:20px!important}
+  html body .howto .howto-end .ss-hd .h{color:#D9C4FF!important}
+  html body .howto .howto-end b{font-size:14px!important;white-space:nowrap!important;line-height:1!important}
+}
