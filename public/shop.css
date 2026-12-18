@@ -5395,3 +5395,82 @@ html body .qf.qf.qf[data-view] .qf-sheet.qf-measure .qs-card[data-k]:not(.x):not
   html body .howto .howto-end .ss-hd .h{color:#D9C4FF!important}
   html body .howto .howto-end b{font-size:14px!important;white-space:nowrap!important;line-height:1!important}
 }
+
+/* ===== desktop v3: mockup details (luck tab, right column, sum label, sliders, corner ring) ===== */
+@media (min-width:1024px){
+  html body .hbar:not(.x){border-bottom:1px solid rgba(255,255,255,.08)!important}
+
+  /* preview: „ჯამი“ under the price */
+  html body .buy-card .price-wrap:not(.x){display:flex!important;flex-direction:column!important;align-items:flex-start!important;line-height:1!important}
+  html body .buy-card .price-wrap .num{order:1}
+  html body .buy-card .price-wrap .lab:not(.x){order:2;display:block!important;margin:4px 0 0!important;font-family:inherit!important;font-size:12px!important;letter-spacing:0!important;text-transform:none!important;color:#7A8796!important}
+
+  /* metrics: rounded-square icons + sliders */
+  html body .spec-row .readout .ico:not(.x){border-radius:8px!important}
+  html body .spec-row .readout .metric>div::after{content:"";display:block;width:56px;height:9px;margin-top:5px;
+    background:radial-gradient(circle 3.5px at 22px 50%,#fff 96%,transparent),linear-gradient(90deg,rgba(255,255,255,.6) 22px,rgba(255,255,255,.2) 22px) center/100% 3px no-repeat;border-radius:3px}
+
+  /* right column: emoji steps, compact cards */
+  html body .howto:not(.x):not(.y){align-self:start!important;height:auto!important}
+  html body .howto h4 svg,html body .howto li i svg,html body .howto>svg{display:none!important}
+  html body .howto h4::before{content:"💡";margin-right:6px}
+  html body .howto li i{font-style:normal!important;display:inline-grid!important;place-items:center;width:22px}
+  html body .howto li[data-step=plant] i::before{content:"🌱"}
+  html body .howto li[data-step=pot] i::before{content:"🪴"}
+  html body .howto li[data-step=pkg] i::before{content:"🎁"}
+  html body .howto li[data-step=cart] i::before{content:"🛒"}
+  html body .howto .howto-end .ss-hd{display:none!important}
+  html body .howto .howto-end:not(.x)::before{content:"💜";font-size:15px}
+  html body .wrap.builder>.picker:not(.x):not(.y):not(.z){grid-template-rows:64px 266px minmax(0,1fr)!important}
+  html body .wrap.builder>.picker>.howto:not(.x):not(.y):not(.z){grid-row:1/3!important;align-self:stretch!important;height:auto!important}
+  html body .wrap.builder>.picker>.hw-bns:not(.x):not(.y):not(.z){grid-row:3!important;align-self:start!important;margin-top:4px!important;height:auto!important;display:block!important}
+  html body .hw-bns .hw-quiz{display:none!important}
+  html body .hw-bns .hw-game:not(.x):not(.y){display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important;height:58px!important;min-height:0!important;padding:0 16px!important}
+  html body .hw-bns .hw-game .hg-art,html body .hw-bns .hw-game .hg-sub{display:none!important}
+  html body .hw-bns .hw-game::before{content:"🌸";font-size:20px}
+  html body .hw-bns .hw-game .sc-t,html body .hw-bns .hw-game .sc-t b{color:#fff!important;font-size:14px!important;font-weight:600!important;line-height:1.2!important}
+
+  /* luck tab: slate column strips, white idle cards, purple luck button */
+  html body .picker .slots .reel-col:not(.x){background:rgba(30,46,68,.32)!important;border-radius:20px!important;padding:8px!important}
+  html body .picker .slots .reel:not(.x){background:transparent!important;-webkit-mask:none!important;mask:none!important}
+  html body .picker .slots .reel .opt:not(.x):not(.y){opacity:1!important;background:linear-gradient(180deg,#F7F9FB,#E9EEF3)!important;border:1px solid rgba(255,255,255,.7)!important;border-radius:22px!important;filter:none!important;box-shadow:0 8px 18px -10px rgba(0,0,0,.55)!important}
+  html body .picker .slots .reel-col.idle .reel .opt>*{visibility:hidden}
+  html body .picker .slots .reel-col.idle .reel .opt:not(.x):not(.y):not(.z){background:#F4F6F9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'%3E%3Crect x='34' y='10' width='32' height='26' rx='7' fill='%23DCE3EB'/%3E%3Crect x='18' y='45' width='64' height='8' rx='4' fill='%23DCE3EB'/%3E%3Crect x='32' y='59' width='36' height='10' rx='5' fill='%23E3E9EF'/%3E%3C/svg%3E") center/80% auto no-repeat!important}
+  html body .picker .slots .reel-col.idle .reel .opt::before,html body .picker .slots .reel-col.idle .reel .opt::after{display:none!important}
+  html body .picker .slots .reel-q:not(.x){background:#fff!important;border:3px solid #5B2EA6!important;color:#4C1D95!important;border-radius:16px!important;box-shadow:0 8px 18px -8px rgba(40,20,90,.5)!important}
+  html body .picker .reel-title,html body .picker .reel-title *{color:#fff!important}
+  html body .picker .game-wheel:not(.x){background:linear-gradient(180deg,#FFFFFF,#F3F5F8)!important;border-radius:24px!important;border:0!important}
+  html body .picker .game-wheel .spin-btn:not(.x):not(.y){background:linear-gradient(180deg,#F3EDFF,#E4D8FF)!important;border:2px solid #C9B4FF!important;box-shadow:0 0 0 4px rgba(170,140,255,.25),0 10px 20px -10px rgba(90,50,180,.6)!important}
+  html body .picker .game-wheel .spin-btn::before{display:none!important}
+  html body .picker .game-wheel .spin-btn .spin-face .dice{color:#fff!important}
+  html body .picker .game-wheel .spin-btn:not(.x) .spin-lbl,html body .picker .game-wheel .spin-btn:not(.x) .spin-lbl:not(.y){color:#5B2EA6!important;-webkit-text-fill-color:#5B2EA6!important}
+
+  /* contact: glowing blue corner ring instead of the side rail */
+  html body .vbar.vbar:not(.x):not(.y){position:fixed!important;top:auto!important;left:auto!important;right:0!important;bottom:0!important;transform:none!important;width:150px!important;height:150px!important;padding:0!important;margin:0!important;display:block!important;z-index:60!important;
+    border-radius:150px 0 0 0!important;border:2px solid #4FA8FF!important;border-right:0!important;border-bottom:0!important;
+    background:radial-gradient(circle at 100% 100%,rgba(12,32,72,.96) 0 62%,rgba(40,110,220,.55) 64%,rgba(12,32,72,.96) 70%,rgba(18,48,104,.96) 100%)!important;
+    box-shadow:0 0 26px rgba(70,150,255,.65),inset 0 0 18px rgba(70,150,255,.35)!important}
+  html body .vbar .vb-i:not(.x):not(.y){position:absolute!important;width:40px!important;height:40px!important;min-width:0!important;padding:0!important;margin:0!important;display:grid!important;place-items:center!important;border-radius:50%!important;transform:none!important;
+    background:radial-gradient(circle at 40% 30%,#2F6FD6,#123A84)!important;border:1.5px solid #7CC0FF!important;color:#fff!important;box-shadow:0 0 12px rgba(90,170,255,.7)!important}
+  html body .vbar .vb-i:hover,html body .vbar .vb-i:focus-visible{height:40px!important;box-shadow:0 0 18px rgba(120,190,255,1)!important}
+  html body .vbar .vb-i svg{width:20px!important;height:20px!important;color:#fff!important;transform:none!important}
+  html body .vbar .vb-fb{right:8px!important;bottom:70px!important}
+  html body .vbar .vb-i:first-child{right:48px!important;bottom:46px!important}
+  html body .vbar .vb-i[data-vb=chat]{right:71px!important;bottom:8px!important}
+  html body .vbar .vb-i[data-vb=contact],html body .vbar .vb-ct{right:96px!important;bottom:-60px!important;visibility:hidden!important}
+  html body .vbar .vb-i>span,html body .vbar .vb-i>.vb-lb{display:none!important}
+  html body .vbar .vb-i:hover>span:not(.vb-menu),html body .vbar .vb-i:focus-visible>span:not(.vb-menu){display:block!important;position:absolute!important;right:calc(100% + 10px)!important;top:50%!important;transform:translateY(-50%)!important;max-width:none!important;opacity:1!important;margin:0!important;
+    background:#fff!important;color:#1E2433!important;padding:8px 12px!important;border-radius:12px!important;white-space:nowrap!important;font-size:13px!important;box-shadow:0 10px 24px -10px rgba(0,0,0,.6)!important}
+}
+@media (min-width:1024px){
+  html body .panel-game .slots>.game-wheel .gw-item .spin-btn.spin-btn:not(.x):not(.y):not(.z){background:linear-gradient(180deg,#F6F1FE,#E6DAFD)!important;border:2px solid #C3ABF5!important;box-shadow:0 0 0 4px rgba(160,120,240,.22),0 10px 20px -10px rgba(90,50,180,.6)!important}
+  html body .panel-game .slots>.game-wheel .gw-item .spin-btn.spin-btn:not(.x)::before{display:none!important}
+  html body .panel-game .slots>.game-wheel .gw-item .spin-btn .spin-face.spin-face:not(.x){color:#5B2EA6!important;background:transparent!important;box-shadow:none!important}
+  html body .panel-game .slots>.game-wheel .gw-item .spin-btn .spin-face .heart:not(.x){color:#5B2EA6!important}
+  html body .panel-game .slots>.game-wheel .gw-item .spin-btn .spin-face .dice:not(.x){color:#fff!important}
+}
+@media (min-width:1024px){
+  html body .picker .slots .reel .opt:not(.x) .opt-thumb:not(.y){background:#fff!important;border:0!important;box-shadow:0 2px 6px -2px rgba(40,60,85,.25)!important}
+  html body .picker .slots .reel .opt:not(.x) .opt-price:not(.y){background:#DCE3EA!important;color:#3A4B5C!important;border:0!important;box-shadow:none!important;text-shadow:none!important}
+  html body .picker .slots .reel .opt:not(.x) .opt-name{color:#2E3D4D!important}
+}
