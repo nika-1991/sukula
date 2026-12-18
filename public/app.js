@@ -473,7 +473,7 @@ function showCheerFly() {
 }
 async function expandViewer() {
   const v = $('viewer'), box = $('specimen') || v.closest('.specimen');
-  const gb = innerWidth >= 1024 && document.querySelector('.gblob');
+  const gb0 = innerWidth >= 1024 && document.querySelector('.gblob'), gb = gb0 && gb0.offsetWidth > 0 ? gb0 : null;
   if (gb) {
     /* დესკტოპი: მთელი ლარნაკი იბუნდება, რიცხვები და შედეგი მთელ ლარნაკზე */
     const gr = gb.getBoundingClientRect(), br0 = box.getBoundingClientRect();
@@ -509,6 +509,14 @@ async function expandViewer() {
   void v.offsetWidth;
   v.classList.add('grow');
   const pk = document.querySelector('.picker'), pad = 8;
+  if (innerWidth >= 1024) {
+    /* დესკტოპი: პრევიუ იზრდება მთელ მარცხენა სვეტზე (ფასის ზოლსა და მაჩვენებლებსაც ფარავს) */
+    const st = (v.closest('.stage') || box || v.parentNode).getBoundingClientRect();
+    const bot = Math.min(innerHeight - pad, Math.max(st.bottom, vr.bottom));
+    setI({ left: st.left + 'px', top: vr.top + 'px', width: st.width + 'px', height: Math.max(vr.height, bot - vr.top) + 'px' });
+    await sleep(480);
+    return;
+  }
   const bottom = pk ? pk.getBoundingClientRect().top - pad : Math.round(innerHeight * .5);
   setI({ left: pad + 'px', top: pad + 'px', width: (innerWidth - pad * 2) + 'px', height: Math.max(vr.height, bottom - pad) + 'px' });
   await sleep(480);
