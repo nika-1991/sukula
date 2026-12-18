@@ -5474,3 +5474,16 @@ html body .qf.qf.qf[data-view] .qf-sheet.qf-measure .qs-card[data-k]:not(.x):not
   html body .picker .slots .reel .opt:not(.x) .opt-price:not(.y){background:#DCE3EA!important;color:#3A4B5C!important;border:0!important;box-shadow:none!important;text-shadow:none!important}
   html body .picker .slots .reel .opt:not(.x) .opt-name{color:#2E3D4D!important}
 }
+/* desktop: tabs + „გააქანე“ exactly like the phone version */
+@media (min-width:1024px){
+  html body .picker .tabs .tab:not(.x):not(.y):not(.z){background:linear-gradient(180deg,#6A8AA2,#55748D)!important;border:0!important;border-radius:999px!important;color:#fff!important;font-weight:800!important;letter-spacing:-.1px!important;text-shadow:0 1px 1px rgba(10,20,35,.3)!important;
+    box-shadow:0 3px 0 rgba(20,34,50,.25),0 6px 10px -6px rgba(10,20,35,.55),inset 0 1px 0 rgba(255,255,255,.25)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html body .picker .tabs .tab.on:not(.x):not(.y):not(.z){background:linear-gradient(180deg,#F05360 0%,#DC3445 100%)!important;box-shadow:0 3px 0 #A81E2E,0 8px 14px -6px rgba(200,40,60,.6),inset 0 1px 0 rgba(255,255,255,.35)!important}
+  html body .picker .tabs .tab.on:not(.x)::after{border-top-color:#C82A3B!important}
+  html body .picker .tabs .tab:not(.x)::before{display:none!important}
+  html body .picker .tabs .tab:not(.on) svg{display:none!important}
+  html body .picker .tabs .tab *{color:inherit!important}
+  html body .buy-card #addBtn.add-btn:not(.x):not(.y):not(.z){font-weight:800!important;text-shadow:0 1px 1px rgba(10,20,35,.3)!important;color:#fff!important}
+  html body .buy-card #addBtn.add-btn svg{color:#fff!important;stroke:#fff!important}
+  html body .buy-card #addBtn.add-btn svg *{stroke:#fff!important}
+}
