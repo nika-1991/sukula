@@ -76,6 +76,7 @@
       };
       // shrink the pictures (then the text box) until all three cards fit on one screen
       const fit = () => {
+        if (innerWidth >= 1024) { sheet.querySelectorAll('.qs-art,textarea,.qs-card').forEach(x => { x.style.removeProperty('max-height'); x.style.removeProperty('height'); x.style.removeProperty('zoom'); }); return; }
         const arts = [...sheet.querySelectorAll('.qs-art')], ta = sheet.querySelector('textarea');
         arts.forEach(a => a.style.removeProperty('max-height')); if (ta) ta.style.removeProperty('height');
         const over = () => {
@@ -99,6 +100,7 @@
         document.body.classList.toggle('qf-on', o);
       };
       $('qfBtn').addEventListener('click', () => setOpen(!qf.classList.contains('open')));
+      window.qfOpen = setOpen; // დესკტოპი: კუთხის რკალი ხსნის იმავე ფანჯარას (სამ სვეტად)
       qf.addEventListener('click', e => {
         if (e.target.closest('[data-qf-close]')) return setOpen(false);
         if (e.target.closest('.qs-back')) return setView('');
@@ -150,6 +152,7 @@
   }
   { const vb = $('vbar'); if (vb) vb.addEventListener('click', e => {
     // ტელეფონზე: პირველი შეხება შლის წარწერას, მეორე — ხსნის
+    if (innerWidth >= 1024 && window.qfOpen) { e.preventDefault(); e.stopPropagation(); window.qfOpen(true); return; }
     const it = e.target.closest('.vb-i');
     // კონტაქტის მენიუ: ჩატი / დარეკვა / WhatsApp / Messenger — პანელზე არ გადადის
     const vm = e.target.closest('[data-vm]');
