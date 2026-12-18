@@ -5487,3 +5487,10 @@ html body .qf.qf.qf[data-view] .qf-sheet.qf-measure .qs-card[data-k]:not(.x):not
   html body .buy-card #addBtn.add-btn svg{color:#fff!important;stroke:#fff!important}
   html body .buy-card #addBtn.add-btn svg *{stroke:#fff!important}
 }
+/* mobile: corner contact ring in the desktop "space" style (dark navy, thin glowing edge) */
+@media (max-width:1023px){
+  html body .qf .qf-menu:not(.x):not(.y)::before{box-sizing:border-box!important;border:2px solid #4FA8FF!important;border-right:0!important;border-bottom:0!important;
+    background:radial-gradient(circle at 100% 100%,rgba(12,32,72,.96) 0 62%,rgba(40,110,220,.55) 64%,rgba(12,32,72,.96) 70%,rgba(18,48,104,.96) 100%)!important;
+    box-shadow:0 0 22px rgba(70,150,255,.6),inset 0 0 14px rgba(70,150,255,.35)!important;filter:none!important}
+  html body .qf .qf-item .qf-ic:not(.x):not(.y){background:radial-gradient(circle at 40% 30%,#2F6FD6,#123A84)!important;border:1.5px solid #7CC0FF!important;color:#fff!important;box-shadow:0 0 10px rgba(90,170,255,.7)!important}
+}
