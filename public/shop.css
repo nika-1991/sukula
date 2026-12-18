@@ -5279,6 +5279,7 @@ html body .qf.qf.qf[data-view] .qf-sheet.qf-measure .qs-card[data-k]:not(.x):not
 /* add button label: desktop „კალათაში“, mobile „გააქანე“ */
 #addBtn .ac-m{display:none}
 @media (max-width:1023px){
+  html body .buy-card #pvFav:not(.x){border-color:#F4B6C6!important;color:#E0436A!important;background:#FFF6F8!important}
   html body #addBtn .ac-d{display:none!important}
   html body #addBtn .ac-m{display:inline!important}
 }
@@ -5286,4 +5287,66 @@ html body .qf.qf.qf[data-view] .qf-sheet.qf-measure .qs-card[data-k]:not(.x):not
 @media (max-width:1023px){
   html body .buy-card #addBtn.add-btn:not(.x):not(.y):not(.z){flex:0 0 auto!important;width:auto!important;padding:0 14px!important}
   html body .buy-card #pvFav:not(.x):not(.y){margin-left:auto!important}
+}
+/* ===== desktop: night-blue theme (matches mobile) ===== */
+@media (min-width:1024px){
+  html body{background:#13294A!important}
+  html body::before{content:""!important;display:block!important;position:fixed!important;inset:0!important;width:auto!important;height:100vh!important;z-index:-1!important;
+    background:url("bg-night.webp") center/cover no-repeat #13294A!important;opacity:1!important;filter:none!important;pointer-events:none!important;transform:none!important;-webkit-mask:none!important;mask:none!important}
+  html body::after{display:none!important}
+  html body .wrap.builder:not(.x),html body .wrap.builder>.stage:not(.x){background:transparent!important}
+  html body .wrap.builder::before,html body .wrap.builder::after,html body .stage::before,html body .stage::after{display:none!important}
+
+  /* header */
+  html body .snav:not(.x){background:transparent!important;box-shadow:none!important}
+  html body .snav .snav-i:not(.x){color:rgba(255,255,255,.88)!important;background:transparent!important;box-shadow:none!important}
+  html body .snav .snav-i:not(.x) *{color:inherit!important}
+  html body .snav .snav-i.on:not(.x){background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.28)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)!important}
+  html body .hbar .hic:not(.x),html body .hbar .lang-btn:not(.x),html body .hbar .cart-btn:not(.x){background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.26)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 14px -8px rgba(0,0,0,.5)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  html body .hbar .hic svg,html body .hbar .cart-btn svg{color:#fff!important;stroke:currentColor}
+
+  /* preview card: grey-blue „გააქანე“ button */
+  html body #addBtn.add-btn:not(.x):not(.y){background:linear-gradient(180deg,#6A8AA2,#55748D)!important;color:#fff!important;border:0!important;border-radius:999px!important;box-shadow:0 3px 0 rgba(20,34,50,.25),0 6px 10px -6px rgba(10,20,35,.55),inset 0 1px 0 rgba(255,255,255,.25)!important}
+  html body .buy-card #pvFav:not(.x){border-color:#F4B6C6!important;color:#E0436A!important;background:#FFF6F8!important}
+  html body #addBtn .ac-d{display:none!important}
+  html body #addBtn .ac-m{display:inline!important}
+
+  /* left: metrics + note card */
+  html body .spec-row .readout:not(.x){color:#fff!important;background:transparent!important}
+  html body .spec-row .readout .k,html body .spec-row .readout .v{color:rgba(255,255,255,.9)!important}
+  html body .spec-row .readout .ico{background:rgba(255,255,255,.1)!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important}
+  html body .pv-info:not(.x){background:rgba(110,140,170,.22)!important;border:1px solid rgba(255,255,255,.3)!important;color:#fff!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 10px 24px -14px rgba(0,0,0,.6)!important}
+  html body .pv-info h3,html body .pv-info p,html body #pvInfo #pvName,html body #pvInfo #pvDesc{color:#fff!important}
+  html body .pv-info p{opacity:1!important}
+
+  /* picker panel: glass on tabs + panels (howto stays separate) */
+  html body .gblob,html body .wrap.builder::before{display:none!important}
+  html body .wrap.builder>.picker:not(.x):not(.y){background:transparent!important;border:0!important;box-shadow:none!important}
+  html body .wrap.builder>.picker::before{background:transparent!important;box-shadow:none!important;border:0!important}
+  html body .picker>.tabs:not(.x):not(.y),html body .picker>.tab-panels:not(.x):not(.y){background:linear-gradient(180deg,rgba(238,241,244,var(--pk-o,.35)),rgba(230,234,238,var(--pk-o,.35)))!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important;border:2px solid rgba(255,255,255,.55)!important}
+  html body .picker>.tabs:not(.x):not(.y){border-bottom:0!important;border-radius:26px 26px 0 0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)!important}
+  html body .picker>.tab-panels:not(.x):not(.y){border-top:0!important;border-radius:0 0 26px 26px!important;margin-top:-20px!important;box-shadow:0 16px 30px -14px rgba(8,18,30,.7)!important}
+  html body .picker .panel:not(.x){background:transparent!important;box-shadow:none!important}
+  html body .picker .tab:not(.on):not(.x){background:linear-gradient(180deg,#6A8AA2,#55748D)!important;color:#fff!important;border:0!important;border-radius:999px!important;box-shadow:0 3px 0 rgba(20,34,50,.25),0 6px 10px -6px rgba(10,20,35,.55),inset 0 1px 0 rgba(255,255,255,.25)!important}
+  html body .picker .tab.on:not(.x){background:linear-gradient(180deg,#F05360,#DC3445)!important;color:#fff!important;border:0!important;border-radius:999px!important;box-shadow:0 3px 0 #A81E2E,0 8px 14px -6px rgba(200,40,60,.6),inset 0 1px 0 rgba(255,255,255,.3)!important}
+  html body .picker .tab.on:not(.x)::after{border-top-color:#DC3445!important;border-color:#DC3445 transparent transparent!important;background:transparent!important}
+  html body .picker .pick-grid .opt.gcard:not(.x):not(.y){background:#fff!important;border:2px solid #BFCAD4!important;border-radius:20px!important;box-shadow:0 3px 0 rgba(30,48,66,.1),0 4px 8px -4px rgba(30,48,66,.25)!important}
+  html body .picker .pick-grid .opt.gcard.sel:not(.x):not(.y){border-color:#E5484D!important;box-shadow:0 0 0 2px #E5484D,0 4px 8px -4px rgba(30,48,66,.25)!important}
+  html body .picker .pick-grid .opt.gcard:not(.x) .opt-thumb{background:radial-gradient(circle at 35% 30%,#FFFFFF,#E8EEF3)!important;border:0!important;box-shadow:inset 0 0 0 1px #DCE4EB!important}
+  html body .picker .pick-grid .opt.gcard:not(.x) .opt-price{background:#DFE7EE!important;color:#2B3B4A!important;text-shadow:none!important;border:0!important;border-radius:999px!important;box-shadow:0 1px 0 rgba(20,34,50,.15)!important}
+  html body .picker .pick-grid .opt.gcard:not(.x) .opt-price s{color:#7A8A99!important}
+  html body .hbar #soundBtn.sound-btn:not(.x):not(.y){background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.26)!important;color:#fff!important}
+
+  /* right column: glass cards */
+  html body .howto:not(.x){background:rgba(70,58,96,.5)!important;border:1px solid rgba(255,255,255,.2)!important;color:#fff!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 14px 28px -16px rgba(0,0,0,.6)!important}
+  html body .howto h4,html body .howto li,html body .howto li b,html body .howto li span,html body .howto .howto-or{color:#fff!important}
+  html body .howto .howto-or::before,html body .howto .howto-or::after{background:rgba(255,255,255,.3)!important}
+  html body .howto .howto-art{display:none!important}
+  html body .howto .howto-end:not(.x){background:linear-gradient(180deg,#8B5CF6,#6D28D9)!important;color:#fff!important;border-radius:999px!important;box-shadow:0 3px 0 #4C1D95,0 8px 16px -8px rgba(109,40,217,.7)!important}
+  html body .howto .howto-end *{color:#fff!important}
+  html body .hw-bns .hw-catch:not(.x){background:rgba(70,58,96,.5)!important;border:1px solid rgba(255,255,255,.2)!important;color:#fff!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 22px -14px rgba(0,0,0,.6)!important}
+  html body .hw-bns .hw-catch *{color:#fff!important}
+
+  /* contact rail */
+  html body .vbar .vb-i:not(.x){background:rgba(19,41,74,.7)!important;border:1px solid rgba(120,170,255,.45)!important;color:#fff!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 }
