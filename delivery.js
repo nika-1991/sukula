@@ -606,7 +606,7 @@ module.exports = function (app, db, { requireAdmin, setOrderStatus }) {
   });
   app.get('/api/admin/routes', requireAdmin, (req, res) => {
     const date = str(req.query.date, 10) || today();
-    const R = db.prepare(`SELECT r.*, c.name AS courier_name, c.vehicle FROM delivery_routes r JOIN couriers c ON c.id = r.courier_id WHERE r.delivery_date = ? ORDER BY r.id DESC`).all(date);
+    const R = db.prepare(`SELECT r.*, c.name AS courier_name, c.vehicle, c.start_lat, c.start_lng FROM delivery_routes r JOIN couriers c ON c.id = r.courier_id WHERE r.delivery_date = ? ORDER BY r.id DESC`).all(date);
     // მხოლოდ ის მარშრუტები, რომლებზეც ჯერ კიდევ მიბმულია მიწოდება
     const live = R.filter(r => db.prepare('SELECT 1 FROM deliveries WHERE route_id = ?').get(r.id));
     res.json(live.map(r => ({ ...r, stops: db.prepare(`SELECT s.seq, s.eta, d.id AS delivery_id, d.lat, d.lng, d.status FROM route_stops s JOIN deliveries d ON d.id = s.delivery_id WHERE s.route_id = ? AND d.route_id = s.route_id ORDER BY s.seq`).all(r.id) })));
