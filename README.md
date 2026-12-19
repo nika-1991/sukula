@@ -77,6 +77,24 @@ SMTP მონაცემები ჩაწერე. თუ SMTP არ გ�
 
 ---
 
+## მიწოდების სისტემა (Google Maps)
+
+**რა არის:** შეკვეთისას მისამართის არჩევა რუკაზე (ძიება, „ჩემი მდებარეობა“, პინი), დეტალები (სადარბაზო/სართული/ბინა/შენიშვნა), დღე და ორსაათიანი დროის მონაკვეთი, შენახული მისამართები (ამ მოწყობილობაზე).
+ადმინში — ჩანართი **„მიწოდება“**: სია + რუკა, ფილტრები, დაჯგუფება (უბანი / სიახლოვე / დრო), კურიერები, მარშრუტის ოპტიმიზაცია (A: ერთი კურიერი, B: რამდენიმე) — შედეგი მხოლოდ შეთავაზებაა, ადმინი ცვლის თანმიმდევრობას/კურიერს და ადასტურებს.
+კურიერი შედის **/courier** გვერდზე (ტელეფონი + პაროლი) და ხედავს მხოლოდ თავის მიწოდებებს: ნავიგაცია, დარეკვა, „გზაში ვარ“, „ჩაბარდა“, „ვერ ჩაბარდა“ (მიზეზით). ჩაბარებისას შეკვეთა ავტომატურად ხდება „დასრულდა“ (მარაგი ჩამოიწერება); ჩაბარებული მიწოდება ვეღარ დაბრუნდება წინა სტატუსზე.
+
+**Google-ის გარეშეც მუშაობს:** რუკის ნაცვლად ტექსტური მისამართი, ადმინში სქემატური ხედი, ოპტიმიზაცია „მიახლოებით“ რეჟიმში (ეს ყოველთვის მკაფიოდ წერია).
+
+### Google Cloud-ის გამართვა
+1. https://console.cloud.google.com → ახალი პროექტი → ჩართე Billing (უფასო ყოველთვიური ლიმიტები მოქმედებს).
+2. **APIs & Services → Library** — ჩართე: *Maps JavaScript API*, *Places API (New)*, *Geocoding API*, *Routes API*; სრული ოპტიმიზაციისთვის *Route Optimization API*.
+3. **Credentials → Create API key** (ბრაუზერის): Application restriction = *Websites* → `https://sukula.onrender.com/*` (და `http://localhost:3000/*`); API restriction = Maps JavaScript, Places (New), Geocoding. → `GOOGLE_MAPS_BROWSER_KEY`
+4. მეორე გასაღები (სერვერის): Application restriction = None (ან IP), API restriction = Routes API, Geocoding API. → `GOOGLE_MAPS_SERVER_KEY` — **ბრაუზერში არასდროს ჩანს.**
+5. (არასავალდებულო) **Google Maps → Map Management → Create Map ID** (JavaScript, Vector) → `GOOGLE_MAPS_MAP_ID`.
+6. (არასავალდებულო) Route Optimization: **IAM → Service Accounts → Create**, როლი *Route Optimization Editor* → Keys → JSON. JSON-ის შიგთავსი (ან base64) → `GOOGLE_SERVICE_ACCOUNT_JSON`, პროექტის ID → `GOOGLE_CLOUD_PROJECT`.
+7. Render → Environment → დაამატე ცვლადები → Save (სერვისი თავიდან გაეშვება). ადმინი → მიწოდება → პარამეტრები აჩვენებს რომელი API-ა ჩართული.
+8. **Budgets & alerts**-ში დააყენე ბიუჯეტის შეტყობინება (მაგ. $5) და API-ებზე **Quotas** — მოულოდნელი ხარჯის თავიდან ასაცილებლად.
+
 ## ინტერნეტში განთავსება (deploy)
 
 მარტივი ვარიანტები: **Render**, **Railway**, ან საკუთარი VPS.

@@ -71,7 +71,7 @@ module.exports = function (app, db, { requireAdmin, setOrderStatus }) {
     depot: { lat: 41.7151, lng: 44.8271, addr: '' },   // მაღაზია/საწყობი — ადმინიდან ყენდება (ნაგულისხმევი: თბილისის ცენტრი)
     service: 6,             // ჩაბარების დრო (წუთი)
     returnToDepot: false,
-    traffic: true,
+    traffic: false,         // საცობები: Routes API „Pro“ ტარიფი (ორჯერ ძვირი) — ადმინიდან ირთვება
     slots: ['10:00-12:00', '12:00-14:00', '14:00-16:00', '16:00-18:00', '18:00-20:00'],
     daysAhead: 7,
     leadMin: 60             // დღევანდელ მონაკვეთამდე მინიმუმ ამდენი წუთი უნდა დარჩეს
@@ -479,6 +479,7 @@ module.exports = function (app, db, { requireAdmin, setOrderStatus }) {
     const expired = stops.filter(s => s.to < startMin); 
     return { cfg: c, date, D, C, vehicles, stops, points, expired: expired.map(s => s.id) };
   }
+  const noMode = new Map(); // Google-მა ამ რეჟიმზე უარი თქვა — დღის განმავლობაში აღარ ვცდით (ზედმეტი ხარჯი)
   async function matrices(P, engine) {
     const modes = [...new Set(P.vehicles.map(v => v.vehicle))], byMode = {};
     const dep = P.date + 'T' + s2hm(Math.min(...P.vehicles.map(v => v.from))) + ':00+04:00';
@@ -487,7 +488,16 @@ module.exports = function (app, db, { requireAdmin, setOrderStatus }) {
         const n = P.points.length, dur = [...Array(n)].map(() => Array(n).fill(0)), dist = [...Array(n)].map(() => Array(n).fill(0));
         for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i !== j) { const d = haversine(P.points[i], P.points[j]) * 1.35; dist[i][j] = d; dur[i][j] = d / (SPEED[m] * 1000 / 3600); }
         byMode[m] = { dur, dist };
-      } else byMode[m] = await G.routeMatrix(P.points, { vehicle: m, departure: dep, traffic: P.cfg.traffic });
+      } else {
+        try { if (m !== 'car' && Date.now() - (noMode.get(m) || 0) < 864e5) throw new Error('unsupported'); byMode[m] = await G.routeMatrix(P.points, { vehicle: m, departure: dep, traffic: P.cfg.traffic }); }
+        catch (e) {
+          if (e.code === 'google_error') noMode.set(m, Date.now());
+          // ზოგ ქვეყანაში მოტო/ველო რეჟიმი მიუწვდომელია — ვიყენებთ მანქანის გზის დროს და ვაფრთხილებთ
+          if (m === 'car' || e.code === 'not_configured' || e.code === 'network') throw e;
+          byMode[m] = await G.routeMatrix(P.points, { vehicle: 'car', departure: dep, traffic: P.cfg.traffic });
+          (P.warn = P.warn || []).push(`${{ foot: 'ფეხით', bike: 'ველოსიპედის', moto: 'მოტოციკლის' }[m]} მარშრუტი Google-მა ვერ დათვალა — გამოყენებულია მანქანის გზის დრო`);
+        }
+      }
     }
     return { M: (v, i, j) => byMode[v.vehicle].dur[i][j], Dd: (v, i, j) => byMode[v.vehicle].dist[i][j] };
   }
@@ -559,6 +569,7 @@ module.exports = function (app, db, { requireAdmin, setOrderStatus }) {
         routes = await evaluatePlan(P, plan, engine);
         unassigned = sol.unassigned.map(k => ({ deliveryId: P.stops[k].id, reason: 'ვერ ეტევა დროის ფანჯარაში, სამუშაო საათებში ან ტევადობაში' }));
       }
+      if (P.warn) warnings.push(...P.warn);
       if (engine === 'approx') warnings.push('მიახლოებითი რეჟიმი: მანძილი პირდაპირი ხაზით × 1.35, დრო საშუალო სიჩქარით. Google-ის გზის მონაცემები არ არის გამოყენებული.');
       const byId = new Map(P.D.map(d => [d.id, d]));
       res.json(planOut(P, routes, engine, { warnings, unassigned: unassigned.map(u => ({ ...u, code: byId.get(u.deliveryId).order_code })) }));
@@ -620,7 +631,8 @@ module.exports = function (app, db, { requireAdmin, setOrderStatus }) {
     const phone = digits(req.body && req.body.phone).slice(-15), c = phone && db.prepare('SELECT * FROM couriers WHERE phone = ? OR substr(phone, -9) = ?').get(phone, phone.slice(-9));
     if (!c || !c.active || !checkPass(String(req.body.password || ''), c.pass_hash)) { t.n++; tries.set(ip, t); return err(res, 401, 'ნომერი ან პაროლი არასწორია'); }
     tries.delete(ip);
-    req.session.regenerate(() => { req.session.courierId = c.id; res.json({ ok: true, name: c.name }); });
+    const wasAdmin = !!req.session.admin;
+    req.session.regenerate(() => { req.session.courierId = c.id; if (wasAdmin) req.session.admin = true; res.json({ ok: true, name: c.name }); });
   });
   app.post('/api/courier/logout', (req, res) => { if (req.session) req.session.courierId = null; res.json({ ok: true }); });
   app.get('/api/courier/me', requireCourier, (req, res) => res.json({ id: req.courier.id, name: req.courier.name, today: today() }));

@@ -47,6 +47,8 @@ let db = null;
 function init(database) {
   db = database;
   db.exec('CREATE TABLE IF NOT EXISTS geocode_cache (key TEXT PRIMARY KEY, result TEXT NOT NULL, at TEXT NOT NULL)');
+  // გზის დრო/მანძილი წყვილებისთვის (ფულის დაზოგვა: იგივე წყვილს თავიდან არ ვითხოვთ)
+  db.exec('CREATE TABLE IF NOT EXISTS matrix_cache (k TEXT PRIMARY KEY, d INTEGER NOT NULL, m INTEGER NOT NULL, at INTEGER NOT NULL)');
 }
 const GEO_TTL_DAYS = 60;
 function cacheGet(key) {
@@ -76,7 +78,7 @@ async function geocode(address) {
 }
 
 /* ---------- Routes API: მანძილების/დროების მატრიცა (ბლოკებად, ქეშით) ---------- */
-const MATRIX_TTL = 30 * 60e3, mCache = new Map();
+const mCache = new Map();
 const travelMode = v => ({ foot: 'WALK', bike: 'BICYCLE', moto: 'TWO_WHEELER', car: 'DRIVE' })[v] || 'DRIVE';
 const ll = p => ({ waypoint: { location: { latLng: { latitude: p.lat, longitude: p.lng } } } });
 const pkey = p => p.lat.toFixed(5) + ',' + p.lng.toFixed(5);
@@ -87,11 +89,15 @@ async function routeMatrix(points, { vehicle = 'car', departure = null, traffic 
   const mode = travelMode(vehicle), useTraffic = traffic && (mode === 'DRIVE' || mode === 'TWO_WHEELER');
   const hourBucket = departure ? Math.floor(Date.parse(departure) / 36e5) : 0;
   const ck = (a, b) => `${mode}|${useTraffic ? hourBucket : 'x'}|${pkey(a)}|${pkey(b)}`;
+  // ქეში: საცობების გარეშე — 14 დღე (ბაზაში), საცობებით — 6 საათი (იმავე გასვლის საათისთვის)
+  const ttl = useTraffic ? 6 * 36e5 : 14 * 864e5;
+  const getC = k => { let c = mCache.get(k); if (!c && db) { c = db.prepare('SELECT d, m, at FROM matrix_cache WHERE k = ?').get(k); if (c) mCache.set(k, c); } return c && Date.now() - c.at < ttl ? c : null; };
+  const putC = (k, d, m) => { const c = { d, m, at: Date.now() }; mCache.set(k, c); if (db) db.prepare('INSERT OR REPLACE INTO matrix_cache (k, d, m, at) VALUES (?,?,?,?)').run(k, d, m, c.at); };
   const need = [];
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
     if (i === j) continue;
-    const c = mCache.get(ck(points[i], points[j]));
-    if (c && Date.now() - c.at < MATRIX_TTL) { dur[i][j] = c.d; dist[i][j] = c.m; } else need.push([i, j]);
+    const c = getC(ck(points[i], points[j]));
+    if (c) { dur[i][j] = c.d; dist[i][j] = c.m; } else need.push([i, j]);
   }
   if (need.length) {
     const rows = [...new Set(need.map(x => x[0]))], B = 25; // 25×25 = 625 ელემენტი — Routes API-ის ლიმიტი
@@ -108,7 +114,7 @@ async function routeMatrix(points, { vehicle = 'car', departure = null, traffic 
         const i = oi[e.originIndex], j = di[e.destinationIndex]; if (i === j) continue;
         const ok = e.condition === 'ROUTE_EXISTS';
         const d = ok ? parseInt(String(e.duration || '0').replace('s', ''), 10) : 1e7, m = ok ? (e.distanceMeters || 0) : 1e7;
-        dur[i][j] = d; dist[i][j] = m; if (ok) mCache.set(ck(points[i], points[j]), { d, m, at: Date.now() });
+        dur[i][j] = d; dist[i][j] = m; if (ok) putC(ck(points[i], points[j]), d, m);
       }
     }
     if (mCache.size > 50000) mCache.clear();

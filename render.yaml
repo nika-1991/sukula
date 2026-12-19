@@ -24,5 +24,16 @@ services:
         sync: false
       - key: SMTP_PASS
         sync: false
+      # მიწოდება / Google Maps Platform (არასავალდებულო — სანამ არ არის, რუკის გარეშე მუშაობს)
+      - key: GOOGLE_MAPS_BROWSER_KEY      # Maps JS + Places + Geocoding, შეზღუდული HTTP referrer-ით
+        sync: false
+      - key: GOOGLE_MAPS_SERVER_KEY       # Routes API + Geocoding API, შეზღუდული API-ებით
+        sync: false
+      - key: GOOGLE_MAPS_MAP_ID           # Map ID (Advanced Markers); ცარიელი = DEMO_MAP_ID
+        sync: false
+      - key: GOOGLE_CLOUD_PROJECT         # Route Optimization API — პროექტის ID
+        sync: false
+      - key: GOOGLE_SERVICE_ACCOUNT_JSON  # სერვის-ანგარიშის JSON (ან base64), როლი: Route Optimization Editor
+        sync: false
     # ბაზის მუდმივად შესანახად (ფასიანი გეგმა): plan: starter და
     # disk: { name: data, mountPath: /opt/render/project/src/data, sizeGB: 1 }
