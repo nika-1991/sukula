@@ -234,6 +234,11 @@ app.post('/api/orders', async (req, res) => {
       return res.status(400).json({ error: 'სახელი სავალდებულოა' });
     if (!Array.isArray(items) || items.length === 0)
       return res.status(400).json({ error: 'კალათა ცარიელია' });
+    // მიწოდება: მისამართი (რუკიდან ან ტექსტით), თარიღი და დროის მონაკვეთი — მოწმდება შეკვეთამდე
+    const dprep = Delivery.prepare(req, customer);
+    if (dprep.error) return res.status(400).json({ error: dprep.error });
+    if (customer.delivery) customer.address = Delivery.addrText(dprep.value);
+    else if (!String(customer.address || '').trim()) return res.status(400).json({ error: 'მიუთითე მიწოდების მისამართი' });
 
     const getProd = db.prepare('SELECT * FROM products WHERE id = ? AND active = 1');
     const lines = [];
@@ -325,6 +330,8 @@ app.post('/api/orders', async (req, res) => {
       db.prepare('DELETE FROM orders WHERE id = ?').run(info.lastInsertRowid);
       return res.status(400).json({ error: 'კუპონი უკვე გამოყენებულია' });
     }
+    try { db.transaction(() => Delivery.attach(info.lastInsertRowid, dprep.value, req, res, customer, lines.reduce((a, l) => a + (l.gift ? 1 : (l.qty > 0 && l.lineTotal >= 0 ? l.qty : 0)), 0)))(); }
+    catch (e) { console.error('მიწოდების ჩანაწერი ვერ შეიქმნა:', e.message); }
 
     const order = { id: info.lastInsertRowid, code, created_at: now, total,
       customer_name: customer.name.trim(), phone: customer.phone,
@@ -356,6 +363,9 @@ app.post('/api/admin/login', (req, res) => {
 });
 app.post('/api/admin/logout', (req, res) => { req.session.destroy(() => res.json({ ok: true })); });
 app.get('/api/admin/me', (req, res) => res.json({ admin: !!(req.session && req.session.admin) }));
+
+// ---------- მიწოდება: მისამართები, კურიერები, მარშრუტები ----------
+const Delivery = require('./delivery.js')(app, db, { requireAdmin, setOrderStatus });
 
 // ---------- თამაში „იპოვე წყვილები“ + კუპონები ----------
 const Memory = require('./memory-game.js')(app, db, { secret: process.env.SESSION_SECRET || 'change-me-please', requireAdmin });
@@ -643,15 +653,16 @@ app.get('/api/admin/orders', requireAdmin, (req, res) => {
 // სტატუსი → მარაგი: „დასრულდა“ = ჩამოწერა (გაყიდვა), „გაუქმდა“ = ჯავშნის მოხსნა, დანარჩენი = დაჯავშნილი
 const ORDER_SOLD = 'დასრულდა', ORDER_CANCEL = 'გაუქმდა';
 const stateFor = st => st === ORDER_SOLD ? 'sold' : st === ORDER_CANCEL ? 'rel' : 'res';
-app.put('/api/admin/orders/:id/status', requireAdmin, (req, res) => {
-  const o = db.prepare('SELECT id, code, stock_state FROM orders WHERE id = ?').get(req.params.id);
-  if (!o) return res.status(404).json({ error: 'შეკვეთა ვერ მოიძებნა' });
-  const status = String(req.body.status || 'new').slice(0, 40);
+// შეკვეთის სტატუსის შეცვლა (ადმინიდან და მიწოდების სისტემიდან) — აბრუნებს { ok, stock_state } ან { error, code }
+function setOrderStatus(id, statusIn) {
+  const o = db.prepare('SELECT id, code, stock_state FROM orders WHERE id = ?').get(id);
+  if (!o) return { error: 'შეკვეთა ვერ მოიძებნა', code: 404 };
+  const status = String(statusIn || 'new').slice(0, 40);
   const from = o.stock_state, to = from === 'legacy' ? 'legacy' : stateFor(status);
   const items = db.prepare('SELECT product_id, qty FROM order_stock WHERE order_id = ?').all(o.id);
   if (to === 'sold' && from !== 'sold') {
     for (const it of items) { const p = db.prepare('SELECT name, stock FROM products WHERE id = ?').get(it.product_id);
-      if (p && p.stock !== null && p.stock < it.qty) return res.status(400).json({ error: `ჩამოსაწერად მარაგში აღარ არის: ${p.name} (${p.stock} ც.)` }); }
+      if (p && p.stock !== null && p.stock < it.qty) return { error: `ჩამოსაწერად მარაგში აღარ არის: ${p.name} (${p.stock} ც.)`, code: 400 }; }
   }
   db.transaction(() => {
     db.prepare('UPDATE orders SET status = ?, stock_state = ? WHERE id = ?').run(status, to, o.id);
@@ -663,7 +674,13 @@ app.put('/api/admin/orders/:id/status', requireAdmin, (req, res) => {
     if (to === 'sold') for (const it of items) { upd.run(-it.qty, it.product_id); logMove(it.product_id, 'sale', -it.qty, 'შეკვეთა ' + (o.code || '#' + o.id), o.id); }
     if (from === 'sold') for (const it of items) { upd.run(it.qty, it.product_id); logMove(it.product_id, 'ret', it.qty, 'დაბრუნება · შეკვეთა ' + (o.code || '#' + o.id), o.id); }
   })();
-  res.json({ ok: true, stock_state: to });
+  try { Delivery.onOrderStatus(o.id, status); } catch (e) { console.error('delivery sync:', e.message); }
+  return { ok: true, stock_state: to };
+}
+app.put('/api/admin/orders/:id/status', requireAdmin, (req, res) => {
+  const r = setOrderStatus(req.params.id, req.body.status);
+  if (r.error) return res.status(r.code || 400).json({ error: r.error });
+  res.json(r);
 });
 
 /* ---------- ფინანსები: გაყიდვები (შემადგენლობით) + თვითღირებულება + ჩამოწერები ----------
@@ -848,6 +865,7 @@ app.put('/api/admin/feedback/:id', requireAdmin, (req, res) => {
 });
 
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
+app.get('/courier', (req, res) => res.sendFile(path.join(__dirname, 'public', 'courier.html')));
 
 app.listen(PORT, () => {
   console.log(`\n🌱 სუკულა გაეშვა: http://localhost:${PORT}`);
