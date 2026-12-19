@@ -141,6 +141,7 @@ module.exports = function (app, db, { requireAdmin, setOrderStatus }) {
       const w = normWhen(null, 'any'); const addr = str(customer.address, 300);
       return { value: { addr: { formatted: addr, lat: null, lng: null }, when: w.value || { date: today(), slot: 'any', from: '10:00', to: '20:00' }, save: false } };
     }
+    if (digits(customer.phone).length < 9) return { error: 'მიუთითე ტელეფონის ნომერი — კურიერი დაგიკავშირდება' };
     const a = normAddr(d); if (a.error) return a;
     const w = normWhen(d.date, d.slot); if (w.error) return w;
     let addressId = d.addressId ? parseInt(d.addressId, 10) : null;

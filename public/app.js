@@ -23,7 +23,7 @@ const T = {
     checkout: 'შეკვეთის გაფორმება', confirm: 'დადასტურება', backCart: '← კალათა',
     total: 'ჯამი', payable: 'გადასახდელი',
     emptyTitle: 'კალათა ცარიელია', emptySub: 'ააწყვე შენი პირველი სუკულენტი.',
-    nameLabel: 'სახელი *', phoneLbl: 'ტელეფონი', emailLbl: 'იმეილი', addrLbl: 'მისამართი',
+    nameLabel: 'სახელი *', phoneLbl: 'ტელეფონი *', phoneReq: 'მიუთითე ტელეფონის ნომერი — კურიერი დაგიკავშირდება', emailLbl: 'იმეილი', addrLbl: 'მისამართი',
     namePh: 'მარიამ გელაშვილი', emailPh: 'mariam@example.com', addrPh: 'თბილისი, ქუჩა 45',
     sending: 'იგზავნება…', nameReq: 'გთხოვ, შეავსე სახელი', sendFail: 'ვერ გაიგზავნა',
     thanks: 'მადლობა!', orderNo: 'შეკვეთა ', received: 'მიღებულია. დაგიკავშირდებით მალე. ჯამი: ',
@@ -40,7 +40,7 @@ const T = {
     checkout: 'Place Order', confirm: 'Confirm', backCart: '← Cart',
     total: 'Total', payable: 'Total',
     emptyTitle: 'Your cart is empty', emptySub: 'Build your first succulent.',
-    nameLabel: 'Name *', phoneLbl: 'Phone', emailLbl: 'Email', addrLbl: 'Address',
+    nameLabel: 'Name *', phoneLbl: 'Phone *', phoneReq: 'Enter your phone number — the courier will call you', emailLbl: 'Email', addrLbl: 'Address',
     namePh: 'Mary Smith', emailPh: 'mary@example.com', addrPh: 'Tbilisi, Street 45',
     sending: 'Sending…', nameReq: 'Please enter your name', sendFail: 'Could not send',
     thanks: 'Thank you!', orderNo: 'Order ', received: "Received. We'll contact you soon. Total: ",
@@ -880,6 +880,7 @@ function renderCart() {
 }
 
 /* ---------- შეკვეთა ---------- */
+let addrPicker = null;
 function renderCheckout() {
   const total = cart.reduce((a, c) => a + c.price * c.qty, 0);
   $('drawerTitle').textContent = T[lang].orderTitle;
@@ -889,10 +890,11 @@ function renderCheckout() {
     <div class="field"><label>${T[lang].nameLabel}</label><input id="cName" autocomplete="name" placeholder="${T[lang].namePh}"></div>
     <div class="field"><label>${T[lang].phoneLbl}</label><input id="cPhone" autocomplete="tel" inputmode="tel" placeholder="+995 5xx xxx xxx"></div>
     <div class="field"><label>${T[lang].emailLbl}</label><input id="cEmail" type="email" autocomplete="email" placeholder="${T[lang].emailPh}"></div>
-    <div class="field"><label>${T[lang].addrLbl}</label><textarea id="cAddr" autocomplete="street-address" placeholder="${T[lang].addrPh}"></textarea></div>`;
+    <div id="cDeliv"></div>`;
   $('drawerFoot').innerHTML = `<div id="sumBox">${totalsHTML(cartSums())}</div><button class="btn-primary" id="placeOrder">${T[lang].confirm}</button>`;
   $('backCart').addEventListener('click', renderCart);
   $('placeOrder').addEventListener('click', placeOrder);
+  addrPicker = window.AddrPicker ? AddrPicker.mount($('cDeliv'), lang) : null;
   coupon = null; applyCoupon();
 }
 
@@ -985,9 +987,12 @@ async function applyCoupon() {
 async function placeOrder() {
   const name = $('cName').value.trim();
   if (!name) { toast(T[lang].nameReq); $('cName').focus(); return; }
+  if ($('cPhone').value.replace(/\D/g, '').length < 9) { toast(T[lang].phoneReq); $('cPhone').focus(); return; }
+  const deliv = addrPicker ? addrPicker.value() : null;
+  if (deliv && deliv.error) { toast(deliv.error); if (deliv.focus) { deliv.focus.scrollIntoView({ block: 'center', behavior: 'smooth' }); deliv.focus.focus && deliv.focus.focus(); } return; }
   const btn = $('placeOrder'); btn.disabled = true; btn.textContent = T[lang].sending;
   const payload = {
-    customer: { name, phone: $('cPhone').value.trim(), email: $('cEmail').value.trim(), address: $('cAddr').value.trim() },
+    customer: { name, phone: $('cPhone').value.trim(), email: $('cEmail').value.trim(), delivery: deliv || undefined },
     items: cart.map(c => ({ plantId: c.plantId, potId: c.potId, pkgId: c.pkgId, qty: c.qty, extras: c.extras || [], note: c.note || '' })),
     coupon: coupon || undefined
   };

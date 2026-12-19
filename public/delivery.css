@@ -1,0 +1,47 @@
+/* შეკვეთის ფორმა — მიწოდების ბლოკი (მობილური პირველ რიგში) */
+.ap{margin:6px 0 10px;font-family:var(--ui,system-ui)}
+.ap[hidden],.ap [hidden]{display:none!important}
+.ap-h{font-size:14px;font-weight:800;color:#251F33;margin:6px 0 8px}
+.ap-lbl{font-size:11px;font-weight:700;color:#776F88;margin:10px 0 6px;letter-spacing:.02em}
+.ap-saved{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.ap-card{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #ECE7F4;border-radius:12px;background:#fff;cursor:pointer;transition:.15s;position:relative}
+.ap-card.on{border-color:#5E3B9E;box-shadow:0 0 0 3px rgba(94,59,158,.12)}
+.ap-card input{accent-color:#5E3B9E;margin:0;flex:none}
+.ap-card span{display:flex;flex-direction:column;min-width:0;flex:1}
+.ap-card b{font-size:13px;color:#251F33;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-card small{font-size:11px;color:#776F88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-card-new b{color:#5E3B9E}
+.ap-del{flex:none;border:0;background:transparent;color:#B8B0C6;font-size:13px;width:28px;height:28px;border-radius:8px;cursor:pointer}
+.ap-del:hover{background:#F6F1FE;color:#E5484D}
+.ap-search{margin-bottom:8px}
+.ap-search gmp-place-autocomplete{width:100%;color-scheme:light;border-radius:12px}
+.ap-note{font-size:12px;color:#8A6A1E;background:#FFF7E0;border:1px solid #F3E1A8;border-radius:10px;padding:8px 10px}
+.ap-mapwrap{position:relative;height:220px;border-radius:14px;overflow:hidden;border:1px solid #ECE7F4;background:#EEF1F4;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.ap-map{position:absolute;inset:0}
+.ap-load{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:#776F88}
+.ap-pin{position:absolute;left:50%;top:50%;width:34px;height:44px;transform:translate(-50%,-100%);pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3));z-index:2;transition:transform .15s}
+.ap-pin::after{content:'';position:absolute;left:50%;bottom:-3px;width:8px;height:4px;margin-left:-4px;border-radius:50%;background:rgba(0,0,0,.35)}
+.ap-pin svg{width:100%;height:100%;display:block}
+.ap-loc{position:absolute;left:10px;bottom:10px;z-index:3;border:0;border-radius:999px;background:#fff;color:#251F33;font:700 12px var(--ui,system-ui);padding:8px 12px;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer}
+.ap-loc:disabled{opacity:.7}
+.ap-sel{margin:8px 0 2px;padding:9px 12px;border-radius:12px;background:#F6F1FE;border:1px dashed #CDB9EF;display:flex;flex-direction:column;gap:2px}
+.ap-sel small{font-size:10px;font-weight:700;color:#776F88;text-transform:uppercase;letter-spacing:.04em}
+.ap-sel b{font-size:13px;color:#776F88;font-weight:600}
+.ap-has .ap-sel{border-style:solid;background:#F1FAF5;border-color:#B4DEC6}
+.ap-has .ap-sel b{color:#173B2B}
+.ap-hint{font-size:11px;color:#9A92A8}
+.ap-has .ap-hint{display:none}
+.ap-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.ap-city{grid-column:1/-1}.ap-street{grid-column:span 2}
+.ap-f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ap-f span{font-size:11px;font-weight:600;color:#776F88}
+.ap-f input,.ap-f textarea{border:1px solid #ECE7F4;background:#fff;color:#1a1916;font:13px var(--ui,system-ui);padding:10px 11px;border-radius:11px;outline:none;width:100%;box-sizing:border-box;resize:none}
+.ap-f input:focus,.ap-f textarea:focus{border-color:#5E3B9E;box-shadow:0 0 0 3px rgba(94,59,158,.15)}
+.ap-instr{margin-top:10px}
+.ap-save{display:flex;align-items:center;gap:8px;font-size:12px;color:#251F33;margin:10px 0 0;cursor:pointer}
+.ap-save input{accent-color:#5E3B9E;width:16px;height:16px}
+.ap-days,.ap-slots{display:flex;flex-wrap:wrap;gap:6px}
+.ap-chip{border:1px solid #E1D9EE;background:#fff;color:#251F33;font:600 12px var(--ui,system-ui);padding:8px 12px;border-radius:999px;cursor:pointer;transition:.15s}
+.ap-chip.on{background:linear-gradient(180deg,#F05360,#DC3445);border-color:#DC3445;color:#fff;box-shadow:0 2px 0 rgba(140,20,30,.25)}
+.ap-chip:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.ap-nomap .ap-grid{margin-top:0}
