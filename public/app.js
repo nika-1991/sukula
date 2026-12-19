@@ -217,20 +217,7 @@ function sizeReels() {
     reel.style.paddingTop = reel.style.paddingBottom = pad + 'px';
     centerSelected(t); markCenter(reel);
   });
-  placeWins();
   if (window.sizeWheel) window.sizeWheel();
-}
-/* იღბალი: შუაში უძრავი წითელი ჩარჩო — ბარათები მის ქვეშ მოძრაობს */
-function placeWins() {
-  TYPES.forEach(t => {
-    const reel = reelOf(t), col = reel.parentElement, it = reel.querySelector('.opt:not(.sel)') || reel.querySelector('.opt');
-    let w = col.querySelector('.reel-win');
-    if (!w) { w = document.createElement('div'); w.className = 'reel-win'; w.setAttribute('aria-hidden', 'true'); col.appendChild(w); }
-    if (!it || !reel.clientHeight) return;
-    const g = 4, top = reel.offsetTop + (reel.clientHeight - it.offsetHeight) / 2;
-    Object.assign(w.style, { top: top - g + 'px', left: reel.offsetLeft + it.offsetLeft - g + 'px',
-      width: it.offsetWidth + 2 * g + 'px', height: it.offsetHeight + 2 * g + 'px' });
-  });
 }
 let resizeT;
 window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(sizeReels, 150); });
@@ -345,7 +332,7 @@ function markCenter(reel) {
   const idle = !reel.dataset.spinning && (state[t] == null || (t === 'pkg' && state.plant == null));
   reel.parentElement.classList.toggle('idle', idle);
   $('slots').classList.toggle('all-idle', TYPES.every(t => state[t] == null || (t === 'pkg' && state.plant == null)));
-  const c = idle || reel.dataset.spinning ? null : nearestCenter(reel);
+  const c = idle ? null : nearestCenter(reel);
   for (const el of reel.children) el.classList.toggle('sel', el === c);
 }
 function syncSel() { TYPES.forEach(t => markCenter(reelOf(t))); }
@@ -402,7 +389,9 @@ function spinReel(type, delay, id) {
       reel.style.scrollSnapType = '';
       Sfx.stop(TYPES.indexOf(type));
       normalize(reel);
+      markCenter(reel);
       state[type] = id;
+      setTimeout(() => { delete reel.dataset.spinning; }, 200);
       resolve();
     })(t0);
   });
@@ -614,16 +603,7 @@ $('spinBtn').addEventListener('click', async () => {
     Sfx.gears(3000);
     const cd = countdown(3000);
     const rc = randomCombo();
-    TYPES.forEach(t => { const r = reelOf(t); r.dataset.spinning = '1'; markCenter(r); });
     await Promise.all(TYPES.map((t, i) => spinReel(t, i * 350, rc[t])));
-    // გაჩერების მერე ✓ სათითაოდ, ხმით
-    for (let i = 0; i < TYPES.length; i++) {
-      const r = reelOf(TYPES[i]);
-      delete r.dataset.spinning; markCenter(r);
-      const sel = r.querySelector('.opt.sel');
-      if (sel) { sel.classList.add('just'); setTimeout(() => sel.classList.remove('just'), 600); Sfx.pop(i * 2); }
-      await new Promise(res => setTimeout(res, 380));
-    }
     syncGrids();
     await cd;
     renderPreview(true);
