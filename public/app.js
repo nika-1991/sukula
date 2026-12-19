@@ -220,6 +220,34 @@ function sizeReels() {
   placeWins();
   if (window.sizeWheel) window.sizeWheel();
 }
+/* იღბალი — ბარაბანი: ბარათები ცილინდრის ზედაპირზე დგას. შუა ბარათი სწორად ჩანს,
+   კიდეებისკენ უკან იხრება, პატარავდება და ქრება */
+function curveReel(reel) {
+  const slots = $('slots');
+  if (!slots.classList.contains('drum')) return;
+  const H = reel.clientHeight; if (!H) return;
+  const R = H / 2 - 2, mid = reel.scrollTop + H / 2, LIM = 1.4; // ±80°
+  reel.style.setProperty('--drum-p', Math.round(H * 1.5) + 'px');
+  for (const el of reel.children) {
+    const y = el.offsetTop + el.offsetHeight / 2 - mid;
+    if (Math.abs(y) > H * 1.2) { if (el._cv) { el.style.removeProperty('--cv-t'); el.style.removeProperty('--cv-o'); el._cv = 0; } continue; }
+    const a = y / R, c = Math.max(-LIM, Math.min(LIM, a));
+    const ty = R * Math.sin(c) - y, tz = R * (Math.cos(c) - 1);
+    const sc = el.classList.contains('sel') ? 1.04 : .96;
+    const o = Math.abs(a) >= LIM ? 0 : Math.max(0, 1 - Math.pow(Math.abs(c) / LIM, 2.2));
+    el.style.setProperty('--cv-t', `translate3d(0,${ty.toFixed(1)}px,${tz.toFixed(1)}px) rotateX(${(-c * 57.2958).toFixed(2)}deg) scale(${sc})`);
+    el.style.setProperty('--cv-o', o.toFixed(3));
+    el.style.setProperty('--cv-z', String(100 - Math.round(Math.abs(c) * 50)));
+    el._cv = 1;
+  }
+}
+/* ბერკეტი: დაჭერისას ჩამოიწევს და ბარაბანს ატრიალებს */
+function pullLever() {
+  const s = $('slots'); s.classList.remove('pull'); void s.offsetWidth; s.classList.add('pull');
+  clearTimeout(pullLever.t); pullLever.t = setTimeout(() => s.classList.remove('pull'), 950);
+}
+if ($('drumLever')) $('drumLever').addEventListener('click', () => { if (!$('spinBtn').disabled) $('spinBtn').click(); });
+
 /* იღბალი: შუაში უძრავი წითელი ჩარჩო — ბარათები მის ქვეშ მოძრაობს */
 function placeWins() {
   TYPES.forEach(t => {
@@ -347,6 +375,7 @@ function markCenter(reel) {
   $('slots').classList.toggle('all-idle', TYPES.every(t => state[t] == null || (t === 'pkg' && state.plant == null)));
   const c = idle || reel.dataset.spinning ? null : nearestCenter(reel);
   for (const el of reel.children) el.classList.toggle('sel', el === c);
+  curveReel(reel);
 }
 function syncSel() { TYPES.forEach(t => markCenter(reelOf(t))); }
 
@@ -603,6 +632,7 @@ $('spinBtn').addEventListener('click', async () => {
   const btn = $('spinBtn');
   if (btn.disabled) return;
   btn.disabled = true; btn.classList.add('busy');
+  pullLever();
   Sfx.wind();
   clearTimeout(cheerT); $('cheer').classList.remove('show');
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {

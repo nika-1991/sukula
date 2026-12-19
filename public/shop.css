@@ -5613,3 +5613,56 @@ html body .panel-game .reel .opt.just .opt-price{animation:ckPop .45s cubic-bezi
   html body .panel-game .slots>.game-wheel .gw-item.active .spin-lbl:not(.x),html body .panel-game .slots>.game-wheel .gw-item.active .mg-lbl:not(.x){font-size:11px!important;line-height:1.2!important;max-width:100%!important;min-height:0!important;text-align:center!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important}
   html body .panel-game .slots>.game-wheel .gw-item.active .mg-lbl:not(.x){font-size:9.5px!important;letter-spacing:-.2px!important}
 }
+/* იღბალი — ბარაბანი: სამი სვეტი ერთ ჩარჩოში, ბარათები ცილინდრზე იხრება, გვერდზე ბერკეტი */
+html body .panel-game .slots.drum:not(.x){position:relative;grid-template-columns:repeat(3,minmax(0,1fr)) 16px calc(25% - 14px)!important;column-gap:4px!important}
+@media (min-width:1024px){html body .panel-game .slots.drum:not(.x){grid-template-columns:repeat(3,minmax(0,1fr)) 30px calc(25% - 30px)!important;column-gap:8px!important}}
+html body .panel-game .slots.drum>.game-wheel:not(.x){grid-column:5!important;margin-left:0!important}
+html body .panel-game .slots.drum>.game-info:not(.x){grid-column:1/5!important}
+.drum-body{grid-row:1;grid-column:1/4;align-self:stretch;position:relative;z-index:0;pointer-events:none;border-radius:24px;
+  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 22%,rgba(255,255,255,.03) 78%,rgba(255,255,255,.16));
+  border:1.5px solid rgba(255,255,255,.42);
+  box-shadow:0 0 0 4px rgba(156,127,214,.2),0 0 22px 2px rgba(156,127,214,.5),inset 0 2px 0 rgba(255,255,255,.4),inset 0 -12px 22px rgba(10,20,40,.25);transition:opacity .25s,visibility .25s}
+.drum-ptr{position:absolute;top:50%;width:0;height:0;margin-top:-9px;border:9px solid transparent;filter:drop-shadow(0 2px 3px rgba(40,20,90,.45));z-index:6}
+.drum-ptr.l{left:-1px;border-left:11px solid #8B6AD6;border-right:0}
+.drum-ptr.r{right:-1px;border-right:11px solid #8B6AD6;border-left:0}
+/* სვეტები ბარაბნის „ფანჯრებია" */
+html body .picker .slots.drum .reel-col:not(.x):not(.y){position:relative;z-index:1;background:transparent!important;padding:10px 3px!important;border-radius:0!important}
+html body .picker .slots.drum .reel-col:nth-of-type(1):not(.x){padding-left:11px!important}
+html body .picker .slots.drum .reel-col:nth-of-type(3):not(.x){padding-right:11px!important}
+html body .picker .slots.drum .reel:not(.x):not(.y){perspective:var(--drum-p,620px);perspective-origin:50% 50%;border-radius:14px!important;overflow-x:hidden;
+  background:linear-gradient(180deg,#465A70 0%,#8296AB 18%,#C7D1DB 50%,#8296AB 82%,#465A70 100%)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),inset 0 3px 8px rgba(0,0,0,.25)!important}
+/* ცილინდრის ჩრდილი და ბზინვარება — ზემოდან და ქვემოდან ბნელდება */
+.slots.drum .reel-col::after{content:"";position:absolute;z-index:3;pointer-events:none;inset:10px 3px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(18,28,46,.62) 0%,rgba(18,28,46,.18) 16%,rgba(18,28,46,0) 30%,rgba(255,255,255,0) 41%,rgba(255,255,255,.14) 47%,rgba(255,255,255,0) 55%,rgba(18,28,46,0) 70%,rgba(18,28,46,.18) 84%,rgba(18,28,46,.62) 100%)}
+.slots.drum .reel-col:nth-of-type(1)::after{left:11px}
+.slots.drum .reel-col:nth-of-type(3)::after{right:11px}
+/* ბარათის პოზიციას JS ითვლის (--cv-t, --cv-o); გადასვლა არ სჭირდება, თორემ ჩამორჩება */
+html body .picker .slots.drum .reel-col .reel .opt:not(.x):not(.y):not(.z){transform:var(--cv-t,none)!important;opacity:var(--cv-o,1)!important;z-index:var(--cv-z,1);
+  transition:box-shadow .2s,border-color .2s,filter .2s!important;backface-visibility:hidden;will-change:transform}
+html body .picker .slots.drum .reel-col.idle .reel .opt:not(.x):not(.y):not(.z){opacity:calc(var(--cv-o,1)*.9)!important}
+html body .picker .slots.drum .reel-q:not(.x){z-index:5}
+html body .picker .slots.drum .reel-win{z-index:5}
+/* ბერკეტი */
+.drum-lever{grid-row:1;grid-column:4;align-self:center;justify-self:start;position:relative;z-index:2;width:16px;height:46%;min-height:120px;margin:0 0 0 -6px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .25s,visibility .25s}
+.lv-hub{position:absolute;left:0;top:50%;width:13px;height:30px;margin-top:-15px;border-radius:0 8px 8px 0;
+  background:linear-gradient(90deg,#8C9BAC,#F4F7FA 45%,#B7C3CF 70%,#6E7E90);box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.lv-arm{position:absolute;left:5px;bottom:50%;width:5px;height:50%;border-radius:3px;transform-origin:50% 100%;
+  background:linear-gradient(90deg,#7D8C9E,#F1F4F8 50%,#8C9BAC);box-shadow:0 2px 4px rgba(0,0,0,.25)}
+.lv-ball{position:absolute;left:50%;top:-9px;width:20px;height:20px;margin-left:-10px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#FFFFFF 0 8%,#C4AAF5 18%,#7A4FD0 55%,#3F1F8A 100%);
+  box-shadow:0 4px 10px rgba(60,25,140,.55),0 0 0 2px rgba(255,255,255,.18)}
+@media (min-width:1024px){
+  .drum-lever{width:30px;margin-left:-10px;height:42%}
+  .lv-hub{width:20px;height:44px;margin-top:-22px}
+  .lv-arm{left:8px;width:7px}
+  .lv-ball{width:28px;height:28px;margin-left:-14px;top:-13px}
+}
+.slots.drum.all-idle .lv-ball{animation:lvGlow 1.6s ease-in-out infinite}
+@keyframes lvGlow{0%,100%{box-shadow:0 4px 10px rgba(60,25,140,.55),0 0 0 2px rgba(255,255,255,.18)}50%{box-shadow:0 4px 10px rgba(60,25,140,.55),0 0 0 6px rgba(156,127,214,.35),0 0 18px rgba(156,127,214,.8)}}
+.slots.drum.pull .lv-arm{animation:lvPull .9s cubic-bezier(.4,0,.2,1)}
+@keyframes lvPull{0%{transform:perspective(200px) rotateX(0)}35%,55%{transform:perspective(200px) rotateX(180deg)}100%{transform:perspective(200px) rotateX(0)}}
+.drum-lever:focus-visible{outline:2px solid #C4AAF5;outline-offset:4px;border-radius:8px}
+/* სხვა თამაშზე ბარაბანი და ბერკეტი იმალება */
+.slots.drum[data-game]:not([data-game="slot"]) .drum-body,.slots.drum[data-game]:not([data-game="slot"]) .drum-lever{opacity:0;visibility:hidden}
+@media (prefers-reduced-motion:reduce){.slots.drum.all-idle .lv-ball,.slots.drum.pull .lv-arm{animation:none}}
