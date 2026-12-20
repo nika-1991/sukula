@@ -479,3 +479,67 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
 .rb-card .rb-meta{border-radius:10px!important;background:#151C29!important;border:2px solid #C9963A!important;box-shadow:0 0 0 2px #3B2A08,inset 0 2px 6px rgba(0,0,0,.5)!important;font-size:15px}
 .rb-card .rb-foot{font-size:14px!important;color:rgba(255,255,255,.8)!important}
 @media (max-width:380px){.ci-h{font-size:27px!important}.rb-card .rs-txt b{font-size:22px!important}.ci-legend canvas{width:33px!important;height:33px!important}.ci-legend b{font-size:11.5px!important}}
+
+/* ============ „დახეული ქაღალდის“ ბარათები (საწყისი და საბოლოო) ============ */
+.cg-ov:has(.pp)::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:rgba(8,22,48,.38)}
+.cg-card.pp{position:relative;z-index:1;overflow:visible!important;color:#2E2F33!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;
+  max-width:400px;width:calc(100% - 28px);padding:62px 22px 22px!important;margin-top:46px;text-align:center!important;filter:drop-shadow(0 18px 26px rgba(0,10,40,.55))}
+/* ქაღალდი: თეთრი, ზემოთ ცისფერი ნისლით, კიდეებზე ნაკაწრები */
+.cg-card.pp::before{content:""!important;display:block!important;position:absolute;inset:0!important;height:auto!important;z-index:-1!important;opacity:1!important;
+  background:linear-gradient(180deg,#DFE8F0 0%,#F3F6F9 26%,#FFFFFF 52%)!important;background-size:auto!important;
+  clip-path:polygon(0 0,22% 0,23.5% 5px,25% 0,71% 0,72.5% 6px,74% 0,100% 0,100% 33%,calc(100% - 9px) 34.5%,100% 36%,100% 70%,calc(100% - 7px) 71.2%,100% 72.5%,100% 100%,82% 100%,80.5% calc(100% - 7px),79% 100%,21% 100%,19.5% calc(100% - 6px),18% 100%,0 100%,0 62%,8px 60.8%,0 59.5%,0 22%,6px 20.8%,0 19.6%)}
+.cg-card.pp::after{display:none!important}
+/* ლურჯი ბეჭედი */
+.pp-badge{position:absolute;left:50%;top:-50px;width:104px;height:104px;margin-left:-52px;z-index:2;filter:drop-shadow(0 6px 8px rgba(10,60,120,.35))}
+.pp-badge svg{display:block;width:100%;height:100%}
+.pp-badge .pp-bg{fill:#1E8FE6;stroke:#1478C8;stroke-width:2}
+.cg-ov.on .pp-badge{animation:ppStamp .55s cubic-bezier(.2,1.6,.4,1) .12s both}
+@keyframes ppStamp{0%{transform:scale(1.8) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}
+/* სათაური მუქად, ქვემოთ წვრილი ხაზი */
+.cg-card.pp .ci-h,.cg-card.pp .pp-h{position:relative;display:block;margin:0 0 12px!important;padding-bottom:12px;font-size:32px!important;line-height:1.12!important;font-weight:900!important;letter-spacing:.2px;
+  color:#36373B!important;-webkit-text-stroke:0!important;filter:none!important;text-shadow:0 2px 0 rgba(255,255,255,.9)!important;text-wrap:balance}
+.cg-card.pp .ci-h span{display:inline!important;color:inherit!important}
+.cg-card.pp .ci-h::after,.cg-card.pp .pp-h::after{content:"";position:absolute;left:4%;right:4%;bottom:0;height:3px;border-radius:2px;background:linear-gradient(90deg,transparent,#2E2F33 10%,#2E2F33 90%,transparent)}
+/* „დრო: 45 წმ“ — ნაცრისფერი წარწერა + ოქროსფერი მნიშვნელობა */
+.pp-stat{margin:0 0 4px;font-size:16px;font-weight:800;color:#8C9096;letter-spacing:.3px}
+.pp-stat b{color:#F0A81C;font-weight:900}
+.pp-stat.big{font-size:19px;margin:2px 0 6px}
+.pp-stat.big b{font-size:30px;vertical-align:-3px;margin-left:2px;text-shadow:0 2px 0 #FFF1C2,0 3px 6px rgba(200,130,0,.25)}
+.pp-stat.big.rec b{display:inline-block;animation:ppPop .6s cubic-bezier(.2,1.6,.4,1) .45s both}
+@keyframes ppPop{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
+/* ლეგენდა და მართვა ღია ფერებში */
+.cg-card.pp .ci-legend{margin:14px -6px 0!important;background:#F2F5F8!important;box-shadow:inset 0 0 0 2px #DCE3EA!important;border-radius:10px!important}
+.cg-card.pp .ci-legend li{background:#fff!important;border:2px solid #DCE3EA!important;box-shadow:0 2px 0 #DCE3EA!important}
+.cg-card.pp .ci-legend li.best{background:linear-gradient(180deg,#FFF3B5,#FFD54A)!important;border-color:#E9A913!important;box-shadow:0 2px 0 #C98A06!important}
+.cg-card.pp .cr{margin-top:18px!important}
+.cg-card.pp .cr-h{color:#36373B!important;text-shadow:none!important;font-size:19px!important}
+.cg-card.pp .cr-panel{background:#F2F5F8!important;border:0!important;box-shadow:inset 0 0 0 2px #DCE3EA!important}
+.cg-card.pp .cr-it,.cg-card.pp .cr-it *{color:#4A4D53!important}
+.cg-card.pp .cr-pill:not(.cr-bad){background:#fff!important;color:#36373B!important;box-shadow:0 0 0 2px #DCE3EA,0 3px 0 #DCE3EA!important}
+.cg-card.pp .cr-pill .ci-eq{color:#8C9096!important}
+.cg-card.pp .cg-off{color:#C3121F}
+/* წითელი ღილაკი მუქი კონტურით */
+.cg-card.pp .ci-go,.cg-card.pp .rb-cta,.cg-card.pp .cg-btn:not(.ghost){clip-path:none!important;border:3px solid #3A0B0E!important;border-radius:8px!important;color:#fff!important;font-weight:900!important;
+  background:linear-gradient(180deg,#FF5A4E 0%,#F0262B 48%,#C9121A 52%,#B80C14 100%)!important;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -4px 0 rgba(90,0,8,.45),0 4px 0 #3A0B0E!important;text-shadow:0 2px 0 #6E0A10,0 0 2px #6E0A10!important;transition:transform .12s,filter .15s}
+.cg-card.pp .ci-go{height:58px!important;min-width:64%;margin:22px auto 4px!important;font-size:21px!important}
+.cg-card.pp .ci-go:active,.cg-card.pp .rb-cta:active,.cg-card.pp .rb-again:active{transform:translateY(3px);box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(90,0,8,.4),0 1px 0 #3A0B0E!important}
+.cg-card.pp .ci-go:hover,.cg-card.pp .rb-cta:hover{filter:brightness(1.07)}
+.cg-card.pp .rb-again,.cg-card.pp .cg-btn.ghost{clip-path:none!important;border:3px solid #2E3B4C!important;border-radius:8px!important;color:#2E3B4C!important;font-weight:900!important;
+  background:linear-gradient(180deg,#FFFFFF 0%,#EEF2F6 50%,#DCE3EA 100%)!important;box-shadow:inset 0 3px 0 #fff,inset 0 -4px 0 rgba(46,59,76,.18),0 4px 0 #2E3B4C!important;text-shadow:none!important}
+.cg-card.pp .rb-btns{margin-top:18px!important;gap:12px!important}
+.cg-card.pp .rb-again,.cg-card.pp .rb-cta{height:54px!important;font-size:17px!important}
+/* შედეგის დეტალები */
+.cg-card.pp .rb-meta{background:#F2F5F8!important;border:0!important;box-shadow:inset 0 0 0 2px #DCE3EA!important;color:#8C9096!important;font-weight:800!important;font-size:14.5px;margin-top:12px!important}
+.cg-card.pp .rb-meta b{color:#36373B!important}
+.cg-card.pp .rb-meta i{color:#C0C6CD}
+.cg-card.pp .rb-gift{background:#FBF7FF!important;border:2px solid #D9C6F5!important;box-shadow:0 3px 0 #D9C6F5!important}
+.cg-card.pp .rb-gtx b{color:#6B3FC2!important}
+.cg-card.pp .rb-gtx span{color:#6E7178!important}
+.cg-card.pp .rb-gift.has-chip{margin-top:28px!important}
+.cg-card.pp .rb-foot{color:#8C9096!important;font-size:13.5px!important;font-weight:600}
+.cg-card.pp .rb-note{color:#C77800!important}
+.cg-card.pp.pp-err .r-title{color:#36373B;font-weight:900;font-size:22px}
+.cg-card.pp.pp-err .r-msg{color:#6E7178}
+@media (max-width:380px){.cg-card.pp .ci-h,.cg-card.pp .pp-h{font-size:27px!important}.pp-badge{width:92px;height:92px;margin-left:-46px;top:-44px}.cg-card.pp{padding:54px 16px 18px!important}.pp-stat.big{font-size:17px}.pp-stat.big b{font-size:26px}}
+@media (prefers-reduced-motion:reduce){.cg-ov.on .pp-badge,.pp-stat.big.rec b{animation:none}}
