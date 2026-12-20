@@ -596,3 +596,9 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
 .cg-card.pp .rb-foot{margin-top:16px!important;line-height:1.4}
 @media (max-width:380px){.cg-card.pp .ci-legend{padding:12px 4px 10px!important;margin:18px -6px 0!important}.cg-card.pp .ci-legend li b{font-size:11.5px!important}.cg-card.pp .ci-legend li.time b{font-size:10.5px!important}.cg-card.pp .ci-legend canvas{width:34px!important;height:34px!important}
   .cg-card.pp .cr-pill:not(.cr-bad){white-space:nowrap;min-width:0;padding:8px 16px 8px 12px!important;font-size:15px!important}}
+/* ვიწრო ეკრანზე „შენი ლამაზი თითები“ რომ ჩაეტიოს */
+.mv-list{min-width:0}
+.cg-card.pp .mv-list .cr-it>span:last-child{min-width:0;overflow-wrap:anywhere}
+@media (max-width:430px){.mv{grid-template-columns:auto 24px minmax(0,1fr);padding:12px 10px 10px 4px}.mv-lines{width:24px}.mv-basket{width:56px}.mv-ar{width:20px;height:14px;margin-bottom:26px}
+  .mv-t{font-size:14px}.cg-card.pp .mv-list .cr-it{font-size:14px!important;gap:6px;padding-left:9px}.mv-list .cr-ico{width:26px;height:26px}.mv-list .cr-keys b{width:20px!important;height:20px!important}}
+@media (max-width:360px){.cg-card.pp{padding-left:16px!important;padding-right:16px!important}.mv-basket{width:48px}.mv-ar{width:16px}.cg-card.pp .mv-list .cr-it{font-size:13px!important}.mv-list .cr-ico{width:22px;height:22px}}
