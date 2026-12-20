@@ -816,7 +816,7 @@ const GIFT_PEEK = ['შეიჭყიტე კალათაში და ნ
     if (strip && !d.isRecord && !d.isMonthRecord && !(gift && chip)) parts.push(`<p class="pp-stat">${strip}</p>`);
     if (gift) parts.push(`<div class="rb-gift${chip ? ' has-chip' : ''}">${chip ? `<span class="rb-chip">${chip}</span>` : ''}<span class="rb-gglow" aria-hidden="true"></span>${CHEST}<div class="rb-gtx"><b>+ საჩუქრის ყუთი</b><span>${GIFT_PEEK[Math.floor(Math.random() * GIFT_PEEK.length)]}</span></div></div>`);
     if (d.review) parts.push('<p class="rb-note">🔍 შედეგი შემოწმებაზეა</p>');
-    if (cp) parts.push(`<div class="rb-meta"><span>მოქმედებს: <b>${mins} წთ</b></span><i>•</i><span>შეკვეთა: <b>₾${cp.minOrder}-დან</b></span></div>`);
+    if (cp) parts.push(`<div class="rb-meta pp-meta"><span><small>მოქმედებს</small><b>${mins} წთ</b></span><span><small>მინ. შეკვეთა</small><b>₾${cp.minOrder}</b></span></div>`);
     parts.push(`<div class="rb-btns"><button class="rb-again" type="button" id="againBtn">↻ კიდევ ვცადო</button><a class="rb-cta" href="/">მაღაზიაში <span aria-hidden="true">→</span></a></div>`);
     parts.push(`<p class="rb-foot">${cp ? 'ფასდაკლება კალათაში ავტომატურად აისახება' : 'დააგროვე მეტი და მოიგე ფასდაკლება'}</p>`);
     $('result').innerHTML = parts.join('');

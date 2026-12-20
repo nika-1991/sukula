@@ -543,3 +543,56 @@ body.cg-page{background:#173D2A;font-family:"Noto Sans Georgian","BPG Arial","Se
 .cg-card.pp.pp-err .r-msg{color:#6E7178}
 @media (max-width:380px){.cg-card.pp .ci-h,.cg-card.pp .pp-h{font-size:27px!important}.pp-badge{width:92px;height:92px;margin-left:-46px;top:-44px}.cg-card.pp{padding:54px 16px 18px!important}.pp-stat.big{font-size:17px}.pp-stat.big b{font-size:26px}}
 @media (prefers-reduced-motion:reduce){.cg-ov.on .pp-badge,.pp-stat.big.rec b{animation:none}}
+
+/* ============ v2: მეტი ჰაერი, პირველი ლეგენდის ჩარჩო, კალათის მოძრაობის სქემა, ტაბის ღილაკები ============ */
+.cg-card.pp{padding:66px 24px 26px!important}
+.cg-card.pp .ci-h,.cg-card.pp .pp-h{margin-bottom:12px!important;padding-bottom:14px}
+.pp-stat{font-size:16.5px;margin:0 0 6px}
+/* ლეგენდა — პირველი ვერსიის ჩარჩო: თეთრი მომრგვალებული ზოლი, ხატულები ყუთების გარეშე */
+.cg-card.pp .ci-legend{margin:20px 0 0!important;padding:14px 8px 12px!important;gap:2px!important;background:#fff!important;border-radius:18px!important;
+  box-shadow:0 0 0 1.5px #E3E9EF,0 12px 24px -14px rgba(20,40,70,.45)!important}
+.cg-card.pp .ci-legend li,.cg-card.pp .ci-legend li.best{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;gap:5px!important}
+.cg-card.pp .ci-legend li b{font-size:13.5px!important}
+.cg-card.pp .ci-legend li.best b{color:#1F9D57!important}
+/* კალათის მოძრაობა: მარცხნივ კალათა ისრებით, მარჯვნივ ხაზებით შეერთებული სია */
+.cg-card.pp .cr{margin-top:22px!important;display:flex;flex-direction:column;align-items:stretch;gap:18px}
+.mv{display:grid;grid-template-columns:auto 34px 1fr;align-items:stretch;padding:14px 12px 12px 8px;border-radius:18px;background:#F4F7FA;box-shadow:inset 0 0 0 1.5px #E3E9EF}
+.mv-l{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.mv-b{display:flex;align-items:flex-end;gap:0}
+.mv-basket{width:70px;height:auto;animation:mvSway 2.4s ease-in-out infinite}
+.mv-ar{width:28px;height:19px;color:#E0578C;margin-bottom:30px}
+.mv-ar.l{animation:mvL 2.4s ease-in-out infinite}.mv-ar.r{animation:mvR 2.4s ease-in-out infinite}
+@keyframes mvSway{0%,100%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
+@keyframes mvL{0%,100%{opacity:1;transform:translateX(-2px)}50%{opacity:.35;transform:none}}
+@keyframes mvR{0%,100%{opacity:.35;transform:none}50%{opacity:1;transform:translateX(2px)}}
+.mv-t{font-size:15px;font-weight:800;color:#36373B;letter-spacing:.2px}
+.mv-lines{width:34px;height:100%;color:#B5C0CC;overflow:visible}
+.mv-list{list-style:none;margin:0;padding:0;display:grid;grid-template-rows:repeat(3,1fr);align-self:stretch}
+.cg-card.pp .mv-list .cr-it{position:relative;display:flex!important;align-items:center;justify-content:flex-start;gap:8px;padding:5px 0 5px 10px;font-size:15px!important;font-weight:700;color:#36373B!important;text-align:left;line-height:1.2}
+.mv-list .cr-it::after{content:"";position:absolute;left:-3px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#B5C0CC}
+
+.mv-list .cr-ico{width:30px;height:30px;flex:none}
+.cg-card.pp .cr-pill:not(.cr-bad){align-self:center;margin:0!important}
+@media (max-width:380px){.mv-basket{width:58px}.mv-ar{width:20px}.cg-card.pp .mv-list .cr-it{font-size:13.5px!important;gap:6px}.mv-list .cr-ico{width:26px;height:26px}.mv{grid-template-columns:auto 26px 1fr}.mv-lines{width:26px}}
+@media (prefers-reduced-motion:reduce){.mv-basket,.mv-ar{animation:none}}
+/* ღილაკები — როგორც არჩევის სექციის ტაბები: აქტიური წითელი, მეორე ნაცრისფერ-ლურჯი */
+.cg-card.pp .ci-go,.cg-card.pp .rb-cta,.cg-card.pp .cg-btn:not(.ghost){border:0!important;border-radius:999px!important;color:#fff!important;font-weight:800!important;
+  background:linear-gradient(180deg,#F05360 0%,#DC3445 100%)!important;box-shadow:0 3px 0 #A81E2E,0 8px 14px -6px rgba(200,40,60,.6),inset 0 1px 0 rgba(255,255,255,.35)!important;text-shadow:0 1px 1px rgba(10,20,35,.3)!important}
+.cg-card.pp .rb-again,.cg-card.pp .cg-btn.ghost{border:0!important;border-radius:999px!important;color:#fff!important;font-weight:800!important;
+  background:linear-gradient(180deg,#6A8AA2,#55748D)!important;box-shadow:0 3px 0 rgba(20,34,50,.25),0 6px 10px -6px rgba(10,20,35,.55),inset 0 1px 0 rgba(255,255,255,.25)!important;text-shadow:0 1px 1px rgba(10,20,35,.3)!important}
+.cg-card.pp .ci-go:active,.cg-card.pp .rb-cta:active,.cg-card.pp .rb-again:active{transform:translateY(2px);box-shadow:0 1px 0 #A81E2E,inset 0 1px 0 rgba(255,255,255,.3)!important}
+.cg-card.pp .rb-again:active{box-shadow:0 1px 0 rgba(20,34,50,.25),inset 0 1px 0 rgba(255,255,255,.2)!important}
+.cg-card.pp .ci-go{height:54px!important;margin:24px auto 2px!important;font-size:19px!important;min-width:62%}
+.cg-card.pp .rb-btns{margin-top:22px!important;gap:12px!important}
+.cg-card.pp .rb-again,.cg-card.pp .rb-cta{height:50px!important;font-size:16.5px!important}
+/* შედეგი: ვადა და მინ. შეკვეთა ორ ცალკე უჯრაში */
+.cg-card.pp .rb-meta.pp-meta{display:grid!important;grid-template-columns:1fr 1fr;gap:0;padding:0!important;margin-top:18px!important;overflow:hidden;border-radius:14px!important}
+.pp-meta span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:11px 6px}
+.pp-meta span+span{box-shadow:inset 1.5px 0 0 #E3E9EF}
+.pp-meta small{font-size:12.5px;font-weight:700;color:#8C9096}
+.pp-meta b{font-size:18px;font-weight:900;color:#36373B!important}
+.cg-card.pp .rb-gift{margin-top:18px!important}
+.cg-card.pp .rb-gift.has-chip{margin-top:30px!important}
+.cg-card.pp .rb-foot{margin-top:16px!important;line-height:1.4}
+@media (max-width:380px){.cg-card.pp .ci-legend{padding:12px 4px 10px!important;margin:18px -6px 0!important}.cg-card.pp .ci-legend li b{font-size:11.5px!important}.cg-card.pp .ci-legend li.time b{font-size:10.5px!important}.cg-card.pp .ci-legend canvas{width:34px!important;height:34px!important}
+  .cg-card.pp .cr-pill:not(.cr-bad){white-space:nowrap;min-width:0;padding:8px 16px 8px 12px!important;font-size:15px!important}}
