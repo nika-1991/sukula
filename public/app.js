@@ -331,14 +331,15 @@ function nearestCenter(reel) {
 function curveReel(reel) {
   if (!$('slots').classList.contains('drum2')) return;
   const H = reel.clientHeight; if (!H) return;
-  const R = H * 0.9, mid = reel.scrollTop + H / 2;
+  const R = H * 0.5, mid = reel.scrollTop + H / 2, LIM = 1.45;
+  reel.style.setProperty('--drum-p', Math.round(H * 1.25) + 'px');
   for (const el of reel.children) {
     const y = el.offsetTop + el.offsetHeight / 2 - mid;
-    if (Math.abs(y) > H) { if (el._cv) { el.style.removeProperty('--cv-t'); el.style.removeProperty('--cv-o'); el._cv = 0; } continue; }
-    const c = Math.max(-1.25, Math.min(1.25, y / R));
-    const ty = R * Math.sin(c) - y, tz = R * (Math.cos(c) - 1);
-    el.style.setProperty('--cv-t', `translate3d(0,${ty.toFixed(1)}px,${tz.toFixed(1)}px) rotateX(${(-c * 34).toFixed(2)}deg) scale(${(1 - Math.abs(c) * .1).toFixed(3)})`);
-    el.style.setProperty('--cv-o', Math.max(.35, 1 - Math.abs(c) * .6).toFixed(3));
+    if (Math.abs(y) > H * 1.3) { if (el._cv) { el.style.removeProperty('--cv-t'); el.style.removeProperty('--cv-o'); el._cv = 0; } continue; }
+    const a = y / R, c = Math.max(-LIM, Math.min(LIM, a)), k = Math.abs(c) / LIM;
+    const ty = R * Math.sin(c) - y, tz = R * (Math.cos(c) - 1) * .25;
+    el.style.setProperty('--cv-t', `translate3d(0,${ty.toFixed(1)}px,${tz.toFixed(1)}px) rotateX(${(-c * 57.3).toFixed(2)}deg) scaleX(${(1 - k * .12).toFixed(3)})`);
+    el.style.setProperty('--cv-o', (Math.abs(a) > LIM ? 0 : Math.max(0, 1 - Math.pow(k, 3) * .8)).toFixed(3));
     el._cv = 1;
   }
 }
