@@ -217,6 +217,7 @@ function sizeReels() {
     reel.style.paddingTop = reel.style.paddingBottom = pad + 'px';
     centerSelected(t); markCenter(reel);
   });
+  placeBand();
   if (window.sizeWheel) window.sizeWheel();
 }
 let resizeT;
@@ -326,6 +327,31 @@ function nearestCenter(reel) {
   return best;
 }
 // შუაში მყოფი ბარათი ცოცხლად გამოიყოფა
+/* ბარაბანი: ბარათები ოდნავ ცილინდრზე იხრება — შუა სწორად, ზემოთ/ქვემოთ უკან იწევს და პატარავდება */
+function curveReel(reel) {
+  if (!$('slots').classList.contains('drum2')) return;
+  const H = reel.clientHeight; if (!H) return;
+  const R = H * 0.95, mid = reel.scrollTop + H / 2;
+  for (const el of reel.children) {
+    const y = el.offsetTop + el.offsetHeight / 2 - mid;
+    if (Math.abs(y) > H) { if (el._cv) { el.style.removeProperty('--cv-t'); el.style.removeProperty('--cv-o'); el._cv = 0; } continue; }
+    const c = Math.max(-1.25, Math.min(1.25, y / R));
+    const ty = R * Math.sin(c) - y, tz = R * (Math.cos(c) - 1);
+    el.style.setProperty('--cv-t', `translate3d(0,${ty.toFixed(1)}px,${tz.toFixed(1)}px) rotateX(${(-c * 34).toFixed(2)}deg) scale(${(1 - Math.abs(c) * .1).toFixed(3)})`);
+    el.style.setProperty('--cv-o', Math.max(.35, 1 - Math.abs(c) * .6).toFixed(3));
+    el._cv = 1;
+  }
+}
+/* შუა ზოლი (სამივე სვეტზე გამავალი მინის ზოლი) და გვერდითა ისრები — არჩეული რიგის სიმაღლეზე */
+function placeBand() {
+  const slots = $('slots'), reel = reelOf('plant'), it = reel && reel.querySelector('.opt');
+  if (!slots.classList.contains('drum2') || !it || !reel.clientHeight) return;
+  const sr = slots.getBoundingClientRect(), rr = reel.getBoundingClientRect();
+  const cols = slots.querySelectorAll('.reel-col'), a = cols[0].getBoundingClientRect(), b = cols[2].getBoundingClientRect();
+  const h = it.offsetHeight + 14, top = rr.top - sr.top + rr.height / 2 - h / 2;
+  slots.style.setProperty('--band-top', top + 'px'); slots.style.setProperty('--band-h', h + 'px');
+  slots.style.setProperty('--band-l', (a.left - sr.left) + 'px'); slots.style.setProperty('--band-r', (sr.right - b.right) + 'px');
+}
 function markCenter(reel) {
   // ჯერ არაფერია არჩეული → სვეტი „იდუმალია": არცერთი ბარათი არ გამოიყოფა
   const t = reel.dataset.type;
@@ -334,6 +360,7 @@ function markCenter(reel) {
   $('slots').classList.toggle('all-idle', TYPES.every(t => state[t] == null || (t === 'pkg' && state.plant == null)));
   const c = idle ? null : nearestCenter(reel);
   for (const el of reel.children) el.classList.toggle('sel', el === c);
+  curveReel(reel);
 }
 function syncSel() { TYPES.forEach(t => markCenter(reelOf(t))); }
 
