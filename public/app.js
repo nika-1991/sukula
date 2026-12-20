@@ -30,7 +30,7 @@ const T = {
     keepOn: 'გააგრძელე', noProducts: 'პროდუქტები არ არის. დაამატე ადმინ-პანელში.',
     loadFail: 'პროდუქტები ვერ ჩაიტვირთა',
     delivery: '↳ <b>უფასო მიწოდება</b>&nbsp;₾80-დან', contact: 'კონტაქტი',
-    plantS: 'შეარჩიე', potS: 'ჩაასახლე', pkgS: 'გაპრანჭე', extraS: 'დამატებები', navCat: 'კატალოგი', spin: 'იღბალი', game: 'იღბალი', gameSlot: '🎰 იღბლის სლოტი', gameQuiz: '🌸 რომელი ყვავილია შესაფერისი?', gameQuizShort: 'რომელი ყვავილია შესაფერისი?', gameSoon: 'მალე', gameMemory: 'იპოვე წყვილები', gameCatch: 'დაიჭირე ფასდაკლება', gamePipes: 'გადაარჩინე ყვავილი', livePrev: 'ცოცხალი პრევიუ', soldOut: 'მარაგში არაა', navAbout: 'ჩვენ შესახებ', navHome: 'მთავარი', navContact: 'კონტაქტი', navDisc: 'აქციები', navOffers: 'შეთავაზებები', feedback: 'უკუკავშირი',
+    plantS: 'შეარჩიე', potS: 'ჩაასახლე', pkgS: 'გაპრანჭე', extraS: 'დამატებები', navCat: 'კატალოგი', spin: 'დატრიალე', game: 'იღბალი', gameSlot: '🎰 იღბლის სლოტი', gameQuiz: '🌸 რომელი ყვავილია შესაფერისი?', gameQuizShort: 'რომელი ყვავილია შესაფერისი?', gameSoon: 'მალე', gameMemory: 'იპოვე წყვილები', gameCatch: 'დაიჭირე ფასდაკლება', gamePipes: 'გადაარჩინე ყვავილი', livePrev: 'ცოცხალი პრევიუ', soldOut: 'მარაგში არაა', navAbout: 'ჩვენ შესახებ', navHome: 'მთავარი', navContact: 'კონტაქტი', navDisc: 'აქციები', navOffers: 'შეთავაზებები', feedback: 'უკუკავშირი',
     sumLabel: 'ჯამი', mH_lbl: 'სიმაღლე', mL_lbl: 'განათება', mW_lbl: 'მორწყვა', livePrev: 'ცოცხალი პრევიუ'
   },
   en: {
@@ -47,7 +47,7 @@ const T = {
     keepOn: 'Continue', noProducts: 'No products yet. Add them in the admin panel.',
     loadFail: 'Could not load products',
     delivery: '↳ <b>Free delivery</b>&nbsp;from ₾80', contact: 'Contact',
-    plantS: 'Flowers', potS: 'Pot', pkgS: 'Wrap', extraS: 'Add-ons', navCat: 'Catalog', spin: 'Random', game: 'Luck', gameSlot: '🎰 Lucky slot', gameQuiz: '🌸 Which flower suits best?', gameQuizShort: 'Which flower suits best?', gameSoon: 'Soon', gameMemory: 'Find the pairs', gameCatch: 'Catch the discount', gamePipes: 'Save the flower', livePrev: 'Live preview', soldOut: 'Out of stock', navAbout: 'About us', navHome: 'Home', navContact: 'Contact', navDisc: 'Sale', navOffers: 'Offers', feedback: 'Feedback',
+    plantS: 'Flowers', potS: 'Pot', pkgS: 'Wrap', extraS: 'Add-ons', navCat: 'Catalog', spin: 'Spin', game: 'Luck', gameSlot: '🎰 Lucky slot', gameQuiz: '🌸 Which flower suits best?', gameQuizShort: 'Which flower suits best?', gameSoon: 'Soon', gameMemory: 'Find the pairs', gameCatch: 'Catch the discount', gamePipes: 'Save the flower', livePrev: 'Live preview', soldOut: 'Out of stock', navAbout: 'About us', navHome: 'Home', navContact: 'Contact', navDisc: 'Sale', navOffers: 'Offers', feedback: 'Feedback',
     sumLabel: 'Total', mH_lbl: 'Height', mL_lbl: 'Light', mW_lbl: 'Water', livePrev: 'Live Preview'
   }
 };
@@ -331,7 +331,7 @@ function nearestCenter(reel) {
 function curveReel(reel) {
   if (!$('slots').classList.contains('drum2')) return;
   const H = reel.clientHeight; if (!H) return;
-  const R = H * 0.95, mid = reel.scrollTop + H / 2;
+  const R = H * 0.9, mid = reel.scrollTop + H / 2;
   for (const el of reel.children) {
     const y = el.offsetTop + el.offsetHeight / 2 - mid;
     if (Math.abs(y) > H) { if (el._cv) { el.style.removeProperty('--cv-t'); el.style.removeProperty('--cv-o'); el._cv = 0; } continue; }
@@ -342,15 +342,17 @@ function curveReel(reel) {
     el._cv = 1;
   }
 }
-/* შუა ზოლი (სამივე სვეტზე გამავალი მინის ზოლი) და გვერდითა ისრები — არჩეული რიგის სიმაღლეზე */
+/* შუა ზოლი: თხელი ფერადი ჩარჩო, რომელიც სამ არჩეულ ბარათს აერთებს; ისრები — მის სიმაღლეზე */
 function placeBand() {
   const slots = $('slots'), reel = reelOf('plant'), it = reel && reel.querySelector('.opt');
   if (!slots.classList.contains('drum2') || !it || !reel.clientHeight) return;
   const sr = slots.getBoundingClientRect(), rr = reel.getBoundingClientRect();
-  const cols = slots.querySelectorAll('.reel-col'), a = cols[0].getBoundingClientRect(), b = cols[2].getBoundingClientRect();
-  const h = it.offsetHeight + 14, top = rr.top - sr.top + rr.height / 2 - h / 2;
-  slots.style.setProperty('--band-top', top + 'px'); slots.style.setProperty('--band-h', h + 'px');
-  slots.style.setProperty('--band-l', (a.left - sr.left) + 'px'); slots.style.setProperty('--band-r', (sr.right - b.right) + 'px');
+  const cols = slots.querySelectorAll('.reel-col'), c1 = cols[0].getBoundingClientRect(), c3 = cols[2].getBoundingClientRect();
+  const i1 = it.getBoundingClientRect(), i3 = reelOf('pkg').querySelector('.opt').getBoundingClientRect();
+  const h = it.offsetHeight, top = rr.top - sr.top + rr.height / 2 - h / 2;
+  const S = (k, v) => slots.style.setProperty(k, Math.round(v) + 'px');
+  S('--band-top', top); S('--band-h', h); S('--band-l', i1.left - sr.left); S('--band-r', sr.right - i3.right);
+  S('--ptr-l', c1.left - sr.left); S('--ptr-r', sr.right - c3.right);
 }
 function markCenter(reel) {
   // ჯერ არაფერია არჩეული → სვეტი „იდუმალია": არცერთი ბარათი არ გამოიყოფა
