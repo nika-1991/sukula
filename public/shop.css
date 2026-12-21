@@ -5706,5 +5706,5 @@ html body .picker .slots.drum2 .reel .opt .check-mark:not(.x):not(.y):not(.z):no
 .d2-ptr.r{right:calc(var(--ptr-r,30%) - 12px)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 80'%3E%3Cpath d='M2 9Q2 2 9 3L13 3.6Q16.5 4.2 17.8 7.4L26 36.5Q27.2 40 26 43.5L17.8 72.6Q16.5 75.8 13 76.4L9 77Q2 78 2 71Z' fill='%234A6290' fill-opacity='.42' stroke='%23DCE6FA' stroke-opacity='.55' stroke-width='1.3'/%3E%3Cpath d='M10 29L18 40L10 51' fill='none' stroke='%23B888FF' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important}
 html body .picker .slots.drum2 .reel-col .reel .opt:not(.x):not(.y):not(.z):not(.w){height:auto!important;min-height:98px!important;max-height:none!important;justify-content:flex-start!important}
 .d2-ptr.l{left:calc(var(--ptr-l,0px) - 5px)!important}
-html body .picker .slots.drum2 .reel .opt.sel .opt-name:not(.x):not(.y):not(.z){font-size:10.5px!important;letter-spacing:-.35px;text-overflow:clip!important}
+html body .picker .slots.drum2 .reel .opt.sel .opt-name:not(.x):not(.y):not(.z){font-size:10.5px!important;letter-spacing:-.35px;text-overflow:ellipsis!important;overflow:hidden!important;white-space:nowrap!important}
 .d2-ptr.l{left:calc(var(--ptr-l,0px) - 9px)!important}
