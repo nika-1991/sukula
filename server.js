@@ -792,7 +792,7 @@ const SITE_DEFAULT = {
   freeFrom: 80,
   // მობილურზე არჩევის პანელის გამჭვირვალობა (%)
   pickerAlpha: 65,
-  luckStyle: 'drum', // იღბლის პანელის დიზაინი: 'drum' (ბარაბანი), 'candy' (ფერადი ბორბლები) ან 'classic' (ძველი)
+  luckStyle: 'drum', // იღბლის პანელის დიზაინი: 'drum' (ბარაბანი), 'candy' (ფერადი ბორბლები), 'random' (ყოველ შესვლაზე შემთხვევით) ან 'classic' (ძველი)
   // მინიმალური შეკვეთა (₾, ფასდაკლებების შემდეგ, კუპონამდე); 0 = არ არის
   minOrder: 0,
   // ბანერი კონფიგურატორის ქვეშ
@@ -819,7 +819,7 @@ app.put('/api/admin/site', requireAdmin, (req, res) => {
   if (b.about !== undefined) c.about = String(b.about).trim().slice(0, 2000);
   if (b.freeFrom !== undefined) { const n = Number(b.freeFrom); if (Number.isFinite(n) && n >= 0) c.freeFrom = n; }
   if (b.pickerAlpha !== undefined) { const n = Number(b.pickerAlpha); if (Number.isFinite(n) && n >= 0 && n <= 95) c.pickerAlpha = Math.round(n); }
-  if (b.luckStyle !== undefined && ['drum', 'candy', 'classic'].includes(String(b.luckStyle))) c.luckStyle = String(b.luckStyle);
+  if (b.luckStyle !== undefined && ['drum', 'candy', 'classic', 'random'].includes(String(b.luckStyle))) c.luckStyle = String(b.luckStyle);
   if (b.minOrder !== undefined) { const n = Number(b.minOrder); if (Number.isFinite(n) && n >= 0) c.minOrder = Math.round(n * 100) / 100; }
   if (b.games && typeof b.games === 'object') for (const g of Object.keys(SITE_DEFAULT.games)) if (b.games[g] !== undefined) c.games[g] = b.games[g] === true || b.games[g] === 'true';
   if (b.bnOn !== undefined) c.bnOn = !!b.bnOn && b.bnOn !== 'false';

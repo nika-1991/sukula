@@ -328,8 +328,12 @@ function nearestCenter(reel) {
 }
 // შუაში მყოფი ბარათი ცოცხლად გამოიყოფა
 /* იღბლის პანელის დიზაინი ადმინიდან: 'drum' — ბარაბანი, 'classic' — ძველი */
+// 'random' — ყოველ შესვლაზე (გვერდის ჩატვირთვაზე) ერთ-ერთი თანამედროვე დიზაინი შემთხვევით
+const LUCK_RANDOM = ['drum', 'candy'];
+let luckPick = null;
 window.applyLuckStyle = function (style) {
   const slots = $('slots'); if (!slots) return;
+  if (style === 'random') style = luckPick || (luckPick = LUCK_RANDOM[Math.floor(Math.random() * LUCK_RANDOM.length)]);
   const drum = style !== 'classic', candy = style === 'candy';
   if (slots.classList.contains('drum2') === drum && slots.classList.contains('candy') === candy) return;
   slots.classList.toggle('drum2', drum);
