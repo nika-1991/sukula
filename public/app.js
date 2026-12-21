@@ -385,6 +385,7 @@ function placeBand() {
   S('--band-top', top); S('--band-h', h); S('--band-l', i1.left - sr.left); S('--band-r', sr.right - i3.right);
   S('--ptr-l', c1.left - sr.left); S('--ptr-r', sr.right - c3.right);
   const c2 = cols[1].getBoundingClientRect();
+  S('--reel-top', c1.top - sr.top); S('--reel-bot', sr.bottom - c1.bottom);
   S('--gap1', (c1.right + c2.left) / 2 - sr.left); S('--gap2', (c2.right + c3.left) / 2 - sr.left);
 }
 function markCenter(reel) {
