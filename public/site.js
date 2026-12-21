@@ -417,12 +417,12 @@
   }
   document.querySelectorAll('#howto li, #sideSteps li').forEach(li => li.addEventListener('click', () => { if (li.dataset.step === 'cart') { const a = $('addBtn'); if (a) { a.classList.remove('nudge'); void a.offsetWidth; a.classList.add('nudge'); a.focus(); } } else showTab(li.dataset.step); }));
   const dlf = $('dlFree'); if (dlf) dlf.textContent = SITE.freeFrom;
-  const ssl = $('ssLuck'); if (ssl) ssl.addEventListener('click', () => window.goGame ? window.goGame('slot') : showTab('game'));
+  const ssl = $('ssLuck'); if (ssl) ssl.addEventListener('click', () => window.goGame ? window.goGame('luck') : showTab('game'));
   /* ტელეფონზე: მახასიათებლები (სიმაღლე/განათება/მორწყვა) პრევიუს ფანჯრის ძირში, მხოლოდ იქონებით */
   const ro = document.querySelector('.readout'), roHome = ro && ro.parentNode, mqM = matchMedia('(max-width:1023px)');
   const placeRo = () => { if (!ro) return; if (mqM.matches) { if (ro.parentNode !== $('viewer')) $('viewer').appendChild(ro); } else if (ro.parentNode !== roHome) roHome.insertBefore(ro, roHome.firstChild); };
   placeRo(); mqM.addEventListener ? mqM.addEventListener('change', placeRo) : mqM.addListener(placeRo);
-  const hg = $('howtoGame'); if (hg) { const go = () => window.goGame ? window.goGame('slot') : showTab('game'); hg.addEventListener('click', go); hg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); }
+  const hg = $('howtoGame'); if (hg) { const go = () => window.goGame ? window.goGame('luck') : showTab('game'); hg.addEventListener('click', go); hg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); }
   const _rp = renderPreview;
   renderPreview = function (a) { _rp(a); syncSide(); $('viewer').classList.toggle('has-ro', !!state.plant); };
   syncSide();

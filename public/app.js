@@ -205,7 +205,7 @@ function showTab(name) {
   if (name === 'game') requestAnimationFrame(sizeReels);
   try { localStorage.setItem('sukula_tab', name); } catch (e) {}
 }
-document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { const was = t.classList.contains('on'); showTab(t.dataset.tab); if (t.dataset.tab === 'game' && !was && window.goGame) window.goGame('luck'); }));
 try { const t = localStorage.getItem('sukula_tab'); showTab(t && document.querySelector(`.tab[data-tab="${t}"]`) ? t : (innerWidth >= 1024 ? 'plant' : 'pot')); } catch (e) { showTab(innerWidth >= 1024 ? 'plant' : 'pot'); }
 
 // სვეტის სიმაღლე ტელეფონზე ეკრანს ერგება: შუა ბარათი ზუსტად ცენტრში რომ მოხვდეს
@@ -669,7 +669,7 @@ function renderPreview(anim) {
     $('previewWrap').innerHTML = `<div class="welcome"><div class="w-emoji">🪴</div><div class="w-h">${h}</div><div class="w-sub">${sub}</div>
       <div class="w-steps"><h5>💡 ${en ? 'How to create?' : 'როგორ შექმნა?'}</h5><ol>${st.map((t, i) => `<li><b>${i + 1}</b>${t}</li>`).join('')}</ol>
       <button type="button" class="w-or" data-goluck>♥ ${en ? 'or try Luck — let fate choose!' : 'ან სცადე იღბალი — ბედი აგირჩევს!'}</button></div></div>`;
-    const gl = $('previewWrap').querySelector('[data-goluck]'); if (gl) gl.addEventListener('click', () => { if (window.goGame) window.goGame('slot'); else showTab('game'); });
+    const gl = $('previewWrap').querySelector('[data-goluck]'); if (gl) gl.addEventListener('click', () => { if (window.goGame) window.goGame('luck'); else showTab('game'); });
     $('specTitle').textContent = N.title;
     $('mH').textContent = '—'; $('mL').textContent = '—'; $('mW').textContent = '—';
     $('dimTag').textContent = '';

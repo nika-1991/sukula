@@ -29,8 +29,15 @@
   };
   window.gameOn = g => !!GAME_ON[g];
   /* ბანერიდან / ფასდაკლებებიდან: პირდაპირ იღბალზე, კონკრეტულ თამაშზე */
+  /* „იღბალი“: ყოველ შესვლაზე შემთხვევით — სლოტი ან მშვილდოსანი (ჩართულებიდან) */
+  const LUCK = ['slot', 'archery'];
+  function luckPick() {
+    const on = LUCK.filter(x => GAME_ON[x] && items.some(i => i.dataset.g === x));
+    return on.length ? on[Math.floor(Math.random() * on.length)] : 'slot';
+  }
   window.goGame = function (g) {
     showTab('game');
+    if (g === 'luck') g = luckPick();
     const pick = () => items.find(i => i.dataset.g === g) || items.find(i => i.dataset.g === 'slot') || items[0];
     requestAnimationFrame(() => requestAnimationFrame(() => { window.sizeWheel(); const it = pick(); if (it) { centerItemW(it, false); wheel._last = null; paintWheel(); } }));
   };
@@ -77,7 +84,7 @@
     Sfx.tap(); centerItemW(it, true);
   }, true);
   window.applyGames(window.SITE_GAMES);
-  requestAnimationFrame(() => window.sizeWheel());
+  requestAnimationFrame(() => { const it = items.find(i => i.dataset.g === luckPick()); if (it) { wheel.querySelectorAll('.gw-item.active').forEach(x => x.classList.remove('active')); it.classList.add('active'); } window.sizeWheel(); });
 
   /* ---------- გახსნა / დახურვა ---------- */
   function openQuiz() {
