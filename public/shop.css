@@ -5631,26 +5631,10 @@ html body .picker .slots.drum2 .reel .opt .check-mark:not(.x){background:#fff!im
 html body .picker .slots.drum2 .reel-col.idle .reel .opt:not(.x):not(.y):not(.z){background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'%3E%3Crect x='34' y='8' width='32' height='28' rx='8' fill='%23ffffff' fill-opacity='.1'/%3E%3Crect x='20' y='46' width='60' height='8' rx='4' fill='%23ffffff' fill-opacity='.1'/%3E%3Crect x='33' y='60' width='34' height='11' rx='5.5' fill='%23ffffff' fill-opacity='.08'/%3E%3C/svg%3E") center/78% auto no-repeat!important;border-color:transparent!important}
 html body .picker .slots.drum2 .reel-q:not(.x){z-index:5}
 /* თამაშების სვეტი: მუქი ყუთი, თითო თამაში — მუქი ბარათი; აქტიური — მუქი იისფერი */
-html body .picker .panel-game .slots.drum2>.game-wheel:not(.x):not(.y){border:0!important;background:linear-gradient(180deg,#24334F,#1C2842)!important;box-shadow:inset 0 0 0 1.5px rgba(170,195,240,.16)!important;border-radius:22px!important}
-html body .picker .panel-game .slots.drum2>.game-wheel .gw-item:not(.active) .mini-game:not(.x):not(.y){background:rgba(255,255,255,.05)!important;border:1.5px solid rgba(190,210,245,.16)!important;border-radius:16px!important;box-shadow:none!important}
-html body .picker .panel-game .slots.drum2>.game-wheel .gw-item:not(.active) .mini-game .mg-lbl:not(.x):not(.y):not(.z),html body .picker .panel-game .slots.drum2>.game-wheel .gw-item:not(.active) .spin-lbl:not(.x):not(.y):not(.z){color:#C9D3E3!important;-webkit-text-fill-color:#C9D3E3!important}
-html body .picker .panel-game .slots.drum2>.game-wheel .gw-item:not(.active) .mg-ico:not(.x){background:rgba(255,255,255,.1)!important;box-shadow:none!important}
-html body .picker .panel-game .slots.drum2>.game-wheel .gw-item.active .spin-btn:not(.x):not(.y):not(.z){background:linear-gradient(180deg,#8E5EF2 0%,#6C3CD6 55%,#5A2DBE 100%)!important;border:1.5px solid #C4A5FF!important;
-  box-shadow:0 0 20px rgba(150,100,255,.55),inset 0 1px 0 rgba(255,255,255,.3)!important}
-html body .picker .panel-game .slots.drum2>.game-wheel .gw-item.active .spin-btn .spin-lbl:not(.x):not(.y):not(.z){color:#fff!important;-webkit-text-fill-color:#fff!important}
-html body .picker .panel-game .slots.drum2>.game-wheel .gw-item.active .spin-btn .heart:not(.x){color:#4E24A8!important}
 .slots.drum2[data-game]:not([data-game="slot"]) .d2-band,.slots.drum2[data-game]:not([data-game="slot"]) .d2-ptr{opacity:0;visibility:hidden}
-html body .picker .panel-game .slots.drum2>.game-wheel .gw-item:not(.active) .mini-game:not(.x):not(.y):not(.z){width:calc(100% - 10px)!important;max-width:none!important;padding:10px 4px 9px!important}
-html body .picker .panel-game .slots.drum2>.game-wheel .gw-item.active .spin-btn .spin-lbl:not(.x):not(.y):not(.z){font-size:clamp(10.5px,3vw,14px)!important;letter-spacing:-.2px;white-space:nowrap}
-html body .picker .panel-game .slots.drum2>.game-wheel .gw-item:not(.x){transform:scale(calc(1 - var(--k) * .14))!important;opacity:calc(1 - var(--k) * .2)!important}
-html body .picker .panel-game .slots.drum2>.game-wheel .gw-item.active .spin-btn:not(.x):not(.y):not(.z){padding-left:4px!important;padding-right:4px!important}
-html body .picker .panel-game .slots.drum2>.game-wheel .gw-item.active .spin-btn .spin-lbl:not(.x):not(.y):not(.z){font-size:clamp(10px,2.7vw,14px)!important}
 html body .picker .slots.drum2 .reel .opt .check-mark:not(.x):not(.y){top:-8px!important;right:1px!important}
-html body .picker .panel-game .slots.drum2>.game-wheel .gw-item:not(.x):not(.y){transform:scale(calc(1 - var(--k) * .22))!important}
 .d2-ptr.r{right:calc(var(--ptr-r,30%) - 8px)}
-html body .picker .panel-game .slots.drum2>.game-wheel .gw-item.active .spin-btn:not(.x):not(.y):not(.z):not(.w){margin-left:8px!important;width:calc(100% - 14px)!important}
 @media (max-width:560px){html body .picker .slots.drum2 .reel .opt .opt-name:not(.x):not(.y){font-size:11.5px!important;letter-spacing:-.25px}}
-@media (max-width:560px){html body .picker .panel-game .slots.drum2>.game-wheel .gw-item.active .spin-btn .spin-lbl:not(.x):not(.y):not(.z):not(.w){font-size:11px!important;letter-spacing:-.3px;padding:0!important;margin:0 -2px!important}}
 
 /* ===== ბარაბანი v4: „მრგვალი“ ეფექტი — სვეტები კასრის ფორმისაა (შუაში განიერი, ბოლოებთან ვიწროვდება),
    ფანჯარაში ცილინდრის ჩრდილი და ბზინვარება, ბარათები ცილინდრზე მკვეთრად იხრება ===== */
@@ -5679,15 +5663,7 @@ html body .picker .slots.drum2 .reel-col .reel .opt.sel:not(.x):not(.y):not(.z){
   box-shadow:0 0 14px rgba(var(--c),.5),inset 0 0 10px rgba(var(--c),.18)!important;border-width:1.8px!important;backdrop-filter:blur(2px)}
 html body .picker .slots.drum2 .reel .opt .check-mark:not(.x):not(.y):not(.z){top:-7px!important;right:-2px!important;width:24px!important;height:24px!important;font-size:13px!important}
 /* თამაშების სვეტიც ასეთივე ბუდეა */
-html body .picker .panel-game .slots.drum2>.game-wheel:not(.x):not(.y):not(.z){background:linear-gradient(180deg,#141E33,#18233A 50%,#141E33)!important;
-  box-shadow:inset 0 0 0 1.5px rgba(190,210,245,.2),inset 0 3px 8px rgba(0,0,0,.55)!important}
-html body .picker .panel-game .slots.drum2>.game-wheel .gw-item:not(.active) .mini-game:not(.x):not(.y):not(.z):not(.w){background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03))!important;border:1.5px solid rgba(190,210,245,.2)!important}
 
-@media (max-width:560px){html body .picker .panel-game .slots.drum2>.game-wheel .gw-item:not(.active) .mg-ico:not(.x):not(.y){width:44px!important;height:44px!important}
-  html body .picker .panel-game .slots.drum2>.game-wheel .gw-item:not(.active) .mg-lbl:not(.x):not(.y):not(.z):not(.w){font-size:10px!important;line-height:1.25!important}}
-html body .picker .panel-game .slots.drum2>.game-wheel .gw-item:not(.x):not(.y):not(.z){transform:scale(calc(1 - var(--k) * .08))!important;opacity:1!important}
-html body .picker .panel-game .slots.drum2>.game-wheel .gw-item:not(.active) .mini-game:not(.x):not(.y):not(.z):not(.w):not(.v){width:calc(100% - 8px)!important;filter:none!important}
-html body .picker .panel-game .slots.drum2>.game-wheel .gw-item .mg-ico:not(.x):not(.y),html body .picker .panel-game .slots.drum2>.game-wheel .gw-item .mg-ico *{filter:none!important}
 
 /* ===== ბარაბანი v6 — მაკეტთან უფრო ახლოს: დიდი სურათები და მაღალი ბარათები, მკვეთრი კასრისებრი ბარაბანი ნათელი კიდეებით,
    მინის დიდი ისრები, ✓ ბარათის შიგნით კუთხეში, სვეტებს შორის მეტი სივრცე ===== */
@@ -5723,25 +5699,12 @@ html body .picker .slots.drum2 .reel-col:nth-of-type(2) .reel .opt.sel:not(.x):n
 html body .picker .slots.drum2 .reel-col:nth-of-type(3) .reel .opt.sel:not(.x):not(.y):not(.z){--c:168,132,240}
 html body .picker .slots.drum2 .reel .opt.sel .opt-price{background:#E0465A!important}
 /* თამაშების სვეტი: პანელის ფერის ბუდე, ბარათები ოდნავ ღია */
-html body .picker .panel-game .slots.drum2>.game-wheel:not(.x):not(.y):not(.z):not(.w){background:#2B3C58!important;box-shadow:inset 0 0 0 1.5px #3E5170,inset 0 4px 10px rgba(0,0,0,.25)!important}
-html body .picker .panel-game .slots.drum2>.game-wheel .gw-item:not(.active) .mini-game:not(.x):not(.y):not(.z):not(.w):not(.v):not(.u){background:#34455F!important;border:1.5px solid #4A5D7E!important;box-shadow:0 4px 10px -4px rgba(0,0,0,.4)!important}
-html body .picker .panel-game .slots.drum2>.game-wheel .gw-item:not(.active) .mg-ico:not(.x):not(.y):not(.z){background:#45587A!important}
-html body .picker .panel-game .slots.drum2>.game-wheel .gw-item.active .spin-btn:not(.x):not(.y):not(.z):not(.w){background:linear-gradient(180deg,#9A72EE 0%,#8057E0 50%,#6B43CC 100%)!important;border:1.5px solid #C3A8FA!important;box-shadow:0 0 18px rgba(150,110,240,.55),inset 0 1px 0 rgba(255,255,255,.35)!important}
-html body .picker .panel-game .slots.drum2>.game-wheel .gw-item.active .spin-btn .heart:not(.x):not(.y){color:#5A34A6!important}
-html body .picker .panel-game .slots.drum2>.game-wheel .gw-item:not(.x):not(.y):not(.z):not(.w){filter:none!important}
-html body .picker .panel-game .slots.drum2>.game-wheel .gw-item *{filter:none!important}
 .slots.drum2 .reel-col::before{top:20px!important;bottom:20px!important;left:5px!important;right:5px!important}
 
 /* ===== ბარაბანი v8: სიმრგვალე — ბარაბანზე სინათლე ზემოდან ეცემა: ზედა მესამედში ყველაზე ღიაა,
    ქვევით ნელა მუქდება, ბოლოებთან თითქმის შავია (მაკეტის პიქსელების მიხედვით); სვეტები უფრო დაბალი ===== */
 .slots.drum2 .reel-col::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%230B1320'/%3E%3Cstop offset='0.06' stop-color='%23182437'/%3E%3Cstop offset='0.18' stop-color='%233A4B64'/%3E%3Cstop offset='0.3' stop-color='%23536379'/%3E%3Cstop offset='0.4' stop-color='%234C5C73'/%3E%3Cstop offset='0.52' stop-color='%233A4A62'/%3E%3Cstop offset='0.66' stop-color='%232A374E'/%3E%3Cstop offset='0.8' stop-color='%231F2B3E'/%3E%3Cstop offset='0.92' stop-color='%23141D2E'/%3E%3Cstop offset='1' stop-color='%23091124'/%3E%3C/linearGradient%3E%3ClinearGradient id='r' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239AAAC4' stop-opacity='.05'/%3E%3Cstop offset='.3' stop-color='%23C8D4E8' stop-opacity='.85'/%3E%3Cstop offset='.6' stop-color='%239AAAC4' stop-opacity='.35'/%3E%3Cstop offset='1' stop-color='%239AAAC4' stop-opacity='.05'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16 1.5H84C95 30 95 70 84 98.5H16C5 70 5 30 16 1.5Z' fill='url%28%23v%29'/%3E%3Cpath d='M16 1.5C5 30 5 70 16 98.5M84 1.5C95 30 95 70 84 98.5' fill='none' stroke='%230A1220' stroke-width='3' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M16.9 1.5C6.1 30 6.1 70 16.9 98.5M83.1 1.5C93.9 30 93.9 70 83.1 98.5' fill='none' stroke='url%28%23r%29' stroke-width='1.4' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat!important;top:14px!important;bottom:14px!important}
 .slots.drum2 .reel-col::after{background:linear-gradient(180deg,rgba(9,17,36,.75) 0%,rgba(9,17,36,0) 9%,rgba(9,17,36,0) 86%,rgba(9,17,36,.8) 100%)!important}
-@media (max-width:560px){html body .picker .panel-game .slots.drum2:not(.x):not(.y):not(.z):not(.w){flex:0 0 auto!important;height:min(370px,44svh)!important;min-height:300px!important}
-  html body .picker:has(.slots.drum2):has(.panel-game.on):not(.x):not(.y):not(.z){flex:0 0 auto!important}}
-@media (max-width:560px){html body .builder:has(.slots.drum2):has(.panel-game.on) .stage:not(.x){flex:1 1 auto!important;height:auto!important;display:flex!important;align-items:stretch}
-  html body .builder:has(.slots.drum2):has(.panel-game.on) .stage>.specimen:not(.x){flex:1 1 auto!important;height:auto!important;max-height:none!important}}
-@media (max-width:560px){html body .builder:has(.slots.drum2):has(.panel-game.on) .stage>.specimen>.spec-body:not(.x){height:100%!important;grid-template-rows:minmax(0,1fr) auto!important}
-  html body .builder:has(.slots.drum2):has(.panel-game.on) .stage>.specimen>.spec-body>.viewer:not(.x){height:auto!important;min-height:0!important;max-height:none!important}}
 
 /* ===== ბარაბანი v9: ბარაბანი ბუდეში უფრო ჩასმულია (ზემოთ-ქვემოთ მეტი მუქი ღარი, მომრგვალებული ბოლოები),
    გვერდებთან ჩაბნელება — ცილინდრის მოცულობა; ისრები მაკეტის ზომისა და ფორმის, ნახევრად გამჭვირვალე ===== */
@@ -5767,3 +5730,5 @@ html body .picker .slots.drum2 .reel-col .reel .opt.sel .opt-thumb:not(.x):not(.
 
 /* კლასიკურ დიზაინში ბარაბნის ზოლი და ისრები არ ჩანს */
 .slots:not(.drum2)>.d2-band,.slots:not(.drum2)>.d2-ptr{display:none!important}
+/* „დატრიალე“ ვიწრო ბარათში რომ ჩაეტიოს */
+@media (max-width:560px){html body .picker .panel-game .game-wheel .gw-item.active .spin-btn .spin-lbl:not(.x):not(.y):not(.z){font-size:10.5px!important;letter-spacing:-.35px;white-space:nowrap}}
