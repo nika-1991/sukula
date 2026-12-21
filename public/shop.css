@@ -5746,3 +5746,7 @@ html body .picker .slots.drum2 .reel .opt .opt-thumb::before,html body .picker .
   html body .picker .slots.drum2 .reel-col .reel .opt:not(.x):not(.y):not(.z):not(.w):not(.v):not(.u):not(.t){min-height:124px!important}
   .slots.drum2 .d2-ptr{width:30px!important;height:62px!important;top:calc(var(--band-top,45%) + var(--band-h,80px) / 2 - 31px)!important}
   .slots.drum2 .d2-ptr.l{left:calc(var(--band-l,20px) - 21px)!important}.slots.drum2 .d2-ptr.r{right:calc(var(--band-r,30%) - 21px)!important}}
+
+/* ბარათი ბორბალზე: კიდეებისკენ ბნელდება (არჩეულს არ ეხება) */
+html body .picker .slots.drum2 .reel-col .reel .opt:not(.sel):not(.x):not(.y):not(.z){filter:brightness(var(--cv-b,1))!important}
+html body .picker .slots.drum2 .reel:not(.x):not(.y):not(.z):not(.w):not(.v):not(.u){perspective:var(--drum-p,700px)!important}

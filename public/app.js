@@ -340,14 +340,18 @@ window.applyLuckStyle = function (style) {
 function curveReel(reel) {
   if (!$('slots').classList.contains('drum2')) return;
   const H = reel.clientHeight; if (!H) return;
-  const mid = reel.scrollTop + H / 2, half = H / 2;
+  // ბარათები ცილინდრის ზედაპირზეა „დამაგრებული“: კუთხე = რკალი / რადიუსი.
+  // ზემოთ/ქვემოთ უკან იხრება (rotateX), სიღრმეში მიდის (translateZ), იბრტყელება და ბნელდება
+  const R = H * 0.6, mid = reel.scrollTop + H / 2, LIM = 1.35;
+  reel.style.setProperty('--drum-p', Math.round(H * 1.7) + 'px');
   for (const el of reel.children) {
     const y = el.offsetTop + el.offsetHeight / 2 - mid;
-    if (Math.abs(y) > H) { if (el._cv) { el.style.removeProperty('--cv-t'); el.style.removeProperty('--cv-o'); el._cv = 0; } continue; }
-    // ბარაბნის ზედაპირზე მსუბუქი დახრა: კიდეებთან ოდნავ ვიწროვდება და იხრება, როგორც მაკეტზე
-    const k = Math.min(1, Math.abs(y) / half), sgn = y < 0 ? -1 : 1;
-    el.style.setProperty('--cv-t', `rotateX(${(-sgn * k * k * 22).toFixed(2)}deg) scale(${(1 - k * k * .1).toFixed(3)})`);
-    el.style.setProperty('--cv-o', (1 - k * k * .25).toFixed(3));
+    if (Math.abs(y) > H * 1.2) { if (el._cv) { el.style.removeProperty('--cv-t'); el.style.removeProperty('--cv-o'); el.style.removeProperty('--cv-b'); el._cv = 0; } continue; }
+    const a = y / R, c = Math.max(-LIM, Math.min(LIM, a)), k = Math.abs(c) / LIM;
+    const ty = R * Math.sin(c) - y, tz = R * (Math.cos(c) - 1);
+    el.style.setProperty('--cv-t', `translate3d(0,${ty.toFixed(1)}px,${tz.toFixed(1)}px) rotateX(${(-c * 57.3).toFixed(2)}deg)`);
+    el.style.setProperty('--cv-o', (Math.abs(a) > LIM ? 0 : 1 - Math.pow(k, 2.5) * .7).toFixed(3));
+    el.style.setProperty('--cv-b', (1 - k * .55).toFixed(3));
     el._cv = 1;
   }
 }
