@@ -5732,3 +5732,17 @@ html body .picker .slots.drum2 .reel-col .reel .opt.sel .opt-thumb:not(.x):not(.
 .slots:not(.drum2)>.d2-band,.slots:not(.drum2)>.d2-ptr{display:none!important}
 /* „დატრიალე“ ვიწრო ბარათში რომ ჩაეტიოს */
 @media (max-width:560px){html body .picker .panel-game .game-wheel .gw-item.active .spin-btn .spin-lbl:not(.x):not(.y):not(.z){font-size:10.5px!important;letter-spacing:-.35px;white-space:nowrap}}
+
+/* ===== ისრები — მაკეტის ზომა და ფორმა (24×50): მარცხენა მხარე სწორი, ზედა/ქვედა კუთხეები მომრგვალებული,
+   წვეტი შიგნით, ნახევრად გამჭვირვალე; წვეტი არჩეული ბარათის კიდეს ~7px-ით ფარავს ===== */
+.slots.drum2 .d2-ptr{width:24px!important;height:50px!important;top:calc(var(--band-top,45%) + var(--band-h,80px) / 2 - 25px)!important;transform:none!important;
+  filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))!important;backdrop-filter:blur(2px);background-size:100% 100%!important}
+.slots.drum2 .d2-ptr.l{left:calc(var(--band-l,20px) - 17px)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 50'%3E%3Cpath d='M5 1.5H8.4Q10.6 1.5 11.8 3.4L22.5 22.3Q24 25 22.5 27.7L11.8 46.6Q10.6 48.5 8.4 48.5H5Q1.5 48.5 1.5 45V5Q1.5 1.5 5 1.5Z' fill='%237C8FAD' fill-opacity='.42' stroke='%23DCE6F7' stroke-opacity='.6' stroke-width='1.2'/%3E%3Cpath d='M8.6 18.2L14.6 25L8.6 31.8' fill='none' stroke='%2363E3F2' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important}
+.slots.drum2 .d2-ptr.r{right:calc(var(--band-r,30%) - 17px)!important;transform:scaleX(-1)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 50'%3E%3Cpath d='M5 1.5H8.4Q10.6 1.5 11.8 3.4L22.5 22.3Q24 25 22.5 27.7L11.8 46.6Q10.6 48.5 8.4 48.5H5Q1.5 48.5 1.5 45V5Q1.5 1.5 5 1.5Z' fill='%238E78C8' fill-opacity='.42' stroke='%23D9CCF7' stroke-opacity='.6' stroke-width='1.2'/%3E%3Cpath d='M8.6 18.2L14.6 25L8.6 31.8' fill='none' stroke='%23C9A8FF' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important}
+/* ბარაბნის ვარიანტში სურათებს წრე/ფონი არ აქვს */
+html body .picker .slots.drum2 .reel .opt .opt-thumb:not(.x):not(.y):not(.z):not(.w):not(.v){background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important}
+html body .picker .slots.drum2 .reel .opt .opt-thumb::before,html body .picker .slots.drum2 .reel .opt .opt-thumb::after{display:none!important}
+@media (min-width:1024px){html body .picker .slots.drum2 .reel .opt .opt-thumb:not(.x):not(.y):not(.z):not(.w):not(.v):not(.u){height:70px!important}
+  html body .picker .slots.drum2 .reel-col .reel .opt:not(.x):not(.y):not(.z):not(.w):not(.v):not(.u):not(.t){min-height:124px!important}
+  .slots.drum2 .d2-ptr{width:30px!important;height:62px!important;top:calc(var(--band-top,45%) + var(--band-h,80px) / 2 - 31px)!important}
+  .slots.drum2 .d2-ptr.l{left:calc(var(--band-l,20px) - 21px)!important}.slots.drum2 .d2-ptr.r{right:calc(var(--band-r,30%) - 21px)!important}}
