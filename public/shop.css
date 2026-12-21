@@ -5934,6 +5934,6 @@ html body .picker .slots.drum2.candy .reel-col:not(.x):not(.y):not(.z):not(.w):n
 html body .picker .panel-game .slots.drum2.candy:not(.x):not(.y):not(.z):not(.w):not(.v):not(.u){column-gap:0!important}
 html body .picker .slots.drum2.candy .reel-col:not(.x):not(.y):not(.z):not(.w):not(.v):not(.u):not(.t):not(.s):not(.r):not(.q):not(.p):not(.o):not(.n):not(.m){
   background:var(--wimg) center/100% 100% no-repeat!important;aspect-ratio:155 / 566!important;
-  padding:31.7% var(--fr) 18.6% var(--fl)!important;filter:drop-shadow(0 6px 8px rgba(20,30,50,.35))!important;box-shadow:none!important;border-radius:0!important}
+  padding:50% var(--fr) 34% var(--fl)!important;filter:drop-shadow(0 6px 8px rgba(20,30,50,.35))!important;box-shadow:none!important;border-radius:0!important}
 .slots.drum2.candy>.d3-hub{display:none!important}
 .slots.drum2.candy .reel-col::after{display:none!important}
