@@ -340,25 +340,36 @@ window.applyLuckStyle = function (style) {
 /* ფერადი ბორბლები: ბარათები ზუსტად იმ მოდელით ეწყობა, რითაც ბორბლის ფორმაა დახატული (candy_svg.py).
    ერთი თვალი შუაში, D = 5.5R; კიდის ბორბლები ოდნავ შემობრუნებულია. ყოველ ბარათს ვითვლით, ბორბლის ზედაპირზე
    სად ხვდება მისი ზედა და ქვედა კიდე და იმ სიმაღლეზე რა სიგანისაა ზედაპირი — ბარათი ზუსტად ამ ზოლში ჯდება */
+// ბორბლების სურათის გეომეტრია (სურათის პიქსელებში): სვეტის ჭრილი x0..x0+w, y 284..868; საბურავის წინა მხარის კიდეები
+// L(v)=L0+kL·f, R(v)=R0+kR·f, სადაც f=1-√(1-v²), v = (y-575)/287 — გაზომილია სურათზე (კიდე ზემოთ/ქვემოთ შუისკენ ინაცვლებს).
+const WHEELS = { 1: { x0: 96, w: 235, L0: 105, kL: 45, R0: 290, kR: 18 }, 2: { x0: 331, w: 202, L0: 340, kL: 15, R0: 520, kR: -13 }, 3: { x0: 533, w: 235, L0: 577, kL: -24, R0: 757, kR: -46 } };
+const WY0 = 284, WH = 584, WYC = 575, WR = 287;
 function curveWheel(reel, H) {
-  // ბორბალი ჰორიზონტალურ ღერძზე ბრუნავს: ბარათი რკალზეა დამაგრებული (კუთხე = რკალი / რადიუსი),
-  // ზემოთ/ქვემოთ სიმაღლეში იკუმშება, ოდნავ ვიწროვდება (შორდება) და ქრება კიდესთან; სიგანეში ზედაპირს არ სცდება.
   const col = reel.closest('.reel-col'); if (!col) return;
-  const R = H * 0.52, D = R * 5.5, TM = Math.acos(R / D);
-  const mid = reel.offsetTop + H / 2;
-  const P = t => { const z = R * Math.cos(t), k = D / (D - z + R); return [R * Math.sin(t) * k, k]; };
+  const idx = [...col.parentElement.querySelectorAll('.reel-col')].indexOf(col) + 1, g = WHEELS[idx]; if (!g) return;
+  const sx = col.clientWidth / g.w, sy = col.clientHeight / WH;
+  const edges = yc => { let v = ((yc / sy + WY0) - WYC) / WR; v = Math.max(-1, Math.min(1, v)); const f = 1 - Math.sqrt(1 - v * v); return [(g.L0 + g.kL * f - g.x0) * sx, (g.R0 + g.kR * f - g.x0) * sx]; };
+  const [FL0, FR0] = edges((WYC - WY0) * sy);
+  // ვერტიკალი: ბარათი ცილინდრზეა დამაგრებული (კუთხე = რკალი / რადიუსი), რადიუსი = საბურავის ნახევარსიმაღლე
+  const Rv = WR * sy, mid = reel.offsetTop + H / 2, yMid = (WYC - WY0) * sy;
+  const TM = Math.PI / 2 - 0.08;
   for (const el of reel.children) {
     const h = el.offsetHeight, s = reel.offsetTop + el.offsetTop - reel.scrollTop + h / 2 - mid;
-    if (Math.abs(s) > H * 1.4) { if (el._cv) { el.style.removeProperty('--cv-t'); el.style.removeProperty('--cv-o'); el._cv = 0; } continue; }
-    const tc = s / R;
+    if (Math.abs(s) > H * 1.6) { if (el._cv) { el.style.removeProperty('--cv-t'); el.style.removeProperty('--cv-o'); el._cv = 0; } continue; }
+    const tc = s / Rv;
     if (Math.abs(tc) > TM) { el.style.setProperty('--cv-o', '0'); el._cv = 1; continue; }
     const cl = v => Math.max(-TM, Math.min(TM, v));
-    const [y1] = P(cl((s - h / 2) / R)), [y2] = P(cl((s + h / 2) / R)), [, k] = P(tc);
-    const scy = Math.max(0.02, (y2 - y1) / h), scx = Math.min(1, k);
-    const dy = (y1 + y2) / 2 - s;
-    el.style.setProperty('--cv-t', `translateY(${dy.toFixed(1)}px) scale(${scx.toFixed(3)},${scy.toFixed(3)})`);
+    const y1 = Rv * Math.sin(cl((s - h / 2) / Rv)), y2 = Rv * Math.sin(cl((s + h / 2) / Rv));
+    const scy = Math.max(0.02, (y2 - y1) / h), ny = (y1 + y2) / 2;            // ახალი ცენტრი (შუასთან მიმართებით)
+    const [a1, b1] = edges(yMid + y1), [a2, b2] = edges(yMid + y2), [ac, bc] = edges(yMid + ny);
+    const cx = reel.offsetLeft + el.offsetLeft + el.offsetWidth / 2;
+    const rel = (cx - FL0) / (FR0 - FL0);
+    const ncx = ac + rel * (bc - ac), scx = (bc - ac) / (FR0 - FL0);
+    const top = a1 + rel * (b1 - a1), bot = a2 + rel * (b2 - a2);              // ზედა/ქვედა კიდის ცენტრები → დახრა
+    const sk = Math.atan2(bot - top, Math.max(1, y2 - y1)) * 180 / Math.PI;
+    el.style.setProperty('--cv-t', `translate(${(ncx - cx).toFixed(1)}px,${(ny - s).toFixed(1)}px) skewX(${sk.toFixed(2)}deg) scale(${scx.toFixed(3)},${scy.toFixed(3)})`);
     const q = Math.abs(tc) / TM;
-    el.style.setProperty('--cv-o', (1 - Math.pow(q, 4) * .5).toFixed(3));
+    el.style.setProperty('--cv-o', (1 - Math.pow(q, 5) * .6).toFixed(3));
     el._cv = 1;
   }
 }
