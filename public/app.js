@@ -327,6 +327,15 @@ function nearestCenter(reel) {
   return best;
 }
 // შუაში მყოფი ბარათი ცოცხლად გამოიყოფა
+/* იღბლის პანელის დიზაინი ადმინიდან: 'drum' — ბარაბანი, 'classic' — ძველი */
+window.applyLuckStyle = function (style) {
+  const slots = $('slots'); if (!slots) return;
+  const drum = style !== 'classic';
+  if (slots.classList.contains('drum2') === drum) return;
+  slots.classList.toggle('drum2', drum);
+  if (!drum) for (const r of slots.querySelectorAll('.reel')) for (const el of r.children) { el.style.removeProperty('--cv-t'); el.style.removeProperty('--cv-o'); el._cv = 0; }
+  requestAnimationFrame(() => { try { sizeReels(); } catch (e) {} });
+};
 /* ბარაბანი: ბარათები ოდნავ ცილინდრზე იხრება — შუა სწორად, ზემოთ/ქვემოთ უკან იწევს და პატარავდება */
 function curveReel(reel) {
   if (!$('slots').classList.contains('drum2')) return;

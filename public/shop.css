@@ -5594,8 +5594,6 @@ html body .qf.qf.qf[data-view] .qf-sheet.qf-measure .qs-card[data-k]:not(.x):not
 }
 /* ===== იღბალი — ბარაბანი (მაკეტის მიხედვით): მთლიანად მუქი პანელი, ჩარჩოიანი მილისებრი სვეტები,
    ბარათები ფონის გარეშე, არჩეულები ფერადად ანათებს და თხელი ზოლით ერთდება, ისრები გვერდებზე ===== */
-html body .picker:has(.panel-game.on):not(.x){background:linear-gradient(180deg,#25334F 0%,#1D2943 45%,#172138 100%)!important;box-shadow:inset 0 0 0 1.5px rgba(160,185,230,.16),0 14px 34px -14px rgba(0,0,0,.7)!important}
-html body .picker:has(.panel-game.on) .tab-panels:not(.x){background:transparent!important}
 html body .picker .panel-game .slots.drum2:not(.x){position:relative;isolation:isolate;background:none!important;box-shadow:none!important;padding:4px 2px 6px!important}
 /* სვეტის ჩარჩო */
 html body .picker .slots.drum2 .reel-col:not(.x):not(.y){position:relative;border-radius:24px!important;padding:9px 6px!important;
@@ -5711,7 +5709,6 @@ html body .picker .slots.drum2 .reel .opt.sel .opt-name:not(.x):not(.y):not(.z){
 
 /* ===== ბარაბანი v7 — ფერები პირდაპირ მაკეტიდან აღებული: ღია ფიქალისფერი პანელი, ჩაღრმავებული ბუდე მუქი ღარით,
    ბარაბანი შუაში ღია, ბოლოებთან თითქმის შავი; ბარაბნის კიდეზე ნათელი ხაზი, მის გარეთ მუქი ===== */
-html body .picker:has(.panel-game.on):not(.x):not(.y){background:linear-gradient(180deg,#2E4060 0%,#2A3A56 40%,#243250 100%)!important;box-shadow:inset 0 0 0 1.5px rgba(150,175,215,.22),0 14px 34px -14px rgba(0,0,0,.65)!important}
 html body .picker .slots.drum2 .reel-col:not(.x):not(.y):not(.z):not(.w):not(.v):not(.u){border-radius:20px!important;
   background:linear-gradient(180deg,#132031,#19283A 20%,#19283A 80%,#1C2A3F)!important;
   box-shadow:inset 0 0 0 1.5px #3A4D6A,inset 0 2px 0 1.5px rgba(255,255,255,.06),inset 0 6px 10px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.05)!important}
@@ -5740,11 +5737,11 @@ html body .picker .panel-game .slots.drum2>.game-wheel .gw-item *{filter:none!im
 .slots.drum2 .reel-col::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%230B1320'/%3E%3Cstop offset='0.06' stop-color='%23182437'/%3E%3Cstop offset='0.18' stop-color='%233A4B64'/%3E%3Cstop offset='0.3' stop-color='%23536379'/%3E%3Cstop offset='0.4' stop-color='%234C5C73'/%3E%3Cstop offset='0.52' stop-color='%233A4A62'/%3E%3Cstop offset='0.66' stop-color='%232A374E'/%3E%3Cstop offset='0.8' stop-color='%231F2B3E'/%3E%3Cstop offset='0.92' stop-color='%23141D2E'/%3E%3Cstop offset='1' stop-color='%23091124'/%3E%3C/linearGradient%3E%3ClinearGradient id='r' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239AAAC4' stop-opacity='.05'/%3E%3Cstop offset='.3' stop-color='%23C8D4E8' stop-opacity='.85'/%3E%3Cstop offset='.6' stop-color='%239AAAC4' stop-opacity='.35'/%3E%3Cstop offset='1' stop-color='%239AAAC4' stop-opacity='.05'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16 1.5H84C95 30 95 70 84 98.5H16C5 70 5 30 16 1.5Z' fill='url%28%23v%29'/%3E%3Cpath d='M16 1.5C5 30 5 70 16 98.5M84 1.5C95 30 95 70 84 98.5' fill='none' stroke='%230A1220' stroke-width='3' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M16.9 1.5C6.1 30 6.1 70 16.9 98.5M83.1 1.5C93.9 30 93.9 70 83.1 98.5' fill='none' stroke='url%28%23r%29' stroke-width='1.4' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat!important;top:14px!important;bottom:14px!important}
 .slots.drum2 .reel-col::after{background:linear-gradient(180deg,rgba(9,17,36,.75) 0%,rgba(9,17,36,0) 9%,rgba(9,17,36,0) 86%,rgba(9,17,36,.8) 100%)!important}
 @media (max-width:560px){html body .picker .panel-game .slots.drum2:not(.x):not(.y):not(.z):not(.w){flex:0 0 auto!important;height:min(370px,44svh)!important;min-height:300px!important}
-  html body .picker:has(.panel-game.on):not(.x):not(.y):not(.z){flex:0 0 auto!important}}
-@media (max-width:560px){html body .builder:has(.panel-game.on) .stage:not(.x){flex:1 1 auto!important;height:auto!important;display:flex!important;align-items:stretch}
-  html body .builder:has(.panel-game.on) .stage>.specimen:not(.x){flex:1 1 auto!important;height:auto!important;max-height:none!important}}
-@media (max-width:560px){html body .builder:has(.panel-game.on) .stage>.specimen>.spec-body:not(.x){height:100%!important;grid-template-rows:minmax(0,1fr) auto!important}
-  html body .builder:has(.panel-game.on) .stage>.specimen>.spec-body>.viewer:not(.x){height:auto!important;min-height:0!important;max-height:none!important}}
+  html body .picker:has(.slots.drum2):has(.panel-game.on):not(.x):not(.y):not(.z){flex:0 0 auto!important}}
+@media (max-width:560px){html body .builder:has(.slots.drum2):has(.panel-game.on) .stage:not(.x){flex:1 1 auto!important;height:auto!important;display:flex!important;align-items:stretch}
+  html body .builder:has(.slots.drum2):has(.panel-game.on) .stage>.specimen:not(.x){flex:1 1 auto!important;height:auto!important;max-height:none!important}}
+@media (max-width:560px){html body .builder:has(.slots.drum2):has(.panel-game.on) .stage>.specimen>.spec-body:not(.x){height:100%!important;grid-template-rows:minmax(0,1fr) auto!important}
+  html body .builder:has(.slots.drum2):has(.panel-game.on) .stage>.specimen>.spec-body>.viewer:not(.x){height:auto!important;min-height:0!important;max-height:none!important}}
 
 /* ===== ბარაბანი v9: ბარაბანი ბუდეში უფრო ჩასმულია (ზემოთ-ქვემოთ მეტი მუქი ღარი, მომრგვალებული ბოლოები),
    გვერდებთან ჩაბნელება — ცილინდრის მოცულობა; ისრები მაკეტის ზომისა და ფორმის, ნახევრად გამჭვირვალე ===== */
@@ -5767,3 +5764,6 @@ html body .picker .slots.drum2 .reel-col .reel .opt:not(.x):not(.y):not(.z):not(
 html body .picker .slots.drum2 .reel .opt .opt-thumb:not(.x):not(.y):not(.z):not(.w){height:42px!important}
 html body .picker .slots.drum2 .reel-col .reel .opt.sel .opt-thumb:not(.x):not(.y):not(.z):not(.w){height:44px!important}
 .d2-ptr.l{left:calc(var(--band-l,20px) - 21px)!important}
+
+/* კლასიკურ დიზაინში ბარაბნის ზოლი და ისრები არ ჩანს */
+.slots:not(.drum2)>.d2-band,.slots:not(.drum2)>.d2-ptr{display:none!important}

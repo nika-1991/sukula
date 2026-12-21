@@ -1393,6 +1393,7 @@ async function loadSite() {
     const [c, f] = await Promise.all([api('/api/admin/site'), api('/api/admin/feedback')]);
     const form = $('siteForm');
     for (const k of ['phone', 'whatsapp', 'messenger', 'email', 'address', 'hours', 'freeFrom', 'minOrder', 'pickerAlpha', 'about']) form[k].value = c[k] ?? '';
+    if (form.luckStyle) form.luckStyle.value = c.luckStyle || 'drum';
     const gf = $('siteGamesForm'), gs = c.games || {}; for (const g of ['memory', 'quiz', 'slot', 'catch', 'pipes']) gf[g].checked = !!gs[g];
     const bf = $('bnForm'); bf.bnOn.checked = c.bnOn !== false; bf.bnTitle.value = c.bnTitle || ''; bf.bnCta.value = c.bnCta || ''; bf.bnImg.value = c.bnImg || '';
     const internal = ['game', 'discounts', 'plant', 'about'].includes(c.bnLink || 'game');
@@ -1427,6 +1428,7 @@ $('fbFilter').addEventListener('change', renderFb);
 $('siteSave').addEventListener('click', async () => {
   const f = $('siteForm'), body = {};
   for (const k of ['phone', 'whatsapp', 'messenger', 'email', 'address', 'hours', 'freeFrom', 'minOrder', 'pickerAlpha', 'about']) body[k] = f[k].value;
+  if (f.luckStyle) body.luckStyle = f.luckStyle.value;
   try { await api('/api/admin/site', { method: 'PUT', body: JSON.stringify(body) }); toast('შენახულია'); } catch (e) { toast(e.message); }
 });
 $('siteGamesSave').addEventListener('click', async () => {
