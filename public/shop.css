@@ -5926,3 +5926,14 @@ html body .picker .slots.drum2.candy .reel-col:not(.x):not(.y):not(.z):not(.w):n
 .slots.drum2.candy>.d3-hub::before{left:7px}.slots.drum2.candy>.d3-hub::after{right:7px}
 .slots.drum2.candy>.d3-hub.h1{left:calc(var(--gap1,33%) - 20px)}.slots.drum2.candy>.d3-hub.h2{left:calc(var(--gap2,66%) - 20px)}
 .slots.drum2.candy>.d3-leaf{display:none!important}
+
+/* ფერადი ბორბლები v8 — ბორბლები მაკეტიდანაა (რეალური ნათება/ჩრდილები), ზედაპირი გასუფთავებულია, ბარათები ჩვენი */
+.slots.drum2.candy .reel-col:nth-of-type(1){--wimg:url(/candy-w1.png);--fl:12.9%;--fr:25.8%}
+.slots.drum2.candy .reel-col:nth-of-type(2){--wimg:url(/candy-w2.png);--fl:12.3%;--fr:11.7%}
+.slots.drum2.candy .reel-col:nth-of-type(3){--wimg:url(/candy-w3.png);--fl:28.8%;--fr:12.8%}
+html body .picker .panel-game .slots.drum2.candy:not(.x):not(.y):not(.z):not(.w):not(.v):not(.u){column-gap:0!important}
+html body .picker .slots.drum2.candy .reel-col:not(.x):not(.y):not(.z):not(.w):not(.v):not(.u):not(.t):not(.s):not(.r):not(.q):not(.p):not(.o):not(.n):not(.m){
+  background:var(--wimg) center/100% 100% no-repeat!important;aspect-ratio:155 / 566!important;
+  padding:31.7% var(--fr) 18.6% var(--fl)!important;filter:drop-shadow(0 6px 8px rgba(20,30,50,.35))!important;box-shadow:none!important;border-radius:0!important}
+.slots.drum2.candy>.d3-hub{display:none!important}
+.slots.drum2.candy .reel-col::after{display:none!important}
