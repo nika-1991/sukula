@@ -17,7 +17,7 @@
   const wheel = el('gameWheel');
   let items = [...wheel.querySelectorAll('.gw-item')];
   /* ადმინიდან: რომელი თამაშები ჩანს ბორბალში */
-  const GAME_ON = { quiz: true, slot: true, catch: true, memory: false, pipes: false };
+  const GAME_ON = { quiz: true, slot: true, archery: true, catch: true, memory: false, pipes: false };
   window.applyGames = function (g) {
     Object.assign(GAME_ON, g || {});
     const all = [...wheel.querySelectorAll('.gw-item')];

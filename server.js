@@ -797,7 +797,7 @@ const SITE_DEFAULT = {
   // ბანერი კონფიგურატორის ქვეშ
   bnOn: true,
   // იღბლის პანელის თამაშები (ჩართული / გამორთული)
-  games: { quiz: true, slot: true, catch: true, memory: false, pipes: false },
+  games: { quiz: true, slot: true, archery: true, catch: true, memory: false, pipes: false },
   bnTitle: 'დაიჭირე ფასდაკლება', bnCta: 'ითამაშე', bnLink: 'game', bnImg: ''
 };
 function siteCfg() {
