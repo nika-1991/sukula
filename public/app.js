@@ -344,7 +344,7 @@ function curveWheel(reel, H) {
   // ბორბალი ჰორიზონტალურ ღერძზე ბრუნავს: ბარათი რკალზეა დამაგრებული (კუთხე = რკალი / რადიუსი),
   // ზემოთ/ქვემოთ სიმაღლეში იკუმშება, ოდნავ ვიწროვდება (შორდება) და ქრება კიდესთან; სიგანეში ზედაპირს არ სცდება.
   const col = reel.closest('.reel-col'); if (!col) return;
-  const R = H * 0.56, D = R * 5.5, TM = Math.acos(R / D);
+  const R = H * 0.52, D = R * 5.5, TM = Math.acos(R / D);
   const mid = reel.offsetTop + H / 2;
   const P = t => { const z = R * Math.cos(t), k = D / (D - z + R); return [R * Math.sin(t) * k, k]; };
   for (const el of reel.children) {

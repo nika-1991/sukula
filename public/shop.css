@@ -5937,3 +5937,12 @@ html body .picker .slots.drum2.candy .reel-col:not(.x):not(.y):not(.z):not(.w):n
   padding:50% var(--fr) 34% var(--fl)!important;filter:drop-shadow(0 6px 8px rgba(20,30,50,.35))!important;box-shadow:none!important;border-radius:0!important}
 .slots.drum2.candy>.d3-hub{display:none!important}
 .slots.drum2.candy .reel-col::after{display:none!important}
+
+/* ფერადი ბორბლები v10 — მომხმარებლის სურათის ბორბლები ღერძზე (გამჭვირვალე ფონით); ბარათები საბურავის ზედაპირზე */
+.slots.drum2.candy .reel-col:nth-of-type(1){--wimg:url(/candy-w1.png?v10);--fl:8.9%;--fr:20.9%;--pv:3.4%;--ar:235 / 584}
+.slots.drum2.candy .reel-col:nth-of-type(2){--wimg:url(/candy-w2.png?v10);--fl:9.4%;--fr:10.9%;--pv:4%;--ar:202 / 584}
+.slots.drum2.candy .reel-col:nth-of-type(3){--wimg:url(/candy-w3.png?v10);--fl:22.6%;--fr:8.5%;--pv:3.4%;--ar:235 / 584}
+html body .picker .panel-game .slots.drum2.candy:not(.x):not(.y):not(.z):not(.w):not(.v):not(.u):not(.t){grid-template-columns:minmax(0,235fr) minmax(0,202fr) minmax(0,235fr) calc(25% - 20px)!important}
+@media (max-width:760px){html body .picker .panel-game .slots.drum2.candy:not(.x):not(.y):not(.z):not(.w):not(.v):not(.u):not(.t){grid-template-columns:minmax(0,235fr) minmax(0,202fr) minmax(0,235fr) calc(25% - 8.5px)!important}}
+html body .picker .slots.drum2.candy .reel-col:not(.x):not(.y):not(.z):not(.w):not(.v):not(.u):not(.t):not(.s):not(.r):not(.q):not(.p):not(.o):not(.n):not(.m):not(.l){
+  aspect-ratio:var(--ar)!important;padding:var(--pv) var(--fr) var(--pv) var(--fl)!important;filter:drop-shadow(0 8px 10px rgba(20,30,50,.4))!important}
