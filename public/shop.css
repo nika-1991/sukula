@@ -5750,3 +5750,12 @@ html body .picker .slots.drum2 .reel .opt .opt-thumb::before,html body .picker .
 /* ბარათი ბორბალზე: კიდეებისკენ ბნელდება (არჩეულს არ ეხება) */
 html body .picker .slots.drum2 .reel-col .reel .opt:not(.sel):not(.x):not(.y):not(.z){filter:brightness(var(--cv-b,1))!important}
 html body .picker .slots.drum2 .reel:not(.x):not(.y):not(.z):not(.w):not(.v):not(.u){perspective:var(--drum-p,700px)!important}
+/* არჩეულ ბარათებს ცალ-ცალკე ჩარჩო აღარ აქვს — სამივეს ერთი საერთო მანათობელი ზოლი აერთიანებს */
+html body .picker .slots.drum2 .reel-col .reel .opt.sel:not(.x):not(.y):not(.z):not(.w){background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
+.slots.drum2 .d2-band{top:calc(var(--band-top,45%) - 5px)!important;height:calc(var(--band-h,80px) + 10px)!important;left:calc(var(--band-l,20px) - 5px)!important;right:calc(var(--band-r,30%) - 5px)!important;
+  border-radius:18px!important;border:2px solid transparent!important;opacity:1!important;-webkit-mask:none!important;mask:none!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.05)) padding-box,linear-gradient(90deg,#5FE3F0,#DCE6F7 50%,#B888FF) border-box!important;
+  box-shadow:0 0 18px rgba(130,170,255,.45),inset 0 0 18px rgba(255,255,255,.06)!important;filter:none!important}
+.slots.drum2 .d2-band{border:0!important;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04))!important}
+.slots.drum2 .d2-band::before{content:"";position:absolute;inset:0;border-radius:18px;padding:2px;background:linear-gradient(90deg,#5FE3F0,#DCE6F7 50%,#B888FF);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
