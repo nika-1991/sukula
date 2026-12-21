@@ -5859,3 +5859,15 @@ html body .picker .slots.drum2.candy .reel-col:not(.x):not(.y):not(.z):not(.w):n
 html body .picker .slots.drum2.candy .reel-col:not(.x):not(.y):not(.z):not(.w):not(.v):not(.u):not(.t):not(.s):not(.r):not(.q):not(.p):not(.o){padding:16px 8% !important}
 .slots.drum2.candy .d2-band{z-index:5!important;pointer-events:none}
 html body .picker .slots.drum2.candy .reel-col .reel .opt.sel .opt-name:not(.x):not(.y):not(.z):not(.w):not(.v){font-size:11px!important}
+/* ფერადი ბორბლები v3: კიდის ბორბლები ოდნავ შემობრუნებულია (თითქოს გვერდიდან ვუყურებთ) და მათი შიდა მხარე —
+   ბორბლის გვერდითი დისკი — ჩანს; შუა ბორბალი პირდაპირ გვიყურებს */
+html body .picker .slots.drum2.candy .reel-col:nth-of-type(1):not(.x):not(.y){transform:perspective(520px) rotateY(-20deg)!important;transform-origin:50% 50%}
+html body .picker .slots.drum2.candy .reel-col:nth-of-type(3):not(.x):not(.y){transform:perspective(520px) rotateY(20deg)!important;transform-origin:50% 50%}
+.slots.drum2.candy .reel-col:nth-of-type(1)::before,.slots.drum2.candy .reel-col:nth-of-type(3)::before{content:""!important;display:block!important;position:absolute;z-index:-1;top:3.5%!important;bottom:3.5%!important;width:16px;
+  -webkit-mask:none!important;mask:none!important;border-radius:9px / 46px!important;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.12)!important}
+.slots.drum2.candy .reel-col:nth-of-type(1)::before{left:auto!important;right:-11px!important;background:linear-gradient(90deg,var(--rimD) 0%,var(--rim) 30%,var(--rimL) 55%,var(--rim) 75%,var(--rimD) 100%)!important}
+.slots.drum2.candy .reel-col:nth-of-type(3)::before{right:auto!important;left:-11px!important;background:linear-gradient(90deg,var(--rimD) 0%,var(--rim) 25%,var(--rimL) 45%,var(--rim) 70%,var(--rimD) 100%)!important}
+html body .picker .slots.drum2.candy .reel-col:nth-of-type(1):not(.x):not(.y):not(.z){transform:perspective(560px) rotateY(-15deg)!important}
+html body .picker .slots.drum2.candy .reel-col:nth-of-type(3):not(.x):not(.y):not(.z){transform:perspective(560px) rotateY(15deg)!important}
+.slots.drum2.candy .reel-col:nth-of-type(1)::before{right:-7px!important;width:14px!important}
+.slots.drum2.candy .reel-col:nth-of-type(3)::before{left:-7px!important;width:14px!important}
