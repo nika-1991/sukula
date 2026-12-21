@@ -340,32 +340,25 @@ window.applyLuckStyle = function (style) {
 /* ფერადი ბორბლები: ბარათები ზუსტად იმ მოდელით ეწყობა, რითაც ბორბლის ფორმაა დახატული (candy_svg.py).
    ერთი თვალი შუაში, D = 5.5R; კიდის ბორბლები ოდნავ შემობრუნებულია. ყოველ ბარათს ვითვლით, ბორბლის ზედაპირზე
    სად ხვდება მისი ზედა და ქვედა კიდე და იმ სიმაღლეზე რა სიგანისაა ზედაპირი — ბარათი ზუსტად ამ ზოლში ჯდება */
-const WHEEL = {"R": 160.0, "D": 880.0, "W": 100.0, "cols": {"1": {"phi": -1.5, "ox": -150.0, "xmin": -244.722, "w": 161.654, "ymin": -167.961, "h": 335.922}, "2": {"phi": 0.0, "ox": 0.0, "xmin": -66.111, "w": 132.222, "ymin": -167.712, "h": 335.424}, "3": {"phi": 1.5, "ox": 150.0, "xmin": 83.068, "w": 161.654, "ymin": -167.961, "h": 335.922}}};
 function curveWheel(reel, H) {
+  // ბორბალი ჰორიზონტალურ ღერძზე ბრუნავს: ბარათი რკალზეა დამაგრებული (კუთხე = რკალი / რადიუსი),
+  // ზემოთ/ქვემოთ სიმაღლეში იკუმშება, ოდნავ ვიწროვდება (შორდება) და ქრება კიდესთან; სიგანეში ზედაპირს არ სცდება.
   const col = reel.closest('.reel-col'); if (!col) return;
-  const idx = [...col.parentElement.querySelectorAll('.reel-col')].indexOf(col) + 1, g = WHEEL.cols[idx]; if (!g) return;
-  const { R, D, W } = WHEEL, TM = Math.acos(R / D), phi = g.phi * Math.PI / 180, ox = g.ox;
-  const P = (x, t) => { const y = R * Math.sin(t), z = R * Math.cos(t), X = x * Math.cos(phi) - z * Math.sin(phi), Z = x * Math.sin(phi) + z * Math.cos(phi), k = D / (D - Z); return [(ox + X) * k, -y * k]; };
-  const sx = col.clientWidth / g.w, sy = col.clientHeight / g.h;
-  const toX = x => (x - g.xmin) * sx, toY = y => (y - g.ymin) * sy;
-  const Y0 = toY(P(0, 0)[1]), Rpx = (toY(P(0, -0.01)[1]) - Y0) / 0.01;
-  const XL0 = toX(P(-W / 2, 0)[0]), XR0 = toX(P(W / 2, 0)[0]);
+  const R = H * 0.56, D = R * 5.5, TM = Math.acos(R / D);
   const mid = reel.offsetTop + H / 2;
+  const P = t => { const z = R * Math.cos(t), k = D / (D - z + R); return [R * Math.sin(t) * k, k]; };
   for (const el of reel.children) {
     const h = el.offsetHeight, s = reel.offsetTop + el.offsetTop - reel.scrollTop + h / 2 - mid;
-    if (Math.abs(s) > H * 1.3) { if (el._cv) { el.style.removeProperty('--cv-t'); el.style.removeProperty('--cv-o'); el._cv = 0; } continue; }
-    const tc = -s / Rpx;
-    if (Math.abs(tc) > TM + .25) { el.style.setProperty('--cv-o', '0'); el._cv = 1; continue; }
+    if (Math.abs(s) > H * 1.4) { if (el._cv) { el.style.removeProperty('--cv-t'); el.style.removeProperty('--cv-o'); el._cv = 0; } continue; }
+    const tc = s / R;
+    if (Math.abs(tc) > TM) { el.style.setProperty('--cv-o', '0'); el._cv = 1; continue; }
     const cl = v => Math.max(-TM, Math.min(TM, v));
-    const t1 = cl(-(s - h / 2) / Rpx), t2 = cl(-(s + h / 2) / Rpx), tm = cl(tc);
-    const Y1 = toY(P(0, t1)[1]), Y2 = toY(P(0, t2)[1]);
-    const XL = toX(P(-W / 2, tm)[0]), XR = toX(P(W / 2, tm)[0]);
-    const cx = reel.offsetLeft + el.offsetLeft + el.offsetWidth / 2, cy = reel.offsetTop + el.offsetTop - reel.scrollTop + h / 2;
-    const rel = (cx - XL0) / (XR0 - XL0), ncx = XL + rel * (XR - XL), ncy = mid + ((Y1 + Y2) / 2 - Y0);
-    const scx = (XR - XL) / (XR0 - XL0), scy = Math.max(0.02, (Y2 - Y1) / h);
-    el.style.setProperty('--cv-t', `translate(${(ncx - cx).toFixed(1)}px,${(ncy - cy).toFixed(1)}px) scale(${scx.toFixed(3)},${scy.toFixed(3)})`);
-    const k = Math.abs(tc) / TM;
-    el.style.setProperty('--cv-o', (k >= 1 ? 0 : 1 - Math.pow(k, 4) * .55).toFixed(3));
+    const [y1] = P(cl((s - h / 2) / R)), [y2] = P(cl((s + h / 2) / R)), [, k] = P(tc);
+    const scy = Math.max(0.02, (y2 - y1) / h), scx = Math.min(1, k);
+    const dy = (y1 + y2) / 2 - s;
+    el.style.setProperty('--cv-t', `translateY(${dy.toFixed(1)}px) scale(${scx.toFixed(3)},${scy.toFixed(3)})`);
+    const q = Math.abs(tc) / TM;
+    el.style.setProperty('--cv-o', (1 - Math.pow(q, 4) * .5).toFixed(3));
     el._cv = 1;
   }
 }
