@@ -337,12 +337,29 @@ window.applyLuckStyle = function (style) {
   if (!drum) for (const r of slots.querySelectorAll('.reel')) for (const el of r.children) { el.style.removeProperty('--cv-t'); el.style.removeProperty('--cv-o'); el._cv = 0; }
   requestAnimationFrame(() => { try { sizeReels(); } catch (e) {} });
 };
+/* ფერადი ბორბლები: ბარათები ბორბლის მოდელით — თვალი D = 5.5R მანძილზე, ხილული ზღვარი acos(R/D) ≈ 80°.
+   ბარათის ადგილი y = R·sin t, სიღრმე z = R(cos t − 1), პერსპექტივა D − R — იგივე, რითაც ბორბლის ფორმაა დახატული */
+function curveWheel(reel, H) {
+  const TM = Math.acos(1 / 5.5), kr = 4.5 / (5.5 - Math.cos(TM));
+  const R = (H / 2) / (Math.sin(TM) * kr), mid = reel.scrollTop + H / 2;
+  reel.style.setProperty('--drum-p', Math.round(R * 4.5) + 'px');
+  for (const el of reel.children) {
+    const y = el.offsetTop + el.offsetHeight / 2 - mid;
+    if (Math.abs(y) > H * 1.4) { if (el._cv) { el.style.removeProperty('--cv-t'); el.style.removeProperty('--cv-o'); el._cv = 0; } continue; }
+    const a = y / R, c = Math.max(-TM, Math.min(TM, a)), k = Math.abs(c) / TM;
+    const ty = R * Math.sin(c) - y, tz = R * (Math.cos(c) - 1);
+    el.style.setProperty('--cv-t', `translate3d(0,${ty.toFixed(1)}px,${tz.toFixed(1)}px) rotateX(${(-c * 57.3).toFixed(2)}deg)`);
+    el.style.setProperty('--cv-o', (Math.abs(a) >= TM ? 0 : 1 - Math.pow(k, 4) * .6).toFixed(3));
+    el._cv = 1;
+  }
+}
 /* ბარაბანი: ბარათები ოდნავ ცილინდრზე იხრება — შუა სწორად, ზემოთ/ქვემოთ უკან იწევს და პატარავდება */
 function curveReel(reel) {
   if (!$('slots').classList.contains('drum2')) return;
   const H = reel.clientHeight; if (!H) return;
   // ბარათები ცილინდრის ზედაპირზეა „დამაგრებული“: კუთხე = რკალი / რადიუსი.
   // ზემოთ/ქვემოთ უკან იხრება (rotateX), სიღრმეში მიდის (translateZ), იბრტყელება და ბნელდება
+  if ($('slots').classList.contains('candy')) return curveWheel(reel, H);
   const R = H * 0.6, mid = reel.scrollTop + H / 2, LIM = 1.35;
   reel.style.setProperty('--drum-p', Math.round(H * 1.7) + 'px');
   for (const el of reel.children) {
