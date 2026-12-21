@@ -330,9 +330,10 @@ function nearestCenter(reel) {
 /* იღბლის პანელის დიზაინი ადმინიდან: 'drum' — ბარაბანი, 'classic' — ძველი */
 window.applyLuckStyle = function (style) {
   const slots = $('slots'); if (!slots) return;
-  const drum = style !== 'classic';
-  if (slots.classList.contains('drum2') === drum) return;
+  const drum = style !== 'classic', candy = style === 'candy';
+  if (slots.classList.contains('drum2') === drum && slots.classList.contains('candy') === candy) return;
   slots.classList.toggle('drum2', drum);
+  slots.classList.toggle('candy', candy);
   if (!drum) for (const r of slots.querySelectorAll('.reel')) for (const el of r.children) { el.style.removeProperty('--cv-t'); el.style.removeProperty('--cv-o'); el._cv = 0; }
   requestAnimationFrame(() => { try { sizeReels(); } catch (e) {} });
 };
@@ -366,6 +367,8 @@ function placeBand() {
   const S = (k, v) => slots.style.setProperty(k, Math.round(v) + 'px');
   S('--band-top', top); S('--band-h', h); S('--band-l', i1.left - sr.left); S('--band-r', sr.right - i3.right);
   S('--ptr-l', c1.left - sr.left); S('--ptr-r', sr.right - c3.right);
+  const c2 = cols[1].getBoundingClientRect();
+  S('--gap1', (c1.right + c2.left) / 2 - sr.left); S('--gap2', (c2.right + c3.left) / 2 - sr.left);
 }
 function markCenter(reel) {
   // ჯერ არაფერია არჩეული → სვეტი „იდუმალია": არცერთი ბარათი არ გამოიყოფა
